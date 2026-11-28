@@ -23,6 +23,10 @@ struct LoopbackApp: App {
     @State private var notificationManager: NotificationManager
     @State private var backgroundSyncManager: BackgroundSyncManager
     @State private var session: SessionStore
+    /// A QR-code link the system opened the app with while signed out, on
+    /// its way to the sign-in screen.
+    @State private var incomingPairingLink: PairingLink?
+    @State private var showAlreadySignedIn = false
 
     @AppStorage("preferredRunTime") private var preferredRunTime: String = PreferredRunTime.morning.rawValue
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
@@ -98,6 +102,26 @@ struct LoopbackApp: App {
             appRoot
                 .tint(LB.accent)
                 .preferredColorScheme(.dark) // Loopback is a dark-only, warm-black theme
+                // Links that open the app. Calendar events use the app's
+                // URL scheme, which needs nothing beyond the app coming to
+                // the front. The QR code in the server's dashboard is a link
+                // on the app's site (`PairingLink`). Anyone can write such a
+                // link, so one never replaces a session that exists: that
+                // would point the phone, and what it syncs, at whatever
+                // server the link names.
+                .onOpenURL { url in
+                    guard let link = PairingLink(url: url) else { return }
+                    if session.isAuthenticated {
+                        showAlreadySignedIn = true
+                    } else {
+                        incomingPairingLink = link
+                    }
+                }
+                .alert("Already signed in", isPresented: $showAlreadySignedIn) {
+                    Button("OK", role: .cancel) {}
+                } message: {
+                    Text("This phone is signed in as \(session.accountLabel). To connect it to another server or account, sign out first, then scan the code again.")
+                }
         }
         .modelContainer(for: WorkoutFeedback.self)
     }
@@ -106,7 +130,7 @@ struct LoopbackApp: App {
     private var appRoot: some View {
         if !session.isAuthenticated {
             NavigationStack {
-                LoginView(session: session)
+                LoginView(session: session, incomingLink: $incomingPairingLink)
             }
         } else if !hasCompletedOnboarding {
             // First run after login: seed the coach's memory. Skippable, and

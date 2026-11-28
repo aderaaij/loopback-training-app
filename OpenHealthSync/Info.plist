@@ -27,6 +27,8 @@
             </array>
         </dict>
     </array>
+    <key>NSCameraUsageDescription</key>
+    <string>Loopback uses the camera to scan the QR code in your server's dashboard, which signs the app in without typing. Nothing is recorded or stored.</string>
     <key>NSCalendarsFullAccessUsageDescription</key>
     <string>When you switch on "Show in iOS Calendar", Loopback adds your planned runs and strength sessions to its own calendar and keeps them up to date.</string>
     <key>NSLocalNetworkUsageDescription</key>

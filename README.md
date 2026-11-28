@@ -125,7 +125,7 @@ open OpenHealthSync.xcodeproj
 
 ### 3. Run
 
-Build and run on a physical device. On first launch, sign in with your server URL, username, and password (accounts are created by the admin in the server dashboard); pasting a pre-minted token works as an advanced alternative. The app will request HealthKit permissions for workout and health metric access.
+Build and run on a physical device. On first launch, connect the app to your server (accounts are created by the admin in the server dashboard). The quick way is a QR code: in the server's dashboard open **Settings → Phone app → Show QR code**, then tap **Scan QR Code** on the app's sign-in screen. Typing the server URL, username, and password works too, and pasting a pre-minted token remains as an advanced alternative. The app will request HealthKit permissions for workout and health metric access.
 
 > HealthKit is available in the simulator but has no data. For full testing, use a physical device with an Apple Watch.
 

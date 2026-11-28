@@ -523,6 +523,34 @@ actor WorkoutAPIClient {
         }
     }
 
+    /// Trades the code from the dashboard's QR code for a bearer token
+    /// (`PairingLink`). Unauthenticated, like `login`, and answered in the
+    /// same shape. A code that is used up, expired or made up is a 401; a
+    /// server from before these codes existed answers 404 or 405.
+    func redeemPairingCode(baseURL: URL, code: String, deviceName: String) async throws -> (response: LoginResponse, baseURL: URL) {
+        let body = try JSONSerialization.data(withJSONObject: [
+            "code": code,
+            "deviceName": deviceName,
+        ])
+
+        let (data, status, effectiveBase) = try await performReachingBase(
+            "POST", "api/auth/pairing/redeem",
+            body: body,
+            accepting: [401, 404, 405, 422, 429],
+            signalsUnauthorized: false,
+            timeout: 20,
+            on: baseURL,
+            authenticated: false
+        )
+
+        switch status {
+        case 401, 422: throw WorkoutAPIError.pairingCodeRejected
+        case 404, 405: throw WorkoutAPIError.pairingUnsupported
+        case 429: throw WorkoutAPIError.rateLimited
+        default: return (try Self.decoder.decode(LoginResponse.self, from: data), effectiveBase)
+        }
+    }
+
     /// Current user + their tokens. Used to populate "Signed in as …".
     /// Doesn't signal unauthorized: called while applying a candidate manual
     /// token, before the session is established.
@@ -1068,6 +1096,12 @@ enum WorkoutAPIError: LocalizedError {
     case unauthorized
     case invalidCredentials
     case rateLimited
+    /// The code from a QR code was used already, has expired or never existed.
+    case pairingCodeRejected
+    /// The server is too old to connect with a QR code.
+    case pairingUnsupported
+    /// The code signed in to another account than the link named.
+    case pairingAccountMismatch
     case planNotActive
     case notLoopbackServer(service: String)
     case databaseUnavailable
@@ -1093,6 +1127,12 @@ enum WorkoutAPIError: LocalizedError {
             return "Incorrect username or password."
         case .rateLimited:
             return "Too many attempts. Wait a minute and try again."
+        case .pairingCodeRejected:
+            return "That code has expired or was already used. Show a new one in the dashboard and scan again."
+        case .pairingUnsupported:
+            return "This server is too old to connect with a QR code. Update it, or sign in with your username and password."
+        case .pairingAccountMismatch:
+            return "That code belongs to a different account than it says, so this phone was not connected. Show a new code in your own dashboard and scan again."
         case .planNotActive:
             return "This plan was already completed on another device."
         case .serverError(let code):

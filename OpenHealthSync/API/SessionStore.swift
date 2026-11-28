@@ -96,8 +96,12 @@ final class SessionStore {
     /// base URL the probe effectively reached — an http:// address behind a
     /// proxy that redirects to https is adopted as https, since URLSession
     /// drops the Bearer header across that redirect.
+    ///
+    /// `requiringHealth` is for a caller that knows the server is recent
+    /// enough to have the endpoint: an answer without a health payload is
+    /// then refused as `.notLoopbackServer` instead of being let through.
     @discardableResult
-    func probeServerHealth(serverURL rawURL: String) async throws -> (compatibility: ServerCompatibility, serverURL: URL) {
+    func probeServerHealth(serverURL rawURL: String, requiringHealth: Bool = false) async throws -> (compatibility: ServerCompatibility, serverURL: URL) {
         let url = Self.normalizedURL(rawURL)
         let result: (health: ServerHealth, baseURL: URL)
         do {
@@ -114,6 +118,15 @@ final class SessionStore {
             // The server answered, but not with a health payload (pre-0.1.0
             // server or a non-JSON response). Don't block on it — clear the
             // stale version and sign in without one.
+            if requiringHealth {
+                // A 5xx is a server having a bad moment (a proxy in front
+                // of one that is restarting), which says nothing about what
+                // lives at the address.
+                if case WorkoutAPIError.serverError(let code) = error, code >= 500 {
+                    throw error
+                }
+                throw WorkoutAPIError.notLoopbackServer(service: "")
+            }
             storeServerVersion(nil)
             return (.unknown, url)
         }
@@ -158,6 +171,44 @@ final class SessionStore {
         )
     }
 
+    /// Signs in with the QR code from the server's dashboard: the address
+    /// comes from the code, and the token from trading in the one-time code
+    /// it carries. Nothing is typed.
+    func connect(with link: PairingLink, deviceName: String) async throws {
+        // The handshake comes first, as it does for a password, so the code
+        // only ever goes to a Loopback server, and over https when the
+        // address redirects there. Any server that hands out these codes has
+        // the health endpoint, so an address that cannot show one is refused:
+        // the address came out of a QR code, and the code must not be posted
+        // to whatever happens to answer there. A version warning does not
+        // stop this path (there is no "anyway" step to offer while a
+        // short-lived code is waiting); Settings → Account shows it after.
+        let (_, reached) = try await probeServerHealth(
+            serverURL: link.serverURL.absoluteString,
+            requiringHealth: true
+        )
+        let (response, effectiveURL) = try await apiClient.redeemPairingCode(
+            baseURL: reached,
+            code: link.code,
+            deviceName: deviceName
+        )
+        // The athlete agreed to an account by name, and the name came from
+        // the link, which anyone can write. If the code turns out to be
+        // someone else's, the session is not adopted: this phone's health
+        // data would go into their account. The token just issued is dropped
+        // unused; it stays listed in that account's dashboard, whose owner
+        // made the code.
+        guard response.user.username.caseInsensitiveCompare(link.username) == .orderedSame else {
+            throw WorkoutAPIError.pairingAccountMismatch
+        }
+        await establish(
+            serverURL: effectiveURL.absoluteString,
+            token: response.token,
+            tokenId: response.tokenId,
+            user: response.user
+        )
+    }
+
     /// Advanced path: apply a pasted token directly (same Bearer credential as a
     /// logged-in token). Verifies it before persisting; best-effort fetches the
     /// user for display.
@@ -170,6 +221,7 @@ final class SessionStore {
         let (_, effectiveURL) = try await probeServerHealth(serverURL: rawURL)
         let serverURL = effectiveURL.absoluteString
 
+        forgetFallbackUnlessSameServer(as: serverURL)
         await configureClients(serverURL: serverURL, token: token)
 
         // Throws on an unreachable host or a bad token (401) without posting the
@@ -221,8 +273,8 @@ final class SessionStore {
         if previousURL != serverURL || (user != nil && previousUsername != user?.username) {
             await apiClient.clearCache()
         }
-        forgetFallbackUnlessSameServer(as: serverURL)
 
+        forgetFallbackUnlessSameServer(as: serverURL)
         await configureClients(serverURL: serverURL, token: token)
 
         Keychain.set(token, for: Self.tokenKey)
@@ -256,58 +308,6 @@ final class SessionStore {
         isAuthenticated = true
     }
 
-    private func clearSession() {
-        // Cached responses belong to the session that just ended.
-        let apiClient = self.apiClient
-        Task { await apiClient.clearCache() }
-
-        // The status dot should not keep reporting on a connection that no
-        // longer exists.
-        ServerStatusMonitor.shared.reset()
-
-        Keychain.delete(Self.tokenKey)
-        let defaults = UserDefaults.standard
-        defaults.removeObject(forKey: Self.tokenIdKey)
-        defaults.removeObject(forKey: Self.legacyKeyKey)
-        // Reset onboarding so a different account signing in on this device is
-        // evaluated fresh (an established account re-skips it via the plan
-        // check on login).
-        defaults.removeObject(forKey: Self.onboardedKey)
-        // Keep serverURL + username to prefill the login form on the way back in.
-        forgetFallbackUnlessSameServer(as: serverURL)
-        displayName = ""
-        role = ""
-        isAuthenticated = false
-    }
-
-    private func configureClients(serverURL: String, token: String) async {
-        let url = URL(string: serverURL) ?? URL(string: "https://localhost")!
-        let alternative = Self.storedAlternativeURL
-        await apiClient.configure(baseURL: url, alternativeURL: alternative, apiKey: token)
-        workoutManager?.configure(
-            serverURL: serverURL,
-            alternativeURL: alternative?.absoluteString,
-            apiKey: token
-        )
-    }
-
-    /// A request found a stored http:// address answered over https by the
-    /// same host, and the client that sent it has switched. Stores the https
-    /// address in its place (server URL, fallback URL, or both) and hands it
-    /// to the other client, so the redirect is paid for once rather than on
-    /// every launch.
-    private func adoptUpgradedURL(_ secure: URL, inPlaceOf old: URL) async {
-        guard isAuthenticated else { return }
-        let defaults = UserDefaults.standard
-        var changed = false
-        if URL(string: serverURL) == old {
-            defaults.set(secure.absoluteString, forKey: Self.baseURLKey)
-            serverURL = secure.absoluteString
-            changed = true
-        }
-        if Self.storedAlternativeURL == old {
-            defaults.set(secure.absoluteString, forKey: Self.alternativeURLKey)
-            changed = true
     /// The fallback address (Settings → Sync) is a second route to one
     /// server: the one that was signed in to when it was entered. Signing
     /// out keeps it, so signing back in finds it still there. Signing in to
@@ -341,6 +341,57 @@ final class SessionStore {
         return parts(a) == parts(b)
     }
 
+    private func clearSession() {
+        // Cached responses belong to the session that just ended.
+        let apiClient = self.apiClient
+        Task { await apiClient.clearCache() }
+
+        // The status dot should not keep reporting on a connection that no
+        // longer exists.
+        ServerStatusMonitor.shared.reset()
+
+        Keychain.delete(Self.tokenKey)
+        let defaults = UserDefaults.standard
+        defaults.removeObject(forKey: Self.tokenIdKey)
+        defaults.removeObject(forKey: Self.legacyKeyKey)
+        // Reset onboarding so a different account signing in on this device is
+        // evaluated fresh (an established account re-skips it via the plan
+        // check on login).
+        defaults.removeObject(forKey: Self.onboardedKey)
+        // Keep serverURL + username to prefill the login form on the way back in.
+        displayName = ""
+        role = ""
+        isAuthenticated = false
+    }
+
+    private func configureClients(serverURL: String, token: String) async {
+        let url = URL(string: serverURL) ?? URL(string: "https://localhost")!
+        let alternative = Self.storedAlternativeURL
+        await apiClient.configure(baseURL: url, alternativeURL: alternative, apiKey: token)
+        workoutManager?.configure(
+            serverURL: serverURL,
+            alternativeURL: alternative?.absoluteString,
+            apiKey: token
+        )
+    }
+
+    /// A request found a stored http:// address answered over https by the
+    /// same host, and the client that sent it has switched. Stores the https
+    /// address in its place (server URL, fallback URL, or both) and hands it
+    /// to the other client, so the redirect is paid for once rather than on
+    /// every launch.
+    private func adoptUpgradedURL(_ secure: URL, inPlaceOf old: URL) async {
+        guard isAuthenticated else { return }
+        let defaults = UserDefaults.standard
+        var changed = false
+        if URL(string: serverURL) == old {
+            defaults.set(secure.absoluteString, forKey: Self.baseURLKey)
+            serverURL = secure.absoluteString
+            changed = true
+        }
+        if Self.storedAlternativeURL == old {
+            defaults.set(secure.absoluteString, forKey: Self.alternativeURLKey)
+            changed = true
         }
         guard changed else { return }
         await configureClients(serverURL: serverURL, token: Self.resolveCredentials().token)

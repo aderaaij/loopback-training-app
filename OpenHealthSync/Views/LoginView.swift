@@ -2,9 +2,10 @@
 //  LoginView.swift
 //  OpenHealthSync
 //
-//  Pre-auth screen. Primary path is username + password against the Training
-//  API's /api/auth/login; an Advanced disclosure keeps the legacy "paste a
-//  token" path for admins / self-hosters.
+//  Pre-auth screen. Two ways in: scanning the QR code from the server's
+//  dashboard (`PairingLink`), which takes no typing, or username + password
+//  against the Training API's /api/auth/login. An Advanced disclosure keeps
+//  the legacy "paste a token" path for admins / self-hosters.
 //
 
 import SwiftUI
@@ -12,6 +13,15 @@ import UIKit
 
 struct LoginView: View {
     var session: SessionStore
+    /// A link the system opened the app with (the Camera app, or a tap in
+    /// the dashboard on this phone). The app root sets it; this screen takes
+    /// it over and clears it.
+    @Binding var incomingLink: PairingLink?
+
+    init(session: SessionStore, incomingLink: Binding<PairingLink?> = .constant(nil)) {
+        self.session = session
+        self._incomingLink = incomingLink
+    }
 
     /// Dev convenience only: prefill the maintainer's server in Debug builds.
     /// Release builds must not bake in a personal hostname.
@@ -39,6 +49,23 @@ struct LoginView: View {
     /// never posted to the plain-http side of that redirect.
     @State private var verifiedURL: String?
 
+    // Connecting with a QR code.
+    @State private var showScanner = false
+    /// What the scanner read, held until its sheet has gone: an alert asked
+    /// for while a sheet is still closing is not shown.
+    @State private var scannedLink: PairingLink?
+    /// A link waiting for the athlete to confirm the address in it.
+    @State private var pendingLink: PairingLink?
+    @State private var pairing: PairingStatus = .idle
+
+    enum PairingStatus: Equatable {
+        case idle
+        case working
+        /// `retry` is the link to offer again: set when the code was never
+        /// handed in, so it is still good until it runs out.
+        case failed(String, retry: PairingLink?)
+    }
+
     enum FormStatus: Equatable {
         case idle
         case working
@@ -60,6 +87,26 @@ struct LoginView: View {
                 header
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
+            }
+
+            LBSection {
+                Button { showScanner = true } label: {
+                    HStack(spacing: LB.Space.sm) {
+                        if pairing == .working {
+                            ProgressView()
+                                .controlSize(.small)
+                                .tint(LB.accent)
+                            Text("Connecting…")
+                        } else {
+                            Label("Scan QR Code", systemImage: "qrcode.viewfinder")
+                        }
+                    }
+                }
+                .disabled(busy)
+
+                pairingStatusRows
+            } footer: {
+                Text("The quick way in. Open your server's dashboard on a computer, go to Settings and choose Connect the iPhone app. Or sign in below.")
             }
 
             LBSection("Server") {
@@ -130,6 +177,41 @@ struct LoginView: View {
         .onChange(of: username) { _, _ in resetStatus() }
         .onChange(of: password) { _, _ in resetStatus() }
         .onChange(of: manualToken) { _, _ in resetStatus() }
+        .sheet(isPresented: $showScanner, onDismiss: {
+            if let link = scannedLink {
+                scannedLink = nil
+                pendingLink = link
+            }
+        }) {
+            PairingScannerSheet { link in
+                scannedLink = link
+                showScanner = false
+            }
+        }
+        .onChange(of: incomingLink, initial: true) { _, link in
+            guard let link else { return }
+            incomingLink = nil
+            if showScanner {
+                // Goes the way of a scanned one, once the sheet has closed.
+                scannedLink = link
+                showScanner = false
+            } else {
+                pendingLink = link
+            }
+        }
+        // The address and the account came out of a QR code or a link, so
+        // the athlete has not seen either yet, and everything Health shares
+        // will be sent there. Nothing is sent before this is answered.
+        .alert(
+            "Connect this phone?",
+            isPresented: Binding(get: { pendingLink != nil }, set: { if !$0 { pendingLink = nil } }),
+            presenting: pendingLink
+        ) { link in
+            Button("Connect") { connect(link) }
+            Button("Cancel", role: .cancel) {}
+        } message: { link in
+            Text("Account: \(link.username)\nServer: \(link.displayAddress)\n\nLoopback signs in to this account and syncs your training and health data to it. Only continue if the server and the account are yours.")
+        }
     }
 
     // MARK: - Header
@@ -157,17 +239,20 @@ struct LoginView: View {
 
     private var trimmedURL: String { ServerScheme.compose(serverScheme, serverHost) }
 
+    /// One sign-in at a time, whichever way it was started.
+    private var busy: Bool { status == .working || pairing == .working }
+
     private var loginDisabled: Bool {
         trimmedURL.isEmpty
             || username.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             || password.isEmpty
-            || status == .working
+            || busy
     }
 
     private var tokenDisabled: Bool {
         trimmedURL.isEmpty
             || manualToken.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            || status == .working
+            || busy
     }
 
     /// Whether a compatibility warning is already on screen — the next Sign In
@@ -227,6 +312,49 @@ struct LoginView: View {
         }
     }
 
+    /// Signs in with a link from the dashboard's QR code, once the athlete
+    /// has confirmed the address in it.
+    private func connect(_ link: PairingLink) {
+        guard !busy else { return }
+        let device = UIDevice.current.name
+        pairing = .working
+        Task { @MainActor in
+            do {
+                try await session.connect(with: link, deviceName: device)
+                // isAuthenticated flips → the app root swaps this view for the app.
+            } catch {
+                pairing = pairingFailure(for: error, link: link)
+            }
+        }
+    }
+
+    /// What went wrong with a QR code, and whether the same code is worth
+    /// another try: it is unless the server has already turned it down.
+    private func pairingFailure(for error: Error, link: PairingLink) -> PairingStatus {
+        if let apiError = error as? WorkoutAPIError {
+            switch apiError {
+            case .pairingCodeRejected, .pairingUnsupported, .pairingAccountMismatch:
+                return .failed(apiError.errorDescription ?? "That code didn't work.", retry: nil)
+            case .serverError(let code) where code >= 500:
+                return .failed("\(link.displayAddress) answered with an error (\(code)). It may be restarting: try again in a moment.", retry: link)
+            case .rateLimited:
+                return .failed("Too many attempts. Wait a minute and try again.", retry: link)
+            case .notLoopbackServer:
+                return .failed("\(link.displayAddress) isn't a Loopback server. Check the address in the dashboard and scan a new code.", retry: nil)
+            case .databaseUnavailable:
+                return .failed("Server reached, but its database is down. Try again shortly.", retry: link)
+            case .redirected(let target):
+                return .failed("\(link.displayAddress) redirects to \(WorkoutAPIClient.displayString(target)). Enter that address in the dashboard and scan a new code.", retry: nil)
+            default:
+                break
+            }
+        }
+        // Nothing answered. The first request to a server on the home network
+        // also ends here while iOS is still asking to allow local network
+        // access, which is what Try Again is for.
+        return .failed("Couldn't reach \(link.displayAddress) from this phone. Check that the phone is on the same network as the server, or that your VPN is on.", retry: link)
+    }
+
     private func resetStatus() {
         if status != .working { status = .idle }
     }
@@ -276,6 +404,20 @@ struct LoginView: View {
             Label(message, systemImage: "exclamationmark.triangle.fill")
                 .font(.lbBody(.secondary))
                 .foregroundStyle(.red)
+        }
+    }
+
+    /// A failed QR code sign-in, with another go at the same code when that
+    /// can still work.
+    @ViewBuilder
+    private var pairingStatusRows: some View {
+        if case .failed(let message, let retry) = pairing {
+            Label(message, systemImage: "exclamationmark.triangle.fill")
+                .font(.lbBody(.secondary))
+                .foregroundStyle(.red)
+            if let retry {
+                Button("Try Again") { connect(retry) }
+            }
         }
     }
 
