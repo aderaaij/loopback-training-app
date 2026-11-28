@@ -221,6 +221,7 @@ final class SessionStore {
         if previousURL != serverURL || (user != nil && previousUsername != user?.username) {
             await apiClient.clearCache()
         }
+        forgetFallbackUnlessSameServer(as: serverURL)
 
         await configureClients(serverURL: serverURL, token: token)
 
@@ -273,6 +274,7 @@ final class SessionStore {
         // check on login).
         defaults.removeObject(forKey: Self.onboardedKey)
         // Keep serverURL + username to prefill the login form on the way back in.
+        forgetFallbackUnlessSameServer(as: serverURL)
         displayName = ""
         role = ""
         isAuthenticated = false
@@ -306,6 +308,39 @@ final class SessionStore {
         if Self.storedAlternativeURL == old {
             defaults.set(secure.absoluteString, forKey: Self.alternativeURLKey)
             changed = true
+    /// The fallback address (Settings → Sync) is a second route to one
+    /// server: the one that was signed in to when it was entered. Signing
+    /// out keeps it, so signing back in finds it still there. Signing in to
+    /// another address has to forget it: otherwise the first request the new
+    /// server is slow to answer goes to the old server's fallback with the
+    /// new token, comes back 401, and that reads as a dead session and signs
+    /// the app out again.
+    ///
+    /// "Another address" is any difference in scheme, host, port or path.
+    /// The same server under another name is indistinguishable from another
+    /// server here, and a fallback lost that way is typed in again, where
+    /// one kept wrongly breaks the sign-in.
+    private func forgetFallbackUnlessSameServer(as serverURL: String) {
+        let defaults = UserDefaults.standard
+        guard defaults.string(forKey: Self.alternativeURLKey) != nil,
+              let previous = defaults.string(forKey: Self.baseURLKey), !previous.isEmpty,
+              !Self.sameAddress(previous, serverURL) else { return }
+        defaults.removeObject(forKey: Self.alternativeURLKey)
+    }
+
+    /// Whether two base addresses name the same place, whatever the case of
+    /// the host and with or without a trailing slash.
+    static func sameAddress(_ a: String, _ b: String) -> Bool {
+        func parts(_ text: String) -> [String] {
+            let url = normalizedURL(text)
+            let scheme = url.scheme?.lowercased() ?? ""
+            var path = url.path
+            while path.hasSuffix("/") { path.removeLast() }
+            return [scheme, url.host?.lowercased() ?? "", String(url.port ?? (scheme == "https" ? 443 : 80)), path]
+        }
+        return parts(a) == parts(b)
+    }
+
         }
         guard changed else { return }
         await configureClients(serverURL: serverURL, token: Self.resolveCredentials().token)
