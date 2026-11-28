@@ -96,8 +96,12 @@ final class SessionStore {
     /// base URL the probe effectively reached — an http:// address behind a
     /// proxy that redirects to https is adopted as https, since URLSession
     /// drops the Bearer header across that redirect.
+    ///
+    /// `requiringHealth` is for a caller that knows the server is recent
+    /// enough to have the endpoint: an answer without a health payload is
+    /// then refused as `.notLoopbackServer` instead of being let through.
     @discardableResult
-    func probeServerHealth(serverURL rawURL: String) async throws -> (compatibility: ServerCompatibility, serverURL: URL) {
+    func probeServerHealth(serverURL rawURL: String, requiringHealth: Bool = false) async throws -> (compatibility: ServerCompatibility, serverURL: URL) {
         let url = Self.normalizedURL(rawURL)
         let result: (health: ServerHealth, baseURL: URL)
         do {
@@ -114,6 +118,15 @@ final class SessionStore {
             // The server answered, but not with a health payload (pre-0.1.0
             // server or a non-JSON response). Don't block on it — clear the
             // stale version and sign in without one.
+            if requiringHealth {
+                // A 5xx is a server having a bad moment (a proxy in front
+                // of one that is restarting), which says nothing about what
+                // lives at the address.
+                if case WorkoutAPIError.serverError(let code) = error, code >= 500 {
+                    throw error
+                }
+                throw WorkoutAPIError.notLoopbackServer(service: "")
+            }
             storeServerVersion(nil)
             return (.unknown, url)
         }
@@ -158,6 +171,44 @@ final class SessionStore {
         )
     }
 
+    /// Signs in with the QR code from the server's dashboard: the address
+    /// comes from the code, and the token from trading in the one-time code
+    /// it carries. Nothing is typed.
+    func connect(with link: PairingLink, deviceName: String) async throws {
+        // The handshake comes first, as it does for a password, so the code
+        // only ever goes to a Loopback server, and over https when the
+        // address redirects there. Any server that hands out these codes has
+        // the health endpoint, so an address that cannot show one is refused:
+        // the address came out of a QR code, and the code must not be posted
+        // to whatever happens to answer there. A version warning does not
+        // stop this path (there is no "anyway" step to offer while a
+        // short-lived code is waiting); Settings → Account shows it after.
+        let (_, reached) = try await probeServerHealth(
+            serverURL: link.serverURL.absoluteString,
+            requiringHealth: true
+        )
+        let (response, effectiveURL) = try await apiClient.redeemPairingCode(
+            baseURL: reached,
+            code: link.code,
+            deviceName: deviceName
+        )
+        // The athlete agreed to an account by name, and the name came from
+        // the link, which anyone can write. If the code turns out to be
+        // someone else's, the session is not adopted: this phone's health
+        // data would go into their account. The token just issued is dropped
+        // unused; it stays listed in that account's dashboard, whose owner
+        // made the code.
+        guard response.user.username.caseInsensitiveCompare(link.username) == .orderedSame else {
+            throw WorkoutAPIError.pairingAccountMismatch
+        }
+        await establish(
+            serverURL: effectiveURL.absoluteString,
+            token: response.token,
+            tokenId: response.tokenId,
+            user: response.user
+        )
+    }
+
     /// Advanced path: apply a pasted token directly (same Bearer credential as a
     /// logged-in token). Verifies it before persisting; best-effort fetches the
     /// user for display.
@@ -170,6 +221,7 @@ final class SessionStore {
         let (_, effectiveURL) = try await probeServerHealth(serverURL: rawURL)
         let serverURL = effectiveURL.absoluteString
 
+        forgetFallbackUnlessSameServer(as: serverURL)
         await configureClients(serverURL: serverURL, token: token)
 
         // Throws on an unreachable host or a bad token (401) without posting the
@@ -222,6 +274,7 @@ final class SessionStore {
             await apiClient.clearCache()
         }
 
+        forgetFallbackUnlessSameServer(as: serverURL)
         await configureClients(serverURL: serverURL, token: token)
 
         Keychain.set(token, for: Self.tokenKey)
@@ -253,6 +306,39 @@ final class SessionStore {
 
         self.serverURL = serverURL
         isAuthenticated = true
+    }
+
+    /// The fallback address (Settings → Sync) is a second route to one
+    /// server: the one that was signed in to when it was entered. Signing
+    /// out keeps it, so signing back in finds it still there. Signing in to
+    /// another address has to forget it: otherwise the first request the new
+    /// server is slow to answer goes to the old server's fallback with the
+    /// new token, comes back 401, and that reads as a dead session and signs
+    /// the app out again.
+    ///
+    /// "Another address" is any difference in scheme, host, port or path.
+    /// The same server under another name is indistinguishable from another
+    /// server here, and a fallback lost that way is typed in again, where
+    /// one kept wrongly breaks the sign-in.
+    private func forgetFallbackUnlessSameServer(as serverURL: String) {
+        let defaults = UserDefaults.standard
+        guard defaults.string(forKey: Self.alternativeURLKey) != nil,
+              let previous = defaults.string(forKey: Self.baseURLKey), !previous.isEmpty,
+              !Self.sameAddress(previous, serverURL) else { return }
+        defaults.removeObject(forKey: Self.alternativeURLKey)
+    }
+
+    /// Whether two base addresses name the same place, whatever the case of
+    /// the host and with or without a trailing slash.
+    static func sameAddress(_ a: String, _ b: String) -> Bool {
+        func parts(_ text: String) -> [String] {
+            let url = normalizedURL(text)
+            let scheme = url.scheme?.lowercased() ?? ""
+            var path = url.path
+            while path.hasSuffix("/") { path.removeLast() }
+            return [scheme, url.host?.lowercased() ?? "", String(url.port ?? (scheme == "https" ? 443 : 80)), path]
+        }
+        return parts(a) == parts(b)
     }
 
     private func clearSession() {
