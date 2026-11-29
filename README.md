@@ -8,6 +8,8 @@ An open-source running coach for iPhone and Apple Watch that keeps your training
 
 > **You need to run your own server.** The app only works with the open-source [Loopback Server](https://github.com/aderaaij/loopback-training-server), which runs in Docker on a home server, NAS or VPS. There is no hosted version to sign in to.
 
+**Want to look first?** The [demo dashboard](https://loopback-demo.ardenlab.dev/) is a Loopback Server filled with made-up training. Sign in as `demo` with the password `loopback-demo`. It is read-only and resets every night.
+
 ## How it works
 
 1. **The coach writes a plan.** An AI assistant connected to your server builds a training plan and queues workouts, using your history as context.
