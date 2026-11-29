@@ -1,8 +1,21 @@
 # Loopback – Running Coach (iOS)
 
-A privacy-first training companion for iOS that connects Apple Health data to AI coaching. Manages the full workout lifecycle — plan creation, Apple Watch scheduling, execution tracking, and performance analysis — all through a self-hosted backend you control: the [Loopback Server](https://github.com/aderaaij/loopback-training-server).
+An open-source running coach for iPhone and Apple Watch that keeps your training data on a server you host yourself. An AI assistant you connect to that server (Claude or ChatGPT, for example) writes your plan, the app puts each structured workout on your Apple Watch, and your finished runs, sleep and recovery data go back to the server so the next plan can take them into account.
 
-**[Join the beta on TestFlight](https://testflight.apple.com/join/fV73tucs)** · [loopback.ardenlab.dev](https://loopback.ardenlab.dev/) · [Privacy](https://loopback.ardenlab.dev/privacy/) · [Support](https://loopback.ardenlab.dev/support/)
+**[Join the beta on TestFlight](https://testflight.apple.com/join/fV73tucs)** · [Website](https://loopback.ardenlab.dev/) · [Loopback Server](https://github.com/aderaaij/loopback-training-server) · [Privacy](https://loopback.ardenlab.dev/privacy/) · [Support](https://loopback.ardenlab.dev/support/)
+
+![Five screens of the Loopback app: the training plan, a planned workout, a finished run, trends, and the settings for what you share](AppStore/social/readme.png)
+
+> **You need to run your own server.** The app only works with the open-source [Loopback Server](https://github.com/aderaaij/loopback-training-server), which runs in Docker on a home server, NAS or VPS. There is no hosted version to sign in to.
+
+## How it works
+
+1. **The coach writes a plan.** An AI assistant connected to your server builds a training plan and queues workouts, using your history as context.
+2. **The app sends it to your watch.** Structured workouts with warm-up, intervals, cooldown and pace or heart-rate alerts are scheduled on Apple Watch.
+3. **You run.** Apple Watch records the workout as usual. There is nothing to start in Loopback.
+4. **The run uploads to your server.** Route, splits, heart rate and running dynamics are sent in the background and matched to the planned workout.
+5. **Recovery data syncs daily.** Sleep, resting heart rate, HRV and anything else you chose to share, so the coach can take them into account.
+6. **The plan changes when you miss a session.** You say why, then move or skip it, and the coach adjusts the workouts that follow.
 
 ## Features
 
@@ -55,6 +68,18 @@ Detects past-due incomplete workouts and collects structured feedback:
 - Reason tracking (busy, tired, weather, soreness, motivation)
 - Action selection (reschedule, adjust plan, skip)
 - Feedback synced to Training API for LLM pattern analysis
+
+### Also in the app
+
+- **Move, skip or do it today**: change a planned run before it lapses, with a reason the coach can read; the watch follows
+- **Link a run to its session**: tie a run you did to the planned session it belongs to when the app did not match them
+- **Illness and injury**: log a setback, check in each day, and get a prompt when you look recovered
+- **Fuelling**: save the gels and drinks you use, log what you took on a run, and plan what to take on a long one
+- **Shoes**: see how far each pair has gone
+- **Calendar**: runs and strength sessions in one month view, and in iOS Calendar if you want them there
+- **Trends**: mileage and missed sessions over time, plus nutrition if you share it
+- **Pace calculator**: work out pace, distance or finish time from the other two, with splits, in kilometres or miles
+- **Sharing by kind of data**: Training is required; Recovery, Body, Daily activity and Nutrition are each a switch, and what you share goes to your server and nowhere else
 
 ### Siri & Shortcuts
 
