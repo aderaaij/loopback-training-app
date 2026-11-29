@@ -32,3 +32,23 @@ Headlines and the screen order live in the `SHOTS` table in `compose.html`.
 
 The route in `raw/03-run-top.png` was captured with a real GPS trace swapped into
 the seeder locally; the seeder in the repo draws a generic riverfront line.
+
+## Link preview cards and the README strip
+
+`social/` holds four more images drawn from the same captures, laid out in
+`social.html`:
+
+```sh
+./AppStore/render-social.sh
+```
+
+| File | Size | Used for |
+| --- | --- | --- |
+| `social/readme.png` | 1800 × 806 | The strip of five screens at the top of this repository's README |
+| `social/app.png` | 1280 × 640 | This repository's social preview on GitHub |
+| `social/server.png` | 1280 × 640 | The server repository's social preview on GitHub |
+| `social/og.png` | 1200 × 630 | The website's link preview; copied to `public/og.png` in the site repository |
+
+GitHub has no API for a repository's social preview: upload the file by hand under
+the repository's Settings → General → Social preview. Render these again after
+retaking a capture, then copy `og.png` to the site and upload the two cards again.

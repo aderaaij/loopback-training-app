@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Loopback link preview and README images</title>
+<style>
+  @font-face { font-family: "Space Grotesk"; src: url("../OpenHealthSync/Fonts/SpaceGrotesk-Bold.ttf"); font-weight: 700; }
+  @font-face { font-family: "Hanken Grotesk"; src: url("../OpenHealthSync/Fonts/HankenGrotesk-Medium.ttf"); font-weight: 500; }
+  @font-face { font-family: "JetBrains Mono"; src: url("../OpenHealthSync/Fonts/JetBrainsMono-Medium.ttf"); font-weight: 500; }
+  :root { --bg: #0c0a09; --cream: #f2ece0; --bright: #c9c1b4; --muted: #9a9286; --accent: #ff6a3d; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { overflow: hidden; background: var(--bg); }
+  .canvas { position: relative; overflow: hidden; background: var(--bg); }
+
+  /* A phone is sized by --w alone; the frame scales with it (950 wide in compose.html). */
+  .phone {
+    width: var(--w); border-radius: calc(var(--w) * 0.124); overflow: hidden; flex: none;
+    box-shadow: 0 0 0 1px rgba(242, 236, 224, 0.16), 0 0 0 calc(var(--w) * 0.017) #17130d,
+                0 0 0 calc(var(--w) * 0.019) rgba(242, 236, 224, 0.08), 0 24px 60px rgba(0, 0, 0, 0.6);
+  }
+  .phone img { display: block; width: 100%; }
+  .label {
+    font: 500 20px/1 "JetBrains Mono", monospace; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  /* Link preview card: 1280 × 640 for GitHub, 1200 × 630 for the website. */
+  .card {
+    background:
+      radial-gradient(620px 520px at 78% 60%, rgba(255, 106, 61, 0.16), transparent 70%),
+      var(--bg);
+  }
+  .tick { position: absolute; top: 40px; left: 40px; width: 22px; height: 22px; border: 0 solid rgba(242, 236, 224, 0.28); border-top-width: 2px; border-left-width: 2px; }
+  .brand {
+    position: absolute; top: 76px; left: 84px; display: flex; align-items: center; gap: 14px;
+    font: 700 32px/1 "Space Grotesk", sans-serif; letter-spacing: -0.02em; color: var(--cream);
+  }
+  .brand svg { height: 30px; width: auto; }
+  .copy { position: absolute; left: 84px; top: 196px; width: 590px; }
+  .copy h1 {
+    margin-top: 24px;
+    font: 700 66px/1.03 "Space Grotesk", sans-serif; letter-spacing: -0.035em; color: var(--cream);
+    text-wrap: balance;
+  }
+  .copy p.sub { margin-top: 24px; font: 500 25px/1.38 "Hanken Grotesk", sans-serif; color: var(--bright); text-wrap: pretty; }
+  .site {
+    position: absolute; left: 84px; bottom: 70px;
+    font: 500 19px/1 "JetBrains Mono", monospace; letter-spacing: 0.04em; color: var(--muted);
+  }
+  .card .phone { position: absolute; --w: 268px; }
+  .card .phone.back { right: 318px; top: 118px; }
+  .card .phone.front { right: 56px; top: 62px; }
+
+  /* README strip: five whole phones with a caption each. */
+  .strip { display: flex; justify-content: center; gap: 46px; padding: 64px 0 0; }
+  .strip figure { --w: 300px; }
+  .strip figcaption { margin-top: 30px; text-align: center; }
+  .strip figcaption .label { font-size: 17px; }
+</style>
+</head>
+<body>
+<div class="canvas" id="canvas"></div>
+<script>
+  // ?v=app | server | og | readme. Sizes here must match the window sizes in render-social.sh.
+  const LOGO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="125 127 774 346"><path fill="rgb(247,98,51)" d="M519.64 436 L279.5 436 A154.5 154.5 0 0 1 279.5 127 L744.5 127 A154.5 154.5 0 0 1 744.5 436 L598.67 436 c22.566 -15.934 29.771 -28.222 1.97 -49.3 L744.5 386.7 A105.2 105.2 0 0 0 744.5 176.3 L279.5 176.3 A105.2 105.2 0 0 0 279.5 386.7 L521.95 386.7 c-1.681 -10.424 -8.284 -27.725 -6.086 -35.174 c7.178 -7.372 13.448 -0.462 20.302 5.119 c8.432 5.992 67.232 47.861 69.201 51.706 c0.234 2.546 0.638 5.442 -1.298 7.037 c-11.285 9.279 -25.599 18.106 -37.703 26.333 c-13.571 9.224 -26.512 18.867 -39.956 27.891 c-5.164 3.949 -10.833 5.805 -16.197 -0.423 c-1.033 -3.202 -0.859 -3.83 -0.418 -6.873 Z"/></svg>';
+  const CARDS = {
+    app: { size: [1280, 640], label: "Running coach for iPhone · open source", headline: "Your training plan, on your own server.", sub: "An AI assistant writes the plan, your Apple Watch runs it, and the data stays on a server you host." },
+    server: { size: [1280, 640], label: "Loopback Server · self-hosted", headline: "Host your own running coach.", sub: "Training history, plans, a web dashboard and an MCP endpoint for your AI assistant, in one Docker image." },
+    // The website's card is the same layout drawn 1280 wide and scaled down to 1200 × 630.
+    og: { size: [1200, 630], zoom: 1200 / 1280, label: "Running coach for iPhone · open source", headline: "Your training plan, on your own server.", sub: "An AI assistant writes the plan, your Apple Watch runs it, and the data stays on a server you host." },
+  };
+  const STRIP = [
+    ["01-training.png", "The plan"],
+    ["02-planned-tempo.png", "A planned workout"],
+    ["03-run-top.png", "A finished run"],
+    ["04-trends-fuel.png", "Trends"],
+    ["05-sharing.png", "What you share"],
+  ];
+
+  const v = new URLSearchParams(location.search).get("v") || "app";
+  const canvas = document.getElementById("canvas");
+  const phone = (file, cls = "") => `<div class="phone ${cls}"><img src="raw/${file}" alt=""></div>`;
+  let size;
+  if (v === "readme") {
+    size = [1800, 806];
+    canvas.classList.add("strip");
+    canvas.innerHTML = STRIP.map(([file, caption]) =>
+      `<figure>${phone(file)}<figcaption><span class="label">${caption}</span></figcaption></figure>`).join("");
+  } else {
+    const card = CARDS[v];
+    size = card.size;
+    canvas.classList.add("card");
+    canvas.innerHTML = `<i class="tick"></i>
+      <div class="brand">${LOGO}Loopback</div>
+      <div class="copy"><p class="label">${card.label}</p><h1>${card.headline}</h1><p class="sub">${card.sub}</p></div>
+      <p class="site">loopback.ardenlab.dev</p>
+      ${phone("03-run-top.png", "back")}${phone("01-training.png", "front")}`;
+  }
+  const zoom = CARDS[v]?.zoom ?? 1;
+  canvas.style.zoom = zoom;
+  for (const [el, scale] of [[document.documentElement, 1], [document.body, 1], [canvas, zoom]]) {
+    el.style.width = size[0] / scale + "px";
+    el.style.height = size[1] / scale + "px";
+  }
+</script>
+</body>
+</html>
