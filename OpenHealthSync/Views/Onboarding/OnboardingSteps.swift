@@ -83,13 +83,10 @@ extension OnboardingView {
             Spacer()
 
             VStack(spacing: LB.Space.xl) {
-                Image(systemName: "infinity")
-                    .font(.system(size: 46, weight: .bold))
-                    .foregroundStyle(LB.accent)
-                    .frame(width: 96, height: 96)
-                    .background(Circle().fill(LB.accentTint()))
-                    .overlay(Circle().strokeBorder(LB.accent.opacity(0.35), lineWidth: 1))
-                    .shadow(color: LB.accent.opacity(0.4), radius: 22)
+                Image("Logo")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 128)
 
                 VStack(spacing: LB.Space.sm) {
                     Text("Loopback")
