@@ -1,6 +1,8 @@
 # Loopback – Running Coach (iOS)
 
-An open-source running coach for iPhone and Apple Watch that keeps your training data on a server you host yourself. An AI assistant you connect to that server (Claude or ChatGPT, for example) writes your plan, the app puts each structured workout on your Apple Watch, and your finished runs, sleep and recovery data go back to the server so the next plan can take them into account.
+An open-source, self-hosted running coach for iPhone and Apple Watch. Claude, ChatGPT or another AI assistant you already use writes your training plan, the app puts each structured workout on your Apple Watch, and your finished runs, sleep and recovery data go back to a server you host yourself, so the next plan can take them into account.
+
+There is no AI built into Loopback and no Loopback subscription: the coach is the assistant you connect, and you choose which kinds of Apple Health data it can read.
 
 **[Join the beta on TestFlight](https://testflight.apple.com/join/fV73tucs)** · [Website](https://loopback.ardenlab.dev/) · [Loopback Server](https://github.com/aderaaij/loopback-training-server) · [Privacy](https://loopback.ardenlab.dev/privacy/) · [Support](https://loopback.ardenlab.dev/support/)
 
@@ -29,7 +31,7 @@ Displays your active training plan with phase tracking, completion progress, and
 
 ### Workout Scheduling & Tracking
 
-Fetches planned workouts from your Training API and schedules them on Apple Watch via WorkoutKit:
+Fetches planned workouts from your Loopback Server and schedules them on Apple Watch via WorkoutKit:
 
 - Structured workouts with warm-up, interval blocks, and cooldown
 - Training goals (distance, time, energy, open)
@@ -39,7 +41,7 @@ Fetches planned workouts from your Training API and schedules them on Apple Watc
 
 ### Workout Extraction & Upload
 
-Pulls detailed workout data from HealthKit and sends it to your Training API:
+Pulls detailed workout data from HealthKit and sends it to your Loopback Server:
 
 - GPS routes with altitude, speed, and course data
 - Heart rate, cadence, power, speed, stride length, vertical oscillation, and ground contact time series
@@ -52,7 +54,7 @@ Pulls detailed workout data from HealthKit and sends it to your Training API:
 
 ### Health Metrics Sync
 
-Syncs daily health metrics directly from HealthKit to your Training API, giving your AI coach full context:
+Syncs daily health metrics directly from HealthKit to your Loopback Server, giving your AI coach full context:
 
 - Sleep duration and stages (awake, REM, core, deep)
 - Resting heart rate, HRV (SDNN)
@@ -67,7 +69,7 @@ Detects past-due incomplete workouts and collects structured feedback:
 
 - Reason tracking (busy, tired, weather, soreness, motivation)
 - Action selection (reschedule, adjust plan, skip)
-- Feedback synced to Training API for LLM pattern analysis
+- Feedback synced to your Loopback Server, where the coach can look for patterns
 
 ### Also in the app
 
@@ -97,7 +99,7 @@ Seven actions, available by voice, in Spotlight and in the Shortcuts app:
 
 - iOS 26+
 - Xcode 26+, only if you build from source. The [TestFlight beta](https://testflight.apple.com/join/fV73tucs) installs without it.
-- A self-hosted [Loopback Server](https://github.com/aderaaij/loopback-training-server) (the Training API)
+- A self-hosted [Loopback Server](https://github.com/aderaaij/loopback-training-server)
 
 ## Server Setup
 
@@ -129,7 +131,7 @@ All endpoints require a per-user bearer token, which the app mints via `POST /ap
 
 ### MCP Integration
 
-The Training API includes an MCP server at `/mcp` that lets AI assistants (like Claude) create training plans, queue workouts, query performance data, read health metrics, and analyze missed workout patterns. See the [Loopback Server repository](https://github.com/aderaaij/loopback-training-server) for setup instructions.
+Loopback Server includes an MCP endpoint at `/mcp` that lets AI assistants (Claude or ChatGPT, for example) create training plans, queue workouts, query performance data, read health metrics, and analyze missed workout patterns. See the [Loopback Server repository](https://github.com/aderaaij/loopback-training-server) for setup instructions.
 
 ## App Setup
 
@@ -161,8 +163,8 @@ Build and run on a physical device. On first launch, connect the app to your ser
 | `WorkoutScheduleManager` | Fetches planned workouts from the API, schedules on Apple Watch, manages queue lifecycle and plan data |
 | `WorkoutManager` | Fetches workouts from HealthKit, deduplicates, coordinates extraction/upload, matches plans to completed workouts |
 | `WorkoutExtractor` | Actor that concurrently extracts routes, time series, splits, activities, and events |
-| `WorkoutAPIClient` | Actor-based HTTP client for all Training API endpoints |
-| `HealthMetricsSyncer` | Actor that queries HealthKit for daily health metrics and syncs to Training API |
+| `WorkoutAPIClient` | Actor-based HTTP client for all Loopback Server endpoints |
+| `HealthMetricsSyncer` | Actor that queries HealthKit for daily health metrics and syncs them to Loopback Server |
 | `BackgroundSyncManager` | Registers HealthKit background delivery observers for automatic workout and metrics sync |
 | `MissedWorkoutDetector` | Detects past-due incomplete workouts and manages feedback collection |
 
