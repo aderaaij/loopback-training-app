@@ -349,9 +349,14 @@ struct LoginView: View {
                 break
             }
         }
-        // Nothing answered. The first request to a server on the home network
-        // also ends here while iOS is still asking to allow local network
-        // access, which is what Try Again is for.
+        // Nothing answered. On a tailnet that is Tailscale being off here, or
+        // the tailnet not letting this phone through, which look the same.
+        if error is URLError, let advice = ServerReach.tailnetAdvice(for: link.serverURL) {
+            return .failed("Couldn't reach \(link.displayAddress) from this phone. \(advice)", retry: link)
+        }
+        // The first request to a server on the home network also ends here
+        // while iOS is still asking to allow local network access, which is
+        // what Try Again is for.
         return .failed("Couldn't reach \(link.displayAddress) from this phone. Check that the phone is on the same network as the server, or that your VPN is on.", retry: link)
     }
 
@@ -380,6 +385,9 @@ struct LoginView: View {
                 return "Incorrect username or password."
             default: break
             }
+        }
+        if error is URLError, let url = URL(string: trimmedURL), let advice = ServerReach.tailnetAdvice(for: url) {
+            return "Couldn't reach the server. \(advice)"
         }
         return "Couldn't reach the server. Check the address."
     }
