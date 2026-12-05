@@ -182,7 +182,7 @@ Build and run on a physical device. On first launch, connect the app to your ser
 To the people who have made the app better:
 
 - [@johnzanussi](https://github.com/johnzanussi) found that signing in with `http://` on an https-only server signed you out again after onboarding ([#10](https://github.com/aderaaij/loopback-training-app/issues/10)), and fixed it ([#11](https://github.com/aderaaij/loopback-training-app/pull/11)).
-- [@alexpablo](https://github.com/alexpablo) worked out why sleep had stopped syncing and proposed the fix that shipped in build 21 ([#67](https://github.com/aderaaij/loopback-training-app/issues/67)).
+- [@alexpablo](https://github.com/alexpablo) reported that sleep had stopped syncing, traced it to the part of the app that sends it, and proposed the fix that shipped in build 21 ([#67](https://github.com/aderaaij/loopback-training-app/issues/67)).
 
 The [Loopback Server](https://github.com/aderaaij/loopback-training-server#thanks) has its own list.
 
