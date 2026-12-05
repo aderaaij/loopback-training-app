@@ -395,6 +395,10 @@ class WorkoutManager {
     private static let maxConcurrentExtractions = 3
 
     func extractNewWorkouts() async {
+        #if DEBUG
+        // Sample workouts that are to stay off the server are being written.
+        guard !DebugWorkoutSeeder.isHoldingUploads else { return }
+        #endif
         guard await apiClient.isConfigured else { return }
 
         // Fetch all workout types (not just the UI filter) so strength,
