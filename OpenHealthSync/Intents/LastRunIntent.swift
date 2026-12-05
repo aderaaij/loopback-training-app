@@ -19,8 +19,11 @@ struct LastRunIntent: AppIntent {
     @Dependency private var session: SessionStore
     @Dependency private var workoutManager: WorkoutManager
 
+    /// The sentence comes back as a value as well as spoken, so a shortcut can
+    /// pass it on: "Speak Text" has nothing to read from an action that only
+    /// answers in a dialog.
     @MainActor
-    func perform() async throws -> some IntentResult & ProvidesDialog {
+    func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
         guard session.isAuthenticated else { throw LoopbackIntentError.notSignedIn }
 
         let run: WorkoutSummary?
@@ -30,18 +33,22 @@ struct LastRunIntent: AppIntent {
             throw LoopbackIntentError.healthUnreadable
         }
         guard let run else {
-            return .result(dialog: "There are no runs in Health yet.")
+            return answer("There are no runs in Health yet.")
         }
 
         let units = DisplayUnits.current
         let day = IntentPhrasing.whenPast(run.startDate)
         let time = IntentPhrasing.duration(run.duration)
         guard let meters = run.distance, meters > 0 else {
-            return .result(dialog: "Your last run was \(day): \(time).")
+            return answer("Your last run was \(day): \(time).")
         }
         let pace = units.paceNumber(duration: run.duration, meters: meters)
-        return .result(
-            dialog: "Your last run was \(day): \(units.distance(meters: meters)) in \(time), at \(pace) per \(units.distanceUnit)."
+        return answer(
+            "Your last run was \(day): \(units.distance(meters: meters)) in \(time), at \(pace) per \(units.distanceUnit)."
         )
+    }
+
+    private func answer(_ sentence: String) -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
+        .result(value: sentence, dialog: IntentDialog(stringLiteral: sentence))
     }
 }
