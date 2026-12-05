@@ -42,6 +42,16 @@ final class DebugWorkoutSeeder {
     var isWorking = false
     var statusMessage: String?
 
+    /// True while a seed that keeps its runs off the server is writing
+    /// them. The app's upload pass stands down for that long. A workout is
+    /// in Health, and wakes that pass, a moment before its id can be marked
+    /// as sent; passes that began in that moment sent more than half of a
+    /// seed that was meant to stay on the phone.
+    private(set) static var isHoldingUploads = false
+
+    /// This seed marks its workouts as sent.
+    private var marksAsSynced = false
+
     private let healthStore = HKHealthStore()
 
     /// Fixed RNG seed so the demo story is reproducible across runs. ("SOFIA")
@@ -103,7 +113,12 @@ final class DebugWorkoutSeeder {
     func seed(markAsSynced: Bool) async {
         isWorking = true
         statusMessage = "Requesting HealthKit write access…"
-        defer { isWorking = false }
+        marksAsSynced = markAsSynced
+        Self.isHoldingUploads = markAsSynced
+        defer {
+            isWorking = false
+            Self.isHoldingUploads = false
+        }
 
         do {
             try await healthStore.requestAuthorization(toShare: Self.shareTypes, read: [])
@@ -167,10 +182,6 @@ final class DebugWorkoutSeeder {
                         }
                     }
                 }
-            }
-
-            if markAsSynced {
-                markSent(seededIDs)
             }
 
             // After the workouts, so their random sequence — and with it the
@@ -294,6 +305,7 @@ final class DebugWorkoutSeeder {
         try await builder.addSamples(samples)
         try await builder.endCollection(at: end)
         guard let workout = try await builder.finishWorkout() else { return nil }
+        created(workout)
 
         // Out-and-back route: east along the river, then retrace.
         let routeBuilder = HKWorkoutRouteBuilder(healthStore: healthStore, device: nil)
@@ -371,7 +383,9 @@ final class DebugWorkoutSeeder {
 
         try await builder.addSamples(samples)
         try await builder.endCollection(at: end)
-        return try await builder.finishWorkout()?.uuid
+        guard let workout = try await builder.finishWorkout() else { return nil }
+        created(workout)
+        return workout.uuid
     }
 
     private func heartRateSamples(start: Date, duration: TimeInterval,
@@ -624,12 +638,16 @@ final class DebugWorkoutSeeder {
 
     // MARK: - Sent tracking
 
-    /// Same key WorkoutManager uses, so BackgroundSyncManager's auto-extract
-    /// skips the seeded workouts instead of uploading them.
-    private func markSent(_ ids: [UUID]) {
+    /// A workout was just saved. Marked as sent here, before anything else
+    /// is written around it: the route and the samples after it take a
+    /// while, and the workout is there to be uploaded all that time. Same
+    /// key WorkoutManager uses, so its upload pass skips the workout.
+    private func created(_ workout: HKWorkout) {
+        guard marksAsSynced else { return }
         let key = "sentWorkoutUUIDs"
         var sent = UserDefaults.standard.stringArray(forKey: key) ?? []
-        sent.append(contentsOf: ids.map(\.uuidString).filter { !sent.contains($0) })
+        guard !sent.contains(workout.uuid.uuidString) else { return }
+        sent.append(workout.uuid.uuidString)
         UserDefaults.standard.set(sent, forKey: key)
     }
 
