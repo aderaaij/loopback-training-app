@@ -21,6 +21,8 @@ class WorkoutManager {
     let extractor = WorkoutExtractor()
     let apiClient = WorkoutAPIClient()
     weak var scheduleManager: WorkoutScheduleManager?
+    /// Compares a run with its session once the run is on the server.
+    weak var runCheckIns: RunCheckInStore?
 
     private let healthStore = HKHealthStore()
     private let sentKey = "sentWorkoutUUIDs"
@@ -228,13 +230,21 @@ class WorkoutManager {
             // won't clobber this accurate timestamp on a later call.
             // Go by the link the server kept: on a re-send it ignores our match
             // for a workout the athlete linked or unlinked by hand.
-            if let planId = stored.map(\.planWorkoutId) ?? planId {
+            let countedFor = stored.map(\.planWorkoutId) ?? planId
+            if let planId = countedFor {
                 try? await apiClient.markPlanWorkoutCompleted(id: planId)
                 // That may have been the plan's final queued run — the server
                 // recomputes `finishable` on every read, so refresh and offer
                 // the celebration while the achievement is fresh.
                 await scheduleManager?.checkForFinishablePlan()
             }
+            // Did the run match the session it counts for? If not, the coach
+            // is told how, and the athlete is asked why. The server names a
+            // session by its queue id; a session edited before the server
+            // kept ids straight is on the watch under another, which is the
+            // one our own match found it by.
+            let onWatchAs = stored?.planLinkManual == true ? nil : planId
+            await runCheckIns?.review(workout, sessionId: countedFor, onWatchAs: onWatchAs)
 
             markAsSent(workoutID)
             noteLateFigures(for: workout)
@@ -672,7 +682,7 @@ class WorkoutManager {
 
     // MARK: - Helpers
 
-    private func fetchHKWorkout(id: UUID) async -> HKWorkout? {
+    func fetchHKWorkout(id: UUID) async -> HKWorkout? {
         await withCheckedContinuation { continuation in
             let predicate = HKQuery.predicateForObject(with: id)
             let query = HKSampleQuery(
@@ -695,7 +705,7 @@ class WorkoutManager {
         return try? await extractor.extractWorkout(workout)
     }
 
-    nonisolated private static func activityTypeName(_ type: HKWorkoutActivityType) -> String {
+    nonisolated static func activityTypeName(_ type: HKWorkoutActivityType) -> String {
         // Returns a machine-readable identifier for the JSON payload
         activityMap[type]?.0 ?? "other(\(type.rawValue))"
     }

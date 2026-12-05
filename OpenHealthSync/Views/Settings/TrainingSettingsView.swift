@@ -3,7 +3,8 @@
 //  OpenHealthSync
 //
 //  Training preferences: preferred run time, week start, the iOS Calendar
-//  mirror, distance alerts on the watch and display units.
+//  mirror, the check-in after a run, distance alerts on the watch and
+//  display units.
 //
 
 import SwiftUI
@@ -15,6 +16,7 @@ struct TrainingSettingsView: View {
     @AppStorage(CalendarSync.enabledKey) private var calendarSyncEnabled = false
     @AppStorage(DistanceAlert.storageKey) private var distanceAlert: DistanceAlert = .off
     @AppStorage(DistanceAlert.customValueKey) private var distanceAlertCustomValue = DistanceAlert.defaultCustomValue
+    @AppStorage(RunCheckInStore.notifyKey) private var runCheckInNotifications = true
     @State private var showingCalendarAccessAlert = false
     /// The setting the watch's runs were last built for; nil until the
     /// screen has appeared, which is not a change.
@@ -47,6 +49,14 @@ struct TrainingSettingsView: View {
                 Text("Calendar")
             } footer: {
                 Text("Adds your upcoming runs and strength sessions to a Loopback calendar in the Calendar app and keeps them up to date. Turning this off removes them again.")
+            }
+
+            LBSection {
+                Toggle("Ask when a run differs from the plan", isOn: $runCheckInNotifications)
+            } header: {
+                Text("After a run")
+            } footer: {
+                Text("When a run comes out shorter or longer than its planned session, or isn't run the way it was planned, Loopback sends a notification asking why and passes your answer to your coach. Switched off, the question still waits on the Training tab.")
             }
 
             LBSection {

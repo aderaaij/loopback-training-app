@@ -243,6 +243,7 @@ struct WorkoutDetailView: View {
     @State private var workoutFuel: WorkoutFuel?
     @Environment(FuelStore.self) private var fuelStore
     @Environment(WorkoutScheduleManager.self) private var scheduleManager
+    @Environment(RunCheckInStore.self) private var runCheckIns
     @State private var loading = true
     @State private var pickingSession = false
     @State private var isUnlinking = false
@@ -272,6 +273,11 @@ struct WorkoutDetailView: View {
                     linkPrompt
                 }
 
+                // How the run differed from its session, and why. Its own
+                // card: the session can be gone from the server while the
+                // difference is still on record.
+                RunCheckInSection(workoutId: summary.id)
+
                 if let workoutShoe {
                     WorkoutShoeSection(workoutId: summary.id, initial: workoutShoe)
                 }
@@ -299,6 +305,12 @@ struct WorkoutDetailView: View {
             detailed = await detailedTask
             context = (try? await contextTask) ?? nil
             loading = false
+            // A difference the server knows of and this phone doesn't: a new
+            // phone, or a reinstall since the run.
+            if let record = context?.planDeviation,
+               let sessionId = context?.planWorkoutId.flatMap(UUID.init(uuidString:)) {
+                runCheckIns.adopt(record, workout: summary, sessionId: sessionId)
+            }
             workoutShoe = await WorkoutShoeSection.load(
                 workoutId: summary.id,
                 activityType: summary.activityType,

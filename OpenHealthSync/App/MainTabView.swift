@@ -9,8 +9,11 @@ struct MainTabView: View {
     let onReconnect: (String, String) async throws -> Void
 
     @State private var showingSettings = false
+    @Environment(RunCheckInStore.self) private var runCheckIns
 
     var body: some View {
+        @Bindable var runCheckIns = runCheckIns
+
         TabView {
             Tab("Training", systemImage: "figure.run") {
                 NavigationStack {
@@ -51,6 +54,11 @@ struct MainTabView: View {
             }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
+        // A tap on the notification that asks why a run differed from its
+        // session opens the question itself, whatever tab is showing.
+        .sheet(item: $runCheckIns.presented) { checkIn in
+            RunCheckInSheet(checkIn: checkIn)
+        }
         .sheet(isPresented: $showingSettings) {
             SettingsSheet(
                 session: session,

@@ -54,6 +54,7 @@ class NotificationManager {
     private let missedWorkoutCategoryId = "MISSED_WORKOUT"
     private let missedWorkoutRequestPrefix = "missed-workout-"
     private let planCelebrationRequestPrefix = "plan-celebration-"
+    private let runCheckInRequestPrefix = "run-checkin-"
     private static let notifiedPlansKey = "celebrationNotifiedPlanIds"
 
     // MARK: - Permission
@@ -163,6 +164,43 @@ class NotificationManager {
     func clearPlanFinishableNotification(planId: UUID) {
         center.removeDeliveredNotifications(
             withIdentifiers: ["\(planCelebrationRequestPrefix)\(planId.uuidString)"]
+        )
+    }
+
+    /// Asks, right away, why a run didn't match its session. Sent from a
+    /// background sync, so like `notifyPlanFinishable` it reads the
+    /// notification settings itself. The caller remembers that it asked;
+    /// the identifier is per workout, so asking twice would replace the
+    /// first rather than stack. False when nothing was sent.
+    func notifyRunCheckIn(_ checkIn: RunCheckIn, units: DisplayUnits) async -> Bool {
+        let settings = await center.notificationSettings()
+        guard settings.authorizationStatus == .authorized else { return false }
+
+        let content = UNMutableNotificationContent()
+        content.title = "\(checkIn.sessionName): \(checkIn.deviation.headline.lowercased())"
+        content.body = "\(checkIn.deviation.summary(units: units)). Tell your coach why?"
+        content.sound = .default
+        content.userInfo = [RunCheckInStore.notificationWorkoutKey: checkIn.workoutId.uuidString]
+
+        let request = UNNotificationRequest(
+            identifier: "\(runCheckInRequestPrefix)\(checkIn.workoutId.uuidString)",
+            content: content,
+            trigger: nil // deliver immediately
+        )
+        do {
+            try await center.add(request)
+            return true
+        } catch {
+            AppLog.notifications.error("Failed to send run check-in notification: \(String(describing: error), privacy: .public)")
+            return false
+        }
+    }
+
+    /// Answered or waved away in the app: the question shouldn't linger in
+    /// Notification Center.
+    func clearRunCheckInNotification(workoutId: UUID) {
+        center.removeDeliveredNotifications(
+            withIdentifiers: ["\(runCheckInRequestPrefix)\(workoutId.uuidString)"]
         )
     }
 

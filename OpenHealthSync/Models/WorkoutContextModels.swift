@@ -29,6 +29,9 @@ nonisolated struct WorkoutContext: Decodable, Sendable {
     let queueItem: WorkoutContextQueueItem?
     let plan: WorkoutContextPlan?
     let feedback: WorkoutContextFeedback?
+    /// How the workout differed from its session, and the athlete's answer.
+    /// Nil when it matched; absent on servers that predate the check-in.
+    let planDeviation: PlanDeviationRecord?
 
     enum CodingKeys: String, CodingKey {
         case plan, feedback
@@ -36,6 +39,7 @@ nonisolated struct WorkoutContext: Decodable, Sendable {
         case planWorkoutId = "plan_workout_id"
         case planLinkManual = "plan_link_manual"
         case queueItem = "queue_item"
+        case planDeviation = "plan_deviation"
     }
 }
 
@@ -44,10 +48,14 @@ nonisolated struct WorkoutContext: Decodable, Sendable {
 nonisolated struct WorkoutPlanLink: Decodable, Sendable {
     let id: UUID
     let planWorkoutId: UUID?
+    /// The athlete made or removed the link by hand, so it is not this
+    /// phone's own match.
+    let planLinkManual: Bool?
 
     enum CodingKeys: String, CodingKey {
         case id
         case planWorkoutId = "plan_workout_id"
+        case planLinkManual = "plan_link_manual"
     }
 }
 

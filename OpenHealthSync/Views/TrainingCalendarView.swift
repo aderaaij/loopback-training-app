@@ -14,6 +14,7 @@ struct TrainingCalendarView: View {
 
     @AppStorage("weekStartsOnMonday") private var weekStartsOnMonday: Bool = true
     @Environment(SetbackStore.self) private var setbackStore
+    @Environment(RunCheckInStore.self) private var runCheckIns
 
     private var calendar: Calendar {
         var cal = Calendar.current
@@ -28,6 +29,13 @@ struct TrainingCalendarView: View {
                 // Missed workout banner
                 if !missedWorkoutDetector.missedWorkouts.isEmpty {
                     MissedWorkoutBanner(detector: missedWorkoutDetector)
+                        .lbScreenEdge()
+                        .padding(.bottom, LB.Space.md)
+                }
+
+                // A run that didn't match its session, waiting for a why.
+                if !runCheckIns.pending.isEmpty {
+                    RunCheckInBanner()
                         .lbScreenEdge()
                         .padding(.bottom, LB.Space.md)
                 }
