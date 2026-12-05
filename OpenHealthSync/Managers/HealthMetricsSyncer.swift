@@ -15,6 +15,7 @@ actor HealthMetricsSyncer {
 
     private let lastSyncKey = "healthMetricsLastSyncDate"
     private let sleepAnchorKey = "sleepSamplesAnchor"
+    private let sleepStatusKey = "sleepSyncStatus"
     private let backfillDoneKey = "healthHistoryBackfillDone"
     /// Separate from `backfillDoneKey`, which is already `true` on every
     /// install that shipped before basal energy existed and so can never
@@ -32,6 +33,9 @@ actor HealthMetricsSyncer {
     /// How far the one-shot history backfill reaches. A year comfortably
     /// covers the corrupted period and gives the server a real baseline.
     private let backfillMonths = 12
+    /// How many days back every sync re-reads sleep by date, so that a day
+    /// or two without any sync is still covered by the next one.
+    private let sleepRecentDays = 3
     /// Samples per POST, to keep request bodies modest on flaky mobile links.
     private let uploadChunkSize = 2000
     /// Nutrition day rows per POST, same reasoning at day granularity.
@@ -168,15 +172,11 @@ actor HealthMetricsSyncer {
             }
         }
 
-        // Sleep ships as raw samples on its own anchored path; its errors are
-        // logged rather than thrown so a sleep hiccup can't starve the
-        // quantity metrics below, and vice versa.
+        // Sleep ships as raw samples on its own path; its errors are recorded
+        // rather than thrown so a sleep hiccup can't starve the quantity
+        // metrics below, and vice versa.
         if domains.contains(.recovery) {
-            do {
-                try await syncSleepSamples()
-            } catch {
-                AppLog.health.error("Sleep sample sync failed: \(String(describing: error), privacy: .public)")
-            }
+            await syncSleepSamples()
         }
 
         let now = Date()
@@ -819,15 +819,54 @@ actor HealthMetricsSyncer {
     // attributes nights noon-to-noon, so merge logic can iterate without app
     // releases.
 
-    private func syncSleepSamples() async throws {
+    private func syncSleepSamples() async {
         guard !sleepSyncInFlight else { return }
         sleepSyncInFlight = true
         defer { sleepSyncInFlight = false }
 
+        // Two passes that share nothing but the upload call, so that one
+        // going wrong cannot keep the other from running. The recent pass
+        // goes first: it is the one the athlete's nights depend on.
+        do {
+            try await syncRecentSleepSamples()
+            recordSleepSuccess(.recent)
+        } catch {
+            recordSleepFailure(.recent, error)
+        }
+        do {
+            try await syncLateSleepSamples()
+            recordSleepSuccess(.late)
+        } catch {
+            recordSleepFailure(.late, error)
+        }
+    }
+
+    /// Re-reads the last few days by date and sends them all, every sync.
+    ///
+    /// It keeps no position between runs, so there is nothing saved on the
+    /// phone that can go stale and quietly stop it. The server stores each
+    /// sample once and rebuilds a night from everything it holds, so sending
+    /// the same nights again changes nothing.
+    private func syncRecentSleepSamples() async throws {
+        let now = Date()
+        let start = calendar.startOfDay(
+            for: calendar.date(byAdding: .day, value: -sleepRecentDays, to: now) ?? now
+        )
+        let samples = try await fetchSleepSampleHistory(from: start, to: now)
+        guard !samples.isEmpty else { return }
+        let result = try await uploadSleepSamples(samples)
+        if result.stored > 0 {
+            AppLog.health.info("Recent sleep: sent \(samples.count), server stored \(result.stored) across \(result.daysUpdated) day(s)")
+        }
+    }
+
+    /// Catches what the recent pass cannot see: samples Apple Health received
+    /// more than a few days after the night they belong to.
+    private func syncLateSleepSamples() async throws {
         // The anchored query resumes from HealthKit's change log, so samples
-        // a watch delivers hours late still reach the server no matter which
-        // night they belong to. First run bounds the dump to recent nights;
-        // deep history arrives via the backfill above.
+        // a watch delivers late still reach the server no matter which night
+        // they belong to. First run bounds the dump to recent nights; deep
+        // history arrives via the backfill.
         let anchor = storedSleepAnchor()
         let predicate: NSPredicate? = anchor == nil
             ? HKQuery.predicateForSamples(
@@ -849,8 +888,60 @@ actor HealthMetricsSyncer {
         }
     }
 
+    // MARK: - Sleep sync status
+
+    private enum SleepPass: String {
+        case recent, late
+    }
+
+    /// What Sync settings shows about the sleep upload.
+    func sleepSyncStatus() -> SleepSyncStatus {
+        guard let data = UserDefaults.standard.data(forKey: sleepStatusKey),
+              let status = try? JSONDecoder().decode(SleepSyncStatus.self, from: data)
+        else { return SleepSyncStatus() }
+        return status
+    }
+
+    private func saveSleepSyncStatus(_ status: SleepSyncStatus) {
+        guard let data = try? JSONEncoder().encode(status) else { return }
+        UserDefaults.standard.set(data, forKey: sleepStatusKey)
+        NotificationCenter.default.post(name: .sleepSyncStatusChanged, object: nil)
+    }
+
+    private func recordSleepSuccess(_ pass: SleepPass) {
+        var status = sleepSyncStatus()
+        switch pass {
+        case .recent:
+            status.lastSuccess = Date()
+            status.recentFailure = nil
+        case .late:
+            status.lateFailure = nil
+        }
+        saveSleepSyncStatus(status)
+    }
+
+    private func recordSleepFailure(_ pass: SleepPass, _ error: Error) {
+        AppLog.health.error("Sleep sample sync (\(pass.rawValue, privacy: .public)) failed: \(String(describing: error), privacy: .public)")
+
+        // A locked phone keeps Health data encrypted, so a background wake
+        // fails here by design and the next sync with the phone unlocked puts
+        // it right. Nothing the athlete can act on, so it is not shown.
+        if let healthError = error as? HKError, healthError.code == .errorDatabaseInaccessible { return }
+        if error is CancellationError { return }
+
+        let message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+        let failure = SleepSyncStatus.Failure(date: Date(), message: message)
+        var status = sleepSyncStatus()
+        switch pass {
+        case .recent: status.recentFailure = failure
+        case .late: status.lateFailure = failure
+        }
+        saveSleepSyncStatus(status)
+    }
+
     /// History repair, safe to run repeatedly: re-posts the last
-    /// `backfillMonths` of raw sleep samples (the server stores each once),
+    /// `backfillMonths` of raw sleep samples (the server stores each once)
+    /// and restarts the sleep catch-up pass from a fresh position,
     /// then recomputes the quantity metrics over the same window as whole-day
     /// totals and lets the server overwrite — which heals the tail-of-day
     /// truncated steps/energy values the old delta window left behind. Finally
@@ -878,6 +969,13 @@ actor HealthMetricsSyncer {
         if domains.contains(.recovery) {
             samples = try await fetchSleepSampleHistory(from: start, to: end)
             result = try await uploadSleepSamples(samples)
+            // Everything in the window is on the server now, so the catch-up
+            // pass can start over from a fresh position. That is the way out
+            // when its saved position has gone stale or its backlog holds
+            // something the server keeps refusing.
+            UserDefaults.standard.removeObject(forKey: sleepAnchorKey)
+            recordSleepSuccess(.recent)
+            recordSleepSuccess(.late)
         }
 
         let metrics = try await fetchMetrics(from: start, to: end, domains: domains)
@@ -999,9 +1097,6 @@ actor HealthMetricsSyncer {
     }
 
     private nonisolated static func sleepPayload(from sample: HKCategorySample) -> SleepSamplePayload? {
-        // The server 422s a whole chunk when any sample has end <= start, so
-        // degenerate zero-duration samples must never reach a payload.
-        guard sample.endDate > sample.startDate else { return nil }
         let stage: String
         switch sample.value {
         case HKCategoryValueSleepAnalysis.asleepREM.rawValue: stage = "rem"
@@ -1012,9 +1107,11 @@ actor HealthMetricsSyncer {
         case HKCategoryValueSleepAnalysis.inBed.rawValue: stage = "in_bed"
         default: return nil
         }
+        // Failable: a sample with no length once cut to whole seconds would
+        // have the server reject the whole request it travels in.
         return SleepSamplePayload(
-            start: sample.startDate,
-            end: sample.endDate,
+            sampleStart: sample.startDate,
+            sampleEnd: sample.endDate,
             stage: stage,
             source: sample.sourceRevision.source.bundleIdentifier
         )
