@@ -59,6 +59,46 @@ nonisolated struct SleepSamplePayload: Codable, Sendable {
     let source: String                      // HealthKit writer's bundle identifier
 }
 
+nonisolated extension SleepSamplePayload {
+    /// The payload for one HealthKit sample, or nil for a sample the server
+    /// would turn down.
+    ///
+    /// Timestamps travel as whole seconds, so that is what is kept and
+    /// compared here. A sample that starts and ends inside the same second is
+    /// longer than nothing on the phone but reaches the server with its end
+    /// equal to its start, and the server rejects the whole request for one
+    /// such sample, the valid ones included.
+    init?(sampleStart: Date, sampleEnd: Date, stage: String, source: String) {
+        let start = Date(timeIntervalSince1970: sampleStart.timeIntervalSince1970.rounded(.down))
+        let end = Date(timeIntervalSince1970: sampleEnd.timeIntervalSince1970.rounded(.down))
+        guard end > start else { return nil }
+        self.init(start: start, end: end, stage: stage, source: source)
+    }
+}
+
+/// How the sleep upload has been going, for the Sync settings. Kept across
+/// launches, because most syncs run in the background where nobody is looking.
+nonisolated struct SleepSyncStatus: Codable, Sendable, Equatable {
+    struct Failure: Codable, Sendable, Equatable {
+        let date: Date
+        let message: String
+    }
+
+    /// When the last few nights were last read and uploaded without error.
+    var lastSuccess: Date?
+    /// Set while the newest attempt at those nights has failed: sleep is not
+    /// reaching the server.
+    var recentFailure: Failure?
+    /// Set while the newest catch-up pass has failed. Recent nights still
+    /// arrive; readings that Apple Health received days late may not.
+    var lateFailure: Failure?
+}
+
+extension Notification.Name {
+    /// Posted by the health syncer whenever `SleepSyncStatus` is rewritten.
+    nonisolated static let sleepSyncStatusChanged = Notification.Name("sleepSyncStatusChanged")
+}
+
 nonisolated struct SleepSamplesUploadPayload: Codable, Sendable {
     let timezone: String                    // IANA identifier, e.g. Europe/Amsterdam
     let samples: [SleepSamplePayload]

@@ -30,6 +30,9 @@ struct SyncSettingsView: View {
     /// Until the first probe returns, "no data" is indistinguishable from "not
     /// looked yet", and only the latter is worth staying quiet about.
     @State private var evidenceLoaded = false
+    /// How the sleep upload has been going. Read from the syncer, which
+    /// rewrites it on every sync, in the background as well.
+    @State private var sleepStatus = SleepSyncStatus()
 
     private enum BackfillState: Equatable {
         case idle
@@ -90,6 +93,13 @@ struct SyncSettingsView: View {
         .navigationTitle("Sync")
         .navigationBarTitleDisplayMode(.inline)
         .task { await loadEvidence() }
+        .task { sleepStatus = await healthMetricsSyncer.sleepSyncStatus() }
+        // A sync started when the app came to the front may still be running
+        // when this screen opens, so the line follows it rather than showing
+        // what was true a moment ago.
+        .onReceive(NotificationCenter.default.publisher(for: .sleepSyncStatusChanged)) { _ in
+            Task { sleepStatus = await healthMetricsSyncer.sleepSyncStatus() }
+        }
         .onChange(of: alternativeURLText) { _, _ in
             // Push the new fallback route to the live clients immediately;
             // @AppStorage already persisted the text.
@@ -153,8 +163,53 @@ struct SyncSettingsView: View {
                         .buttonStyle(.plain)
                 }
             }
+
+            // Sleep is the one recovery reading with its own upload, and the
+            // one whose failures used to go unseen.
+            if domain == .recovery, domains.contains(.recovery) {
+                ForEach(sleepSyncNotes, id: \.text) { note in
+                    Text(note.text)
+                        .font(.lbBody(.caption))
+                        .foregroundStyle(note.isWarning ? LB.amber : LB.textMuted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
         }
         .padding(.vertical, LB.Space.xs)
+    }
+
+    /// When sleep last reached the server, and what went wrong if the newest
+    /// attempt did not. Empty until the first sync has run.
+    private var sleepSyncNotes: [EvidenceNote] {
+        var notes: [EvidenceNote] = []
+        if let synced = sleepStatus.lastSuccess {
+            notes.append(EvidenceNote(
+                text: "Sleep last synced \(synced.formatted(.relative(presentation: .named))).",
+                isWarning: false
+            ))
+        }
+        if let failure = sleepStatus.recentFailure {
+            notes.append(EvidenceNote(
+                text: "Sleep sync failed \(failure.date.formatted(.relative(presentation: .named))): \(Self.sentence(failure.message))",
+                isWarning: true
+            ))
+        } else if let failure = sleepStatus.lateFailure {
+            // Recent nights are arriving; only the catch-up for readings that
+            // came in days late is stuck, and the re-upload restarts it.
+            notes.append(EvidenceNote(
+                text: "Uploading older sleep readings failed \(failure.date.formatted(.relative(presentation: .named))): \(Self.sentence(failure.message)) Re-upload health history below to start that over.",
+                isWarning: true
+            ))
+        }
+        return notes
+    }
+
+    /// An error's description with exactly one full stop at the end, since
+    /// system messages come both ways.
+    private static func sentence(_ message: String) -> String {
+        let trimmed = message.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let last = trimmed.last else { return "" }
+        return ".!?".contains(last) ? trimmed : trimmed + "."
     }
 
     private func binding(for domain: DataDomains) -> Binding<Bool> {
@@ -283,6 +338,7 @@ struct SyncSettingsView: View {
             } catch {
                 backfillState = .failed
             }
+            sleepStatus = await healthMetricsSyncer.sleepSyncStatus()
         }
     }
 }
