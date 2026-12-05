@@ -88,6 +88,12 @@ final class FuelStore {
         (try? await apiClient.fetchSessionFuel(sessionId: sessionId)) ?? nil
     }
 
+    /// The plan on a planned session, for a caller that has to tell "no plan"
+    /// (nil) from "the server didn't answer" (throws).
+    func loadSessionFuel(sessionId: UUID) async throws -> SessionFuel? {
+        try await apiClient.fetchSessionFuel(sessionId: sessionId)
+    }
+
     func setSessionFuel(sessionId: UUID, entries: [FuelEntryDraft]) async throws -> SessionFuel {
         try await apiClient.setSessionFuel(sessionId: sessionId, entries: entries)
     }
