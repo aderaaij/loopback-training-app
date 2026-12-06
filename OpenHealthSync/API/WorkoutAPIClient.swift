@@ -625,6 +625,53 @@ actor WorkoutAPIClient {
         )
     }
 
+    // MARK: - Plan deviation (servers after 0.1.37)
+
+    /// Tells the server how a workout differed from its session, with the
+    /// athlete's answer once there is one, and returns what it then holds.
+    /// Nil when the server won't keep it: one that predates the check-in
+    /// answers 404 or 405, and 409 means it counts the workout for no
+    /// session.
+    func sendPlanDeviation(
+        workoutId: UUID,
+        deviation: PlanDeviation,
+        sessionName: String,
+        reason: String?,
+        note: String?
+    ) async throws -> PlanDeviationRecord? {
+        var body: [String: Any] = [
+            "kind": deviation.kind.rawValue,
+            "measure": deviation.measure.rawValue,
+            "planned": deviation.planned,
+            "actual": max(0, deviation.actual),
+            "estimated": deviation.estimated,
+            "sessionName": String(sessionName.prefix(200)),
+        ]
+        if let difference = deviation.difference { body["difference"] = difference.rawValue }
+        if let stepsPlanned = deviation.stepsPlanned { body["stepsPlanned"] = stepsPlanned }
+        if let stepsCompleted = deviation.stepsCompleted { body["stepsCompleted"] = stepsCompleted }
+        if let reason {
+            body["reason"] = reason
+            if let note { body["note"] = String(note.prefix(1000)) }
+        }
+        let (data, status) = try await perform(
+            "PUT", "api/workouts/\(workoutId.uuidString)/plan-deviation",
+            body: JSONSerialization.data(withJSONObject: body),
+            accepting: [404, 405, 409]
+        )
+        guard status != 404, status != 405, status != 409 else { return nil }
+        return try Self.decoder.decode(PlanDeviationRecord.self, from: data)
+    }
+
+    /// The workout matches its session after all. A server without the
+    /// check-in has nothing to forget.
+    func deletePlanDeviation(workoutId: UUID) async throws {
+        try await perform(
+            "DELETE", "api/workouts/\(workoutId.uuidString)/plan-deviation",
+            accepting: [404, 405]
+        )
+    }
+
     // MARK: - Shoes (server 0.1.19+)
 
     func fetchShoes() async throws -> [Shoe] {

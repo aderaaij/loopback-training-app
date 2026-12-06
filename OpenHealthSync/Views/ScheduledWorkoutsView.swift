@@ -17,6 +17,7 @@ struct TrainingTabView: View {
     var missedWorkoutDetector: MissedWorkoutDetector
     @Environment(\.modelContext) private var modelContext
     @Environment(SetbackStore.self) private var setbackStore
+    @Environment(RunCheckInStore.self) private var runCheckIns
     @Query private var feedbackEntries: [WorkoutFeedback]
     @State private var viewMode: ViewMode = .timeline
     @State private var selectedDate: Date?
@@ -117,6 +118,16 @@ struct TrainingTabView: View {
                             MissedWorkoutBanner(detector: missedWorkoutDetector)
                                 .listRowInsets(EdgeInsets())
                                 .listRowBackground(Color.clear)
+                        }
+                    }
+
+                    // A run that didn't match its session, waiting for a why.
+                    if !runCheckIns.pending.isEmpty {
+                        LBSection(bare: true, gap: LB.Space.md) {
+                            RunCheckInBanner()
+                                .listRowInsets(EdgeInsets())
+                                .listRowBackground(Color.clear)
+                                .listRowSeparator(.hidden)
                         }
                     }
 

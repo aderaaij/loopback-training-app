@@ -97,6 +97,8 @@ class WorkoutScheduleManager {
     /// Posts the "you finished {plan}" local notification when a plan turns
     /// finishable during a background wake. Set once at app init.
     weak var notificationManager: NotificationManager?
+    /// Compares a run with its session when the link between them changes.
+    weak var runCheckIns: RunCheckInStore?
 
     /// Maps workout plan UUIDs to the DateComponents they were scheduled at.
     /// Needed by WorkoutScheduler.remove(_:at:) to identify which workout to remove.
@@ -437,6 +439,9 @@ class WorkoutScheduleManager {
         sessionLinks = links
         // Applies the links, and moves sessions on or off the watch for them.
         await loadScheduledWorkouts()
+        // The run now counts for another session, or for none: whether it
+        // matched is a new question.
+        await runCheckIns?.review(workoutId: workoutId, sessionId: sessionId)
 
         Task { await refreshAfterPlanChange() }
         return context

@@ -19,6 +19,7 @@ struct LoopbackApp: App {
     @State private var shoeStore: ShoeStore
     @State private var setbackStore: SetbackStore
     @State private var fuelStore: FuelStore
+    @State private var runCheckIns: RunCheckInStore
     @State private var missedWorkoutDetector = MissedWorkoutDetector()
     @State private var notificationManager: NotificationManager
     @State private var backgroundSyncManager: BackgroundSyncManager
@@ -79,6 +80,13 @@ struct LoopbackApp: App {
         _setbackStore = State(initialValue: setbacks)
         let fuel = FuelStore(apiClient: client)
         _fuelStore = State(initialValue: fuel)
+        let checkIns = RunCheckInStore(apiClient: client)
+        checkIns.scheduleManager = sm
+        checkIns.workoutManager = wm
+        checkIns.notificationManager = nm
+        wm.runCheckIns = checkIns
+        sm.runCheckIns = checkIns
+        _runCheckIns = State(initialValue: checkIns)
         _notificationManager = State(initialValue: nm)
         _backgroundSyncManager = State(initialValue: BackgroundSyncManager(
             workoutManager: wm,
@@ -116,6 +124,12 @@ struct LoopbackApp: App {
                     } else {
                         incomingPairingLink = link
                     }
+                }
+                // Run check-ins are kept on the phone between launches, so
+                // unlike the stores that reload they have to be dropped when
+                // the account goes: the next one to sign in didn't run them.
+                .onChange(of: session.isAuthenticated) { _, isAuthenticated in
+                    if !isAuthenticated { runCheckIns.reset() }
                 }
                 .alert("Already signed in", isPresented: $showAlreadySignedIn) {
                     Button("OK", role: .cancel) {}
@@ -163,6 +177,7 @@ struct LoopbackApp: App {
             .environment(shoeStore)
             .environment(setbackStore)
             .environment(fuelStore)
+            .environment(runCheckIns)
             // A session that just got a workout is no longer missed, and one
             // that lost its workout may be again.
             .onChange(of: scheduleManager.sessionLinks) { _, _ in
@@ -174,6 +189,10 @@ struct LoopbackApp: App {
                 shoeStore.reset()
                 setbackStore.reset()
                 fuelStore.reset()
+                // A tap on "why was this run shorter?" lands here, also
+                // when it was what launched the app.
+                let store = runCheckIns
+                appDelegate.openRunCheckIn = { store.open(workoutId: $0) }
             }
             .onChange(of: workoutHistory) { _, _ in
                 // A longer window brings older workouts into view: list
@@ -239,6 +258,8 @@ struct LoopbackApp: App {
                     }
                     Task { await shoeStore.load() }
                     Task { await setbackStore.load() }
+                    // Check-in answers given while the server was away.
+                    Task { await runCheckIns.sendUnsent() }
                     Task {
                         await scheduleManager.loadScheduledWorkouts()
                         await scheduleManager.autoSync()
