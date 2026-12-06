@@ -41,6 +41,8 @@ nonisolated enum LoopbackIntentError: Error, CustomLocalizedStringResourceConver
     case productNotFound
     /// A drink saved without a serving size.
     case noServingSize(String)
+    /// The server didn't answer and the phone has no copy of this plan.
+    case fuelPlanUnavailable
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
@@ -66,7 +68,20 @@ nonisolated enum LoopbackIntentError: Error, CustomLocalizedStringResourceConver
             "That product is no longer saved."
         case .noServingSize(let name):
             "\(name) has no serving size saved, so its amount isn't known. Log it in Loopback."
+        case .fuelPlanUnavailable:
+            "Couldn't reach your server, and this plan isn't saved on your iPhone yet. Open Loopback once while you're connected."
         }
+    }
+}
+
+// MARK: - Answering
+
+extension AppIntent {
+    /// A sentence Siri says and a shortcut can pass on: the action's value and
+    /// its dialog are the same text, so "Speak Text" and "Show Result" have
+    /// something to read, and Siri says nothing different.
+    func answer(_ sentence: String) -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
+        .result(value: sentence, dialog: IntentDialog(stringLiteral: sentence))
     }
 }
 

@@ -94,6 +94,11 @@ final class FuelStore {
         try await apiClient.fetchSessionFuel(sessionId: sessionId)
     }
 
+    /// The plan as the phone last saw it, for when the server can't be reached.
+    func cachedSessionFuel(sessionId: UUID) -> SessionFuel? {
+        apiClient.cachedSessionFuel(sessionId: sessionId)
+    }
+
     func setSessionFuel(sessionId: UUID, entries: [FuelEntryDraft]) async throws -> SessionFuel {
         try await apiClient.setSessionFuel(sessionId: sessionId, entries: entries)
     }

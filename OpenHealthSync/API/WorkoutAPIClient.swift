@@ -427,6 +427,7 @@ actor WorkoutAPIClient {
         static let allPlans = "plans-all"
         static let scheduleCalendar = "schedule-calendar"
         static let workoutPlanLinks = "workout-plan-links"
+        static func sessionFuel(_ sessionId: UUID) -> String { "session-fuel-\(sessionId.uuidString)" }
         static func planWorkouts(_ planId: UUID) -> String { "plan-workouts-\(planId.uuidString)" }
     }
 
@@ -459,6 +460,7 @@ actor WorkoutAPIClient {
     func cachedScheduleCalendar() -> CalendarResponse? { cached(CacheKey.scheduleCalendar) }
     func cachedWorkoutPlanLinks() -> [WorkoutPlanLink]? { cached(CacheKey.workoutPlanLinks) }
     func cachedPlanWorkouts(planId: UUID) -> [PlanWorkout]? { cached(CacheKey.planWorkouts(planId)) }
+    func cachedSessionFuel(sessionId: UUID) -> SessionFuel? { cached(CacheKey.sessionFuel(sessionId)) }
 
     private func cachedPlans(for key: String) -> [TrainingPlan]? {
         let wrapped: [FailableDecodable<TrainingPlan>]? = cached(key)
@@ -788,8 +790,16 @@ actor WorkoutAPIClient {
             "GET", "api/workouts/queue/\(sessionId.uuidString)/fuel",
             accepting: [404]
         )
-        if status == 404 { return nil }
-        return try Self.decoder.decode(SessionFuel.self, from: data)
+        if status == 404 {
+            // No plan any more: an old copy must not be read out in its place.
+            try? FileManager.default.removeItem(
+                at: Self.cacheDirectory.appendingPathComponent("\(CacheKey.sessionFuel(sessionId)).json")
+            )
+            return nil
+        }
+        let plan = try Self.decoder.decode(SessionFuel.self, from: data)
+        storeCached(data, for: CacheKey.sessionFuel(sessionId))
+        return plan
     }
 
     /// Replaces a session's fuelling plan; an empty list clears it.

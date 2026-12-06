@@ -3,7 +3,8 @@
 //  OpenHealthSync
 //
 //  "What's the fuel plan for my next run": reads out the fuelling plan on
-//  the next planned session, the one its screen shows. The sentence is also
+//  the next planned session, the one its screen shows. If the server doesn't
+//  answer it reads the last copy the phone saved. The sentence is also
 //  the intent's value, so a shortcut can pass it on to "Speak Text" or
 //  "Show Result" without Siri having to say it.
 //
@@ -35,26 +36,32 @@ struct FuelPlanIntent: AppIntent {
             return answer("You have no runs planned.")
         }
 
+        // Mid-run the server may not answer, which is when this is asked. The
+        // last plan the phone saw does as well: a plan rarely changes between
+        // the evening before and the run, and the sentence says it's a copy.
         let plan: SessionFuel?
+        var fromPhone = false
         do {
             plan = try await withTimeLimit(10) { try await fuelStore.loadSessionFuel(sessionId: next.id) }
         } catch {
-            throw LoopbackIntentError.serverUnreachable
+            guard let saved = fuelStore.cachedSessionFuel(sessionId: next.id) else {
+                throw LoopbackIntentError.fuelPlanUnavailable
+            }
+            plan = saved
+            fromPhone = true
         }
 
         let when = IntentPhrasing.when(next.date)
         guard let plan, !plan.entries.isEmpty else {
             return answer("There's no fuel plan on \(next.name) \(when).")
         }
-        return answer("For \(next.name) \(when): \(Self.spoken(plan)).")
+        let copy = fromPhone ? "Your server didn't answer, so this is the plan saved on your iPhone. " : ""
+        return answer("\(copy)For \(next.name) \(when): \(Self.spoken(plan)).")
     }
 
-    private func answer(_ sentence: String) -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
-        .result(value: sentence, dialog: IntentDialog(stringLiteral: sentence))
-    }
-
-    /// "a gel at 5 km, a gel at 10 km and 500 ml of drink; 60 g carbs at 60 g an hour".
+    /// "Gel at 5 km, Gel at 10 km and 500 ml of Drink; 60 g carbs and 100 mg caffeine".
     /// Placed items come first in running order, then what has no place.
+    @MainActor
     private static func spoken(_ plan: SessionFuel) -> String {
         let units = DisplayUnits.current
         let placed = plan.entries
@@ -63,7 +70,9 @@ struct FuelPlanIntent: AppIntent {
         let unplaced = plan.entries.filter { $0.atDistance == nil }
 
         var items: [String] = placed.map { entry in
-            "\(entry.name) at \(units.distance(meters: entry.atDistance ?? 0))"
+            // As the fuel card writes a position: "5 km", not "5.00 km".
+            let position = FuelFormat.number(units.distanceValue(meters: entry.atDistance ?? 0))
+            return "\(entry.name) at \(position) \(units.distanceUnit)"
         }
         items += unplaced.map { entry in
             if let ml = entry.volumeMl, ml > 0 { return "\(FuelFormat.volume(ml)) of \(entry.name)" }
@@ -75,12 +84,12 @@ struct FuelPlanIntent: AppIntent {
         return sentence
     }
 
-    /// "60 g carbs at 60 g an hour and 100 mg caffeine"; nil when there are no figures.
+    /// "60 g carbs and 100 mg caffeine"; nil when there are no figures. No rate
+    /// per hour: the server works that out only for a finished workout.
     private static func totals(_ summary: FuelSummary) -> String? {
         var parts: [String] = []
         if summary.carbsG > 0 {
-            let rate = summary.carbsPerHourG.map { " at \(FuelFormat.number($0)) g an hour" } ?? ""
-            parts.append("\(FuelFormat.number(summary.carbsG)) g carbs\(rate)")
+            parts.append("\(FuelFormat.number(summary.carbsG)) g carbs")
         }
         if summary.caffeineMg > 0 { parts.append("\(FuelFormat.number(summary.caffeineMg)) mg caffeine") }
         return parts.isEmpty ? nil : parts.formatted(.list(type: .and))
