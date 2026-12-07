@@ -82,5 +82,15 @@ struct LoopbackShortcuts: AppShortcutsProvider {
             shortTitle: "Log Fuel",
             systemImageName: "bolt.fill"
         )
+        AppShortcut(
+            intent: FuelPlanIntent(),
+            phrases: [
+                "What's the fuel plan for my next run in \(.applicationName)",
+                "Next run fuel plan in \(.applicationName)",
+                "Fuel plan in \(.applicationName)",
+            ],
+            shortTitle: "Next Run Fuel",
+            systemImageName: "drop.fill"
+        )
     }
 }

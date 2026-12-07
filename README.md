@@ -86,7 +86,7 @@ Detects past-due incomplete workouts and collects structured feedback:
 
 ### Siri & Shortcuts
 
-Seven actions, available by voice, in Spotlight and in the Shortcuts app:
+Eight actions, available by voice, in Spotlight and in the Shortcuts app:
 
 - "What's my next run in Loopback": the next planned run and when, answered from the phone's copy of the watch schedule, so it works offline
 - "How was my last run in Loopback": distance, time and pace of the latest run in Health
@@ -95,6 +95,7 @@ Seven actions, available by voice, in Spotlight and in the Shortcuts app:
 - "Skip my next run in Loopback": skips a run, asking for the reason
 - "I'm feeling better in Loopback": today's check-in on an illness or injury that is still going on
 - "Log fuel on my last run in Loopback", or with a saved product's name in place of "fuel": adds a gel, drink or other saved product to the latest run's fuelling log
+- "What's the fuel plan for my next run in Loopback": what to take on the next planned run and where, read from the copy on the phone when the server can't be reached
 
 ## Requirements
 

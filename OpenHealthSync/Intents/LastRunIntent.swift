@@ -47,8 +47,4 @@ struct LastRunIntent: AppIntent {
             "Your last run was \(day): \(units.distance(meters: meters)) in \(time), at \(pace) per \(units.distanceUnit)."
         )
     }
-
-    private func answer(_ sentence: String) -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
-        .result(value: sentence, dialog: IntentDialog(stringLiteral: sentence))
-    }
 }

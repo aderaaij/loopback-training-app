@@ -238,6 +238,7 @@ struct LoopbackApp: App {
                 await scheduleManager.requestAuthorization()
                 await scheduleManager.loadScheduledWorkouts()
                 await scheduleManager.autoSync()
+                await keepNextFuelPlan()
                 // Loads the active plan, and offers the wrap-up celebration
                 // if the server says one is finishable.
                 await scheduleManager.checkForFinishablePlan()
@@ -263,6 +264,7 @@ struct LoopbackApp: App {
                     Task {
                         await scheduleManager.loadScheduledWorkouts()
                         await scheduleManager.autoSync()
+                        await keepNextFuelPlan()
                         // Refresh the plan on foreground: `finishable` is
                         // recomputed on every read, so a plan whose window
                         // quietly lapsed gets picked up here.
@@ -332,6 +334,18 @@ struct LoopbackApp: App {
         await scheduleManager.autoSync()
         await scheduleManager.loadActivePlan()
         try? await healthMetricsSyncer.syncMetrics()
+    }
+
+    /// Fetches the next run's fuelling plan, which saves a copy on the phone.
+    /// The "Next Run Fuel Plan" action reads that copy when the server can't
+    /// be reached, as it may not be mid-run; without this the copy would
+    /// exist only for a run whose screen had been opened. Only for athletes
+    /// who share Nutrition, like the plan itself.
+    private func keepNextFuelPlan() async {
+        guard session.isAuthenticated, DataConsent.current.contains(.nutrition),
+              let next = scheduleManager.upcomingWorkouts.lazy.compactMap({ PlannedRunEntity($0) }).first
+        else { return }
+        _ = await fuelStore.sessionFuel(sessionId: next.id)
     }
 
     private func detectAndNotify() async {
