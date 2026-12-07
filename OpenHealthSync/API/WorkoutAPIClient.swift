@@ -802,11 +802,13 @@ actor WorkoutAPIClient {
         return plan
     }
 
-    /// Replaces a session's fuelling plan; an empty list clears it.
+    /// Replaces a session's fuelling plan; an empty list clears it. The
+    /// answer is the plan as it now stands, so it replaces the saved copy.
     func setSessionFuel(sessionId: UUID, entries: [FuelEntryDraft]) async throws -> SessionFuel {
         try await request(
             "PUT", "api/workouts/queue/\(sessionId.uuidString)/fuel",
-            body: Self.fuelEntriesBody(entries)
+            body: Self.fuelEntriesBody(entries),
+            cacheKey: CacheKey.sessionFuel(sessionId)
         )
     }
 

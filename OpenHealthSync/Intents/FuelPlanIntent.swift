@@ -39,14 +39,17 @@ struct FuelPlanIntent: AppIntent {
         // Mid-run the server may not answer, which is when this is asked. The
         // last plan the phone saw does as well: a plan rarely changes between
         // the evening before and the run, and the sentence says it's a copy.
+        // With a copy at hand the server gets a few seconds, not ten: a
+        // runner is waiting on the answer.
+        let saved = await fuelStore.cachedSessionFuel(sessionId: next.id)
         let plan: SessionFuel?
         var fromPhone = false
         do {
-            plan = try await withTimeLimit(10) { try await fuelStore.loadSessionFuel(sessionId: next.id) }
-        } catch {
-            guard let saved = fuelStore.cachedSessionFuel(sessionId: next.id) else {
-                throw LoopbackIntentError.fuelPlanUnavailable
+            plan = try await withTimeLimit(saved == nil ? 10 : 4) {
+                try await fuelStore.loadSessionFuel(sessionId: next.id)
             }
+        } catch {
+            guard let saved else { throw LoopbackIntentError.fuelPlanUnavailable }
             plan = saved
             fromPhone = true
         }
