@@ -2,12 +2,14 @@
 //  RetiredSessionStore.swift
 //  OpenHealthSync
 //
-//  Planned sessions that were taken off the watch because a workout recorded
-//  some other way counts for them. The watch only ticks off a session that
-//  was started from its own schedule, so one done in the built-in Workout
-//  app would otherwise keep being offered there. The app's calendar and
-//  lists are built from the watch's schedule, so the session is kept here,
-//  steps and all, and keeps its row.
+//  Planned sessions that were taken off the watch, for one of two reasons.
+//  A workout recorded some other way counts for the session: the watch only
+//  ticks off a session that was started from its own schedule, so one done
+//  in the built-in Workout app would otherwise keep being offered there. Or
+//  the session is weeks old and the watch's schedule was full: WorkoutKit
+//  holds a fixed number of sessions and never drops a finished one itself.
+//  The app's calendar and lists are built from the watch's schedule, so the
+//  session is kept here, steps and all, and keeps its row.
 //
 
 import Foundation
@@ -18,6 +20,9 @@ struct RetiredSessionStore {
     private struct Entry: Codable {
         let plan: Data
         let date: DateComponents
+        /// Whether the watch had ticked it off. Absent in files written
+        /// before sessions were also kept to make room, when none had been.
+        var complete: Bool?
     }
 
     private(set) var sessions: [UUID: ScheduledWorkoutPlan] = [:]
@@ -35,7 +40,9 @@ struct RetiredSessionStore {
         entries = decoded
         for (key, entry) in decoded {
             guard let id = UUID(uuidString: key), let plan = try? WorkoutPlan(from: entry.plan) else { continue }
-            sessions[id] = ScheduledWorkoutPlan(plan, date: entry.date)
+            var session = ScheduledWorkoutPlan(plan, date: entry.date)
+            session.complete = entry.complete ?? false
+            sessions[id] = session
         }
     }
 
@@ -44,10 +51,12 @@ struct RetiredSessionStore {
     mutating func add(_ scheduled: ScheduledWorkoutPlan) -> Bool {
         guard let data = try? scheduled.plan.dataRepresentation else { return false }
         var updated = entries
-        updated[scheduled.plan.id.uuidString] = Entry(plan: data, date: scheduled.date)
+        updated[scheduled.plan.id.uuidString] = Entry(plan: data, date: scheduled.date, complete: scheduled.complete)
         guard write(updated) else { return false }
         entries = updated
-        sessions[scheduled.plan.id] = ScheduledWorkoutPlan(scheduled.plan, date: scheduled.date)
+        var session = ScheduledWorkoutPlan(scheduled.plan, date: scheduled.date)
+        session.complete = scheduled.complete
+        sessions[scheduled.plan.id] = session
         return true
     }
 
