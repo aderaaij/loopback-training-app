@@ -42,6 +42,9 @@ extension AppIntent {
         }
         let day = min(SetbackDay(runDate), .today)
         guard setbackStore.setback(kind: kind, covering: day) != nil else { return nil }
-        return "Your \(kind.label.lowercased()) is on record for your coach."
+        switch kind {
+        case .illness: return String(localized: "Your illness is on record for your coach.")
+        case .injury: return String(localized: "Your injury is on record for your coach.")
+        }
     }
 }

@@ -49,23 +49,9 @@ class MissedWorkoutDetector {
                 return nil
             }
 
-            let name: String
-            switch scheduled.plan.workout {
-            case .custom(let custom):
-                name = custom.displayName ?? "Custom Workout"
-            case .goal(let goal):
-                name = "Goal: \(goal.activity.displayName)"
-            case .pacer(let pacer):
-                name = "Pacer: \(pacer.activity.displayName)"
-            case .swimBikeRun:
-                name = "Swim-Bike-Run"
-            @unknown default:
-                name = "Workout"
-            }
-
             return MissedWorkoutInfo(
                 id: workoutId,
-                displayName: name,
+                displayName: scheduled.plan.displayTitle,
                 scheduledDate: scheduledDate
             )
         }

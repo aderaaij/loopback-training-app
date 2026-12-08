@@ -1,0 +1,204 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Do my next run today in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Do my next run today in ${applicationName}",
+              "Do my next ${applicationName} run today",
+              "Bring my next run forward in ${applicationName}"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Doe mijn volgende run vandaag in ${applicationName}",
+              "Doe mijn volgende ${applicationName}-run vandaag",
+              "Haal mijn volgende run naar voren in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "How was my last run in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "How was my last run in ${applicationName}",
+              "How was my last ${applicationName} run",
+              "Last run in ${applicationName}"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Hoe ging mijn laatste run in ${applicationName}",
+              "Hoe ging mijn laatste ${applicationName}-run",
+              "Laatste run in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "I'm feeling ${status} in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "I'm feeling ${status} in ${applicationName}",
+              "Setback check-in in ${applicationName}",
+              "Check in with ${applicationName}"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Ik voel me ${status} in ${applicationName}",
+              "Check-in bij tegenslag in ${applicationName}",
+              "Check in bij ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Log ${product} on my last run in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Log ${product} on my last run in ${applicationName}",
+              "Log fuel on my last run in ${applicationName}",
+              "Log fuel in ${applicationName}"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Log ${product} bij mijn laatste run in ${applicationName}",
+              "Log sportvoeding bij mijn laatste run in ${applicationName}",
+              "Log sportvoeding in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Move my next run in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Move my next run in ${applicationName}",
+              "Move my next ${applicationName} run",
+              "Reschedule my next run in ${applicationName}"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Verplaats mijn volgende run in ${applicationName}",
+              "Verplaats mijn volgende ${applicationName}-run",
+              "Zet mijn volgende run op een andere dag in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Skip my next run in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Skip my next run in ${applicationName}",
+              "Skip my next ${applicationName} run"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Sla mijn volgende run over in ${applicationName}",
+              "Sla mijn volgende ${applicationName}-run over"
+            ]
+          }
+        }
+      }
+    },
+    "What's my next run in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "What's my next run in ${applicationName}",
+              "What's my next ${applicationName} run",
+              "Next run in ${applicationName}"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Wat is mijn volgende run in ${applicationName}",
+              "Wat is mijn volgende ${applicationName}-run",
+              "Volgende run in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "What's the fuel plan for my next run in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "What's the fuel plan for my next run in ${applicationName}",
+              "Next run fuel plan in ${applicationName}",
+              "Fuel plan in ${applicationName}"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Wat is het voedingsplan voor mijn volgende run in ${applicationName}",
+              "Voedingsplan volgende run in ${applicationName}",
+              "Voedingsplan in ${applicationName}"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

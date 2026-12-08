@@ -49,7 +49,7 @@ struct SettingsSheet: View {
                             systemImage: "arrow.triangle.2.circlepath",
                             tint: LB.blue,
                             title: "Sync",
-                            subtitle: "Health metrics & fallback server"
+                            subtitle: String(localized: "Health metrics & fallback server")
                         )
                     }
 
@@ -60,7 +60,7 @@ struct SettingsSheet: View {
                             systemImage: "figure.run",
                             tint: LB.green,
                             title: "Training",
-                            subtitle: "Run time & week start"
+                            subtitle: String(localized: "Run time & week start")
                         )
                     }
 
@@ -71,7 +71,7 @@ struct SettingsSheet: View {
                             systemImage: "shoe.2.fill",
                             tint: LB.amber,
                             title: "Shoes",
-                            subtitle: "Mileage & default pair"
+                            subtitle: String(localized: "Mileage & default pair")
                         )
                     }
 
@@ -85,7 +85,7 @@ struct SettingsSheet: View {
                                 systemImage: "waterbottle.fill",
                                 tint: LB.green,
                                 title: "Fuelling",
-                                subtitle: "Drinks & gels for your runs"
+                                subtitle: String(localized: "Drinks & gels for your runs")
                             )
                         }
                     }
@@ -97,7 +97,7 @@ struct SettingsSheet: View {
                             systemImage: "cross.case.fill",
                             tint: LB.red,
                             title: "Illness & Injury",
-                            subtitle: "Log it and track your recovery"
+                            subtitle: String(localized: "Log it and track your recovery")
                         )
                     }
 
@@ -108,7 +108,7 @@ struct SettingsSheet: View {
                             systemImage: "slider.horizontal.3",
                             tint: LB.violet,
                             title: "Advanced",
-                            subtitle: "Danger zone & developer extras"
+                            subtitle: String(localized: "Danger zone & developer extras")
                         )
                     }
                 }
@@ -127,7 +127,11 @@ struct SettingsSheet: View {
                     Button {
                         dismiss()
                     } label: {
-                        Label("Close", systemImage: "xmark")
+                        Label {
+                            Text("Close", comment: "Button that closes a sheet.")
+                        } icon: {
+                            Image(systemName: "xmark")
+                        }
                     }
                     .tint(LB.textPrimary)
                 }
@@ -143,16 +147,26 @@ struct SettingsSheet: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: 96)
-            Text("Loopback")
+            Text(verbatim: "Loopback")
                 .font(.lbDisplay(.headline, .semibold))
                 .tracking(-0.4)
                 .foregroundStyle(LB.textPrimary)
-            Text("SELF-HOSTED TRAINING · v1.0")
+            Text(tagline)
                 .font(.lbMono(.caption))
                 .tracking(1)
                 .foregroundStyle(LB.textMuted)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, LB.Space.xxl)
+    }
+
+    /// "SELF-HOSTED TRAINING · v1.0". Only the words are for the translator:
+    /// the capitals are made here and the version number is joined on.
+    private var tagline: String {
+        let words = String(
+            localized: "Self-hosted training",
+            comment: "Line under the app's name at the foot of Settings. Shown in capitals."
+        )
+        return "\(words.localizedUppercase) · v1.0"
     }
 }

@@ -32,7 +32,9 @@ struct TrainingSettingsView: View {
                     set: { preferredRunTime = $0.rawValue }
                 )) {
                     ForEach(PreferredRunTime.allCases) { time in
-                        Text("\(time.label) — \(time.description)").tag(time)
+                        // Both halves arrive translated; the dash between
+                        // them is nothing for the string catalog.
+                        Text(verbatim: "\(time.label) — \(time.description)").tag(time)
                     }
                 }
                 .pickerStyle(.inline)
@@ -41,8 +43,10 @@ struct TrainingSettingsView: View {
 
             LBSection {
                 Picker("Week starts on", selection: $weekStartsOnMonday) {
-                    Text("Monday").tag(true)
-                    Text("Sunday").tag(false)
+                    // The calendar's own names for the two days (its list
+                    // starts at Sunday), so they need no translating.
+                    Text(Calendar.current.standaloneWeekdaySymbols[1]).tag(true)
+                    Text(Calendar.current.standaloneWeekdaySymbols[0]).tag(false)
                 }
                 Toggle("Show in iOS Calendar", isOn: calendarSyncBinding)
             } header: {
@@ -61,10 +65,14 @@ struct TrainingSettingsView: View {
 
             LBSection {
                 Picker("Distance alerts", selection: $distanceAlert) {
-                    Text("Off").tag(DistanceAlert.off)
+                    Text("Off", comment: "A choice for distance alerts on the watch: none.").tag(DistanceAlert.off)
                     Text("Every kilometer").tag(DistanceAlert.kilometer)
                     Text("Every mile").tag(DistanceAlert.mile)
-                    Text("Every \(distanceAlertCustomValue) \(units.distanceUnit)").tag(DistanceAlert.custom)
+                    Text(
+                        "Every \(distanceAlertCustomValue) \(units.distanceUnit)",
+                        comment: "How often the watch taps the wrist on a run. First placeholder: a whole number from 2 to 10. Second: km or mi."
+                    )
+                    .tag(DistanceAlert.custom)
                 }
                 if distanceAlert == .custom {
                     Stepper(
@@ -74,7 +82,7 @@ struct TrainingSettingsView: View {
                     )
                 }
             } header: {
-                Text("Apple Watch")
+                Text(verbatim: "Apple Watch")
             } footer: {
                 Text("Taps your wrist as you pass each distance, like the Workout app does on a plain run. Loopback does this by dividing the run into shorter steps, so your watch counts them (3 of 8) and shows each as its own interval afterwards. Works for steps set by distance, not by time, and not during warmup or cooldown.")
             }

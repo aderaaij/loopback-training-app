@@ -47,23 +47,40 @@ nonisolated enum PlanDeviationReason: String, CaseIterable, Identifiable, Sendab
 
     var label: String {
         switch self {
-        case .pain: "Pain or injury"
-        case .ill: "Felt ill"
-        case .tired: "Tired / low energy"
-        case .time: "Ran out of time"
-        case .weather: "Weather"
-        case .tooHard: "Too hard today"
-        case .feltGood: "Felt good"
-        case .company: "Ran with others"
-        case .route: "Route was longer"
-        case .makeUp: "Making up for a missed run"
-        case .forgotToStop: "Forgot to stop the watch"
-        case .easedOff: "Eased off"
-        case .byFeel: "Ran by feel"
-        case .terrain: "Terrain or route"
-        case .watchTrouble: "Watch trouble"
-        case .didItAnyway: "Did it, without the watch's steps"
-        case .other: "Other"
+        case .pain:
+            String(localized: "Pain or injury")
+        case .ill:
+            String(localized: "Felt ill")
+        case .tired:
+            String(localized: "Tired / low energy")
+        case .time:
+            String(localized: "Ran out of time")
+        case .weather:
+            String(localized: "Weather", comment: "A reason a run was missed or went differently than planned.")
+        case .tooHard:
+            String(localized: "Too hard today", comment: "A reason a run was cut short: the session was too hard that day.")
+        case .feltGood:
+            String(localized: "Felt good", comment: "A reason a run went on longer than planned.")
+        case .company:
+            String(localized: "Ran with others")
+        case .route:
+            String(localized: "Route was longer")
+        case .makeUp:
+            String(localized: "Making up for a missed run")
+        case .forgotToStop:
+            String(localized: "Forgot to stop the watch")
+        case .easedOff:
+            String(localized: "Eased off", comment: "A reason a run was slower than planned: the athlete held back on purpose.")
+        case .byFeel:
+            String(localized: "Ran by feel", comment: "A reason a run differed from its plan: run on feeling, not on the planned paces.")
+        case .terrain:
+            String(localized: "Terrain or route")
+        case .watchTrouble:
+            String(localized: "Watch trouble", comment: "A reason a run differed from its plan: a problem with the watch.")
+        case .didItAnyway:
+            String(localized: "Did it, without the watch's steps", comment: "A reason a run shows none of the planned steps: the session was run, but not guided by the watch.")
+        case .other:
+            String(localized: "Other", comment: "A reason a run was missed or went differently than planned: none of the ones listed.")
         }
     }
 
@@ -101,10 +118,10 @@ nonisolated enum PlanDeviationReason: String, CaseIterable, Identifiable, Sendab
     /// The prompt in the note field once this reason is picked.
     var notePrompt: String {
         switch self {
-        case .pain: "What hurts? (optional)"
-        case .ill: "Symptoms (optional)"
-        case .other: "What happened?"
-        default: "Anything to add? (optional)"
+        case .pain: String(localized: "What hurts? (optional)")
+        case .ill: String(localized: "Symptoms (optional)")
+        case .other: String(localized: "What happened?")
+        default: String(localized: "Anything to add? (optional)")
         }
     }
 }
@@ -137,8 +154,9 @@ nonisolated struct RunCheckIn: Codable, Identifiable, Sendable, Equatable {
 
     var isAnswered: Bool { reason != nil }
 
-    /// "run" where that is what it was; nobody "runs" a ride.
-    var noun: String { activity == "running" ? "run" : "workout" }
+    /// A run where that is what it was; nobody "runs" a ride. The wording
+    /// around it is picked whole, one sentence for a run and one for the rest.
+    var isRun: Bool { activity == "running" }
 
     /// The answer as a line of text: "🤕 Pain or injury — “left calf”".
     var answerLine: String? {
@@ -157,10 +175,42 @@ extension PlanDeviation {
     /// "Shorter than planned"
     var headline: String {
         switch (kind, difference) {
-        case (.shorter, _): "Shorter than planned"
-        case (.longer, _): "Longer than planned"
-        case (.different, .pace): "Slower than planned"
-        case (.different, _): "Not run as planned"
+        case (.shorter, _):
+            String(localized: "Shorter than planned", comment: "How a run differed from its planned session: it was cut short. A heading.")
+        case (.longer, _):
+            String(localized: "Longer than planned", comment: "How a run differed from its planned session: it went on after the last step. A heading.")
+        case (.different, .pace):
+            String(localized: "Slower than planned", comment: "How a run differed from its planned session: the paced parts were run under their target. A heading.")
+        case (.different, _):
+            String(localized: "Not run as planned", comment: "How a run differed from its planned session: it has none of the session's steps. A heading.")
+        }
+    }
+
+    /// "Easy 6K: shorter than planned", for a banner or a notification: the
+    /// headline after the session's name, as one sentence per difference so
+    /// that none is made by lowercasing the headline.
+    func headline(for sessionName: String) -> String {
+        switch (kind, difference) {
+        case (.shorter, _):
+            String(
+                localized: "\(sessionName): shorter than planned",
+                comment: "Title of a banner or notification about a run that was cut short. The placeholder is the planned session's name."
+            )
+        case (.longer, _):
+            String(
+                localized: "\(sessionName): longer than planned",
+                comment: "Title of a banner or notification about a run that went on after its last step. The placeholder is the planned session's name."
+            )
+        case (.different, .pace):
+            String(
+                localized: "\(sessionName): slower than planned",
+                comment: "Title of a banner or notification about a run whose paced parts were under their target. The placeholder is the planned session's name."
+            )
+        case (.different, _):
+            String(
+                localized: "\(sessionName): not run as planned",
+                comment: "Title of a banner or notification about a run that has none of the session's steps. The placeholder is the planned session's name."
+            )
         }
     }
 
@@ -175,25 +225,43 @@ extension PlanDeviation {
 
     /// "5.20 km of 8.00 km planned", "4:34 more than the 51:00 planned".
     func summary(units: DisplayUnits) -> String {
-        let about = estimated ? "about " : ""
+        let goal = amount(planned, units: units)
         switch (kind, difference) {
         case (.shorter, _):
-            return "\(amount(actual, units: units)) of \(about)\(amount(planned, units: units)) planned"
+            let done = amount(actual, units: units)
+            return estimated
+                ? String(
+                    localized: "\(done) of about \(goal) planned",
+                    comment: "A run that was cut short. First placeholder: how much was run, a distance ('5.20 km') or a time ('31:40'). Second: what the session came to, which is an estimate here."
+                )
+                : String(
+                    localized: "\(done) of \(goal) planned",
+                    comment: "A run that was cut short. First placeholder: how much was run, a distance ('5.20 km') or a time ('31:40'). Second: what the session came to."
+                )
         case (.longer, _):
-            return "\(amount(actual - planned, units: units)) more than the \(about)\(amount(planned, units: units)) planned"
+            let extra = amount(actual - planned, units: units)
+            return estimated
+                ? String(
+                    localized: "\(extra) more than the about \(goal) planned",
+                    comment: "A run that went on after its last step. First placeholder: how much more was run, a distance ('1.20 km') or a time ('4:34'). Second: what the session came to, which is an estimate here."
+                )
+                : String(
+                    localized: "\(extra) more than the \(goal) planned",
+                    comment: "A run that went on after its last step. First placeholder: how much more was run, a distance ('1.20 km') or a time ('4:34'). Second: what the session came to."
+                )
         case (.different, .pace):
-            return "Most of the paced steps were slower than their target"
+            return String(localized: "Most of the paced steps were slower than their target")
         case (.different, _):
-            return "Recorded without the session's steps"
+            return String(localized: "Recorded without the session's steps")
         }
     }
 
     /// The question the sheet asks.
     var question: String {
         switch kind {
-        case .shorter: "What cut it short?"
-        case .longer: "What made you keep going?"
-        case .different: "What happened?"
+        case .shorter: String(localized: "What cut it short?")
+        case .longer: String(localized: "What made you keep going?")
+        case .different: String(localized: "What happened?")
         }
     }
 

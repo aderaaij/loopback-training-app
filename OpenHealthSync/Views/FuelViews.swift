@@ -15,10 +15,10 @@ import SwiftUI
 // MARK: - Formatting
 
 nonisolated enum FuelFormat {
-    /// At most one decimal, none when it would be a zero: "30", "7.5".
+    /// At most one decimal, none when it would be a zero: "30", "7.5", and
+    /// "7,5" where the region writes a decimal comma.
     static func number(_ value: Double) -> String {
-        let rounded = (value * 10).rounded() / 10
-        return rounded == rounded.rounded() ? String(Int(rounded)) : String(rounded)
+        value.formatted(upTo: 1)
     }
 
     /// "500 ml", and "1.5 L" from a liter on.
@@ -29,8 +29,8 @@ nonisolated enum FuelFormat {
     /// "30 g carbs · 100 mg caffeine", leaving out what is unknown or zero.
     static func figures(carbsG: Double?, caffeineMg: Double?) -> String? {
         var parts: [String] = []
-        if let carbsG, carbsG > 0 { parts.append("\(number(carbsG)) g carbs") }
-        if let caffeineMg, caffeineMg > 0 { parts.append("\(number(caffeineMg)) mg caffeine") }
+        if let carbsG, carbsG > 0 { parts.append(carbs(carbsG)) }
+        if let caffeineMg, caffeineMg > 0 { parts.append(caffeine(caffeineMg)) }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
@@ -38,12 +38,36 @@ nonisolated enum FuelFormat {
     static func summary(_ summary: FuelSummary) -> String? {
         var parts: [String] = []
         if summary.carbsG > 0 {
-            parts.append("\(number(summary.carbsG)) g carbs")
-            if let rate = summary.carbsPerHourG { parts.append("\(number(rate)) g/h") }
+            parts.append(carbs(summary.carbsG))
+            if let rate = summary.carbsPerHourG { parts.append(perHour(rate)) }
         }
         if summary.volumeMl > 0 { parts.append(volume(summary.volumeMl)) }
-        if summary.caffeineMg > 0 { parts.append("\(number(summary.caffeineMg)) mg caffeine") }
+        if summary.caffeineMg > 0 { parts.append(caffeine(summary.caffeineMg)) }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    /// "50 g/h": carbohydrate per hour.
+    static func perHour(_ grams: Double) -> String {
+        String(
+            localized: "\(number(grams)) g/h",
+            comment: "Carbohydrate taken per hour of running, kept short: grams per hour. The placeholder is the number."
+        )
+    }
+
+    /// "30 g carbs"
+    private static func carbs(_ grams: Double) -> String {
+        String(
+            localized: "\(number(grams)) g carbs",
+            comment: "An amount of carbohydrate, as '30 g carbs'. The placeholder is the number of grams."
+        )
+    }
+
+    /// "100 mg caffeine"
+    private static func caffeine(_ milligrams: Double) -> String {
+        String(
+            localized: "\(number(milligrams)) mg caffeine",
+            comment: "An amount of caffeine, as '100 mg caffeine'. The placeholder is the number of milligrams."
+        )
     }
 
     /// Accepts a decimal comma as well as a point; nil for empty or junk.
@@ -53,6 +77,8 @@ nonisolated enum FuelFormat {
         return Double(trimmed.replacingOccurrences(of: ",", with: "."))
     }
 
+    /// What a number field starts out with. Written the way `number` writes
+    /// it, comma or point, which `parse` reads back either way.
     static func text(_ value: Double?) -> String {
         value.map(number) ?? ""
     }
@@ -136,7 +162,7 @@ struct FuelProductsView: View {
     }
 
     @ViewBuilder
-    private func section(_ title: String, _ products: [FuelProduct]) -> some View {
+    private func section(_ title: LocalizedStringKey, _ products: [FuelProduct]) -> some View {
         if !products.isEmpty {
             LBSection(title) {
                 ForEach(products) { product in
@@ -152,9 +178,12 @@ struct FuelProductsView: View {
 
     private var failureMessage: String {
         if let serverVersion, serverVersion < Self.requiredServerVersion {
-            return "Fuelling needs Loopback server v\(Self.requiredServerVersion) or newer. This server is running v\(serverVersion)."
+            return String(
+                localized: "Fuelling needs Loopback server v\(Self.requiredServerVersion.description) or newer. This server is running v\(serverVersion.description).",
+                comment: "Both placeholders are version numbers, as in 0.1.27."
+            )
         }
-        return "Couldn't load your products. Check the connection to your server."
+        return String(localized: "Couldn't load your products. Check the connection to your server.")
     }
 }
 
@@ -189,7 +218,10 @@ struct FuelProductRow: View {
     private var detail: String? {
         var parts: [String] = []
         if product.kind == .drink, let volume = product.volumeMl {
-            parts.append("per \(FuelFormat.volume(volume))")
+            parts.append(String(
+                localized: "per \(FuelFormat.volume(volume))",
+                comment: "Under a drink's name, before its carbohydrates and caffeine: the serving those figures are for, as 'per 500 ml'. The placeholder is the volume with its unit."
+            ))
         }
         if let figures = FuelFormat.figures(carbsG: product.carbsG, caffeineMg: product.caffeineMg) {
             parts.append(figures)
@@ -234,10 +266,13 @@ struct FuelProductFormView: View {
 
             LBSection {
                 if kind == .drink {
-                    numberField("Serving", text: $volumeText, unit: "ml")
+                    numberField(
+                        Text("Serving", comment: "Beside a number field: the size of one serving of a drink, in ml."),
+                        text: $volumeText, unit: "ml"
+                    )
                 }
-                numberField("Carbohydrates", text: $carbsText, unit: "g")
-                numberField("Caffeine", text: $caffeineText, unit: "mg")
+                numberField(Text("Carbohydrates"), text: $carbsText, unit: "g")
+                numberField(Text("Caffeine"), text: $caffeineText, unit: "mg")
             } footer: {
                 Text(kind == .drink
                      ? "Carbohydrates and caffeine in one serving, such as a 500 ml bottle. Leave empty what you don't know."
@@ -289,11 +324,11 @@ struct FuelProductFormView: View {
         .onAppear(perform: prefill)
     }
 
-    private func numberField(_ label: String, text: Binding<String>, unit: String) -> some View {
+    private func numberField(_ label: Text, text: Binding<String>, unit: String) -> some View {
         HStack {
-            Text(label)
+            label
             Spacer()
-            TextField("–", text: text)
+            TextField("–" as String, text: text)
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: 110)
@@ -353,7 +388,7 @@ struct FuelProductFormView: View {
                 try await change()
                 dismiss()
             } catch {
-                errorMessage = "Couldn't save. Check the connection to your server and try again."
+                errorMessage = String(localized: "Couldn't save. Check the connection to your server and try again.")
             }
             isSaving = false
         }
@@ -473,13 +508,21 @@ struct FuelEntrySheet: View {
 
             LBSection {
                 if effectiveKind == .drink {
-                    numberField("Amount", text: $volumeText, unit: "ml")
+                    numberField(
+                        Text("Amount", comment: "Beside a number field: how much of a drink over the whole run, in ml."),
+                        text: $volumeText, unit: "ml"
+                    )
                 } else {
-                    numberField(isPlan ? "Take at" : "Taken at", text: $positionText, unit: units.distanceUnit)
+                    numberField(
+                        isPlan
+                            ? Text("Take at", comment: "Beside a number field: how far into the run to take a gel, as a distance.")
+                            : Text("Taken at", comment: "Beside a number field: how far into the run a gel was taken, as a distance."),
+                        text: $positionText, unit: units.distanceUnit
+                    )
                 }
                 if typesFigures {
-                    numberField("Carbohydrates", text: $carbsText, unit: "g")
-                    numberField("Caffeine", text: $caffeineText, unit: "mg")
+                    numberField(Text("Carbohydrates"), text: $carbsText, unit: "g")
+                    numberField(Text("Caffeine"), text: $caffeineText, unit: "mg")
                 }
             } footer: {
                 Text(footer)
@@ -495,7 +538,11 @@ struct FuelEntrySheet: View {
             }
         }
         .lbList()
-        .navigationTitle(entry == nil ? (isPlan ? "Add to Plan" : "Add to Log") : entry?.name ?? "")
+        .navigationTitle(entry == nil
+                         ? (isPlan
+                            ? String(localized: "Add to Plan", comment: "Title of a sheet: add something to drink or eat to the fuelling plan of a run.")
+                            : String(localized: "Add to Log", comment: "Title of a sheet: add something to what was drunk and eaten on a workout."))
+                         : entry?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -552,11 +599,11 @@ struct FuelEntrySheet: View {
         }
     }
 
-    private func numberField(_ label: String, text: Binding<String>, unit: String) -> some View {
+    private func numberField(_ label: Text, text: Binding<String>, unit: String) -> some View {
         HStack {
-            Text(label)
+            label
             Spacer()
-            TextField("–", text: text)
+            TextField("–" as String, text: text)
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: 110)
@@ -568,14 +615,26 @@ struct FuelEntrySheet: View {
     private var footer: String {
         if effectiveKind == .drink {
             if let product, let serving = product.volumeMl, product.carbsG != nil || product.caffeineMg != nil {
-                return "The total over the run. Carbohydrates and caffeine follow from the \(FuelFormat.volume(serving)) serving."
+                return String(
+                    localized: "The total over the run. Carbohydrates and caffeine follow from the \(FuelFormat.volume(serving)) serving.",
+                    comment: "Under the amount of a drink. The placeholder is the size of one serving with its unit, as '500 ml'."
+                )
             }
-            return isPlan ? "The total to drink over the run." : "The total you drank over the run."
+            return isPlan
+                ? String(localized: "The total to drink over the run.")
+                : String(localized: "The total you drank over the run.")
         }
-        let each = entry == nil ? " Add one entry for each." : ""
-        return isPlan
-            ? "How far into the run to take it.\(each)"
-            : "How far into the run you took it. Leave empty if you don't remember.\(each)"
+        // When adding, a last sentence says each one taken is its own entry.
+        switch (isPlan, entry == nil) {
+        case (true, true):
+            return String(localized: "How far into the run to take it. Add one entry for each.")
+        case (true, false):
+            return String(localized: "How far into the run to take it.")
+        case (false, true):
+            return String(localized: "How far into the run you took it. Leave empty if you don't remember. Add one entry for each.")
+        case (false, false):
+            return String(localized: "How far into the run you took it. Leave empty if you don't remember.")
+        }
     }
 
     private func select(_ product: FuelProduct) {
@@ -661,13 +720,13 @@ private enum FuelSheetTarget: Identifiable {
 }
 
 private struct FuelPillButton: View {
-    let title: String
+    let title: Text
     let systemImage: String
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Label(title, systemImage: systemImage)
+            Label { title } icon: { Image(systemName: systemImage) }
                 .font(.lbBody(.secondary, .semibold))
                 .foregroundStyle(LB.accent)
                 .padding(.horizontal, LB.Space.md)
@@ -687,7 +746,7 @@ private struct FuelEditableList: View {
     let entries: [FuelEntry]
     let summary: FuelSummary
     let isPlan: Bool
-    let emptyText: String
+    let emptyText: LocalizedStringKey
     let isSaving: Bool
     /// Sends the whole list as it should now be.
     let save: ([FuelEntryDraft]) -> Void
@@ -718,7 +777,7 @@ private struct FuelEditableList: View {
                 }
             }
 
-            FuelPillButton(title: "Add", systemImage: "plus") { sheet = .add }
+            FuelPillButton(title: Text("Add"), systemImage: "plus") { sheet = .add }
                 .disabled(isSaving)
         }
         .sheet(item: $sheet) { target in
@@ -789,7 +848,7 @@ struct WorkoutFuelSection: View {
     /// Carbohydrates per hour, the figure a long run is judged on.
     private var trailing: String? {
         guard let rate = current.summary.carbsPerHourG, current.summary.carbsG > 0 else { return nil }
-        return "\(FuelFormat.number(rate)) G/H"
+        return FuelFormat.perHour(rate).localizedUppercase
     }
 
     private var plannedBlock: some View {
@@ -798,7 +857,8 @@ struct WorkoutFuelSection: View {
                 .fill(LB.line)
                 .frame(height: 1)
 
-            Text("PLANNED")
+            Text("Planned", comment: "Heading over what the fuelling plan had for a workout, under what was actually taken.")
+                .textCase(.uppercase)
                 .font(.lbBody(.caption, .bold))
                 .tracking(0.4)
                 .foregroundStyle(LB.textTertiary)
@@ -813,7 +873,10 @@ struct WorkoutFuelSection: View {
             }
 
             if current.entries.isEmpty {
-                FuelPillButton(title: "Log as planned", systemImage: "checkmark") {
+                FuelPillButton(
+                    title: Text("Log as planned", comment: "Button: record that everything in the fuelling plan was taken, just as planned."),
+                    systemImage: "checkmark"
+                ) {
                     save(current.planned.map(\.draft))
                 }
                 .disabled(isSaving)

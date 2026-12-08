@@ -156,11 +156,18 @@ struct LogFuelIntent: AppIntent {
         }
 
         let what = count == 1 ? chosen.name : "\(count) × \(chosen.name)"
-        let logged = "Logged \(what) on your run \(IntentPhrasing.whenPast(run.startDate))."
+        let logged = String(
+            localized: "Logged \(what) on your run \(IntentPhrasing.whenPast(run.startDate)).",
+            comment: "Siri, after logging fuel. First placeholder: the product, as 'Maurten Gel' or '2 × Maurten Gel'. Second: the day of the run, as 'today', 'yesterday' or 'on Thursday'."
+        )
         guard let total = Self.spoken(saved.summary) else {
             return .result(dialog: "\(logged)")
         }
-        return .result(dialog: "\(logged) That run now has \(total).")
+        let now = String(
+            localized: "That run now has \(total).",
+            comment: "Siri, after logging fuel. The placeholder is the run's totals as a list, as '30 g carbs at 57 g an hour, 1 L and 100 mg caffeine'."
+        )
+        return .result(dialog: "\(logged) \(now)")
     }
 
     /// "30 g carbs at 57.4 g an hour, 1 L and 100 mg caffeine": the run's
@@ -169,11 +176,20 @@ struct LogFuelIntent: AppIntent {
     private static func spoken(_ summary: FuelSummary) -> String? {
         var parts: [String] = []
         if summary.carbsG > 0 {
-            let rate = summary.carbsPerHourG.map { " at \(FuelFormat.number($0)) g an hour" } ?? ""
-            parts.append("\(FuelFormat.number(summary.carbsG)) g carbs\(rate)")
+            let carbs = FuelFormat.number(summary.carbsG)
+            if let rate = summary.carbsPerHourG {
+                parts.append(String(
+                    localized: "\(carbs) g carbs at \(FuelFormat.number(rate)) g an hour",
+                    comment: "Spoken by Siri, inside a list. First placeholder: grams of carbohydrate taken on a run. Second: grams per hour."
+                ))
+            } else {
+                parts.append(String(localized: "\(carbs) g carbs"))
+            }
         }
         if summary.volumeMl > 0 { parts.append(FuelFormat.volume(summary.volumeMl)) }
-        if summary.caffeineMg > 0 { parts.append("\(FuelFormat.number(summary.caffeineMg)) mg caffeine") }
+        if summary.caffeineMg > 0 {
+            parts.append(String(localized: "\(FuelFormat.number(summary.caffeineMg)) mg caffeine"))
+        }
         return parts.isEmpty ? nil : parts.formatted(.list(type: .and))
     }
 }

@@ -52,7 +52,8 @@ private struct SetbackCard: View {
                             .font(.lbDisplay(.subheadline, .semibold))
                             .foregroundStyle(LB.textPrimary)
                             .multilineTextAlignment(.leading)
-                        Text(detail.uppercased())
+                        Text(detail)
+                            .textCase(.uppercase)
                             .font(.lbMono(.caption))
                             .foregroundStyle(LB.textTertiary)
                     }
@@ -163,13 +164,31 @@ private struct SetbackCard: View {
     private var headline: String {
         let since = setback.start.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
         if setback.kind == .injury, let part = setback.bodyPart, !part.isEmpty {
-            return "\(part): injured since \(since)"
+            return String(
+                localized: "\(part): injured since \(since)",
+                comment: "Heading of the card for an injury that is still going on. First placeholder: the part of the body, as the athlete typed it. Second: the first day, as 'Mon 7 Dec'."
+            )
         }
-        return "\(setback.kind.adjective) since \(since)"
+        switch setback.kind {
+        case .illness:
+            return String(
+                localized: "Sick since \(since)",
+                comment: "Heading of the card for an illness that is still going on. The placeholder is the first day, as 'Mon 7 Dec'."
+            )
+        case .injury:
+            return String(
+                localized: "Injured since \(since)",
+                comment: "Heading of the card for an injury that is still going on. The placeholder is the first day, as 'Mon 7 Dec'."
+            )
+        }
     }
 
     private var detail: String {
-        "Day \(setback.dayCount) · \(setback.severity.label)"
+        let day = String(
+            localized: "Day \(setback.dayCount)",
+            comment: "How many days an illness or injury has lasted so far, as 'Day 3'."
+        )
+        return "\(day) · \(setback.severity.label)"
     }
 
     private func statusChip(_ status: SetbackStatus) -> some View {
@@ -245,7 +264,7 @@ struct SetbackRecoveredSheet: View {
                 }
             }
             .lbList()
-            .navigationTitle("Recovered")
+            .navigationTitle(Text("Recovered", comment: "Title of the sheet where the athlete marks an illness or injury as over."))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -274,7 +293,7 @@ struct SetbackRecoveredSheet: View {
                 try await store.close(setback, lastDay: SetbackDay(lastDay))
                 dismiss()
             } catch {
-                errorMessage = "Couldn't save. Check the connection to your server and try again."
+                errorMessage = String(localized: "Couldn't save. Check the connection to your server and try again.")
             }
             isSaving = false
         }
@@ -361,7 +380,7 @@ struct SetbacksView: View {
                         }
                     }
                 } header: {
-                    Text("Now")
+                    Text("Now", comment: "Heading over the illnesses and injuries that are still going on.")
                 } footer: {
                     sharingFooter
                 }
@@ -376,7 +395,7 @@ struct SetbacksView: View {
                         }
                     }
                 } header: {
-                    Text("Earlier")
+                    Text("Earlier", comment: "Heading over the illnesses and injuries that are over.")
                 } footer: {
                     if store.active.isEmpty { sharingFooter }
                 }
@@ -393,9 +412,12 @@ struct SetbacksView: View {
 
     private var failureMessage: String {
         if let serverVersion, serverVersion < Self.requiredServerVersion {
-            return "Illness and injury tracking needs Loopback server v\(Self.requiredServerVersion) or newer. This server is running v\(serverVersion)."
+            return String(
+                localized: "Illness and injury tracking needs Loopback server v\(Self.requiredServerVersion.description) or newer. This server is running v\(serverVersion.description).",
+                comment: "Both placeholders are version numbers, as in 0.1.25."
+            )
         }
-        return "Couldn't load your log. Check the connection to your server."
+        return String(localized: "Couldn't load your log. Check the connection to your server.")
     }
 }
 
@@ -415,7 +437,10 @@ private struct SetbackRow: View {
                         .foregroundStyle(LB.textPrimary)
                         .lineLimit(1)
                     if setback.isActive {
-                        LBStatusChip(text: "Ongoing", color: LB.red)
+                        LBStatusChip(
+                            text: String(localized: "Ongoing", comment: "On a small chip: an illness or injury that is still going on."),
+                            color: LB.red
+                        )
                     }
                 }
                 Text(dates)
@@ -428,9 +453,16 @@ private struct SetbackRow: View {
 
     private var dates: String {
         let style = Date.FormatStyle.dateTime.day().month(.abbreviated).year()
-        let days = setback.dayCount == 1 ? "1 day" : "\(setback.dayCount) days"
+        let days = String(
+            localized: "\(setback.dayCount) days",
+            comment: "How long an illness or injury lasted, or has lasted so far, first and last day both counted."
+        )
         guard let end = setback.end else {
-            return "Since \(setback.start.date.formatted(style)) · \(days)"
+            let since = String(
+                localized: "Since \(setback.start.date.formatted(style))",
+                comment: "In a list, under an illness or injury that is still going on. The placeholder is its first day, as '7 Dec 2026'."
+            )
+            return "\(since) · \(days)"
         }
         if end == setback.start {
             return "\(end.date.formatted(style)) · \(days)"
@@ -466,10 +498,12 @@ struct SetbackFormView: View {
     var body: some View {
         Form {
             LBSection {
-                Picker("Kind", selection: $kind) {
+                Picker(selection: $kind) {
                     ForEach(SetbackKind.allCases) { kind in
                         Text(kind.label).tag(kind)
                     }
+                } label: {
+                    Text("Kind", comment: "Name of a choice between kinds of a thing: illness or injury, drink or gel. A noun.")
                 }
                 .pickerStyle(.segmented)
 
@@ -486,7 +520,7 @@ struct SetbackFormView: View {
                 }
                 .pickerStyle(.segmented)
             } header: {
-                Text("How bad")
+                Text("How bad", comment: "Heading over the choice of how bad an illness or injury is: mild, moderate or severe.")
             } footer: {
                 Text(severity.explanation(for: kind))
             }
@@ -517,7 +551,7 @@ struct SetbackFormView: View {
                         HStack {
                             Text(checkin.day.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
                             Spacer()
-                            Text(checkin.status?.label ?? checkin.statusText.capitalized)
+                            Text(checkin.status?.label ?? checkin.statusText.localizedCapitalized)
                                 .foregroundStyle(LB.textSecondary)
                         }
                         .font(.lbBody(.body))
@@ -544,7 +578,7 @@ struct SetbackFormView: View {
             }
         }
         .lbList()
-        .navigationTitle(setback == nil ? "Log Illness or Injury" : setback?.kind.label ?? "")
+        .navigationTitle(setback == nil ? String(localized: "Log Illness or Injury") : setback?.kind.label ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if isSheet {
@@ -608,8 +642,8 @@ struct SetbackFormView: View {
            let other = store.openSetback(kind: draft.kind, bodyPart: draft.bodyPart),
            other.id != setback?.id {
             errorMessage = draft.kind == .illness
-                ? "You already have an illness that's still going on. Mark that one recovered first, or edit it."
-                : "You already have an injury there that's still going on. Mark that one recovered first, or edit it."
+                ? String(localized: "You already have an illness that's still going on. Mark that one recovered first, or edit it.")
+                : String(localized: "You already have an injury there that's still going on. Mark that one recovered first, or edit it.")
             return
         }
         run {
@@ -630,7 +664,7 @@ struct SetbackFormView: View {
                 try await change()
                 dismiss()
             } catch {
-                errorMessage = "Couldn't save. Check the connection to your server and try again."
+                errorMessage = String(localized: "Couldn't save. Check the connection to your server and try again.")
             }
             isSaving = false
         }

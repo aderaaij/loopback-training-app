@@ -166,13 +166,14 @@ extension AppIntent {
         let inTheWay = scheduleManager.openSessions(on: day, otherThan: workout.id)
         guard !inTheWay.isEmpty else { return [] }
 
-        let names = inTheWay.map(\.displayName).joined(separator: ", ")
+        let names = inTheWay.map(\.displayName).formatted(.list(type: .and))
         let skip = IntentChoiceOption(title: "Move & skip \(names)")
         let keep = IntentChoiceOption(title: "Keep both")
-        let choice = try await requestChoice(
-            between: [skip, keep, .cancel],
-            dialog: "You already have \(names) \(IntentPhrasing.day(day))."
+        let already = String(
+            localized: "You already have \(names) \(IntentPhrasing.day(day)).",
+            comment: "Siri, when a run is moved onto a day that has one. First placeholder: the name of the run or runs already there. Second: the day, as 'today', 'tomorrow' or 'on Sunday'."
         )
+        let choice = try await requestChoice(between: [skip, keep, .cancel], dialog: "\(already)")
         if choice == skip { return inTheWay }
         if choice == keep { return [] }
         return nil
@@ -191,6 +192,9 @@ func feedbackContext() throws -> ModelContext {
 
 // MARK: - Wording
 
+/// Days and times as an answer says them. Every phrase is one whole entry in
+/// the string catalog, so a translation can order and inflect it its own way:
+/// nothing here is put together from "on", a day and "at".
 nonisolated enum IntentPhrasing {
     /// "today at 18:00", "tomorrow", "on Sunday at 08:00", "on Sunday 13
     /// December". A time of midnight is how "no time" arrives, so it is left
@@ -198,70 +202,113 @@ nonisolated enum IntentPhrasing {
     static func when(_ date: Date, now: Date = Date()) -> String {
         let calendar = Calendar.current
         let time = calendar.dateComponents([.hour, .minute], from: date)
-        let hasTime = (time.hour ?? 0) != 0 || (time.minute ?? 0) != 0
-        let at = hasTime ? " at \(date.formatted(date: .omitted, time: .shortened))" : ""
+        guard (time.hour ?? 0) != 0 || (time.minute ?? 0) != 0 else { return day(date, now: now) }
+        let clock = date.formatted(date: .omitted, time: .shortened)
 
-        if calendar.isDate(date, inSameDayAs: now) { return "today\(at)" }
-        if let tomorrow = calendar.date(byAdding: .day, value: 1, to: now),
-           calendar.isDate(date, inSameDayAs: tomorrow) {
-            return "tomorrow\(at)"
+        if calendar.isDate(date, inSameDayAs: now) {
+            return String(
+                localized: "today at \(clock)",
+                comment: "Inside a sentence, lowercase: when a run is planned. The placeholder is a time of day, as in 'Your next run is Tempo, today at 18:00.'"
+            )
         }
-        let days = calendar.dateComponents(
-            [.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)
-        ).day ?? 0
-        // Within a week either way the weekday alone says which day.
-        if abs(days) < 7 {
-            return "on \(date.formatted(.dateTime.weekday(.wide)))\(at)"
+        if isTomorrow(date, now: now) {
+            return String(
+                localized: "tomorrow at \(clock)",
+                comment: "Inside a sentence, lowercase: when a run is planned. The placeholder is a time of day."
+            )
         }
-        return "on \(date.formatted(.dateTime.weekday(.wide).day().month(.wide)))\(at)"
+        return String(
+            localized: "on \(laterDayName(date, now: now)) at \(clock)",
+            comment: "Inside a sentence, lowercase: when a run is planned. First placeholder: a weekday, or a weekday with day and month ('Sunday', 'Sunday 13 December'). Second: a time of day."
+        )
     }
 
     /// "today", "tomorrow", "on Sunday", "on Sunday 13 December": the day
     /// alone, whatever the time.
     static func day(_ date: Date, now: Date = Date()) -> String {
-        when(Calendar.current.startOfDay(for: date), now: now)
+        if Calendar.current.isDate(date, inSameDayAs: now) { return today }
+        if isTomorrow(date, now: now) { return tomorrow }
+        return on(laterDayName(date, now: now))
     }
 
     /// "today", "tomorrow", "Sunday", "Sunday 13 December": the day as a
     /// name, for "from Sunday to today".
     static func dayName(_ date: Date, now: Date = Date()) -> String {
-        let phrase = day(date, now: now)
-        return phrase.hasPrefix("on ") ? String(phrase.dropFirst(3)) : phrase
+        if Calendar.current.isDate(date, inSameDayAs: now) { return today }
+        if isTomorrow(date, now: now) { return tomorrow }
+        return laterDayName(date, now: now)
     }
 
     /// "today", "yesterday", "on Thursday", "on Thursday 12 November": a day
     /// that has been, so without the time.
     static func whenPast(_ date: Date, now: Date = Date()) -> String {
         let calendar = Calendar.current
-        if calendar.isDate(date, inSameDayAs: now) { return "today" }
+        if calendar.isDate(date, inSameDayAs: now) { return today }
         if let yesterday = calendar.date(byAdding: .day, value: -1, to: now),
            calendar.isDate(date, inSameDayAs: yesterday) {
-            return "yesterday"
+            return String(
+                localized: "yesterday",
+                comment: "Inside a sentence, lowercase, as in 'Your last run was yesterday: 8 km in 44:10.'"
+            )
         }
+        return on(laterDayName(date, now: now))
+    }
+
+    /// The phrase with a capital first letter, for where it stands on its
+    /// own: "Today at 18:00" under a run's name.
+    static func standalone(_ phrase: String) -> String {
+        phrase.prefix(1).localizedUppercase + phrase.dropFirst()
+    }
+
+    private static var today: String {
+        String(
+            localized: "today",
+            comment: "Inside a sentence, lowercase, as in 'Your next run is Tempo, today.' and 'from Sunday to today'."
+        )
+    }
+
+    private static var tomorrow: String {
+        String(
+            localized: "tomorrow",
+            comment: "Inside a sentence, lowercase, as in 'Your next run is Tempo, tomorrow.' and 'from Sunday to tomorrow'."
+        )
+    }
+
+    private static func on(_ dayName: String) -> String {
+        String(
+            localized: "on \(dayName)",
+            comment: "Inside a sentence, lowercase: the day of a run. The placeholder is a weekday, or a weekday with day and month ('Sunday', 'Sunday 13 December')."
+        )
+    }
+
+    private static func isTomorrow(_ date: Date, now: Date) -> Bool {
+        let calendar = Calendar.current
+        guard let tomorrow = calendar.date(byAdding: .day, value: 1, to: now) else { return false }
+        return calendar.isDate(date, inSameDayAs: tomorrow)
+    }
+
+    /// "Sunday" within a week either way, where the weekday alone says which
+    /// day; "Sunday 13 December" further off.
+    private static func laterDayName(_ date: Date, now: Date) -> String {
+        let calendar = Calendar.current
         let days = calendar.dateComponents(
-            [.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)
+            [.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)
         ).day ?? 0
-        if days < 7 {
-            return "on \(date.formatted(.dateTime.weekday(.wide)))"
+        if abs(days) < 7 {
+            return date.formatted(.dateTime.weekday(.wide))
         }
-        return "on \(date.formatted(.dateTime.weekday(.wide).day().month(.wide)))"
+        return date.formatted(.dateTime.weekday(.wide).day().month(.wide))
     }
 
     /// "44:10", or "1h 23m" from an hour up: as the run's own screen has it.
     static func duration(_ seconds: TimeInterval) -> String {
-        let minutes = Int(seconds) / 60
-        if minutes >= 60 {
-            return "\(minutes / 60)h \(minutes % 60)m"
-        }
-        return "\(minutes):\(String(format: "%02d", Int(seconds) % 60))"
+        DurationText.compact(seconds)
     }
 
     /// "18 km", "9.5 km", "6.2 mi": a planned distance, which is a round
     /// figure in the unit it was written in and not worth two decimals.
     @MainActor
     static func plannedDistance(meters: Double, units: DisplayUnits) -> String {
-        let value = (units.distanceValue(meters: meters) * 10).rounded() / 10
-        let number = value == value.rounded() ? String(Int(value)) : String(format: "%.1f", value)
-        return "\(number) \(units.distanceUnit)"
+        "\(units.distanceValue(meters: meters).formatted(upTo: 1)) \(units.distanceUnit)"
     }
 }

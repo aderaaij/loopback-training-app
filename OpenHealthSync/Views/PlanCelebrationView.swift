@@ -35,7 +35,7 @@ struct PlanCompletionBanner: View {
                     )
 
                 VStack(alignment: .leading, spacing: LB.Space.xxs) {
-                    Text("\(plan.name) is wrapped")
+                    Text("\(plan.name) is wrapped", comment: "Banner when a plan has run its course. The placeholder is the plan's name.")
                         .font(.lbDisplay(.subheadline, .semibold))
                         .foregroundStyle(LB.textPrimary)
                         .lineLimit(1)
@@ -178,13 +178,28 @@ struct PlanCelebrationSheet: View {
     private var statsRow: some View {
         HStack(spacing: LB.Space.sm) {
             if let progress = plan.progress, progress.runsTotal > 0 {
-                statBlock(value: "\(progress.runsCompleted)", label: "Sessions")
+                statBlock(
+                    value: "\(progress.runsCompleted)",
+                    label: String(localized: "Sessions", comment: "Label under a number: the sessions done in a plan.")
+                )
                 if progress.runsSkipped > 0 {
-                    statBlock(value: "\(progress.runsSkipped)", label: "Skipped")
+                    statBlock(
+                        value: "\(progress.runsSkipped)",
+                        // Its own key: "Skipped" elsewhere describes one session.
+                        label: String(localized: "plan.skipped", defaultValue: "Skipped",
+                                      comment: "Label under a number: how many of a plan's sessions were skipped.")
+                    )
                 }
             }
             if let weeks = plan.totalWeeks {
-                statBlock(value: "\(weeks)", label: weeks == 1 ? "Week" : "Weeks")
+                // The label stands under the number rather than in a sentence
+                // with it, so the two forms are two texts picked by the count.
+                statBlock(
+                    value: "\(weeks)",
+                    label: weeks == 1
+                        ? String(localized: "Week", comment: "Label under the number 1: a plan that lasted one week.")
+                        : String(localized: "Weeks", comment: "Label under a number: how many weeks a plan lasted.")
+                )
             }
         }
     }
@@ -194,7 +209,8 @@ struct PlanCelebrationSheet: View {
             Text(value)
                 .font(.lbMono(.metric, .semibold))
                 .foregroundStyle(LB.textPrimary)
-            Text(label.uppercased())
+            Text(label)
+                .textCase(.uppercase)
                 .font(.lbBody(.caption, .semibold))
                 .tracking(0.5)
                 .foregroundStyle(LB.textTertiary)
@@ -206,7 +222,8 @@ struct PlanCelebrationSheet: View {
 
     private var starRating: some View {
         VStack(spacing: LB.Space.sm) {
-            Text("HOW WAS THIS BLOCK?")
+            Text("How was this block?", comment: "Above the star rating when a plan is wrapped up. A block is a training plan.")
+                .textCase(.uppercase)
                 .font(.lbBody(.caption, .semibold))
                 .tracking(0.6)
                 .foregroundStyle(LB.textTertiary)
@@ -230,7 +247,8 @@ struct PlanCelebrationSheet: View {
 
     private var feedbackField: some View {
         TextField(
-            "",
+            // No title. A plain string, so nothing empty lands in the catalog.
+            "" as String,
             text: $feedback,
             prompt: Text("What worked, what didn't? Your coach reads this when shaping the next block.")
                 .font(.lbBody(.body))
@@ -313,7 +331,7 @@ struct PlanCelebrationSheet: View {
                 .tracking(-0.4)
                 .foregroundStyle(LB.textPrimary)
 
-            Text("\(plan.name) is in the books.")
+            Text("\(plan.name) is in the books.", comment: "After a plan is marked complete. The placeholder is the plan's name.")
                 .font(.lbBody(.body))
                 .foregroundStyle(LB.textSecondary)
                 .padding(.top, LB.Space.xs)
@@ -357,7 +375,8 @@ struct PlanCelebrationSheet: View {
 
     private func nextUpCard(_ next: TrainingPlan) -> some View {
         VStack(alignment: .leading, spacing: LB.Space.xs) {
-            Text("NEXT UP")
+            Text("Next up", comment: "Heading above the plan that follows the one just completed.")
+                .textCase(.uppercase)
                 .font(.lbBody(.caption, .semibold))
                 .tracking(0.6)
                 .foregroundStyle(LB.accent)
@@ -382,13 +401,29 @@ struct PlanCelebrationSheet: View {
             Label("What's next?", systemImage: "bubble.left.and.bubble.right")
                 .font(.lbBody(.body, .semibold))
                 .foregroundStyle(LB.textPrimary)
-            Text("No \(plan.activityType.lowercased()) plan lined up yet — start a conversation with your coach to shape the next block.")
+            Text(nothingLinedUp)
                 .font(.lbBody(.body))
                 .foregroundStyle(LB.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(LB.Space.lg)
         .lbCard(fill: LB.surfaceAlt)
+    }
+
+    /// One sentence per kind of plan: the activity is a code from the server,
+    /// and a code dropped into a sentence can't be translated. A kind not
+    /// listed here gets the sentence without one.
+    private var nothingLinedUp: String {
+        switch plan.activityType.lowercased() {
+        case "running", "run":
+            String(localized: "No running plan lined up yet — start a conversation with your coach to shape the next block.")
+        case "strength":
+            String(localized: "No strength plan lined up yet — start a conversation with your coach to shape the next block.")
+        case "cycling":
+            String(localized: "No cycling plan lined up yet — start a conversation with your coach to shape the next block.")
+        default:
+            String(localized: "No plan lined up yet — start a conversation with your coach to shape the next block.")
+        }
     }
 
     // MARK: Submit

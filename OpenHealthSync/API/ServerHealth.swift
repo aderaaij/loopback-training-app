@@ -155,11 +155,20 @@ nonisolated enum ServerCompatibility: Sendable, Equatable {
         case .compatible, .unknown:
             return nil
         case let .serverTooOld(current, minimum):
-            return "This server is running v\(current). Loopback needs v\(minimum) or newer — update the server."
+            return String(
+                localized: "This server is running v\(current.description). Loopback needs v\(minimum.description) or newer — update the server.",
+                comment: "Both placeholders are version numbers, as in 0.1.14."
+            )
         case let .serverNewer(current, appSupports):
-            return "This server (v\(current)) is newer than this app understands (built for v\(appSupports)). Consider updating the app."
+            return String(
+                localized: "This server (v\(current.description)) is newer than this app understands (built for v\(appSupports.description)). Consider updating the app.",
+                comment: "Both placeholders are version numbers, as in 0.1.14."
+            )
         case let .serverMissingFeatures(current, required):
-            return "This server is running v\(current). Nutrition sync and data-sharing controls need v\(required) or newer — update the server, or those features will fail quietly."
+            return String(
+                localized: "This server is running v\(current.description). Nutrition sync and data-sharing controls need v\(required.description) or newer — update the server, or those features will fail quietly.",
+                comment: "Both placeholders are version numbers, as in 0.1.14."
+            )
         }
     }
 }

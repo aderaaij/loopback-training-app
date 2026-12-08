@@ -27,26 +27,33 @@ enum RunGoal: String, CaseIterable, Identifiable {
     /// Card label shown in the goal picker.
     var label: String {
         switch self {
-        case .first5k:         return "My first 5K"
-        case .fiveK:           return "A faster 5K"
-        case .tenK:            return "A 10K"
-        case .halfMarathon:    return "A half marathon"
-        case .marathon:        return "A marathon"
-        case .generalFitness:  return "Just running regularly"
+        case .first5k:
+            return String(localized: "My first 5K", comment: "An answer to “What are you working toward?” in onboarding.")
+        case .fiveK:
+            return String(localized: "A faster 5K", comment: "An answer to “What are you working toward?” in onboarding.")
+        case .tenK:
+            return String(localized: "A 10K", comment: "An answer to “What are you working toward?” in onboarding.")
+        case .halfMarathon:
+            return String(localized: "A half marathon", comment: "An answer to “What are you working toward?” in onboarding.")
+        case .marathon:
+            return String(localized: "A marathon", comment: "An answer to “What are you working toward?” in onboarding.")
+        case .generalFitness:
+            return String(localized: "Just running regularly", comment: "An answer to “What are you working toward?” in onboarding.")
         }
     }
 
     /// Secondary line under the label.
     var sublabel: String? {
         switch self {
-        case .first5k:        return "I'm new to running, or coming back from nothing"
-        case .generalFitness: return "No race — just staying consistent"
+        case .first5k:        return String(localized: "I'm new to running, or coming back from nothing")
+        case .generalFitness: return String(localized: "No race — just staying consistent")
         default:              return nil
         }
     }
 
-    /// Human phrase used inside the coach-facing summary line.
-    var displayName: String {
+    /// The goal as the note for the coach names it. Stays English in every
+    /// language: the note is data, and is never shown in the app.
+    var noteName: String {
         switch self {
         case .first5k:         return "first 5K"
         case .fiveK:           return "faster 5K"
@@ -66,9 +73,12 @@ enum ThirtyMinAnswer: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .yes:     return "Yes, comfortably"
-        case .no:      return "Not yet"
-        case .notSure: return "Not sure"
+        case .yes:
+            return String(localized: "Yes, comfortably", comment: "An answer to “Can you currently run about 30 minutes without stopping?” in onboarding.")
+        case .no:
+            return String(localized: "Not yet", comment: "An answer to “Can you currently run about 30 minutes without stopping?” in onboarding.")
+        case .notSure:
+            return String(localized: "Not sure", comment: "An answer to “Can you currently run about 30 minutes without stopping?” in onboarding.")
         }
     }
 }
@@ -76,7 +86,28 @@ enum ThirtyMinAnswer: String, CaseIterable, Identifiable {
 enum Injury: String, CaseIterable, Identifiable {
     case shinSplints, kneeITB, plantarFasciitis, achilles, stressFracture, other
     var id: String { rawValue }
+
+    /// The chip on the injuries step.
     var label: String {
+        switch self {
+        case .shinSplints:
+            return String(localized: "shin splints", comment: "An injury, on a chip under “Any injuries we should train around?” in onboarding.")
+        case .kneeITB:
+            return String(localized: "knee/ITB", comment: "An injury, on a chip in onboarding: the knee, or the iliotibial band (ITB) along the outside of the thigh.")
+        case .plantarFasciitis:
+            return String(localized: "plantar fasciitis", comment: "An injury, on a chip under “Any injuries we should train around?” in onboarding.")
+        case .achilles:
+            return String(localized: "achilles", comment: "An injury, on a chip in onboarding: the achilles tendon.")
+        case .stressFracture:
+            return String(localized: "stress fracture", comment: "An injury, on a chip under “Any injuries we should train around?” in onboarding.")
+        case .other:
+            return String(localized: "other", comment: "On a chip in onboarding, after a list of injuries: an injury that is not in the list.")
+        }
+    }
+
+    /// The injury as the note for the coach names it. Stays English in every
+    /// language: the note is data, and is never shown in the app.
+    var noteLabel: String {
         switch self {
         case .shinSplints:      return "shin splints"
         case .kneeITB:          return "knee/ITB"
@@ -93,14 +124,15 @@ enum TrainTime: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .morning: return "Morning"
-        case .lunch:   return "Lunch"
-        case .evening: return "Evening"
-        case .noPref:  return "No preference"
+        case .morning: return String(localized: "Morning")
+        case .lunch:   return String(localized: "Lunch", comment: "A time of day to train: around midday.")
+        case .evening: return String(localized: "Evening")
+        case .noPref:  return String(localized: "No preference")
         }
     }
     /// The "prefers …" clause for the availability note; nil for no preference.
-    var prefersClause: String? {
+    /// Stays English in every language: the note is data for the coach.
+    var noteClause: String? {
         switch self {
         case .morning: return "prefers mornings"
         case .lunch:   return "prefers lunches"
@@ -276,6 +308,12 @@ final class OnboardingModel {
         return order.filter { selectedDays.contains($0) }
     }
 
+    /// The answers as notes for the coach. These are data, not interface
+    /// text: they are written in English whatever the phone's language, and
+    /// a later run finds its own notes again by their English opening words
+    /// (`matches`). So nothing on this path is localized; the pieces that
+    /// the screens also show have an English twin for here (`noteName`,
+    /// `noteLabel`, `noteClause`, `weekdayNoteAbbrev`).
     private func buildNotes(mondayFirst: Bool) -> [PendingNote] {
         var notes: [PendingNote] = []
 
@@ -286,14 +324,14 @@ final class OnboardingModel {
             if goal.isRace {
                 if raceDateEnabled {
                     let d = Self.ymd(raceDate)
-                    summary = "Goal: \(goal.displayName) on \(d) (set in app onboarding)"
+                    summary = "Goal: \(goal.noteName) on \(d) (set in app onboarding)"
                     body = "Playbook goal: \(goal.playbookValue). Target date \(d)."
                 } else {
-                    summary = "Goal: \(goal.displayName) — no target date yet (set in app onboarding)"
+                    summary = "Goal: \(goal.noteName) — no target date yet (set in app onboarding)"
                     body = "Playbook goal: \(goal.playbookValue)."
                 }
             } else {
-                summary = "Goal: \(goal.displayName) — no race (set in app onboarding)"
+                summary = "Goal: \(goal.noteName) — no race (set in app onboarding)"
                 body = "Playbook goal: \(goal.playbookValue)."
             }
             notes.append(PendingNote(
@@ -319,7 +357,7 @@ final class OnboardingModel {
         // Injuries (None / skipped → no note)
         let realInjuries = Injury.allCases.filter { injuries.contains($0) }
         if !realInjuries.isEmpty {
-            let labels = realInjuries.map(\.label).joined(separator: ", ")
+            let labels = realInjuries.map(\.noteLabel).joined(separator: ", ")
             let summary = "Injury history: \(labels)"
             let text = injuryNote.trimmingCharacters(in: .whitespacesAndNewlines)
             notes.append(PendingNote(
@@ -331,9 +369,9 @@ final class OnboardingModel {
         // Availability (no days → no note)
         let days = orderedSelectedDays(mondayFirst: mondayFirst)
         if !days.isEmpty {
-            let dayStr = days.map(Self.weekdayAbbrev).joined(separator: "/")
+            let dayStr = days.map(Self.weekdayNoteAbbrev).joined(separator: "/")
             var summary = "Available to train \(dayStr)"
-            if let clause = trainTime?.prefersClause { summary += ", \(clause)" }
+            if let clause = trainTime?.noteClause { summary += ", \(clause)" }
             summary += " (app onboarding)"
             notes.append(PendingNote(
                 kind: "preference", importance: 2, summary: summary, body: nil,
@@ -361,7 +399,9 @@ final class OnboardingModel {
         }
     }
 
-    static func weekdayAbbrev(_ d: Int) -> String {
+    /// The weekday as the availability note for the coach writes it. Stays
+    /// English in every language: the note is data.
+    static func weekdayNoteAbbrev(_ d: Int) -> String {
         switch d {
         case 1: return "Mon"
         case 2: return "Tue"
@@ -371,6 +411,13 @@ final class OnboardingModel {
         case 6: return "Sat"
         default: return "Sun"
         }
+    }
+
+    /// The weekday on its pill on the availability step, in the calendar's
+    /// own short form ("Mon" in English, "ma" in Dutch). Days count 1 = Mon
+    /// … 7 = Sun here; the calendar's list starts at Sunday.
+    static func weekdayLabel(_ d: Int) -> String {
+        Calendar.current.shortStandaloneWeekdaySymbols[d % 7]
     }
 
     /// True when at least one goal note carries a goal (drives the §7 nudge).

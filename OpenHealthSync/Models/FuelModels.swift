@@ -24,9 +24,18 @@ nonisolated enum FuelKind: String, CaseIterable, Identifiable, Sendable {
 
     var label: String {
         switch self {
-        case .drink: "Drink"
-        case .gel: "Gel"
-        case .other: "Other"
+        case .drink:
+            String(localized: "Drink", comment: "A kind of thing taken on a run: something to drink. A noun, one of three choices beside Gel and Other.")
+        case .gel:
+            String(localized: "Gel", comment: "A kind of thing taken on a run: an energy gel. One of three choices beside Drink and Other.")
+        case .other:
+            // Its own key: "Other" is also a reason for missing a run, and
+            // the two need not be the same word elsewhere.
+            String(
+                localized: "fuel.other",
+                defaultValue: "Other",
+                comment: "A kind of thing taken on a run that is neither a drink nor a gel, such as food. One of three choices beside Drink and Gel."
+            )
         }
     }
 

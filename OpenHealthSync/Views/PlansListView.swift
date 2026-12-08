@@ -130,24 +130,40 @@ struct PlanRow: View {
         switch plan.lifecycle {
         case .current:
             if let week = plan.currentWeek, let total = plan.totalWeeks {
-                return "Week \(week + 1)/\(total)"
+                return String(
+                    localized: "Week \(week + 1)/\(total)",
+                    comment: "How far into a plan the athlete is: the current week, then how many weeks the plan has."
+                )
             }
-            return "Current"
+            return String(localized: "Current", comment: "Status chip on the training plan that is running now.")
         case .upcoming:
             if let start = plan.start {
-                return "Starts \(PlanFormat.short.string(from: start))"
+                return String(
+                    localized: "Starts \(PlanFormat.short.string(from: start))",
+                    comment: "When a plan that hasn't begun will start. The placeholder is the date."
+                )
             }
-            return "Upcoming"
+            return String(localized: "Upcoming", comment: "Status chip on a training plan or session that is still to come.")
         case .completed:
             if let progress = plan.progress, progress.runsTotal > 0 {
-                return "\(progress.runsCompleted)/\(progress.runsTotal) done"
+                return String(
+                    localized: "\(progress.runsCompleted)/\(progress.runsTotal) done",
+                    comment: "Status chip on a completed plan: runs done, then runs planned, as in 22/24 done."
+                )
             }
-            return "Done"
+            return String(
+                localized: "plan.done",
+                defaultValue: "Done",
+                comment: "Status chip on a completed plan when there are no run counts to show."
+            )
         case .archived:
             if let total = plan.totalWeeks {
-                return "\(total) wk"
+                return String(
+                    localized: "\(total) wk",
+                    comment: "Status chip on an archived plan: its length in weeks, abbreviated, as in 12 wk."
+                )
             }
-            return "Archived"
+            return String(localized: "Archived", comment: "Status chip on a training plan that was retired.")
         }
     }
 
@@ -189,11 +205,17 @@ struct PlanDetailView: View {
         guard let end = plan.end, let days = plan.daysRemaining else { return nil }
         let endString = PlanFormat.medium.string(from: end)
         if days < 0 {
-            return "Cycle ended \(endString) — time to plan the next one."
+            return String(
+                localized: "Cycle ended \(endString) — time to plan the next one.",
+                comment: "Under a strength cycle's schedule, once it is over. The placeholder is the date it ended."
+            )
         } else if days == 0 {
-            return "Cycle ends today."
+            return String(localized: "Cycle ends today.")
         }
-        return "Cycle ends \(endString) · \(days) day\(days == 1 ? "" : "s") left."
+        return String(
+            localized: "Cycle ends \(endString) · \(days) days left.",
+            comment: "Under a strength cycle's schedule: the date it ends, then how many days are left."
+        )
     }
 
     var body: some View {
@@ -286,7 +308,10 @@ struct PlanDetailView: View {
                         .font(.lbBody(.secondary))
                         .foregroundStyle(LB.textSecondary)
                 } header: {
-                    LBSectionHeader(title: "Background")
+                    LBSectionHeader(title: String(
+                        localized: "Background",
+                        comment: "Section heading in a plan: the coach's notes on where the athlete is coming from."
+                    ))
                 }
             }
         }
@@ -344,7 +369,10 @@ private struct GoalRow: View {
             parts.append([target.displayString, goal.unit].compactMap { $0 }.joined(separator: " "))
         }
         if let byWeek = goal.byWeek {
-            parts.append("by week \(byWeek + 1)")
+            parts.append(String(
+                localized: "by week \(byWeek + 1)",
+                comment: "Last part of a goal's line, after a dot: the plan week by which the goal is to be met."
+            ))
         }
         return parts.joined(separator: " · ")
     }
@@ -356,7 +384,8 @@ private struct CadenceRow: View {
 
     var body: some View {
         HStack(spacing: LB.Space.sm) {
-            Text(weekday.prefix(3).uppercased())
+            Text(PlanSchedule.weekdaySymbol(for: weekday) ?? String(weekday.prefix(3)))
+                .textCase(.uppercase)
                 .font(.lbMono(.caption, .semibold))
                 .foregroundStyle(LB.textTertiary)
                 .frame(width: 40, alignment: .leading)
@@ -394,9 +423,14 @@ private struct ScheduleSessionRow: View {
                         .foregroundStyle(LB.textTertiary)
                 }
                 if session.conflict {
-                    let overlaps = session.conflictsWith?.joined(separator: ", ")
+                    let overlaps = session.conflictsWith?.formatted(.list(type: .and))
                     Label(
-                        overlaps.map { "Overlaps \($0)" } ?? "Overlaps a scheduled run",
+                        overlaps.map {
+                            String(
+                                localized: "Overlaps \($0)",
+                                comment: "Warning on a strength session. The placeholder names the run or runs planned for the same day."
+                            )
+                        } ?? String(localized: "Overlaps a scheduled run"),
                         systemImage: "exclamationmark.triangle.fill"
                     )
                     .font(.lbBody(.caption))
@@ -437,9 +471,10 @@ private struct PlanWorkoutRow: View {
 // MARK: - Formatting Helpers
 
 enum PlanFormat {
+    /// Day and short month in the reader's own order: "Dec 8", "8 dec".
     static let short: DateFormatter = {
         let f = DateFormatter()
-        f.dateFormat = "MMM d"
+        f.setLocalizedDateFormatFromTemplate("MMMd")
         return f
     }()
 
@@ -454,7 +489,10 @@ enum PlanFormat {
             return "\(short.string(from: start)) – \(short.string(from: end))"
         }
         if let start = plan.start {
-            return "From \(short.string(from: start))"
+            return String(
+                localized: "From \(short.string(from: start))",
+                comment: "The dates of a plan with no end date. The placeholder is the date it starts."
+            )
         }
         return nil
     }

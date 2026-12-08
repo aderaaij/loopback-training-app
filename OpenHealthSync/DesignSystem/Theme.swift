@@ -358,10 +358,23 @@ extension View {
 
 // MARK: - Section header (uppercase, tracked, tertiary)
 
+// The components below that take a label take it twice over, as `Text` does:
+// a string literal is a key in the string catalog and gets translated, and a
+// `String` is shown as it stands. So `LBSectionHeader(title: "Goals")` is
+// translatable with nothing more to do, and a model's label, a date or a name
+// from the server passes through untouched.
+
 struct LBSectionHeader: View {
-    let title: String
+    private let title: Text
+
+    init(title: LocalizedStringKey) { self.title = Text(title) }
+
+    @_disfavoredOverload
+    init(title: some StringProtocol) { self.title = Text(title) }
+
     var body: some View {
-        Text(title.uppercased())
+        title
+            .textCase(.uppercase)
             .font(.lbBody(.secondary, .bold))
             .tracking(0.6)
             .foregroundStyle(LB.textTertiary)
@@ -402,9 +415,22 @@ struct LBTileRow<Content: View>: View {
 /// Distinct from `LBStatTile`, the left-aligned display-font tile the workout
 /// detail screen uses; this is the centered mono variant.
 struct LBTrendTile: View {
-    let value: String
-    let label: String
-    var valueColor: Color = LB.textPrimary
+    private let value: String
+    private let label: Text
+    private let valueColor: Color
+
+    init(value: String, label: LocalizedStringKey, valueColor: Color = LB.textPrimary) {
+        self.value = value
+        self.label = Text(label)
+        self.valueColor = valueColor
+    }
+
+    @_disfavoredOverload
+    init(value: String, label: some StringProtocol, valueColor: Color = LB.textPrimary) {
+        self.value = value
+        self.label = Text(label)
+        self.valueColor = valueColor
+    }
 
     var body: some View {
         VStack(spacing: LB.Space.xs) {
@@ -413,7 +439,8 @@ struct LBTrendTile: View {
                 .foregroundStyle(valueColor)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-            Text(label.uppercased())
+            label
+                .textCase(.uppercase)
                 .font(.lbBody(.caption, .semibold))
                 .tracking(0.5)
                 .foregroundStyle(LB.textTertiary)
@@ -429,11 +456,23 @@ struct LBTrendTile: View {
 // MARK: - Status chip (DONE / SYNCED / PENDING / SKIPPED …)
 
 struct LBStatusChip: View {
-    let text: String
-    var color: Color = LB.textSecondary
+    private let text: Text
+    private let color: Color
+
+    init(text: LocalizedStringKey, color: Color = LB.textSecondary) {
+        self.text = Text(text)
+        self.color = color
+    }
+
+    @_disfavoredOverload
+    init(text: some StringProtocol, color: Color = LB.textSecondary) {
+        self.text = Text(text)
+        self.color = color
+    }
 
     var body: some View {
-        Text(text.uppercased())
+        text
+            .textCase(.uppercase)
             .font(.lbBody(.caption, .semibold))
             .tracking(0.4)
             .foregroundStyle(color)

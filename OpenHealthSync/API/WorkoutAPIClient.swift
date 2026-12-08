@@ -1171,34 +1171,41 @@ enum WorkoutAPIError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .notConfigured:
-            return "Workout API client is not configured"
+            return String(localized: "Workout API client is not configured")
         case .invalidResponse:
-            return "Invalid response from server"
+            return String(localized: "Invalid response from server")
         case .notLoopbackServer:
-            return "That address isn't a Loopback server."
+            return String(localized: "That address isn't a Loopback server.")
         case .databaseUnavailable:
-            return "The server is reachable but its database is unavailable. Try again shortly."
+            return String(localized: "The server is reachable but its database is unavailable. Try again shortly.")
         case .redirected(let target):
-            return "This address redirects to \(WorkoutAPIClient.displayString(target)). Use that address instead."
+            return String(
+                localized: "This address redirects to \(WorkoutAPIClient.displayString(target)). Use that address instead.",
+                comment: "Error when signing in. The placeholder is a server address."
+            )
         case .unauthorized:
-            return "Your session has expired. Please sign in again."
+            return String(localized: "Your session has expired. Please sign in again.")
         case .invalidCredentials:
-            return "Incorrect username or password."
+            return String(localized: "Incorrect username or password.")
         case .rateLimited:
-            return "Too many attempts. Wait a minute and try again."
+            return String(localized: "Too many attempts. Wait a minute and try again.")
         case .pairingCodeRejected:
-            return "That code has expired or was already used. Show a new one in the dashboard and scan again."
+            return String(localized: "That code has expired or was already used. Show a new one in the dashboard and scan again.")
         case .pairingUnsupported:
-            return "This server is too old to connect with a QR code. Update it, or sign in with your username and password."
+            return String(localized: "This server is too old to connect with a QR code. Update it, or sign in with your username and password.")
         case .pairingAccountMismatch:
-            return "That code belongs to a different account than it says, so this phone was not connected. Show a new code in your own dashboard and scan again."
+            return String(localized: "That code belongs to a different account than it says, so this phone was not connected. Show a new code in your own dashboard and scan again.")
         case .planNotActive:
-            return "This plan was already completed on another device."
+            return String(localized: "This plan was already completed on another device.")
         case .serverError(let code):
             switch code {
-            case 401, 403: return "Authentication failed — check your credentials"
-            case 404: return "Not found — check the server URL"
-            default: return "Server returned status \(code)"
+            case 401, 403: return String(localized: "Authentication failed — check your credentials")
+            case 404: return String(localized: "Not found — check the server URL")
+            default:
+                return String(
+                    localized: "Server returned status \(String(code))",
+                    comment: "Error. The placeholder is an HTTP status code, as 500."
+                )
             }
         }
     }

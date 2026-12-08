@@ -76,11 +76,22 @@ final class SessionStore {
         }
     }
 
-    /// Whether we have a saved display name to show ("Signed in as …").
-    var accountLabel: String {
+    /// The saved name of the signed-in account, or nil when there is none (a
+    /// pasted token whose account could not be read). For a sentence that
+    /// names the account: without a name it needs other words, not a stand-in.
+    var accountName: String? {
         if !displayName.isEmpty { return displayName }
         if !username.isEmpty { return username }
-        return "your account"
+        return nil
+    }
+
+    /// The account beside a label ("Signed in as …"): its name, or a
+    /// stand-in when none is saved.
+    var accountLabel: String {
+        accountName ?? String(
+            localized: "your account",
+            comment: "Stands in for the account's name when it isn't known, beside the label “Signed in as”."
+        )
     }
 
     // MARK: - Sign in

@@ -1,0 +1,96 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSCalendarsFullAccessUsageDescription" : {
+      "comment" : "Shown by iOS when the app asks for the calendar. The name in quotes is the switch in Settings → Sync and must read exactly as it does there.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "When you switch on \"Show in iOS Calendar\", Loopback adds your planned runs and strength sessions to its own calendar and keeps them up to date."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als je 'Toon in iOS-agenda' aanzet, zet Loopback je geplande runs en krachttrainingen in een eigen agenda en houdt die bij."
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription" : {
+      "comment" : "Shown by iOS when the app asks for the camera.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Loopback uses the camera to scan the QR code in your server's dashboard, which signs the app in without typing. Nothing is recorded or stored."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback gebruikt de camera om de QR-code in het dashboard van je server te scannen, zodat je inlogt zonder te typen. Er wordt niets opgenomen of bewaard."
+          }
+        }
+      }
+    },
+    "NSHealthShareUsageDescription" : {
+      "comment" : "Shown by iOS when the app asks to read Apple Health.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Loopback reads your workouts, sleep, recovery and nutrition from Apple Health so your coach can build and adapt your training plan."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback leest je trainingen, slaap, herstel en voeding uit Apple Health, zodat je coach je trainingsschema kan opstellen en aanpassen."
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription" : {
+      "comment" : "Shown by iOS if the app asks to write to Apple Health, which a release build never does. Kept by hand at the release wording: Debug builds set their own in the build settings, and that one must not end up here. A Debug build therefore shows this wording too.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback does not add or change data in Apple Health. It only reads the data you choose to share."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback voegt niets toe aan Apple Health en wijzigt er niets. Het leest alleen de gegevens die je wilt delen."
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "comment" : "Shown by iOS when the app first reaches a server on the local network.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Loopback connects to your self-hosted training server on your local network to sync workouts, health metrics and training plans."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback maakt verbinding met je zelfgehoste trainingsserver op je lokale netwerk om trainingen, gezondheidsgegevens en trainingsschema's te synchroniseren."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

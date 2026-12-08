@@ -35,6 +35,11 @@ nonisolated enum ServerReach {
     static func tailnetAdvice(for url: URL) -> String? {
         guard isTailnet(url) else { return nil }
         let port = url.port ?? (url.scheme?.lowercased() == "http" ? 80 : 443)
-        return "It is a Tailscale address, so check that this phone has Tailscale installed, signed in and switched on. If it has, whoever runs the tailnet has to allow this phone to reach port \(port)."
+        // The port goes in as text: as a number, 8443 would come out with a
+        // thousands separator.
+        return String(
+            localized: "It is a Tailscale address, so check that this phone has Tailscale installed, signed in and switched on. If it has, whoever runs the tailnet has to allow this phone to reach port \(String(port)).",
+            comment: "Follows a sentence saying the server could not be reached; “It” is the server's address. The placeholder is a port number, as in 8443. A tailnet is a private Tailscale network."
+        )
     }
 }

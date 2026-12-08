@@ -53,18 +53,23 @@ struct AdvancedSettingsView: View {
     }
 
     #if DEBUG
+    // Everything from here down is in debug builds only, so its text is
+    // `verbatim`: it stays English and out of the string catalog.
+
     // MARK: - Network Log (debug builds only)
 
     private var networkLogSection: some View {
         LBSection {
-            NavigationLink("Network Log") {
+            NavigationLink {
                 ConsoleView(mode: .network)
                     .closeButtonHidden()
+            } label: {
+                Text(verbatim: "Network Log")
             }
         } header: {
-            Text("Network")
+            Text(verbatim: "Network")
         } footer: {
-            Text("Debug builds only. Every Training API request is recorded on-device by Pulse, with the Authorization header redacted.")
+            Text(verbatim: "Debug builds only. Every Training API request is recorded on-device by Pulse, with the Authorization header redacted.")
         }
     }
 
@@ -72,8 +77,10 @@ struct AdvancedSettingsView: View {
 
     private var developerSection: some View {
         LBSection {
-            Toggle("Mark seeded runs as synced", isOn: $markSeededAsSynced)
-                .tint(LB.green)
+            Toggle(isOn: $markSeededAsSynced) {
+                Text(verbatim: "Mark seeded runs as synced")
+            }
+            .tint(LB.green)
 
             Button {
                 Task { await seeder.seed(markAsSynced: markSeededAsSynced) }
@@ -81,25 +88,29 @@ struct AdvancedSettingsView: View {
                 if seeder.isWorking {
                     HStack(spacing: LB.Space.sm) {
                         ProgressView().controlSize(.small).tint(LB.accent)
-                        Text("Working…")
+                        Text(verbatim: "Working…")
                     }
                 } else {
-                    Text("Seed Sample Workouts")
+                    Text(verbatim: "Seed Sample Workouts")
                 }
             }
             .disabled(seeder.isWorking)
 
-            Button("Delete Seeded Data", role: .destructive) {
+            Button(role: .destructive) {
                 showDeleteSeededConfirmation = true
+            } label: {
+                Text(verbatim: "Delete Seeded Data")
             }
             .disabled(seeder.isWorking)
             .confirmationDialog(
-                "Delete every workout and sample this app wrote to HealthKit?",
+                Text(verbatim: "Delete every workout and sample this app wrote to HealthKit?"),
                 isPresented: $showDeleteSeededConfirmation,
                 titleVisibility: .visible
             ) {
-                Button("Delete", role: .destructive) {
+                Button(role: .destructive) {
                     Task { await seeder.deleteSeeded() }
+                } label: {
+                    Text(verbatim: "Delete")
                 }
             }
 
@@ -109,9 +120,9 @@ struct AdvancedSettingsView: View {
                     .foregroundStyle(.secondary)
             }
         } header: {
-            Text("Developer")
+            Text(verbatim: "Developer")
         } footer: {
-            Text("Debug builds only. Seeds ~6 months of fake runs and strength sessions into HealthKit. Leave \"mark as synced\" on unless this device is signed into a test account — otherwise background sync uploads the fake workouts to your server.")
+            Text(verbatim: "Debug builds only. Seeds ~6 months of fake runs and strength sessions into HealthKit. Leave \"mark as synced\" on unless this device is signed into a test account — otherwise background sync uploads the fake workouts to your server.")
         }
     }
     #endif

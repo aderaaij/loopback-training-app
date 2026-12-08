@@ -77,13 +77,24 @@ struct MissedWorkoutFeedbackSheet: View {
     /// The move went through but a run it should have made room for is still on.
     @State private var partialFailure: String?
 
-    static let unsavedMessage = "Couldn't reach your server, so nothing changed. Try again once you're connected."
+    static let unsavedMessage = String(localized: "Couldn't reach your server, so nothing changed. Try again once you're connected.")
 
     /// For a move that went through while a run it should have made room for
-    /// is still on.
+    /// is still on. One sentence for a single run and one for several: the
+    /// verb and the "it" that follow the names differ between the two in
+    /// most languages.
     static func partialMoveMessage(moved: MissedWorkoutInfo, stillOn: [MissedWorkoutInfo]) -> String {
-        let names = stillOn.map(\.displayName).joined(separator: ", ")
-        return "\(moved.displayName) is on its new day, but \(names) couldn't be skipped because your server was unreachable. You can skip it from its own screen."
+        if stillOn.count == 1, let other = stillOn.first {
+            return String(
+                localized: "\(moved.displayName) is on its new day, but \(other.displayName) couldn't be skipped because your server was unreachable. You can skip it from its own screen.",
+                comment: "After moving a run. First placeholder: the run that was moved. Second: the one run that should have been skipped to make room."
+            )
+        }
+        let names = stillOn.map(\.displayName).formatted(.list(type: .and))
+        return String(
+            localized: "\(moved.displayName) is on its new day, but \(names) couldn't be skipped because your server was unreachable. You can skip them from their own screens.",
+            comment: "After moving a run. First placeholder: the run that was moved. Second: the runs that should have been skipped to make room, two or more, as 'Easy 6K and Strides'."
+        )
     }
 
     var body: some View {
@@ -185,7 +196,7 @@ struct MissedWorkoutFeedbackSheet: View {
     private var headerSection: some View {
         VStack(alignment: .leading, spacing: LB.Space.xs) {
             if totalCount > 1 {
-                Text("\(currentIndex) of \(totalCount)")
+                Text("\(currentIndex) of \(totalCount)", comment: "Which of several missed runs is being asked about, as '2 of 3'.")
                     .font(.lbMono(.caption))
                     .foregroundStyle(LB.textTertiary)
                     .padding(.horizontal, LB.Space.lg)
@@ -200,7 +211,8 @@ struct MissedWorkoutFeedbackSheet: View {
                     Text(workout.isUpcoming ? "Change of plans" : "Missed workout")
                         .font(.lbDisplay(.headline, .semibold))
                         .foregroundStyle(LB.textPrimary)
-                    Text("\(workout.displayName.uppercased()) · \(workout.scheduledDate.formatted(.dateTime.day().month(.abbreviated)).uppercased())")
+                    Text(verbatim: "\(workout.displayName) · \(workout.scheduledDate.formatted(.dateTime.day().month(.abbreviated)))")
+                        .textCase(.uppercase)
                         .font(.lbMono(.caption))
                         .foregroundStyle(LB.textTertiary)
                 }
@@ -239,8 +251,10 @@ struct MissedWorkoutFeedbackSheet: View {
 
     private var actionSection: some View {
         VStack(alignment: .leading, spacing: LB.Space.sm) {
-            LBSectionHeader(title: "Then what?")
-                .padding(.horizontal, LB.Space.lg)
+            LBSectionHeader(
+                title: String(localized: "Then what?", comment: "Heading over the choices of what to do with a run that was missed or won't go as planned, once a reason is picked.")
+            )
+            .padding(.horizontal, LB.Space.lg)
 
             VStack(spacing: LB.Space.sm) {
                 actionButton(
@@ -361,19 +375,17 @@ struct MissedWorkoutFeedbackSheet: View {
 
     private func notePrompt(for reason: MissedWorkoutReason) -> String {
         switch reason {
-        case .sick: return "Symptoms (optional)"
-        case .injured: return "What hurts? (optional)"
-        default: return "What happened?"
+        case .sick: return String(localized: "Symptoms (optional)")
+        case .injured: return String(localized: "What hurts? (optional)")
+        default: return String(localized: "What happened?")
         }
     }
 
     private func setbackExplanation(for kind: SetbackKind) -> String {
         let day = min(SetbackDay(workout.scheduledDate), .today)
-        if setbackStore.setback(kind: kind, covering: day) != nil
-            || setbackStore.active.contains(where: { $0.kind == kind }) {
-            return "This goes with the \(kind.label.lowercased()) you already logged."
-        }
-        return "This also logs an \(kind.label.lowercased()) starting that day, so your coach knows. You can mark yourself recovered from the Training tab."
+        let alreadyLogged = setbackStore.setback(kind: kind, covering: day) != nil
+            || setbackStore.active.contains(where: { $0.kind == kind })
+        return kind.checkInExplanation(alreadyLogged: alreadyLogged)
     }
 
     /// A run lost to sickness or injury opens (or extends) the setback
@@ -468,8 +480,8 @@ struct MissedWorkoutFeedbackSheet: View {
     private enum ActionButtonStyle { case prominent, secondary }
 
     private func actionButton(
-        title: String,
-        subtitle: String,
+        title: LocalizedStringKey,
+        subtitle: LocalizedStringKey,
         icon: String,
         style: ActionButtonStyle,
         action: @escaping () -> Void

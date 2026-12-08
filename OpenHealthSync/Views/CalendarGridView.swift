@@ -115,7 +115,7 @@ struct WeekDayCell: View {
                 .foregroundStyle(isSelected ? LB.accent : LB.textTertiary)
 
             VStack(spacing: LB.Space.xs) {
-                Text("\(Calendar.current.component(.day, from: date))")
+                Text(verbatim: "\(Calendar.current.component(.day, from: date))")
                     .font(.lbDisplay(.headline, .semibold))
                     .foregroundStyle(isSelected ? LB.bg : LB.textPrimary)
 

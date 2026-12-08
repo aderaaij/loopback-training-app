@@ -30,9 +30,9 @@ enum SyncStep: Int, Equatable, CaseIterable {
 
     var label: String {
         switch self {
-        case .inventory: return "Syncing inventory…"
-        case .actions: return "Processing changes…"
-        case .fetching: return "Checking for workouts…"
+        case .inventory: return String(localized: "Syncing inventory…", comment: "Progress while refreshing: telling the server which workouts are on the watch.")
+        case .actions: return String(localized: "Processing changes…", comment: "Progress while refreshing: applying the coach's edits and deletions.")
+        case .fetching: return String(localized: "Checking for workouts…", comment: "Progress while refreshing: looking for new workouts from the coach.")
         }
     }
 
@@ -967,7 +967,9 @@ class WorkoutScheduleManager {
             workout,
             to: workout.time(on: Date()),
             reason: .other,
-            note: "Brought forward to do today",
+            // The note stands in for one the athlete would have typed, so it
+            // is in their language; the coach reads it as written.
+            note: String(localized: "Brought forward to do today", comment: "A note the app writes on a run the athlete moved to today. The athlete sees it in their history and the coach reads it."),
             skipping: others,
             modelContext: modelContext
         )
@@ -996,9 +998,11 @@ class WorkoutScheduleManager {
         var stillOn: [MissedWorkoutInfo] = []
         for other in others {
             do {
-                try await skipUpcoming(
-                    other, reason: .other, note: "Made room for \(moved.displayName)", modelContext: modelContext
+                let note = String(
+                    localized: "Made room for \(moved.displayName)",
+                    comment: "A note the app writes on a run that was skipped because another run moved onto its day. The placeholder is that other run's name. The athlete sees it in their history and the coach reads it."
                 )
+                try await skipUpcoming(other, reason: .other, note: note, modelContext: modelContext)
             } catch {
                 AppLog.scheduling.error("Failed to skip workout \(other.id, privacy: .public) to make room: \(String(describing: error), privacy: .public)")
                 stillOn.append(other)

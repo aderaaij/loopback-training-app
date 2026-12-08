@@ -60,11 +60,16 @@ extension ServerStatus {
 
     var label: String {
         switch self {
-        case .unknown: "Waiting for first request"
-        case .connected: "Connected"
-        case .connectionError: "Can't reach server"
-        case .authenticationError: "Authentication failed"
-        case .redirected: "Address redirects"
+        case .unknown:
+            String(localized: "Waiting for first request", comment: "Status of the connection to the server before the app has asked it anything since it was opened.")
+        case .connected:
+            String(localized: "Connected", comment: "Status of the connection to the server.")
+        case .connectionError:
+            String(localized: "Can't reach server")
+        case .authenticationError:
+            String(localized: "Authentication failed")
+        case .redirected:
+            String(localized: "Address redirects", comment: "Status of the connection to the server: its address forwards to another address.")
         }
     }
 }
@@ -90,7 +95,7 @@ struct ServerStatusRow: View {
             Spacer()
             ServerStatusDot(status: monitor.status)
             Text(monitor.status == .connected && monitor.viaFallback
-                ? "Connected via fallback"
+                ? String(localized: "Connected via fallback", comment: "Status of the connection to the server: reached through the fallback address set under Settings, Sync.")
                 : monitor.status.label)
                 .foregroundStyle(.secondary)
         }

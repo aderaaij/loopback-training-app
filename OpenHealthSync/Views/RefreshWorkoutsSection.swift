@@ -36,7 +36,7 @@ struct RefreshWorkoutsContent: View {
             HStack {
                 Image(systemName: "checkmark.circle.fill")
                     .foregroundStyle(.green)
-                Text(count == 0 ? "All workouts up to date" : "\(count) workout\(count == 1 ? "" : "s") scheduled")
+                Text(count == 0 ? "All workouts up to date" : "\(count) workouts scheduled")
                     .foregroundStyle(.secondary)
             }
         }
@@ -78,7 +78,10 @@ struct RefreshWorkoutsContent: View {
         case .syncing(let step):
             return step.label
         case .scheduling(let current, let total):
-            return "Scheduling \(current) of \(total)…"
+            return String(
+                localized: "Scheduling \(current) of \(total)…",
+                comment: "Progress while workouts are put on the watch: the one being scheduled now, then how many there are."
+            )
         default:
             return ""
         }

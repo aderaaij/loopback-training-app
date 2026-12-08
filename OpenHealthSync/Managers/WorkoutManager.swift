@@ -196,7 +196,7 @@ class WorkoutManager {
     func extractAndSend(workoutID: UUID) async {
         // Find the HKWorkout object
         guard let workout = await fetchHKWorkout(id: workoutID) else {
-            extractionStatuses[workoutID] = .failed("Workout not found")
+            extractionStatuses[workoutID] = .failed(String(localized: "Workout not found"))
             return
         }
 
@@ -218,7 +218,7 @@ class WorkoutManager {
             }()
 
             guard await apiClient.isConfigured else {
-                extractionStatuses[workoutID] = .failed("Server not configured")
+                extractionStatuses[workoutID] = .failed(String(localized: "Server not configured"))
                 return
             }
 
@@ -712,54 +712,60 @@ class WorkoutManager {
 
     nonisolated private static func activityDisplayName(_ type: HKWorkoutActivityType) -> String {
         // Returns a human-readable name for the UI
-        activityMap[type]?.1 ?? "Workout (\(type.rawValue))"
+        activityMap[type]?.1 ?? String(
+            localized: "Workout (\(String(type.rawValue)))",
+            comment: "Name for a workout of a kind the app has no name for. The placeholder is Apple Health's number for that kind."
+        )
     }
 
+    /// The identifier each kind of workout is uploaded under, and the name it
+    /// goes by on screen. The first never changes with the language; the
+    /// second is a noun for one workout: "a run", "a swim".
     nonisolated private static let activityMap: [HKWorkoutActivityType: (String, String)] = [
-        .running: ("running", "Run"),
-        .walking: ("walking", "Walk"),
-        .cycling: ("cycling", "Cycle"),
-        .hiking: ("hiking", "Hike"),
-        .swimming: ("swimming", "Swim"),
-        .crossTraining: ("crossTraining", "Cross Training"),
-        .functionalStrengthTraining: ("functionalStrength", "Strength"),
-        .traditionalStrengthTraining: ("traditionalStrength", "Strength"),
-        .yoga: ("yoga", "Yoga"),
-        .pilates: ("pilates", "Pilates"),
-        .elliptical: ("elliptical", "Elliptical"),
-        .rowing: ("rowing", "Rowing"),
-        .stairClimbing: ("stairClimbing", "Stair Climbing"),
-        .highIntensityIntervalTraining: ("hiit", "HIIT"),
-        .coreTraining: ("coreTraining", "Core"),
-        .flexibility: ("flexibility", "Flexibility"),
-        .cooldown: ("cooldown", "Cooldown"),
-        .mixedCardio: ("mixedCardio", "Mixed Cardio"),
-        .cardioDance: ("cardioDance", "Cardio Dance"),
-        .mindAndBody: ("mindAndBody", "Mind & Body"),
-        .play: ("play", "Play"),
-        .other: ("other", "Other"),
-        .socialDance: ("socialDance", "Social Dance"),
-        .fitnessGaming: ("fitnessGaming", "Fitness Gaming"),
-        .skatingSports: ("skating", "Skating"),
-        .snowSports: ("snowSports", "Snow Sports"),
-        .downhillSkiing: ("downhillSkiing", "Downhill Skiing"),
-        .crossCountrySkiing: ("crossCountrySkiing", "XC Skiing"),
-        .snowboarding: ("snowboarding", "Snowboarding"),
-        .surfingSports: ("surfing", "Surfing"),
-        .tennis: ("tennis", "Tennis"),
-        .tableTennis: ("tableTennis", "Table Tennis"),
-        .badminton: ("badminton", "Badminton"),
-        .soccer: ("soccer", "Soccer"),
-        .basketball: ("basketball", "Basketball"),
-        .volleyball: ("volleyball", "Volleyball"),
-        .golf: ("golf", "Golf"),
-        .boxing: ("boxing", "Boxing"),
-        .kickboxing: ("kickboxing", "Kickboxing"),
-        .martialArts: ("martialArts", "Martial Arts"),
-        .climbing: ("climbing", "Climbing"),
-        .jumpRope: ("jumpRope", "Jump Rope"),
-        .stairs: ("stairs", "Stairs"),
-        .wheelchairWalkPace: ("wheelchairWalk", "Wheelchair Walk"),
-        .wheelchairRunPace: ("wheelchairRun", "Wheelchair Run"),
+        .running: ("running", String(localized: "Run", comment: "Kind of workout, a noun: one run.")),
+        .walking: ("walking", String(localized: "Walk", comment: "Kind of workout, a noun: one walk.")),
+        .cycling: ("cycling", String(localized: "Cycle", comment: "Kind of workout, a noun: one bike ride.")),
+        .hiking: ("hiking", String(localized: "Hike", comment: "Kind of workout, a noun: one hike.")),
+        .swimming: ("swimming", String(localized: "Swim", comment: "Kind of workout, a noun: one swim.")),
+        .crossTraining: ("crossTraining", String(localized: "Cross Training", comment: "Kind of workout.")),
+        .functionalStrengthTraining: ("functionalStrength", String(localized: "Strength", comment: "Kind of workout: strength training.")),
+        .traditionalStrengthTraining: ("traditionalStrength", String(localized: "Strength", comment: "Kind of workout: strength training.")),
+        .yoga: ("yoga", String(localized: "Yoga", comment: "Kind of workout.")),
+        .pilates: ("pilates", String(localized: "Pilates", comment: "Kind of workout.")),
+        .elliptical: ("elliptical", String(localized: "Elliptical", comment: "Kind of workout: on an elliptical trainer.")),
+        .rowing: ("rowing", String(localized: "Rowing", comment: "Kind of workout.")),
+        .stairClimbing: ("stairClimbing", String(localized: "Stair Climbing", comment: "Kind of workout: on a stair machine.")),
+        .highIntensityIntervalTraining: ("hiit", String(localized: "HIIT", comment: "Kind of workout: high-intensity interval training.")),
+        .coreTraining: ("coreTraining", String(localized: "Core", comment: "Kind of workout: core training.")),
+        .flexibility: ("flexibility", String(localized: "Flexibility", comment: "Kind of workout: stretching.")),
+        .cooldown: ("cooldown", String(localized: "Cooldown", comment: "Kind of workout, and the easy last part of one.")),
+        .mixedCardio: ("mixedCardio", String(localized: "Mixed Cardio", comment: "Kind of workout.")),
+        .cardioDance: ("cardioDance", String(localized: "Cardio Dance", comment: "Kind of workout.")),
+        .mindAndBody: ("mindAndBody", String(localized: "Mind & Body", comment: "Kind of workout.")),
+        .play: ("play", String(localized: "Play", comment: "Kind of workout: playing, as children do. A noun.")),
+        .other: ("other", String(localized: "Other", comment: "The last choice in a list: none of the above.")),
+        .socialDance: ("socialDance", String(localized: "Social Dance", comment: "Kind of workout.")),
+        .fitnessGaming: ("fitnessGaming", String(localized: "Fitness Gaming", comment: "Kind of workout.")),
+        .skatingSports: ("skating", String(localized: "Skating", comment: "Kind of workout.")),
+        .snowSports: ("snowSports", String(localized: "Snow Sports", comment: "Kind of workout.")),
+        .downhillSkiing: ("downhillSkiing", String(localized: "Downhill Skiing", comment: "Kind of workout.")),
+        .crossCountrySkiing: ("crossCountrySkiing", String(localized: "XC Skiing", comment: "Kind of workout: cross-country skiing, kept short.")),
+        .snowboarding: ("snowboarding", String(localized: "Snowboarding", comment: "Kind of workout.")),
+        .surfingSports: ("surfing", String(localized: "Surfing", comment: "Kind of workout.")),
+        .tennis: ("tennis", String(localized: "Tennis", comment: "Kind of workout.")),
+        .tableTennis: ("tableTennis", String(localized: "Table Tennis", comment: "Kind of workout.")),
+        .badminton: ("badminton", String(localized: "Badminton", comment: "Kind of workout.")),
+        .soccer: ("soccer", String(localized: "Soccer", comment: "Kind of workout: football, the one played with the feet.")),
+        .basketball: ("basketball", String(localized: "Basketball", comment: "Kind of workout.")),
+        .volleyball: ("volleyball", String(localized: "Volleyball", comment: "Kind of workout.")),
+        .golf: ("golf", String(localized: "Golf", comment: "Kind of workout.")),
+        .boxing: ("boxing", String(localized: "Boxing", comment: "Kind of workout.")),
+        .kickboxing: ("kickboxing", String(localized: "Kickboxing", comment: "Kind of workout.")),
+        .martialArts: ("martialArts", String(localized: "Martial Arts", comment: "Kind of workout.")),
+        .climbing: ("climbing", String(localized: "Climbing", comment: "Kind of workout.")),
+        .jumpRope: ("jumpRope", String(localized: "Jump Rope", comment: "Kind of workout.")),
+        .stairs: ("stairs", String(localized: "Stairs", comment: "Kind of workout: climbing real stairs.")),
+        .wheelchairWalkPace: ("wheelchairWalk", String(localized: "Wheelchair Walk", comment: "Kind of workout: in a wheelchair, at walking pace.")),
+        .wheelchairRunPace: ("wheelchairRun", String(localized: "Wheelchair Run", comment: "Kind of workout: in a wheelchair, at running pace.")),
     ]
 }

@@ -60,10 +60,11 @@ struct MissedDayStatsView: View {
         return (0..<7).map { (first - 1 + $0) % 7 + 1 }
     }
 
+    /// "Mon": the short name, as the calendar has it for a day standing alone.
     private var mostMissedWeekday: String? {
         guard let (weekday, count) = countsByWeekday.max(by: { $0.value < $1.value }),
               count > 0 else { return nil }
-        return Calendar.current.weekdaySymbols[weekday - 1]
+        return Calendar.current.shortStandaloneWeekdaySymbols[weekday - 1]
     }
 
     private var reasonCounts: [(reason: MissedWorkoutReason, count: Int)] {
@@ -134,27 +135,32 @@ struct MissedDayStatsView: View {
 
     private var summaryTiles: some View {
         LBTileRow {
-            LBTrendTile(value: "\(totalMissed)", label: "Missed")
-            LBTrendTile(value: mostMissedWeekday.map(shortWeekday) ?? "—", label: "Worst day")
-            LBTrendTile(value: reasonCounts.first.map { $0.reason.emoji } ?? "—",
-                        label: reasonCounts.first.map { shortReason($0.reason) } ?? "Top reason")
+            LBTrendTile(
+                value: "\(totalMissed)",
+                label: String(localized: "Missed", comment: "Caption under a number: how many planned workouts were missed.")
+            )
+            LBTrendTile(
+                value: mostMissedWeekday ?? "—",
+                label: String(localized: "Worst day", comment: "Caption under a weekday: the day of the week on which workouts are missed most.")
+            )
+            LBTrendTile(
+                value: reasonCounts.first.map { $0.reason.emoji } ?? "—",
+                label: reasonCounts.first.map { shortReason($0.reason) }
+                    ?? String(localized: "Top reason", comment: "Caption of an empty tile: the reason given most often for missing a run, when none was given yet.")
+            )
         }
     }
 
-    private func shortWeekday(_ name: String) -> String {
-        String(name.prefix(3))
-    }
-
+    /// The reason in a word or two, to fit under a tile: the label itself
+    /// where that is short enough.
     private func shortReason(_ reason: MissedWorkoutReason) -> String {
         switch reason {
-        case .busy: return "Too busy"
-        case .tired: return "Tired"
-        case .weather: return "Weather"
-        case .soreness: return "Sore"
-        case .sick: return "Sick"
-        case .injured: return "Injured"
-        case .motivation: return "Not feeling it"
-        case .other: return "Other"
+        case .tired:
+            return String(localized: "Tired", comment: "A reason a run was missed, kept short: the caption of a tile.")
+        case .soreness:
+            return String(localized: "Sore", comment: "A reason a run was missed, kept short: the caption of a tile.")
+        case .busy, .weather, .sick, .injured, .motivation, .other:
+            return reason.label
         }
     }
 
@@ -173,13 +179,12 @@ struct MissedDayStatsView: View {
     private var weekdayBars: some View {
         let maxCount = countsByWeekday.values.max() ?? 0
         let maxBarHeight: CGFloat = 88
-        let symbols = Calendar.current.shortWeekdaySymbols
 
         return HStack(alignment: .bottom, spacing: LB.Space.sm) {
             ForEach(orderedWeekdays, id: \.self) { weekday in
                 let count = countsByWeekday[weekday] ?? 0
                 VStack(spacing: LB.Space.xs) {
-                    Text(count > 0 ? "\(count)" : " ")
+                    Text(verbatim: count > 0 ? "\(count)" : " ")
                         .font(.lbMono(.caption))
                         .foregroundStyle(LB.textSecondary)
                     UnevenRoundedRectangle(topLeadingRadius: LB.Radius.bar, topTrailingRadius: LB.Radius.bar)
@@ -187,13 +192,27 @@ struct MissedDayStatsView: View {
                         .frame(height: count > 0
                                ? max(6, maxBarHeight * CGFloat(count) / CGFloat(max(maxCount, 1)))
                                : 3)
-                    Text(String(symbols[weekday - 1].prefix(2)).uppercased())
+                    Text(barLabel(forWeekday: weekday))
+                        .textCase(.uppercase)
                         .font(.lbMono(.caption))
                         .foregroundStyle(LB.textTertiary)
                 }
                 .frame(maxWidth: .infinity)
             }
         }
+    }
+
+    /// "Mo", "Tu": the shortest name that still tells the days apart, from
+    /// the calendar. Cutting a longer name down to two letters gives two days
+    /// the same letters in some languages.
+    private func barLabel(forWeekday weekday: Int) -> String {
+        // 1 January 2023 was a Sunday, which is weekday 1. Noon, so that no
+        // time zone or clock change moves it to the day beside it.
+        let gregorian = Calendar(identifier: .gregorian)
+        guard let day = gregorian.date(from: DateComponents(year: 2023, month: 1, day: weekday, hour: 12)) else {
+            return Calendar.current.shortStandaloneWeekdaySymbols[weekday - 1]
+        }
+        return day.formatted(.dateTime.weekday(.short))
     }
 
     // MARK: - Reasons
@@ -224,7 +243,7 @@ struct MissedDayStatsView: View {
                         }
                         .frame(maxHeight: .infinity)
                     }
-                    Text("\(entry.count)")
+                    Text(verbatim: "\(entry.count)")
                         .font(.lbMono(.value))
                         .foregroundStyle(LB.textSecondary)
                         .frame(width: 24, alignment: .trailing)
@@ -243,7 +262,7 @@ struct MissedDayStatsView: View {
                 HStack(spacing: LB.Space.sm) {
                     ForEach(actionCounts, id: \.action) { entry in
                         LBStatusChip(
-                            text: "\(entry.count) \(entry.action.label)",
+                            text: countLabel(entry.count, for: entry.action),
                             color: chipColor(for: entry.action)
                         )
                     }
@@ -253,6 +272,28 @@ struct MissedDayStatsView: View {
         .padding(LB.Space.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
         .lbCard()
+    }
+
+    /// "3 Rescheduled": how many missed runs ended a given way. A sentence
+    /// of its own per ending, since the word may change with the number.
+    private func countLabel(_ count: Int, for action: MissedWorkoutAction) -> String {
+        switch action {
+        case .move:
+            return String(
+                localized: "\(count) Rescheduled",
+                comment: "On a small chip: how many missed runs were moved to another day."
+            )
+        case .adjust:
+            return String(
+                localized: "\(count) Adjusting plan",
+                comment: "On a small chip: how many missed runs the plan is to be changed around."
+            )
+        case .skip:
+            return String(
+                localized: "\(count) Skipped",
+                comment: "On a small chip: how many missed runs were let go."
+            )
+        }
     }
 
     private func chipColor(for action: MissedWorkoutAction) -> Color {
@@ -281,7 +322,7 @@ struct MissedDayStatsView: View {
                             Text(workout.displayName)
                                 .font(.lbBody(.secondary, .medium))
                                 .foregroundStyle(LB.textPrimary)
-                            Text(Self.dayFormatter.string(from: workout.scheduledDate))
+                            Text(dayText(workout.scheduledDate))
                                 .font(.lbMono(.caption))
                                 .foregroundStyle(LB.textTertiary)
                         }
@@ -311,9 +352,14 @@ struct MissedDayStatsView: View {
             ForEach(feedbackEntries) { entry in
                 VStack(alignment: .leading, spacing: LB.Space.xs) {
                     HStack(spacing: LB.Space.sm) {
-                        Text(Self.dayFormatter.string(from: entry.scheduledDate))
+                        Text(dayText(entry.scheduledDate))
                             .font(.lbMono(.caption))
                             .foregroundStyle(LB.textTertiary)
+                            // The column was sized for "Mon Dec 7"; a
+                            // language that writes the day longer shrinks
+                            // into it rather than wrapping.
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
                             .frame(width: 78, alignment: .leading)
                         Text(entry.workoutName)
                             .font(.lbBody(.secondary, .medium))
@@ -321,18 +367,21 @@ struct MissedDayStatsView: View {
                             .lineLimit(1)
                         Spacer()
                         if entry.dismissed {
-                            LBStatusChip(text: "Dismissed", color: LB.textMuted)
+                            LBStatusChip(
+                                text: String(localized: "Dismissed", comment: "On a small chip: a missed run that was waved away without giving a reason."),
+                                color: LB.textMuted
+                            )
                         } else {
                             LBStatusChip(text: entry.action.label, color: chipColor(for: entry.action))
                         }
                     }
                     if !entry.dismissed {
                         HStack(spacing: LB.Space.xs) {
-                            Text("\(entry.reason.emoji) \(entry.reason.label)")
+                            Text(verbatim: "\(entry.reason.emoji) \(entry.reason.label)")
                                 .font(.lbBody(.secondary))
                                 .foregroundStyle(LB.textSecondary)
                             if let note = entry.reasonNote, !note.isEmpty {
-                                Text("— \(note)")
+                                Text(verbatim: "— \(note)")
                                     .font(.lbBody(.secondary))
                                     .foregroundStyle(LB.textTertiary)
                                     .lineLimit(2)
@@ -351,9 +400,8 @@ struct MissedDayStatsView: View {
         .lbCard()
     }
 
-    private static let dayFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "EEE MMM d"
-        return f
-    }()
+    /// "Mon, Dec 7", in the order and with the punctuation of the region.
+    private func dayText(_ date: Date) -> String {
+        date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+    }
 }

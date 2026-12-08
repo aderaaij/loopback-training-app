@@ -25,10 +25,14 @@ struct LinkableSession: Identifiable {
 
         var label: String {
             switch self {
-            case .missed: return "Missed"
-            case .upcoming: return "Upcoming"
-            case .skipped: return "Skipped"
-            case .completed: return "Completed"
+            case .missed:
+                return String(localized: "Missed", comment: "Status of a planned session: its day passed without a workout.")
+            case .upcoming:
+                return String(localized: "Upcoming", comment: "Status of a planned session: its day is still to come.")
+            case .skipped:
+                return String(localized: "Skipped", comment: "Status of a planned session: the athlete chose not to do it.")
+            case .completed:
+                return String(localized: "Completed", comment: "Status of a planned session: done.")
             }
         }
 
@@ -98,9 +102,9 @@ extension WorkoutScheduleManager {
 /// What to tell the athlete when a link didn't go through.
 private func linkFailureMessage(_ error: Error) -> String {
     if case WorkoutAPIError.serverError(let code) = error, code == 404 || code == 405 {
-        return "Couldn't link these. The workout may not have synced yet, or your server needs an update."
+        return String(localized: "Couldn't link these. The workout may not have synced yet, or your server needs an update.")
     }
-    return "Couldn't reach your server, so nothing changed. Try again once you're connected."
+    return String(localized: "Couldn't reach your server, so nothing changed. Try again once you're connected.")
 }
 
 // MARK: - Pick the session for a workout
@@ -130,7 +134,7 @@ struct SessionPickerSheet: View {
                             message: "Every planned session already has a workout."
                         )
                     } else {
-                        Text("Pick the session this \(workout.activityName.lowercased()) counts for. It doesn't have to be the same day or the same kind of workout.")
+                        Text("Pick the session this workout counts for. It doesn't have to be the same day or the same kind of workout.")
                             .font(.lbBody(.secondary))
                             .foregroundStyle(LB.textSecondary)
                             .padding(.bottom, LB.Space.sm)
@@ -142,7 +146,8 @@ struct SessionPickerSheet: View {
                                 LinkPickerRow(
                                     icon: "applewatch",
                                     title: session.title,
-                                    detail: session.date.map { Self.format($0) } ?? "No date",
+                                    detail: session.date.map { Self.format($0) }
+                                        ?? String(localized: "No date", comment: "Shown in place of a date for a planned session that has none."),
                                     chip: (session.state.label, session.state.color),
                                     isSaving: savingId == session.id
                                 )
@@ -251,7 +256,9 @@ struct WorkoutPickerSheet: View {
                                     icon: Self.icon(for: workout.activityType),
                                     title: workout.activityName,
                                     detail: detail(workout),
-                                    chip: linkedWorkoutIds.contains(workout.id) ? ("Other session", LB.textMuted) : nil,
+                                    chip: linkedWorkoutIds.contains(workout.id)
+                                        ? (String(localized: "Other session", comment: "Chip on a workout that already counts for a different planned session."), LB.textMuted)
+                                        : nil,
                                     isSaving: savingId == workout.id
                                 )
                             }
@@ -301,7 +308,7 @@ struct WorkoutPickerSheet: View {
         if let distance = workout.distance, distance > 0 {
             parts.append(units.distance(meters: distance))
         }
-        parts.append("\(Int(workout.duration / 60)) min")
+        parts.append("\(Int(workout.duration / 60)) \(UnitLabel.minutes)")
         return parts.joined(separator: " · ")
     }
 
@@ -343,7 +350,8 @@ private struct LinkPickerRow: View {
                     .font(.lbBody(.body, .semibold))
                     .foregroundStyle(LB.textPrimary)
                     .lineLimit(2)
-                Text(detail.uppercased())
+                Text(detail)
+                    .textCase(.uppercase)
                     .font(.lbMono(.caption))
                     .foregroundStyle(LB.textTertiary)
             }
@@ -368,8 +376,8 @@ private struct LinkPickerRow: View {
 
 private struct LinkPickerEmptyState: View {
     let icon: String
-    let title: String
-    let message: String
+    let title: LocalizedStringKey
+    let message: LocalizedStringKey
 
     var body: some View {
         VStack(spacing: LB.Space.sm) {

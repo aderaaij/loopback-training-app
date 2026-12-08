@@ -25,7 +25,7 @@ extension OnboardingView {
             Button {
                 withAnimation { model.advance() }
             } label: {
-                Text("Skip")
+                Text("Skip", comment: "Button at the top of an onboarding question: go on without answering it.")
                     .font(.lbBody(.body, .medium))
                     .foregroundStyle(LB.textTertiary)
             }
@@ -48,7 +48,7 @@ extension OnboardingView {
         }
     }
 
-    private func primaryButton(_ label: String, enabled: Bool = true, action: @escaping () -> Void) -> some View {
+    private func primaryButton(_ label: LocalizedStringKey, enabled: Bool = true, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(label)
                 .font(.lbBody(.body, .semibold))
@@ -67,7 +67,7 @@ extension OnboardingView {
         .padding(.bottom, LB.Space.lg)
     }
 
-    private func stepTitle(_ text: String) -> some View {
+    private func stepTitle(_ text: LocalizedStringKey) -> some View {
         Text(text)
             .font(.lbDisplay(.title, .semibold))
             .tracking(-0.4)
@@ -89,7 +89,7 @@ extension OnboardingView {
                     .frame(width: 128)
 
                 VStack(spacing: LB.Space.sm) {
-                    Text("Loopback")
+                    Text(verbatim: "Loopback")
                         .font(.lbDisplay(.largeTitle, .bold))
                         .foregroundStyle(LB.textPrimary)
                     Text("Your training history is your coach's memory.")
@@ -203,10 +203,11 @@ extension OnboardingView {
                 Spacer(minLength: 8)
 
                 if locked {
-                    Text("ALWAYS")
+                    Text("Always", comment: "Shown in place of a switch on the one kind of data that is always shared with the coach.")
                         .font(.lbMono(.caption))
                         .tracking(0.9)
                         .foregroundStyle(LB.textMuted)
+                        .textCase(.uppercase)
                 } else {
                     Image(systemName: on ? "checkmark.circle.fill" : "circle")
                         .font(.system(size: 21))
@@ -295,12 +296,13 @@ extension OnboardingView {
             .tint(LB.accent)
 
             if model.raceDateEnabled {
+                // No label: an empty title would be an empty entry in the
+                // string catalog.
                 DatePicker(
-                    "",
                     selection: $model.raceDate,
                     in: Date()...,
                     displayedComponents: .date
-                )
+                ) { EmptyView() }
                 .datePickerStyle(.graphical)
                 .tint(LB.accent)
                 .labelsHidden()
@@ -383,13 +385,12 @@ extension OnboardingView {
 
                     if !model.injuries.isEmpty {
                         TextField(
-                            "",
                             text: $model.injuryNote,
                             prompt: Text("When, which side, how it resolved (optional)")
                                 .font(.lbBody(.body))
                                 .foregroundStyle(LB.textMuted),
                             axis: .vertical
-                        )
+                        ) { EmptyView() }
                         .font(.lbBody(.body))
                         .foregroundStyle(LB.textPrimary)
                         .lineLimit(2...5)
@@ -443,7 +444,7 @@ extension OnboardingView {
         HStack(spacing: LB.Space.sm) {
             ForEach(orderedWeekdays, id: \.self) { day in
                 let on = model.selectedDays.contains(day)
-                Text(OnboardingModel.weekdayAbbrev(day))
+                Text(OnboardingModel.weekdayLabel(day))
                     .font(.lbBody(.secondary, .semibold))
                     .foregroundStyle(on ? LB.bg : LB.textSecondary)
                     .frame(maxWidth: .infinity)
@@ -601,7 +602,11 @@ private struct FlowChips: View {
                     withAnimation(.easeInOut(duration: 0.12)) { onToggle(injury) }
                 }
             }
-            chip(text: "None", on: noneSelected, action: onNone)
+            chip(
+                text: String(localized: "None", comment: "On a chip in onboarding, after a list of injuries: no injuries to train around."),
+                on: noneSelected,
+                action: onNone
+            )
         }
     }
 

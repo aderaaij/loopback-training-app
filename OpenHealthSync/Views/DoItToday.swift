@@ -66,7 +66,11 @@ private struct DoItTodayModifier: ViewModifier {
             // left to point at.
             .alert("You already have \(names(inTheWay)) today.", isPresented: $isAsking) {
                 Button("Move & skip \(names(inTheWay))") { move(skipping: inTheWay) }
-                Button("Keep both") { move(skipping: []) }
+                Button {
+                    move(skipping: [])
+                } label: {
+                    Text("Keep both", comment: "Button: move the run to a day that already has one, and keep that one as well.")
+                }
                 Button("Cancel", role: .cancel) {}
             }
             .alert(
@@ -86,8 +90,9 @@ private struct DoItTodayModifier: ViewModifier {
             }
     }
 
+    /// "Easy 6K", "Easy 6K and Strides": the runs as they read in a sentence.
     private func names(_ workouts: [MissedWorkoutInfo]) -> String {
-        workouts.map(\.displayName).joined(separator: ", ")
+        workouts.map(\.displayName).formatted(.list(type: .and))
     }
 
     private func begin() {
@@ -117,7 +122,7 @@ private struct DoItTodayModifier: ViewModifier {
             } catch {
                 AppLog.scheduling.error("Failed to bring workout \(workout.id, privacy: .public) forward: \(String(describing: error), privacy: .public)")
                 notice = Notice(
-                    title: "Couldn't move it",
+                    title: String(localized: "Couldn't move it"),
                     message: MissedWorkoutFeedbackSheet.unsavedMessage,
                     moved: false
                 )
@@ -128,7 +133,7 @@ private struct DoItTodayModifier: ViewModifier {
                 onMoved()
             } else {
                 notice = Notice(
-                    title: "Moved, but not everything",
+                    title: String(localized: "Moved, but not everything"),
                     message: MissedWorkoutFeedbackSheet.partialMoveMessage(moved: workout, stillOn: stillOn),
                     moved: true
                 )

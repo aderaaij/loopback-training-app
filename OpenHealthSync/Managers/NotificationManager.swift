@@ -21,18 +21,23 @@ enum PreferredRunTime: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .morning: return "Morning"
-        case .midday: return "Midday"
-        case .evening: return "Evening"
+        case .morning: return String(localized: "Morning")
+        case .midday: return String(localized: "Midday")
+        case .evening: return String(localized: "Evening")
         }
     }
 
+    /// "Around 8 AM", or "Around 08:00" where the clock runs to 24.
     var description: String {
-        switch self {
-        case .morning: return "Around 8 AM"
-        case .midday: return "Around 12 PM"
-        case .evening: return "Around 6 PM"
-        }
+        let time = Calendar.current.date(bySettingHour: notificationHour, minute: 0, second: 0, of: Date()) ?? Date()
+        let twelveHour = [.oneToTwelve, .zeroToEleven].contains(Locale.current.hourCycle)
+        let clock = twelveHour
+            ? time.formatted(.dateTime.hour())
+            : time.formatted(.dateTime.hour().minute())
+        return String(
+            localized: "Around \(clock)",
+            comment: "Under Morning, Midday or Evening: roughly when the athlete runs. The placeholder is a time of day, as '8 AM' or '08:00'."
+        )
     }
 
     /// The hour (0-23) to fire missed workout notifications.
@@ -96,11 +101,17 @@ class NotificationManager {
 
         if workouts.count == 1 {
             let workout = workouts[0]
-            content.title = "Missed workout"
-            content.body = "You had \(workout.displayName) scheduled yesterday — want to check in?"
+            content.title = String(localized: "Missed workout")
+            content.body = String(
+                localized: "You had \(workout.displayName) scheduled yesterday — want to check in?",
+                comment: "Notification. The placeholder is the name of a workout."
+            )
         } else {
-            content.title = "Missed workouts"
-            content.body = "You have \(workouts.count) missed workouts — want to check in?"
+            content.title = String(localized: "Missed workouts")
+            content.body = String(
+                localized: "You have \(workouts.count) missed workouts — want to check in?",
+                comment: "Notification. The count is always two or more."
+            )
         }
 
         // Schedule for the next occurrence of the preferred time
@@ -140,8 +151,11 @@ class NotificationManager {
         guard !notifiedIds.contains(plan.id.uuidString) else { return }
 
         let content = UNMutableNotificationContent()
-        content.title = "You finished \(plan.name) 🎉"
-        content.body = "Tap to celebrate and leave feedback for your coach."
+        content.title = String(
+            localized: "You finished \(plan.name) 🎉",
+            comment: "Notification title. The placeholder is the name of a training plan."
+        )
+        content.body = String(localized: "Tap to celebrate and leave feedback for your coach.")
         content.sound = .default
 
         let request = UNNotificationRequest(
@@ -177,8 +191,11 @@ class NotificationManager {
         guard settings.authorizationStatus == .authorized else { return false }
 
         let content = UNMutableNotificationContent()
-        content.title = "\(checkIn.sessionName): \(checkIn.deviation.headline.lowercased())"
-        content.body = "\(checkIn.deviation.summary(units: units)). Tell your coach why?"
+        content.title = checkIn.deviation.headline(for: checkIn.sessionName)
+        content.body = String(
+            localized: "\(checkIn.deviation.summary(units: units)). Tell your coach why?",
+            comment: "Notification about a run that differed from its plan. The placeholder says how, without a full stop, as '5.20 km of 8.00 km planned' or 'Most of the paced steps were slower than their target'."
+        )
         content.sound = .default
         content.userInfo = [RunCheckInStore.notificationWorkoutKey: checkIn.workoutId.uuidString]
 
@@ -220,13 +237,13 @@ class NotificationManager {
     private func registerCategories() {
         let checkInAction = UNNotificationAction(
             identifier: "CHECK_IN",
-            title: "Check in",
+            title: String(localized: "Check in", comment: "Button on a notification about a missed workout: opens the app to say why."),
             options: [.foreground]
         )
 
         let dismissAction = UNNotificationAction(
             identifier: "DISMISS",
-            title: "Dismiss",
+            title: String(localized: "Dismiss"),
             options: []
         )
 

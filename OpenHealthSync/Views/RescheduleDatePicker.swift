@@ -124,7 +124,7 @@ struct RescheduleDatePicker: View {
         .presentationDetents([.medium, .large])
     }
 
-    private func confirmButton(_ title: String, skipping: [MissedWorkoutInfo]) -> some View {
+    private func confirmButton(_ title: LocalizedStringKey, skipping: [MissedWorkoutInfo]) -> some View {
         Button {
             onConfirm(newDate, skipping)
             dismiss()
@@ -143,8 +143,9 @@ struct RescheduleDatePicker: View {
         return workouts.isEmpty ? nil : workouts
     }
 
+    /// "Easy 6K", "Easy 6K and Strides": the runs as they read in a sentence.
     private func names(_ workouts: [MissedWorkoutInfo]) -> String {
-        workouts.map(\.displayName).joined(separator: ", ")
+        workouts.map(\.displayName).formatted(.list(type: .and))
     }
 }
 
@@ -164,7 +165,7 @@ private struct RescheduleDayCell: View {
                 .font(.lbBody(.caption))
                 .foregroundStyle(isSelected ? .white : .secondary)
 
-            Text("\(Calendar.current.component(.day, from: date))")
+            Text(verbatim: "\(Calendar.current.component(.day, from: date))")
                 .font(.lbBody(.body))
                 .fontWeight(isToday ? .bold : .regular)
                 .foregroundStyle(isSelected ? .white : .primary)

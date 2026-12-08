@@ -105,6 +105,14 @@ extension LBSection where Header == EmptyView {
 }
 
 extension LBSection where Header == Text, Footer == EmptyView {
+    /// A literal title is a key in the string catalog, as with `Text`.
+    init(_ title: LocalizedStringKey, bare: Bool = false, gap: CGFloat = LB.Space.xl,
+         @ViewBuilder content: () -> Content) {
+        self.init(bare: bare, gap: gap, content: content, header: { Text(title) }, footer: { EmptyView() })
+    }
+
+    /// A title that is already in the reader's language, or a name.
+    @_disfavoredOverload
     init(_ title: some StringProtocol, bare: Bool = false, gap: CGFloat = LB.Space.xl,
          @ViewBuilder content: () -> Content) {
         self.init(bare: bare, gap: gap, content: content, header: { Text(title) }, footer: { EmptyView() })

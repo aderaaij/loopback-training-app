@@ -111,8 +111,8 @@ struct ScheduledWorkoutDetailView: View {
     }
 
     private func planRow(
-        title: String,
-        subtitle: String,
+        title: LocalizedStringKey,
+        subtitle: LocalizedStringKey,
         icon: String,
         opensSheet: Bool,
         action: @escaping () -> Void
@@ -179,19 +179,26 @@ struct ScheduledWorkoutDetailView: View {
                 )
             }
             Text(metaLine)
+                .textCase(.uppercase)
                 .font(.lbMono(.caption))
                 .foregroundStyle(LB.textTertiary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// Activity, date and total time. Shown in capitals, which the text
+    /// view does, so each part is written here as it normally reads.
     private var metaLine: String {
-        var parts = [activityName.uppercased()]
+        var parts = [activityName]
         if let formattedDate {
-            parts.append(formattedDate.uppercased())
+            parts.append(formattedDate)
         }
         if let total = totalDuration {
-            parts.append("\(total.partial ? "≥ " : "")\(formatSeconds(total.seconds).uppercased()) TOTAL")
+            let time = "\(total.partial ? "≥ " : "")\(formatSeconds(total.seconds))"
+            parts.append(String(
+                localized: "\(time) total",
+                comment: "The planned time of a whole workout, in its heading. The placeholder is a duration such as 45 min, with ≥ in front when it is a lower bound."
+            ))
         }
         return parts.joined(separator: " · ")
     }
@@ -260,7 +267,7 @@ struct ScheduledWorkoutDetailView: View {
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
-    private func unavailableSection(text: String) -> some View {
+    private func unavailableSection(text: LocalizedStringKey) -> some View {
         LBDetailSection(title: "Workout") {
             Text(text)
                 .font(.lbBody(.body))
@@ -274,7 +281,10 @@ struct ScheduledWorkoutDetailView: View {
     /// warmup, each block, cooldown. A card per part held one row each.
     private func customWorkoutSections(_ custom: CustomWorkout) -> some View {
         let hasWarmup = custom.warmup != nil
-        return LBDetailSection(title: "Session") {
+        return LBDetailSection(title: String(
+            localized: "Session",
+            comment: "Section heading on a planned workout: its parts, in the order they are run."
+        )) {
             VStack(alignment: .leading, spacing: 0) {
                 if let warmup = custom.warmup {
                     phaseRow(name: "Warmup", goal: warmup.goal, alert: warmup.alert)
@@ -307,7 +317,8 @@ struct ScheduledWorkoutDetailView: View {
         VStack(alignment: .leading, spacing: 0) {
             if count > 1 || trailing != nil {
                 HStack {
-                    Text(count > 1 ? "BLOCK \(number)" : "MAIN SET")
+                    Text(count > 1 ? "Block \(number)" : "Main set")
+                        .textCase(.uppercase)
                     Spacer()
                     if let trailing {
                         Text(trailing)
@@ -325,7 +336,7 @@ struct ScheduledWorkoutDetailView: View {
     }
 
     /// Warmup or cooldown, drawn like a step so the list reads as one column.
-    private func phaseRow(name: String, goal: WorkoutGoal, alert: (any WorkoutAlert)?) -> some View {
+    private func phaseRow(name: LocalizedStringKey, goal: WorkoutGoal, alert: (any WorkoutAlert)?) -> some View {
         VStack(alignment: .leading, spacing: LB.Space.xs) {
             HStack {
                 HStack(spacing: LB.Space.sm) {
@@ -354,7 +365,7 @@ struct ScheduledWorkoutDetailView: View {
     private func goalWorkoutSection(_ goal: SingleGoalWorkout) -> some View {
         LBDetailSection(title: "Goal") {
             VStack(alignment: .leading, spacing: LB.Space.sm) {
-                detailRow(label: "Activity", value: goal.activity.displayName)
+                detailRow(label: String(localized: "Activity"), value: goal.activity.displayName)
                 goalRow(goal.goal)
             }
         }
@@ -363,12 +374,18 @@ struct ScheduledWorkoutDetailView: View {
     // MARK: - Pacer Workout
 
     private func pacerWorkoutSection(_ pacer: PacerWorkout) -> some View {
-        LBDetailSection(title: "Pacer") {
+        LBDetailSection(title: String(
+            localized: "Pacer",
+            comment: "Section heading for a pacer workout: a distance to cover in a set time."
+        )) {
             VStack(alignment: .leading, spacing: LB.Space.sm) {
-                detailRow(label: "Activity", value: pacer.activity.displayName)
-                detailRow(label: "Distance", value: formatMeasurement(pacer.distance))
-                detailRow(label: "Time", value: formatDuration(pacer.time))
-                detailRow(label: "Pace", value: formatPace(distance: pacer.distance, time: pacer.time))
+                detailRow(label: String(localized: "Activity"), value: pacer.activity.displayName)
+                detailRow(label: String(localized: "Distance"), value: formatMeasurement(pacer.distance))
+                detailRow(
+                    label: String(localized: "Time", comment: "Row label in a pacer workout: how long the distance should take."),
+                    value: formatDuration(pacer.time)
+                )
+                detailRow(label: String(localized: "Pace"), value: formatPace(distance: pacer.distance, time: pacer.time))
             }
         }
     }
@@ -395,7 +412,7 @@ struct ScheduledWorkoutDetailView: View {
     // MARK: - Labeled Rows
 
     private func goalRow(_ goal: WorkoutGoal) -> some View {
-        detailRow(label: "Goal", value: formatGoal(goal))
+        detailRow(label: String(localized: "Goal"), value: formatGoal(goal))
     }
 
     private func detailRow(label: String, value: String) -> some View {
@@ -417,7 +434,12 @@ struct ScheduledWorkoutDetailView: View {
             Circle()
                 .fill(purpose == .work ? LB.red : LB.blue)
                 .frame(width: 8, height: 8)
-            Text(purpose == .work ? "Work" : "Recovery")
+            // "Recovery" has its own key: elsewhere the word names a heart
+            // rate zone and a kind of health data.
+            Text(purpose == .work
+                 ? String(localized: "Work", comment: "A step in an interval workout: the hard part, as opposed to the recovery.")
+                 : String(localized: "step.recovery", defaultValue: "Recovery",
+                          comment: "A step in an interval workout: the easy part between two hard ones."))
                 .font(.lbBody(.body, .semibold))
                 .foregroundStyle(LB.textPrimary)
         }
@@ -441,7 +463,11 @@ struct ScheduledWorkoutDetailView: View {
     private func formatGoal(_ goal: WorkoutGoal) -> String {
         switch goal {
         case .open:
-            return "Open"
+            return String(
+                localized: "goal.open",
+                defaultValue: "Open",
+                comment: "A workout step with no set distance or time: it lasts until the athlete moves on."
+            )
         case .distance(let value, let unit):
             let measurement = Measurement(value: value, unit: unit)
             return formatMeasurement(measurement)
@@ -451,9 +477,12 @@ struct ScheduledWorkoutDetailView: View {
             let measurement = Measurement(value: value, unit: unit)
             return formatMeasurement(measurement)
         case .poolSwimDistanceWithTime(let distance, let time):
-            return "\(formatMeasurement(distance)) in \(formatDuration(time))"
+            return String(
+                localized: "\(formatMeasurement(distance)) in \(formatDuration(time))",
+                comment: "A pool swim goal: the first placeholder is a distance, the second the time to swim it in."
+            )
         @unknown default:
-            return "Unknown"
+            return String(localized: "Unknown", comment: "A workout goal of a kind this version of the app doesn't know.")
         }
     }
 
@@ -481,9 +510,9 @@ struct ScheduledWorkoutDetailView: View {
         }
         let formatter = MeasurementFormatter()
         formatter.unitOptions = .providedUnit
-        // A decimal point whatever the region, like every other figure in
-        // the app ("0.62 mi" beside "3.96 mi", not "0,62").
-        formatter.locale = Locale(identifier: "en_US")
+        // The formatter keeps its own locale, the reader's, so the decimal
+        // mark follows the region like every other figure in the app
+        // ("0,62 mi" beside "3,96 mi" on a Dutch phone).
         // Distances get two decimals, like completed runs: at one, a mile
         // figure is too coarse (1200 m would read 0.7 mi, not 0.75).
         formatter.numberFormatter.maximumFractionDigits = measurement is Measurement<UnitLength> ? 2 : 1
@@ -497,26 +526,41 @@ struct ScheduledWorkoutDetailView: View {
             let lower = speedAlert.target.lowerBound.converted(to: .metersPerSecond).value
             let upper = speedAlert.target.upperBound.converted(to: .metersPerSecond).value
             return isOnFoot
-                ? "Pace: \(units.paceRange(metersPerSecond: lower, upper))"
-                : "Speed: \(units.speedRange(metersPerSecond: lower, upper))"
+                ? String(localized: "Pace: \(units.paceRange(metersPerSecond: lower, upper))")
+                : String(localized: "Speed: \(units.speedRange(metersPerSecond: lower, upper))")
         } else if let hrAlert = alert as? HeartRateRangeAlert {
             let lower = hrAlert.target.lowerBound
             let upper = hrAlert.target.upperBound
-            return "HR: \(formatMeasurement(lower)) – \(formatMeasurement(upper))"
+            return String(
+                localized: "HR: \(formatMeasurement(lower)) – \(formatMeasurement(upper))",
+                comment: "A heart rate target on a workout step. HR is short for heart rate; the placeholders are the lowest and highest rate."
+            )
         } else if let hrZone = alert as? HeartRateZoneAlert {
-            return "HR Zone \(hrZone.zone)"
+            return String(
+                localized: "HR Zone \(hrZone.zone)",
+                comment: "A heart rate zone target on a workout step. HR is short for heart rate; the placeholder is the zone's number."
+            )
         } else if let cadenceAlert = alert as? CadenceRangeAlert {
             let lower = cadenceAlert.target.lowerBound
             let upper = cadenceAlert.target.upperBound
-            return "Cadence: \(formatMeasurement(lower)) – \(formatMeasurement(upper))"
+            return String(
+                localized: "Cadence: \(formatMeasurement(lower)) – \(formatMeasurement(upper))",
+                comment: "A cadence target on a workout step: the placeholders are the lowest and highest steps per minute."
+            )
         } else if let powerAlert = alert as? PowerRangeAlert {
             let lower = powerAlert.target.lowerBound
             let upper = powerAlert.target.upperBound
-            return "Power: \(formatMeasurement(lower)) – \(formatMeasurement(upper))"
+            return String(
+                localized: "Power: \(formatMeasurement(lower)) – \(formatMeasurement(upper))",
+                comment: "A power target on a workout step: the placeholders are the lowest and highest power, in watts."
+            )
         } else if let powerZone = alert as? PowerZoneAlert {
-            return "Power Zone \(powerZone.zone)"
+            return String(
+                localized: "Power Zone \(powerZone.zone)",
+                comment: "A power zone target on a workout step; the placeholder is the zone's number."
+            )
         }
-        return "Alert active"
+        return String(localized: "Alert active", comment: "A workout step has a target of a kind the app can't describe.")
     }
 
     private func alertIconName(_ alert: any WorkoutAlert) -> String {
@@ -554,15 +598,21 @@ struct ScheduledWorkoutDetailView: View {
     private var workoutName: String {
         switch scheduled.plan.workout {
         case .custom(let custom):
-            return custom.displayName ?? "Custom Workout"
+            return custom.displayName ?? String(localized: "Custom Workout")
         case .goal(let goal):
-            return "Goal: \(goal.activity.displayName)"
+            return String(
+                localized: "Goal: \(goal.activity.displayName)",
+                comment: "Name of a workout with a single goal and no name of its own. The placeholder is the activity, such as Running."
+            )
         case .pacer(let pacer):
-            return "Pacer: \(pacer.activity.displayName)"
+            return String(
+                localized: "Pacer: \(pacer.activity.displayName)",
+                comment: "Name of a pacer workout (a distance in a set time) with no name of its own. The placeholder is the activity, such as Running."
+            )
         case .swimBikeRun:
-            return "Swim-Bike-Run"
+            return String(localized: "Swim-Bike-Run")
         @unknown default:
-            return "Workout"
+            return String(localized: "Workout")
         }
     }
 
@@ -575,9 +625,13 @@ struct ScheduledWorkoutDetailView: View {
         case .pacer(let pacer):
             return pacer.activity.displayName
         case .swimBikeRun:
-            return "Multisport"
+            return String(localized: "Multisport", comment: "Name of an activity: a swim, bike and run workout.")
         @unknown default:
-            return "Unknown"
+            return String(
+                localized: "activity.unknown",
+                defaultValue: "Unknown",
+                comment: "Stands in for the activity of a workout of a kind this version of the app doesn't know."
+            )
         }
     }
 
@@ -600,19 +654,22 @@ struct ScheduledWorkoutDetailView: View {
 extension HKWorkoutActivityType {
     var displayName: String {
         switch self {
-        case .running: return "Running"
-        case .cycling: return "Cycling"
-        case .walking: return "Walking"
-        case .hiking: return "Hiking"
-        case .swimming: return "Swimming"
-        case .functionalStrengthTraining: return "Strength"
-        case .yoga: return "Yoga"
-        case .coreTraining: return "Core Training"
-        case .highIntensityIntervalTraining: return "HIIT"
-        case .rowing: return "Rowing"
-        case .crossTraining: return "Cross Training"
-        case .elliptical: return "Elliptical"
-        default: return "Workout"
+        case .running: return String(localized: "Running", comment: "Name of an activity.")
+        case .cycling: return String(localized: "Cycling", comment: "Name of an activity.")
+        case .walking: return String(localized: "Walking", comment: "Name of an activity.")
+        case .hiking: return String(localized: "Hiking", comment: "Name of an activity.")
+        case .swimming: return String(localized: "Swimming", comment: "Name of an activity.")
+        case .functionalStrengthTraining:
+            return String(localized: "Strength", comment: "Name of an activity: strength training.")
+        case .yoga: return String(localized: "Yoga", comment: "Name of an activity.")
+        case .coreTraining: return String(localized: "Core Training", comment: "Name of an activity.")
+        case .highIntensityIntervalTraining:
+            return String(localized: "HIIT", comment: "Name of an activity: high-intensity interval training.")
+        case .rowing: return String(localized: "Rowing", comment: "Name of an activity.")
+        case .crossTraining: return String(localized: "Cross Training", comment: "Name of an activity.")
+        case .elliptical:
+            return String(localized: "Elliptical", comment: "Name of an activity: a session on an elliptical trainer.")
+        default: return String(localized: "Workout")
         }
     }
 }

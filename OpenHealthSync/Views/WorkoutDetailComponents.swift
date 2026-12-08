@@ -14,17 +14,39 @@ import MapKit
 /// One figure in a stat card. It draws no surface of its own: the caller
 /// groups tiles in one card and splits them with hairlines.
 struct LBStatTile: View {
-    let label: String
-    let value: String
-    var unit: String? = nil
-    var accent: Bool = false
+    private let label: Text
+    private let value: String
+    private let unit: String?
+    private let accent: Bool
     /// When true the card fills the available height (used to align a stat
     /// grid with a taller neighbour such as the effort gauge).
-    var stretch: Bool = false
+    private let stretch: Bool
+
+    /// A literal label is a key in the string catalog, as with `Text`. The
+    /// value and its unit are shown as they stand.
+    init(label: LocalizedStringKey, value: String, unit: String? = nil,
+         accent: Bool = false, stretch: Bool = false) {
+        self.label = Text(label)
+        self.value = value
+        self.unit = unit
+        self.accent = accent
+        self.stretch = stretch
+    }
+
+    @_disfavoredOverload
+    init(label: some StringProtocol, value: String, unit: String? = nil,
+         accent: Bool = false, stretch: Bool = false) {
+        self.label = Text(label)
+        self.value = value
+        self.unit = unit
+        self.accent = accent
+        self.stretch = stretch
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: LB.Space.xs) {
-            Text(label.uppercased())
+            label
+                .textCase(.uppercase)
                 .font(.lbBody(.caption))
                 .tracking(0.2)
                 .foregroundStyle(LB.textTertiary)
@@ -35,7 +57,7 @@ struct LBStatTile: View {
                     .font(.lbDisplay(.title, .semibold))
                     .foregroundStyle(accent ? LB.accent : LB.textPrimary)
                 if let unit {
-                    Text(" \(unit)")
+                    Text(verbatim: " \(unit)")
                         .font(.lbBody(.secondary, .medium))
                         .foregroundStyle(LB.textMuted)
                 }
@@ -53,15 +75,35 @@ struct LBStatTile: View {
 // MARK: - Section wrapper (uppercase header + trailing mono note + card)
 
 struct LBDetailSection<Content: View>: View {
-    let title: String
-    var trailing: String? = nil
-    var fill: Color = LB.surface
-    @ViewBuilder var content: Content
+    private let title: Text
+    private let trailing: String?
+    private let fill: Color
+    private let content: Content
+
+    /// A literal title is a key in the string catalog, as with `Text`. The
+    /// trailing note is a value, shown as it stands.
+    init(title: LocalizedStringKey, trailing: String? = nil, fill: Color = LB.surface,
+         @ViewBuilder content: () -> Content) {
+        self.title = Text(title)
+        self.trailing = trailing
+        self.fill = fill
+        self.content = content()
+    }
+
+    @_disfavoredOverload
+    init(title: some StringProtocol, trailing: String? = nil, fill: Color = LB.surface,
+         @ViewBuilder content: () -> Content) {
+        self.title = Text(title)
+        self.trailing = trailing
+        self.fill = fill
+        self.content = content()
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: LB.Space.md) {
             HStack {
-                Text(title.uppercased())
+                title
+                    .textCase(.uppercase)
                     .font(.lbBody(.secondary, .bold))
                     .tracking(0.4)
                     .foregroundStyle(LB.textTertiary)
@@ -81,7 +123,8 @@ struct LBDetailSection<Content: View>: View {
 
 // MARK: - Effort gauge
 
-/// Average heart-rate zone summary shown under the effort score.
+/// Average heart-rate zone summary shown under the effort score. Both texts
+/// arrive in the reader's language and are shown as they stand.
 struct LBEffortZone {
     let type: String     // "Aerobic" / "Anaerobic"
     let detail: String   // "Zone 2 · Easy"
@@ -99,18 +142,24 @@ struct LBEffortGauge: View {
 
     private var descriptor: (label: String, color: Color) {
         switch score {
-        case ..<3.5:  return ("Easy", LB.green)
-        case ..<5.5:  return ("Steady", LB.green)
-        case ..<7:    return ("Moderate", LB.amber)
-        case ..<8.5:  return ("Hard", LB.zone4)
-        default:      return ("Max", LB.red)
+        case ..<3.5:
+            return (String(localized: "Easy", comment: "How hard a workout was: light. Also the name of heart-rate zone 2."), LB.green)
+        case ..<5.5:
+            return (String(localized: "Steady", comment: "How hard a workout was: comfortable but not light."), LB.green)
+        case ..<7:
+            // Its own key: "Moderate" elsewhere says how bad a setback is.
+            return (String(localized: "effort.moderate", defaultValue: "Moderate", comment: "How hard a workout was: in the middle. Also the name of heart-rate zone 3."), LB.amber)
+        case ..<8.5:
+            return (String(localized: "Hard", comment: "How hard a workout was: demanding."), LB.zone4)
+        default:
+            return (String(localized: "Max", comment: "How hard a workout was: all out. Also the name of heart-rate zone 5."), LB.red)
         }
     }
 
     private var arcColor: Color { zone?.color ?? descriptor.color }
 
     private var scoreText: String {
-        score == score.rounded() ? String(Int(score)) : String(format: "%.1f", score)
+        score == score.rounded() ? score.formatted(decimals: 0) : score.formatted(decimals: 1)
     }
 
     var body: some View {
@@ -126,7 +175,9 @@ struct LBEffortGauge: View {
                     Text(scoreText)
                         .font(.lbDisplay(.title, .bold))
                         .foregroundStyle(LB.textPrimary)
-                    Text(estimated ? "EST · EFFORT" : "EFFORT")
+                    Text(estimated
+                         ? String(localized: "EST · EFFORT", comment: "Caption under a workout's effort score, in capitals, when the watch estimated the score. EST is short for estimated.")
+                         : String(localized: "EFFORT", comment: "Caption under a workout's effort score, in capitals, when the athlete rated it."))
                         .font(.lbBody(.caption))
                         .tracking(0.6)
                         .foregroundStyle(LB.textTertiary)
@@ -148,7 +199,9 @@ struct LBEffortGauge: View {
                     Text(descriptor.label)
                         .font(.lbBody(.secondary, .semibold))
                         .foregroundStyle(descriptor.color)
-                    Text(estimated ? "Estimated · RPE" : "Rated · RPE")
+                    Text(estimated
+                         ? String(localized: "Estimated · RPE", comment: "Under a workout's effort score: the watch estimated it. RPE is rate of perceived exertion.")
+                         : String(localized: "Rated · RPE", comment: "Under a workout's effort score: the athlete rated it themselves. RPE is rate of perceived exertion."))
                         .font(.lbBody(.caption))
                         .foregroundStyle(LB.textTertiary)
                 }
@@ -394,8 +447,8 @@ struct LBSplitsList: View {
 
             if let hr = split.averageHeartRate, hr > 0 {
                 HStack(spacing: 0) {
-                    Text("\(Int(hr))").foregroundStyle(LB.textSecondary)
-                    Text(" bpm").foregroundStyle(LB.textMuted)
+                    Text(verbatim: "\(Int(hr))").foregroundStyle(LB.textSecondary)
+                    Text(verbatim: " \(UnitLabel.bpm)").foregroundStyle(LB.textMuted)
                 }
                 .font(.lbMono(.value))
                 .frame(width: 58, alignment: .trailing)
@@ -409,7 +462,7 @@ struct LBSplitsList: View {
     private func kmLabel(i: Int, split: Split) -> String {
         // Partial final split → show its distance in km; otherwise the km marker.
         if split.distance > 0 && split.distance < 950 {
-            return String(format: "%.1f", split.distance / 1000)
+            return (split.distance / 1000).formatted(decimals: 1)
         }
         return "\(i + 1)"
     }

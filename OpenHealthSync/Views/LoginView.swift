@@ -207,7 +207,9 @@ struct LoginView: View {
             isPresented: Binding(get: { pendingLink != nil }, set: { if !$0 { pendingLink = nil } }),
             presenting: pendingLink
         ) { link in
-            Button("Connect") { connect(link) }
+            Button { connect(link) } label: {
+                Text("Connect", comment: "Button under “Connect this phone?”: sign this phone in to the server and account named there.")
+            }
             Button("Cancel", role: .cancel) {}
         } message: { link in
             Text("Account: \(link.username)\nServer: \(link.displayAddress)\n\nLoopback signs in to this account and syncs your training and health data to it. Only continue if the server and the account are yours.")
@@ -222,7 +224,7 @@ struct LoginView: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: 108)
-            Text("Loopback")
+            Text(verbatim: "Loopback")
                 .font(.lbDisplay(.headline, .semibold))
                 .tracking(-0.4)
                 .foregroundStyle(LB.textPrimary)
@@ -285,7 +287,13 @@ struct LoginView: View {
                         status = .idle
                         return
                     }
-                    handshake = session.serverVersion.map { .verified("Loopback server · v\($0)") } ?? .idle
+                    // Only the words are for the translator; the version
+                    // number is joined on.
+                    let verified = String(
+                        localized: "Loopback server",
+                        comment: "Shown under the server address on the sign-in screen once a Loopback server has answered there, followed by its version number."
+                    )
+                    handshake = session.serverVersion.map { .verified("\(verified) · v\($0)") } ?? .idle
                 }
                 try await session.login(
                     serverURL: target,
@@ -334,17 +342,28 @@ struct LoginView: View {
         if let apiError = error as? WorkoutAPIError {
             switch apiError {
             case .pairingCodeRejected, .pairingUnsupported, .pairingAccountMismatch:
-                return .failed(apiError.errorDescription ?? "That code didn't work.", retry: nil)
+                return .failed(apiError.errorDescription ?? String(localized: "That code didn't work."), retry: nil)
             case .serverError(let code) where code >= 500:
-                return .failed("\(link.displayAddress) answered with an error (\(code)). It may be restarting: try again in a moment.", retry: link)
+                // The status code goes in as text: as a number, a region
+                // could write it its own way.
+                return .failed(String(
+                    localized: "\(link.displayAddress) answered with an error (\(String(code))). It may be restarting: try again in a moment.",
+                    comment: "First placeholder: the server's address. Second: the status code the server answered with, as in 502."
+                ), retry: link)
             case .rateLimited:
-                return .failed("Too many attempts. Wait a minute and try again.", retry: link)
+                return .failed(String(localized: "Too many attempts. Wait a minute and try again."), retry: link)
             case .notLoopbackServer:
-                return .failed("\(link.displayAddress) isn't a Loopback server. Check the address in the dashboard and scan a new code.", retry: nil)
+                return .failed(String(
+                    localized: "\(link.displayAddress) isn't a Loopback server. Check the address in the dashboard and scan a new code.",
+                    comment: "The placeholder is the address from the QR code."
+                ), retry: nil)
             case .databaseUnavailable:
-                return .failed("Server reached, but its database is down. Try again shortly.", retry: link)
+                return .failed(String(localized: "Server reached, but its database is down. Try again shortly."), retry: link)
             case .redirected(let target):
-                return .failed("\(link.displayAddress) redirects to \(WorkoutAPIClient.displayString(target)). Enter that address in the dashboard and scan a new code.", retry: nil)
+                return .failed(String(
+                    localized: "\(link.displayAddress) redirects to \(WorkoutAPIClient.displayString(target)). Enter that address in the dashboard and scan a new code.",
+                    comment: "First placeholder: the address from the QR code. Second: the address it forwards to."
+                ), retry: nil)
             default:
                 break
             }
@@ -352,12 +371,18 @@ struct LoginView: View {
         // Nothing answered. On a tailnet that is Tailscale being off here, or
         // the tailnet not letting this phone through, which look the same.
         if error is URLError, let advice = ServerReach.tailnetAdvice(for: link.serverURL) {
-            return .failed("Couldn't reach \(link.displayAddress) from this phone. \(advice)", retry: link)
+            return .failed(String(
+                localized: "Couldn't reach \(link.displayAddress) from this phone. \(advice)",
+                comment: "First placeholder: the server's address. Second: a few sentences of advice about Tailscale, already in the reader's language."
+            ), retry: link)
         }
         // The first request to a server on the home network also ends here
         // while iOS is still asking to allow local network access, which is
         // what Try Again is for.
-        return .failed("Couldn't reach \(link.displayAddress) from this phone. Check that the phone is on the same network as the server, or that your VPN is on.", retry: link)
+        return .failed(String(
+            localized: "Couldn't reach \(link.displayAddress) from this phone. Check that the phone is on the same network as the server, or that your VPN is on.",
+            comment: "The placeholder is the server's address."
+        ), retry: link)
     }
 
     private func resetStatus() {
@@ -376,26 +401,29 @@ struct LoginView: View {
     private func message(for error: Error) -> String {
         if let apiError = error as? WorkoutAPIError {
             switch apiError {
-            case .invalidCredentials: return "Incorrect username or password."
-            case .rateLimited: return "Too many attempts. Wait a minute and try again."
-            case .notLoopbackServer: return "That address isn't a Loopback server."
-            case .databaseUnavailable: return "Server reached, but its database is down. Try again shortly."
-            case .redirected: return apiError.errorDescription ?? "This address redirects to another one."
+            case .invalidCredentials: return String(localized: "Incorrect username or password.")
+            case .rateLimited: return String(localized: "Too many attempts. Wait a minute and try again.")
+            case .notLoopbackServer: return String(localized: "That address isn't a Loopback server.")
+            case .databaseUnavailable: return String(localized: "Server reached, but its database is down. Try again shortly.")
+            case .redirected: return apiError.errorDescription ?? String(localized: "This address redirects to another one.")
             case .serverError(let code) where code == 401 || code == 403:
-                return "Incorrect username or password."
+                return String(localized: "Incorrect username or password.")
             default: break
             }
         }
         if error is URLError, let url = URL(string: trimmedURL), let advice = ServerReach.tailnetAdvice(for: url) {
-            return "Couldn't reach the server. \(advice)"
+            return String(
+                localized: "Couldn't reach the server. \(advice)",
+                comment: "The placeholder is a few sentences of advice about Tailscale, already in the reader's language."
+            )
         }
-        return "Couldn't reach the server. Check the address."
+        return String(localized: "Couldn't reach the server. Check the address.")
     }
 
     // MARK: - UI helpers
 
     @ViewBuilder
-    private func actionLabel(_ title: String) -> some View {
+    private func actionLabel(_ title: LocalizedStringKey) -> some View {
         HStack(spacing: LB.Space.sm) {
             if status == .working {
                 ProgressView()

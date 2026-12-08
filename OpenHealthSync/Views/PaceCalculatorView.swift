@@ -40,7 +40,7 @@ struct PaceCalculatorView: View {
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
             } header: {
-                Text("Work out")
+                Text("Work out", comment: "Heading over the choice of which number to calculate: pace, time or distance. A verb, as in working out an answer; not a workout.")
             }
 
             LBSection("Distance") {
@@ -51,7 +51,7 @@ struct PaceCalculatorView: View {
                     HStack {
                         Text("Distance")
                         Spacer()
-                        TextField("0", text: $distanceText)
+                        TextField("0" as String, text: $distanceText)
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .frame(maxWidth: 110)
@@ -69,9 +69,9 @@ struct PaceCalculatorView: View {
                     HStack(spacing: LB.Space.md) {
                         Text("Time")
                         Spacer()
-                        part($hoursText, "h", .hours)
-                        part($minutesText, "min", .minutes)
-                        part($secondsText, "s", .seconds)
+                        part($hoursText, UnitLabel.hours, .hours)
+                        part($minutesText, UnitLabel.minutes, .minutes)
+                        part($secondsText, UnitLabel.seconds, .seconds)
                     }
                 }
             }
@@ -86,8 +86,8 @@ struct PaceCalculatorView: View {
                     HStack(spacing: LB.Space.md) {
                         Text("Pace")
                         Spacer()
-                        part($paceMinutesText, "min", .paceMinutes)
-                        part($paceSecondsText, "s", .paceSeconds)
+                        part($paceMinutesText, UnitLabel.minutes, .paceMinutes)
+                        part($paceSecondsText, UnitLabel.seconds, .paceSeconds)
                         Text(units.paceUnit)
                             .foregroundStyle(LB.textTertiary)
                     }
@@ -100,7 +100,7 @@ struct PaceCalculatorView: View {
                         splitRow(split)
                     }
                 } header: {
-                    Text("Splits")
+                    Text("Splits", comment: "Section title, a noun: the time on the clock at each kilometer or mile of a race.")
                 } footer: {
                     Text("The time on the clock at each mark, at an even pace from start to finish.")
                 }
@@ -179,15 +179,15 @@ struct PaceCalculatorView: View {
 
     private var hint: String {
         switch unknown {
-        case .pace: "Enter a distance and a time."
-        case .time: "Enter a distance and a pace."
-        case .distance: "Enter a time and a pace."
+        case .pace: String(localized: "Enter a distance and a time.")
+        case .time: String(localized: "Enter a distance and a pace.")
+        case .distance: String(localized: "Enter a time and a pace.")
         }
     }
 
     private func part(_ text: Binding<String>, _ suffix: String, _ field: Field) -> some View {
         HStack(spacing: LB.Space.xs) {
-            TextField("0", text: text)
+            TextField("0" as String, text: text)
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
                 .frame(width: 36)
@@ -204,11 +204,12 @@ struct PaceCalculatorView: View {
         let title: String
         var tag: String?
         var detail: String?
+        let finish = String(localized: "Finish", comment: "The end of a race, a noun: the last row of a table of split times.")
         if let count = split.unitCount {
             title = "\(count) \(units.distanceUnit)"
-            tag = split.isFinish ? "Finish" : split.checkpoint
+            tag = split.isFinish ? finish : split.checkpoint
         } else if split.isFinish {
-            title = "Finish"
+            title = finish
         } else {
             title = split.checkpoint ?? ""
             detail = units.distance(meters: split.meters)
@@ -313,14 +314,10 @@ struct PaceCalculatorView: View {
         return total > 0 ? Double(total) : nil
     }
 
-    /// At most `decimals` places, without trailing zeros: "10", "21.1".
+    /// At most `decimals` places, without trailing zeros: "10", "21.1", or
+    /// "21,1" where the region writes a decimal comma. `number` reads both.
     private static func text(_ value: Double, decimals: Int) -> String {
-        var text = String(format: "%.\(decimals)f", value)
-        if text.contains(".") {
-            while text.hasSuffix("0") { text.removeLast() }
-            if text.hasSuffix(".") { text.removeLast() }
-        }
-        return text
+        value.formatted(upTo: decimals)
     }
 }
 

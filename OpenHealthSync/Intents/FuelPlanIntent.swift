@@ -33,7 +33,7 @@ struct FuelPlanIntent: AppIntent {
 
         try await scheduleManager.loadScheduleForAction()
         guard let next = scheduleManager.upcomingWorkouts.lazy.compactMap({ PlannedRunEntity($0) }).first else {
-            return answer("You have no runs planned.")
+            return answer(String(localized: "You have no runs planned."))
         }
 
         // Mid-run the server may not answer, which is when this is asked. The
@@ -56,16 +56,34 @@ struct FuelPlanIntent: AppIntent {
 
         let when = IntentPhrasing.when(next.date)
         guard let plan, !plan.entries.isEmpty else {
-            return answer("There's no fuel plan on \(next.name) \(when).")
+            return answer(String(
+                localized: "There's no fuel plan on \(next.name) \(when).",
+                comment: "Siri's answer. First placeholder: the run's name. Second: when it is planned, as 'tomorrow at 08:00' or 'on Sunday'."
+            ))
         }
-        let copy = fromPhone ? "Your server didn't answer, so this is the plan saved on your iPhone. " : ""
-        return answer("\(copy)For \(next.name) \(when): \(Self.spoken(plan)).")
+
+        let items = Self.items(plan)
+        let reading: String
+        if let totals = Self.totals(plan.summary) {
+            reading = String(
+                localized: "For \(next.name) \(when): \(items); \(totals).",
+                comment: "Siri reading out a fuel plan. In order: the run's name, when it is planned ('tomorrow at 08:00'), what to take as a list ('Gel at 5 km, Gel at 10 km and 500 ml of Drink') and the totals ('60 g carbs and 100 mg caffeine')."
+            )
+        } else {
+            reading = String(
+                localized: "For \(next.name) \(when): \(items).",
+                comment: "Siri reading out a fuel plan. In order: the run's name, when it is planned ('tomorrow at 08:00') and what to take as a list ('Gel at 5 km, Gel at 10 km and 500 ml of Drink')."
+            )
+        }
+        guard fromPhone else { return answer(reading) }
+        let copy = String(localized: "Your server didn't answer, so this is the plan saved on your iPhone.")
+        return answer("\(copy) \(reading)")
     }
 
-    /// "Gel at 5 km, Gel at 10 km and 500 ml of Drink; 60 g carbs and 100 mg caffeine".
-    /// Placed items come first in running order, then what has no place.
+    /// "Gel at 5 km, Gel at 10 km and 500 ml of Drink". Placed items come
+    /// first in running order, then what has no place.
     @MainActor
-    private static func spoken(_ plan: SessionFuel) -> String {
+    private static func items(_ plan: SessionFuel) -> String {
         let units = DisplayUnits.current
         let placed = plan.entries
             .filter { $0.atDistance != nil }
@@ -75,16 +93,19 @@ struct FuelPlanIntent: AppIntent {
         var items: [String] = placed.map { entry in
             // As the fuel card writes a position: "5 km", not "5.00 km".
             let position = FuelFormat.number(units.distanceValue(meters: entry.atDistance ?? 0))
-            return "\(entry.name) at \(position) \(units.distanceUnit)"
+            return String(
+                localized: "\(entry.name) at \(position) \(units.distanceUnit)",
+                comment: "Spoken by Siri, inside a list: something to take at a point in a run, as 'Gel at 5 km'. In order: the product's name, the distance and its unit ('km' or 'mi')."
+            )
         }
         items += unplaced.map { entry in
-            if let ml = entry.volumeMl, ml > 0 { return "\(FuelFormat.volume(ml)) of \(entry.name)" }
-            return entry.name
+            guard let ml = entry.volumeMl, ml > 0 else { return entry.name }
+            return String(
+                localized: "\(FuelFormat.volume(ml)) of \(entry.name)",
+                comment: "Spoken by Siri, inside a list: an amount of a drink, as '500 ml of Sports Drink'. First placeholder: the volume. Second: the product's name."
+            )
         }
-
-        var sentence = items.formatted(.list(type: .and))
-        if let totals = totals(plan.summary) { sentence += "; \(totals)" }
-        return sentence
+        return items.formatted(.list(type: .and))
     }
 
     /// "60 g carbs and 100 mg caffeine"; nil when there are no figures. No rate
@@ -92,9 +113,11 @@ struct FuelPlanIntent: AppIntent {
     private static func totals(_ summary: FuelSummary) -> String? {
         var parts: [String] = []
         if summary.carbsG > 0 {
-            parts.append("\(FuelFormat.number(summary.carbsG)) g carbs")
+            parts.append(String(localized: "\(FuelFormat.number(summary.carbsG)) g carbs"))
         }
-        if summary.caffeineMg > 0 { parts.append("\(FuelFormat.number(summary.caffeineMg)) mg caffeine") }
+        if summary.caffeineMg > 0 {
+            parts.append(String(localized: "\(FuelFormat.number(summary.caffeineMg)) mg caffeine"))
+        }
         return parts.isEmpty ? nil : parts.formatted(.list(type: .and))
     }
 }

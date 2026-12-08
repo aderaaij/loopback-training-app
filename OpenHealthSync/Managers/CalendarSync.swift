@@ -149,19 +149,27 @@ extension WorkoutPlan.Workout {
 
 extension WorkoutPlan {
     /// The name shown for a scheduled workout, also reported to the server
-    /// in the device inventory.
+    /// in the device inventory. A workout the coach made carries the coach's
+    /// name; the rest are for workouts another app put on the watch, named
+    /// in the athlete's language, which is how the server then lists them.
     var displayTitle: String {
         switch workout {
         case .custom(let custom):
-            return custom.displayName ?? "Custom Workout"
+            return custom.displayName ?? String(localized: "Custom Workout", comment: "Name for a workout on the watch that has no name of its own.")
         case .goal(let goal):
-            return "Goal: \(goal.activity.displayName)"
+            return String(
+                localized: "Goal: \(goal.activity.displayName)",
+                comment: "Name for a watch workout with a single goal. The placeholder is the activity, as 'Running'."
+            )
         case .pacer(let pacer):
-            return "Pacer: \(pacer.activity.displayName)"
+            return String(
+                localized: "Pacer: \(pacer.activity.displayName)",
+                comment: "Name for a watch workout that paces the athlete. The placeholder is the activity, as 'Running'."
+            )
         case .swimBikeRun:
-            return "Swim-Bike-Run"
+            return String(localized: "Swim-Bike-Run", comment: "Name for a multisport (triathlon) workout on the watch.")
         @unknown default:
-            return "Workout"
+            return String(localized: "Workout")
         }
     }
 

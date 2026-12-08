@@ -26,14 +26,22 @@ nonisolated enum MissedWorkoutReason: String, Codable, CaseIterable, Identifiabl
 
     var label: String {
         switch self {
-        case .busy: return "Too busy"
-        case .tired: return "Tired / low energy"
-        case .weather: return "Weather"
-        case .soreness: return "Sore / minor pain"
-        case .sick: return "Sick"
-        case .injured: return "Injured"
-        case .motivation: return "Not feeling it"
-        case .other: return "Other"
+        case .busy:
+            return String(localized: "Too busy")
+        case .tired:
+            return String(localized: "Tired / low energy")
+        case .weather:
+            return String(localized: "Weather", comment: "A reason a run was missed or went differently than planned.")
+        case .soreness:
+            return String(localized: "Sore / minor pain")
+        case .sick:
+            return String(localized: "Sick", comment: "A reason a run was missed: the athlete was ill.")
+        case .injured:
+            return String(localized: "Injured", comment: "A reason a run was missed: the athlete was injured.")
+        case .motivation:
+            return String(localized: "Not feeling it", comment: "A reason a run was missed: no motivation that day.")
+        case .other:
+            return String(localized: "Other", comment: "A reason a run was missed or went differently than planned: none of the ones listed.")
         }
     }
 
@@ -77,9 +85,12 @@ enum MissedWorkoutAction: String, Codable, CaseIterable {
 
     var label: String {
         switch self {
-        case .move: return "Rescheduled"
-        case .adjust: return "Adjusting plan"
-        case .skip: return "Skipped"
+        case .move:
+            return String(localized: "Rescheduled", comment: "What became of a missed run: it was moved to another day. On a small chip.")
+        case .adjust:
+            return String(localized: "Adjusting plan", comment: "What became of a missed run: the plan is to be changed around it. On a small chip.")
+        case .skip:
+            return String(localized: "Skipped", comment: "What became of a missed run: it was let go. On a small chip.")
         }
     }
 }
