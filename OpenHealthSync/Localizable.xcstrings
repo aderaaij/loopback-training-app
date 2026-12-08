@@ -3135,7 +3135,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Backupserver"
+            "value" : "Backup server"
           }
         }
       }
@@ -3145,7 +3145,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Backup-URL (optioneel)"
+            "value" : "Backup URL (optioneel)"
           }
         }
       }
@@ -3602,7 +3602,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gezondheidsgegevens en backupserver"
+            "value" : "Gezondheidsgegevens en backup server"
           }
         }
       }
@@ -7574,7 +7574,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De backup-URL verwijst door naar %@, en je login gaat niet mee met een doorverwijzing. Pas hem aan onder Instellingen → Synchronisatie."
+            "value" : "De backup URL verwijst door naar %@, en je login gaat niet mee met een doorverwijzing. Pas hem aan onder Instellingen → Synchronisatie."
           }
         }
       }
