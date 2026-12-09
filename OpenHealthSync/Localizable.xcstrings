@@ -29,6 +29,12 @@
             "state" : "translated",
             "value" : "%1$@ antwoordde met een fout (%2$@). Mogelijk start de server opnieuw op: probeer het zo nog eens."
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ respondeu com um erro (%2$@). Pode estar a reiniciar: tenta de novo daqui a pouco."
+          }
         }
       }
     },
@@ -226,6 +232,12 @@
             "state" : "translated",
             "value" : "%@ is geen Loopback-server. Controleer het adres in het dashboard en scan een nieuwe code."
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ não é um servidor Loopback. Confirma o endereço no dashboard e lê um código novo."
+          }
         }
       }
     },
@@ -338,6 +350,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ verwijst door naar %2$@. Vul dat adres in het dashboard in en scan een nieuwe code."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ redireciona para %2$@. Introduz esse endereço no dashboard e lê um código novo."
           }
         }
       }
@@ -1090,6 +1108,12 @@
             "state" : "translated",
             "value" : "API-token"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token da API"
+          }
         }
       }
     },
@@ -1099,6 +1123,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Account"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conta"
           }
         }
       }
@@ -1115,6 +1145,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Account: %1$@\nServer: %2$@\n\nLoopback logt in op dit account en synchroniseert je trainings- en gezondheidsgegevens ermee. Ga alleen verder als de server en het account van jou zijn."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conta: %1$@\nServidor: %2$@\n\nO Loopback inicia sessão nesta conta e sincroniza com ela os teus dados de treino e de saúde. Continua apenas se o servidor e a conta forem teus."
           }
         }
       }
@@ -1249,6 +1285,12 @@
             "state" : "translated",
             "value" : "Zet je komende runs en krachttrainingen in een Loopback-agenda in de Agenda-app en houdt ze bij. Zet je dit uit, dan verdwijnen ze weer."
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acrescenta as próximas corridas e treinos de força a um calendário Loopback na app Calendário e mantém-nos atualizados. Desligar esta opção volta a removê-los."
+          }
         }
       }
     },
@@ -1280,6 +1322,12 @@
             "state" : "translated",
             "value" : "Geavanceerd"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avançado"
+          }
         }
       }
     },
@@ -1300,6 +1348,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Na een run"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois de uma corrida"
           }
         }
       }
@@ -1384,6 +1438,12 @@
             "state" : "translated",
             "value" : "Geef Loopback volledige toegang tot Agenda in Instellingen van iOS en zet dit daarna weer aan."
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dá ao Loopback acesso total ao Calendário nas Definições do iOS e depois volta a ligar esta opção."
+          }
         }
       }
     },
@@ -1414,6 +1474,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Altijd"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sempre"
           }
         }
       }
@@ -1479,6 +1545,12 @@
             "state" : "translated",
             "value" : "Rond %@"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por volta das %@"
+          }
         }
       }
     },
@@ -1488,6 +1560,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vraag het als een run afwijkt van het schema"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perguntar quando uma corrida difere do plano"
           }
         }
       }
@@ -1596,6 +1674,12 @@
             "state" : "translated",
             "value" : "Lichaam"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corpo"
+          }
         }
       }
     },
@@ -1701,6 +1785,12 @@
             "state" : "translated",
             "value" : "Agenda"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendário"
+          }
         }
       }
     },
@@ -1711,6 +1801,12 @@
             "state" : "translated",
             "value" : "Toegang tot Agenda staat uit"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O acesso ao Calendário está desligado"
+          }
         }
       }
     },
@@ -1720,6 +1816,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toegang tot de camera staat uit"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O acesso à câmara está desligado"
           }
         }
       }
@@ -1750,6 +1852,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuleer"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
           }
         }
       }
@@ -1928,6 +2036,12 @@
             "state" : "translated",
             "value" : "Sluit"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fechar"
+          }
         }
       }
     },
@@ -1980,6 +2094,12 @@
             "state" : "translated",
             "value" : "Verbind"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligar"
+          }
         }
       }
     },
@@ -2000,6 +2120,12 @@
             "state" : "translated",
             "value" : "Deze telefoon verbinden?"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligar este telemóvel?"
+          }
         }
       }
     },
@@ -2010,6 +2136,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verbonden"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligado"
           }
         }
       }
@@ -2031,6 +2163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verbinden…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ligar…"
           }
         }
       }
@@ -2172,6 +2310,12 @@
             "state" : "translated",
             "value" : "%1$@ is vanaf deze telefoon niet bereikbaar. %2$@"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível chegar a %1$@ a partir deste telemóvel. %2$@"
+          }
         }
       }
     },
@@ -2182,6 +2326,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ is vanaf deze telefoon niet bereikbaar. Controleer of de telefoon op hetzelfde netwerk zit als de server, of dat je VPN aanstaat."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível chegar a %@ a partir deste telemóvel. Confirma que o telemóvel está na mesma rede que o servidor, ou que a VPN está ligada."
           }
         }
       }
@@ -2194,6 +2344,12 @@
             "state" : "translated",
             "value" : "De server is niet bereikbaar. %@"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível chegar ao servidor. %@"
+          }
         }
       }
     },
@@ -2203,6 +2359,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De server is niet bereikbaar. Controleer het adres."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível chegar ao servidor. Confirma o endereço."
           }
         }
       }
@@ -2472,6 +2634,12 @@
             "state" : "translated",
             "value" : "Dagelijkse activiteit"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atividade diária"
+          }
         }
       }
     },
@@ -2493,6 +2661,12 @@
             "state" : "translated",
             "value" : "Gevarenzone"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zona de perigo"
+          }
         }
       }
     },
@@ -2502,6 +2676,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gevarenzone en extra's voor ontwikkelaars"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zona de perigo e extras de programador"
           }
         }
       }
@@ -2574,6 +2754,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verwijder"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar"
           }
         }
       }
@@ -2687,6 +2873,12 @@
             "state" : "translated",
             "value" : "Afstandsmeldingen"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alertas de distância"
+          }
         }
       }
     },
@@ -2696,6 +2888,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afstand en tempo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distância e ritmo"
           }
         }
       }
@@ -2798,6 +2996,24 @@
               }
             }
           }
+        },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Concluído — %lld nova amostra de sono guardada e totais diários refeitos."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Concluído — %lld novas amostras de sono guardadas e totais diários refeitos."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -2807,6 +3023,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Klaar: dagtotalen opnieuw opgebouwd; de server had alle slaapmetingen al."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluído — totais diários refeitos; o servidor já tinha todas as amostras de sono."
           }
         }
       }
@@ -2849,6 +3071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Drankjes en gels voor je runs"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bebidas e géis para as corridas"
           }
         }
       }
@@ -3028,6 +3256,12 @@
             "state" : "translated",
             "value" : "Avond"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fim de tarde"
+          }
         }
       }
     },
@@ -3045,6 +3279,12 @@
             "state" : "translated",
             "value" : "Elke %1$lld %2$@"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cada %1$lld %2$@"
+          }
         }
       }
     },
@@ -3055,6 +3295,12 @@
             "state" : "translated",
             "value" : "Elke kilometer"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cada quilómetro"
+          }
         }
       }
     },
@@ -3064,6 +3310,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elke mijl"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cada milha"
           }
         }
       }
@@ -3137,6 +3389,12 @@
             "state" : "translated",
             "value" : "Backup server"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servidor alternativo"
+          }
         }
       }
     },
@@ -3146,6 +3404,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Backup URL (optioneel)"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL alternativo (opcional)"
           }
         }
       }
@@ -3275,6 +3539,12 @@
             "state" : "translated",
             "value" : "Eten en drinken dat je logt, en wat je tijdens een run neemt"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que registas de comida e bebida, e o que levas para uma corrida"
+          }
         }
       }
     },
@@ -3370,6 +3640,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sportvoeding"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abastecimento"
           }
         }
       }
@@ -3604,6 +3880,12 @@
             "state" : "translated",
             "value" : "Gezondheidsgegevens en backup server"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dados de saúde e servidor alternativo"
+          }
         }
       }
     },
@@ -3645,6 +3927,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geschiedenis"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Histórico"
           }
         }
       }
@@ -3697,6 +3985,12 @@
             "state" : "translated",
             "value" : "Hoe afstanden en tempo's hier en op je dashboard worden getoond, en welke eenheden je coach gebruikt. Trainingen op je horloge en gegevens op je server veranderen niet."
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como as distâncias e os ritmos são mostrados aqui e no dashboard, e as unidades que o treinador usa. Os treinos no relógio e os dados no servidor não são afetados."
+          }
         }
       }
     },
@@ -3706,6 +4000,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoe ver terug Loopback je trainingen uit Apple Health leest, voor de lijst in de app en voor je server. Kies je een langere periode, dan worden de oudere trainingen eenmalig geüpload; met jaren aan runs duurt dat even en kan het het best via wifi. Kies je een kortere periode, dan verdwijnt er niets van je server."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Até onde o Loopback lê os treinos do Apple Health, para a lista na app e para o servidor. Escolher um período maior envia os treinos mais antigos uma vez; com anos de corridas isso demora, e é melhor fazê-lo com Wi-Fi. Escolher um período menor não remove nada do servidor."
           }
         }
       }
@@ -3839,6 +4139,12 @@
             "state" : "translated",
             "value" : "Ziekte en blessure"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doença e lesão"
+          }
         }
       }
     },
@@ -3897,6 +4203,12 @@
             "state" : "translated",
             "value" : "In het dashboard van je server: Settings en dan 'Connect the iPhone app'."
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No dashboard do servidor: Definições e depois Ligar a app do iPhone."
+          }
         }
       }
     },
@@ -3906,6 +4218,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Onjuiste gebruikersnaam of onjuist wachtwoord."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome de utilizador ou palavra-passe incorretos."
           }
         }
       }
@@ -4096,6 +4414,12 @@
             "state" : "translated",
             "value" : "Laatste meting %@."
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última leitura %@."
+          }
         }
       }
     },
@@ -4207,6 +4531,12 @@
             "state" : "translated",
             "value" : "Meld het en volg je herstel"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registar e acompanhar a recuperação"
+          }
         }
       }
     },
@@ -4308,6 +4638,12 @@
             "state" : "translated",
             "value" : "Loopback heeft de camera nodig om de QR-code te lezen. Sta dat toe in Instellingen, of ga terug en log in met je gebruikersnaam en wachtwoord."
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Loopback precisa da câmara para ler o código QR. Permite o acesso nas Definições, ou volta atrás e inicia sessão com o nome de utilizador e a palavra-passe."
+          }
         }
       }
     },
@@ -4328,6 +4664,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Loopback-server"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servidor Loopback"
           }
         }
       }
@@ -4434,6 +4776,12 @@
             "state" : "translated",
             "value" : "Middag"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meio-dia"
+          }
         }
       }
     },
@@ -4465,6 +4813,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afstand en standaardpaar"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quilometragem e par predefinido"
           }
         }
       }
@@ -4559,6 +4913,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ochtend"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manhã"
           }
         }
       }
@@ -4870,6 +5230,12 @@
             "state" : "translated",
             "value" : "Geen eten gelogd in Apple Health in die periode, of Voeding wordt niet gedeeld met Loopback."
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há alimentação registada no Apple Health nesse período — ou a Nutrição não está partilhada com o Loopback."
+          }
         }
       }
     },
@@ -4960,6 +5326,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geen metingen gevonden. Had je die wel verwacht, controleer dan Loopback in Apple Health → Delen → Apps."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foram encontradas leituras. Se era de esperar que houvesse, confirma o Loopback no Apple Health → Partilha → Apps."
           }
         }
       }
@@ -5281,6 +5653,12 @@
             "state" : "translated",
             "value" : "Voeding"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nutrição"
+          }
         }
       }
     },
@@ -5290,6 +5668,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voeding uploaden lukte niet; al het andere is aangekomen. Probeer het later opnieuw."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível enviar a nutrição; tudo o resto chegou. Tenta de novo mais tarde."
           }
         }
       }
@@ -5311,6 +5695,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uit"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desligados"
           }
         }
       }
@@ -5353,6 +5743,12 @@
             "state" : "translated",
             "value" : "Open Apple Health"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir o Apple Health"
+          }
         }
       }
     },
@@ -5372,6 +5768,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Instellingen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Definições"
           }
         }
       }
@@ -5498,6 +5900,12 @@
             "state" : "translated",
             "value" : "Wachtwoord"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palavra-passe"
+          }
         }
       }
     },
@@ -5529,6 +5937,12 @@
             "state" : "translated",
             "value" : "Plak een nieuw token om van inloggegevens te wisselen zonder uit te loggen."
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colar um novo token permite mudar de credenciais sem terminar a sessão."
+          }
         }
       }
     },
@@ -5538,6 +5952,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plak een token in plaats van in te loggen. Een token werkt precies zoals een ingelogde sessie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colar um token em vez de iniciar sessão. Um token funciona exatamente como uma sessão iniciada."
           }
         }
       }
@@ -5766,6 +6186,12 @@
             "state" : "translated",
             "value" : "Richt de camera op de code"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aponta a câmara para o código"
+          }
         }
       }
     },
@@ -5804,6 +6230,12 @@
             "state" : "translated",
             "value" : "Voorkeuren"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferências"
+          }
         }
       }
     },
@@ -5813,6 +6245,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voorkeurstijd"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora preferida"
           }
         }
       }
@@ -5938,6 +6376,12 @@
             "state" : "translated",
             "value" : "Leest de laatste 12 maanden van alles wat je hierboven deelt opnieuw en uploadt het naar je server, die zijn gegevens opnieuw opbouwt. Doe dit nadat je een categorie hebt aangezet, om de geschiedenis aan te vullen. Je kunt dit gerust vaker doen."
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volta a ler os últimos 12 meses de tudo o que está partilhado acima e envia-os para o servidor, que refaz os seus registos. É útil depois de ligar um tipo de dados, para preencher o histórico. Pode repetir-se sem risco."
+          }
         }
       }
     },
@@ -6018,6 +6462,12 @@
             "state" : "translated",
             "value" : "Gezondheidsgeschiedenis opnieuw uploaden"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reenviar o histórico de saúde"
+          }
         }
       }
     },
@@ -6090,6 +6540,12 @@
             "state" : "translated",
             "value" : "Herstel"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recuperação"
+          }
         }
       }
     },
@@ -6110,6 +6566,12 @@
             "state" : "translated",
             "value" : "Verwijder alles"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover tudo"
+          }
         }
       }
     },
@@ -6119,6 +6581,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verwijder alle geplande trainingen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover todos os treinos agendados"
           }
         }
       }
@@ -6130,6 +6598,12 @@
             "state" : "translated",
             "value" : "Alle geplande trainingen van de Apple Watch verwijderen?"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover todos os treinos agendados do Apple Watch?"
+          }
         }
       }
     },
@@ -6139,6 +6613,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Token vervangen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Substituir token"
           }
         }
       }
@@ -6275,6 +6755,12 @@
             "state" : "translated",
             "value" : "Voorkeurstijd en begin van de week"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora das corridas e início da semana"
+          }
         }
       }
     },
@@ -6307,6 +6793,12 @@
             "state" : "translated",
             "value" : "Runs, routes, hartslag en inspanning"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corridas, percursos, frequência cardíaca e esforço"
+          }
         }
       }
     },
@@ -6338,6 +6830,12 @@
             "state" : "translated",
             "value" : "Bewaar en verbind opnieuw"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar e voltar a ligar"
+          }
         }
       }
     },
@@ -6347,6 +6845,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bewaar token"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar token"
           }
         }
       }
@@ -6388,6 +6892,12 @@
             "state" : "translated",
             "value" : "Scan QR-code"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ler código QR"
+          }
         }
       }
     },
@@ -6397,6 +6907,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scannen kan hier niet"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A leitura não está disponível aqui"
           }
         }
       }
@@ -6458,6 +6974,12 @@
             "state" : "translated",
             "value" : "Tweede route naar dezelfde server, bijvoorbeeld het LAN-adres als de hoofd-URL via Tailscale loopt. Is de hoofd-URL niet bereikbaar, dan worden verzoeken automatisch hier opnieuw geprobeerd. Zet het protocol erbij, zoals http://192.168.1.20:8000."
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um segundo caminho para o mesmo servidor — por exemplo, o endereço na rede local quando o URL principal passa pelo Tailscale. Quando o principal não responde, os pedidos são repetidos aqui automaticamente. Inclui o esquema, como em http://192.168.1.20:8000."
+          }
         }
       }
     },
@@ -6478,6 +7000,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Self-hosted training"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treino em servidor próprio"
           }
         }
       }
@@ -6510,6 +7038,12 @@
             "state" : "translated",
             "value" : "Server"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servidor"
+          }
         }
       }
     },
@@ -6529,6 +7063,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Server bereikt, maar de database ligt eruit. Probeer het zo opnieuw."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor respondeu, mas a base de dados está em baixo. Tenta de novo daqui a pouco."
           }
         }
       }
@@ -6604,6 +7144,12 @@
             "state" : "translated",
             "value" : "Instellingen"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definições"
+          }
         }
       }
     },
@@ -6624,6 +7170,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gedeeld met je coach"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partilhado com o treinador"
           }
         }
       }
@@ -6652,6 +7204,12 @@
             "state" : "translated",
             "value" : "Schoenen"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sapatilhas"
+          }
         }
       }
     },
@@ -6672,6 +7230,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toon in iOS-agenda"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar no Calendário do iOS"
           }
         }
       }
@@ -6705,6 +7269,12 @@
             "state" : "translated",
             "value" : "Log in"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar sessão"
+          }
         }
       }
     },
@@ -6714,6 +7284,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Log toch in"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar sessão mesmo assim"
           }
         }
       }
@@ -6725,6 +7301,12 @@
             "state" : "translated",
             "value" : "Log uit"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar sessão"
+          }
         }
       }
     },
@@ -6734,6 +7316,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inloggen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar sessão"
           }
         }
       }
@@ -6755,6 +7343,12 @@
             "state" : "translated",
             "value" : "Log in bij je trainingsserver om trainingen, schema's en gezondheidsgegevens te synchroniseren."
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sessão no teu servidor de treino para sincronizar treinos, planos e dados de saúde."
+          }
         }
       }
     },
@@ -6765,6 +7359,12 @@
             "state" : "translated",
             "value" : "Ingelogd als"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessão iniciada como"
+          }
         }
       }
     },
@@ -6774,6 +7374,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Logt dit apparaat uit en gaat terug naar het inlogscherm."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina a sessão neste dispositivo e volta ao ecrã de início de sessão."
           }
         }
       }
@@ -6917,6 +7523,12 @@
             "state" : "translated",
             "value" : "Slaap voor het laatst gesynchroniseerd %@."
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última sincronização do sono %@."
+          }
         }
       }
     },
@@ -6934,6 +7546,12 @@
             "state" : "translated",
             "value" : "Synchronisatie van slaap mislukte %1$@: %2$@"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sincronização do sono falhou %1$@: %2$@"
+          }
         }
       }
     },
@@ -6943,6 +7561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Slaap, hartslag in rust, HRV, ademhaling, zuurstof in het bloed en polstemperatuur"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono, frequência cardíaca em repouso, VFC, respiração, oxigénio no sangue e temperatura do pulso"
           }
         }
       }
@@ -7114,6 +7738,12 @@
             "state" : "translated",
             "value" : "Status"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estado"
+          }
         }
       }
     },
@@ -7134,6 +7764,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stappen en verbruikte energie over de dag"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passos e energia gasta ao longo do dia"
           }
         }
       }
@@ -7250,6 +7886,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Synchronisatie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronização"
           }
         }
       }
@@ -7376,6 +8018,12 @@
             "state" : "translated",
             "value" : "Tikt op je pols telkens als je de afstand passeert, zoals de Work-out-app doet bij een gewone run. Loopback doet dit door de run in kortere stappen te verdelen; je horloge telt ze dus (3 van 8) en toont ze achteraf elk als eigen interval. Werkt voor stappen op afstand, niet op tijd, en niet tijdens de warming-up of cooling-down."
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dá um toque no pulso a cada distância percorrida, como a app Treino faz numa corrida simples. Para isso, o Loopback divide a corrida em passos mais curtos, por isso o relógio conta-os (3 de 8) e mostra depois cada um como um intervalo. Funciona em passos definidos por distância, não por tempo, e não durante o aquecimento nem o retorno à calma."
+          }
         }
       }
     },
@@ -7485,6 +8133,12 @@
             "state" : "translated",
             "value" : "Dat adres is geen Loopback-server."
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esse endereço não é um servidor Loopback."
+          }
         }
       }
     },
@@ -7505,6 +8159,12 @@
             "state" : "translated",
             "value" : "Die code werkte niet."
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esse código não funcionou."
+          }
         }
       }
     },
@@ -7524,6 +8184,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dat is geen Loopback-code"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso não é um código do Loopback"
           }
         }
       }
@@ -7595,6 +8261,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De snelle manier. Open het dashboard van je server op een computer, ga naar Settings en kies 'Connect the iPhone app'. Of log hieronder in."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O caminho mais rápido. No dashboard do servidor, num computador, abre Definições e escolhe Ligar a app do iPhone. Ou inicia sessão abaixo."
           }
         }
       }
@@ -7756,6 +8428,12 @@
             "state" : "translated",
             "value" : "Dit adres verwijst door naar een ander adres."
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este endereço redireciona para outro."
+          }
         }
       }
     },
@@ -7795,6 +8473,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dit apparaat heeft geen camera waarmee Loopback kan scannen. Ga terug en log in met je gebruikersnaam en wachtwoord."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo não tem uma câmara com que o Loopback possa ler códigos. Volta atrás e inicia sessão com o nome de utilizador e a palavra-passe."
           }
         }
       }
@@ -8001,6 +8685,12 @@
             "state" : "translated",
             "value" : "Te veel pogingen. Wacht een minuut en probeer het opnieuw."
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiadas tentativas. Espera um minuto e tenta de novo."
+          }
         }
       }
     },
@@ -8021,6 +8711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Training"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treino"
           }
         }
       }
@@ -8062,6 +8758,12 @@
             "state" : "translated",
             "value" : "Probeer opnieuw"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tentar de novo"
+          }
         }
       }
     },
@@ -8071,6 +8773,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eenheden"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unidades"
           }
         }
       }
@@ -8124,6 +8832,12 @@
             "state" : "translated",
             "value" : "Uploaden mislukt. Controleer de verbinding met de server en probeer het opnieuw."
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O envio falhou. Confirma a ligação ao servidor e tenta de novo."
+          }
         }
       }
     },
@@ -8164,6 +8878,24 @@
               }
             }
           }
+        },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Enviado %lld dia de alimentação registada."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Enviados %lld dias de alimentação registada."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -8173,6 +8905,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gezondheidsgeschiedenis uploaden…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A enviar o histórico de saúde…"
           }
         }
       }
@@ -8190,6 +8928,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Het uploaden van oudere slaapmetingen mislukte %1$@: %2$@ Kies hieronder 'Gezondheidsgeschiedenis opnieuw uploaden' om dat opnieuw te starten."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O envio das leituras de sono mais antigas falhou %1$@: %2$@ Para recomeçar, usa Reenviar o histórico de saúde, abaixo."
           }
         }
       }
@@ -8211,6 +8955,12 @@
             "state" : "translated",
             "value" : "Gebruikersnaam"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome de utilizador"
+          }
         }
       }
     },
@@ -8230,6 +8980,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versão"
           }
         }
       }
@@ -8427,6 +9183,12 @@
             "state" : "translated",
             "value" : "Week begint op"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Início da semana"
+          }
         }
       }
     },
@@ -8474,6 +9236,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gewicht, lichaamssamenstelling en VO₂ max"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peso, composição corporal e VO₂ máx"
           }
         }
       }
@@ -8638,6 +9406,12 @@
             "state" : "translated",
             "value" : "Als een run korter of langer uitvalt dan de geplande sessie, of anders is gelopen dan gepland, stuurt Loopback een melding met de vraag waarom en geeft je antwoord door aan je coach. Staat dit uit, dan wacht de vraag nog wel op het tabblad Training."
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando uma corrida sai mais curta ou mais longa do que a sessão planeada, ou não é feita como estava planeada, o Loopback envia uma notificação a perguntar porquê e passa a resposta ao treinador. Com a opção desligada, a pergunta continua à espera no separador Treino."
+          }
         }
       }
     },
@@ -8657,6 +9431,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wanneer loop je meestal?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A que horas costumas correr?"
           }
         }
       }
@@ -8762,6 +9542,12 @@
             "state" : "translated",
             "value" : "Bezig…"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A processar…"
+          }
         }
       }
     },
@@ -8813,6 +9599,12 @@
             "state" : "translated",
             "value" : "Trainingsgeschiedenis"
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Histórico de treinos"
+          }
         }
       }
     },
@@ -8832,6 +9624,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trainingen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treinos"
           }
         }
       }
@@ -9098,6 +9896,12 @@
             "state" : "translated",
             "value" : "Je coach kan alleen de gegevens zien, en alleen daarover meedenken, die je hier deelt. Zet je iets uit, dan stopt de synchronisatie ervan en verliest de coach de bijbehorende tools; wat al op je server staat, blijft daar tot je het daar verwijdert."
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O treinador só consegue ver, e só consegue ter em conta, os dados partilhados aqui. Desligar um tipo de dados interrompe a sincronização e retira ao treinador as ferramentas correspondentes; o que já está no servidor fica lá até ser apagado."
+          }
         }
       }
     },
@@ -9247,6 +10051,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De komende runs van je schema worden bij de volgende synchronisatie opnieuw ingepland. Wil je runs definitief schrappen, pas dan het schema aan."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As próximas corridas do plano voltam a ser agendadas na sincronização seguinte. Para tirar corridas de vez, é preciso alterar o plano."
           }
         }
       }

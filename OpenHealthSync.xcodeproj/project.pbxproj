@@ -114,6 +114,7 @@
 				en,
 				Base,
 				nl,
+				"pt-PT",
 			);
 			mainGroup = B273F62E2F64920300D86611;
 			minimizedProjectReferenceProxies = 1;

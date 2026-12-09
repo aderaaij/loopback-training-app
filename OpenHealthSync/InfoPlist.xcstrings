@@ -16,6 +16,12 @@
             "state" : "translated",
             "value" : "Als je 'Toon in iOS-agenda' aanzet, zet Loopback je geplande runs en krachttrainingen in een eigen agenda en houdt die bij."
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ao ligar \"Mostrar no Calendário do iOS\", o Loopback acrescenta as corridas e os treinos de força planeados a um calendário próprio e mantém-nos atualizados."
+          }
         }
       }
     },
@@ -33,6 +39,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Loopback gebruikt de camera om de QR-code in het dashboard van je server te scannen, zodat je inlogt zonder te typen. Er wordt niets opgenomen of bewaard."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Loopback usa a câmara para ler o código QR no dashboard do servidor, o que inicia sessão na app sem escrever nada. Nada é gravado nem guardado."
           }
         }
       }
@@ -52,6 +64,12 @@
             "state" : "translated",
             "value" : "Loopback leest je trainingen, slaap, herstel en voeding uit Apple Health, zodat je coach je trainingsschema kan opstellen en aanpassen."
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Loopback lê os treinos, o sono, a recuperação e a nutrição do Apple Health para que o treinador possa criar e ajustar o plano de treino."
+          }
         }
       }
     },
@@ -70,6 +88,12 @@
             "state" : "translated",
             "value" : "Loopback voegt niets toe aan Apple Health en wijzigt er niets. Het leest alleen de gegevens die je wilt delen."
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Loopback não acrescenta nem altera dados no Apple Health. Só lê os dados que escolheres partilhar."
+          }
         }
       }
     },
@@ -87,6 +111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Loopback maakt verbinding met je self-hosted trainingsserver op je lokale netwerk om trainingen, gezondheidsgegevens en trainingsschema's te synchroniseren."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Loopback liga-se ao teu servidor de treino, na rede local, para sincronizar treinos, dados de saúde e planos de treino."
           }
         }
       }
