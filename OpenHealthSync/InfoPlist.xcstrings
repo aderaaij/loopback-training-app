@@ -86,7 +86,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loopback maakt verbinding met je zelfgehoste trainingsserver op je lokale netwerk om trainingen, gezondheidsgegevens en trainingsschema's te synchroniseren."
+            "value" : "Loopback maakt verbinding met je self-hosted trainingsserver op je lokale netwerk om trainingen, gezondheidsgegevens en trainingsschema's te synchroniseren."
           }
         }
       }
