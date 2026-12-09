@@ -333,12 +333,13 @@ class WorkoutScheduleManager {
             done.complete = true
             return done
         }
-        // One that is no longer linked reads as any session that wasn't done.
+        // One the watch hadn't ticked off, and that is no longer linked,
+        // reads as any session that wasn't done.
         let offWatch = retired.sessions.values
             .filter { !onDevice.contains($0.plan.id) }
             .map { session in
                 var session = session
-                session.complete = sessionLinks[session.plan.id] != nil
+                session.complete = session.complete || sessionLinks[session.plan.id] != nil
                 return session
             }
         scheduledWorkouts = device + offWatch
@@ -376,8 +377,8 @@ class WorkoutScheduleManager {
         let present = Set(onDevice.map(\.plan.id))
         for session in retired.sessions.values
         where sessionLinks[session.plan.id] == nil && isDue(session) && !present.contains(session.plan.id) {
-            await WorkoutScheduler.shared.schedule(session.plan, at: session.date)
-            scheduledDateMap[session.plan.id] = session.date
+            // With no room for it, it stays kept here and is tried again.
+            guard await putOnWatch(session.plan, at: session.date) else { continue }
             retired.remove(id: session.plan.id)
             AppLog.scheduling.info("Put session \(session.plan.id, privacy: .public) back on the watch: no workout counts for it now")
         }
@@ -651,23 +652,31 @@ class WorkoutScheduleManager {
 
         refreshState = .syncing(step: .fetching)
         do {
+            // Soonest first: of more sessions than the watch holds, the
+            // nearest are the ones to get on.
             let queue = try await apiClient.fetchQueue()
+                .sorted { $0.scheduledDate < $1.scheduledDate }
 
             var scheduled = 0
             for (index, composition) in queue.enumerated() {
                 refreshState = .scheduling(current: index + 1, total: queue.count)
 
                 do {
-                    try await scheduleOnWatch(composition)
+                    let onWatch = try await scheduleOnWatch(composition)
+                    // Delivered either way. One the watch had no room for
+                    // is then among the sessions the restore pass expects,
+                    // and that brings it once there is room.
                     try await apiClient.updateQueueItemStatus(id: composition.id, status: "synced")
-                    scheduled += 1
+                    if onWatch {
+                        scheduled += 1
+                    }
                 } catch {
                     AppLog.scheduling.error("Failed to schedule '\(composition.displayName, privacy: .public)': \(String(describing: error), privacy: .public)")
                 }
             }
 
-            // After the pending items, so a new run is never crowded out of
-            // the WorkoutKit limit by an older one being restored.
+            // After the pending items, so a new run gets its place before
+            // any older one is restored.
             let restored = await restoreMissingWorkouts()
             if restored > 0 {
                 // The inventory went up at the start of this refresh, before
@@ -683,9 +692,10 @@ class WorkoutScheduleManager {
         }
     }
 
-    /// Builds a composition's CustomWorkout and schedules it under the queue
-    /// item's id, recording the date `remove(_:at:)` will need later.
-    private func scheduleOnWatch(_ composition: QueuedWorkoutComposition) async throws {
+    /// Builds a composition's CustomWorkout and puts it on the watch under
+    /// the queue item's id. False when the watch had no room for it.
+    @discardableResult
+    private func scheduleOnWatch(_ composition: QueuedWorkoutComposition) async throws -> Bool {
         let customWorkout = try WorkoutCompositionBuilder.buildCustomWorkout(
             from: composition,
             alertEvery: DistanceAlert.currentInterval()
@@ -697,8 +707,112 @@ class WorkoutScheduleManager {
             from: composition.scheduledDate
         )
 
-        await WorkoutScheduler.shared.schedule(plan, at: dateComponents)
-        scheduledDateMap[composition.id] = dateComponents
+        return await putOnWatch(plan, at: dateComponents)
+    }
+
+    // MARK: - Room on the Watch
+
+    /// How many sessions WorkoutKit holds for the app, finished ones
+    /// included. It never drops one itself, and it doesn't turn one too many
+    /// away either: scheduling into a full schedule throws out all of it but
+    /// the earliest session and the new one. Seen on iOS 26.5, also when the
+    /// session being scheduled was already there.
+    private static let watchCapacity = WorkoutScheduler.maxAllowedScheduledWorkoutCount
+
+    /// How long a session is left on the watch after its day. The watch goes
+    /// on offering one for some days, and ticks it off when it is done then.
+    static let daysKeptOnWatch = 14
+
+    /// The last change that put a session on the watch. The next waits for
+    /// it: two that each saw one free place would overfill the schedule.
+    private var lastWatchChange: Task<Void, Never>?
+
+    /// Puts a session on the watch, and is the only way one gets there. When
+    /// the schedule is full, room is made first, see `sessionToTakeOff`. A
+    /// session from weeks ago moves into `retired`, which keeps its row in
+    /// the calendar; a later one that comes off is not kept, since the
+    /// server still expects it and the restore pass brings it back. Records
+    /// the date `remove(_:at:)` will need. False when the session didn't
+    /// fit or the app isn't allowed to schedule, and then it is not on the
+    /// watch.
+    @discardableResult
+    private func putOnWatch(_ plan: WorkoutPlan, at date: DateComponents) async -> Bool {
+        let previous = lastWatchChange
+        let change = Task {
+            await previous?.value
+            return await putOnWatchInTurn(plan, at: date)
+        }
+        lastWatchChange = Task { _ = await change.value }
+        return await change.value
+    }
+
+    /// `putOnWatch`, once it is its turn.
+    private func putOnWatchInTurn(_ plan: WorkoutPlan, at date: DateComponents) async -> Bool {
+        let scheduler = WorkoutScheduler.shared
+        // Until the athlete allows it, scheduling does nothing and the
+        // schedule reads as empty.
+        guard await scheduler.authorizationState == .authorized else { return false }
+        var onDevice = await scheduler.scheduledWorkouts
+
+        // Below the limit, scheduling a session that is already there
+        // replaces it. In a full schedule it has to come off first.
+        if onDevice.count >= Self.watchCapacity, let existing = onDevice.first(where: { $0.plan.id == plan.id }) {
+            await scheduler.remove(existing.plan, at: scheduledDateMap[plan.id] ?? existing.date)
+            onDevice = await scheduler.scheduledWorkouts
+        }
+
+        if onDevice.count >= Self.watchCapacity {
+            guard let room = Self.sessionToTakeOff(for: date, onDevice: onDevice) else {
+                AppLog.scheduling.info("No room on the watch for session \(plan.id, privacy: .public): none of the \(onDevice.count) it holds can make way")
+                return false
+            }
+            let id = room.session.plan.id
+            // Stored before it leaves the watch, or it would be lost.
+            if room.keep, !retired.add(room.session) {
+                return false
+            }
+            await scheduler.remove(room.session.plan, at: scheduledDateMap[id] ?? room.session.date)
+            AppLog.scheduling.info("Took session \(id, privacy: .public) off the watch to make room: \(room.keep ? "weeks old, kept in the app" : "the furthest ahead", privacy: .public)")
+
+            onDevice = await scheduler.scheduledWorkouts
+            guard onDevice.count < Self.watchCapacity else {
+                AppLog.scheduling.error("Couldn't make room on the watch for session \(plan.id, privacy: .public)")
+                return false
+            }
+        }
+
+        await scheduler.schedule(plan, at: date)
+        scheduledDateMap[plan.id] = date
+        return true
+    }
+
+    /// The session that leaves a full watch so that one planned for `date`
+    /// fits, and whether the app keeps it. First the oldest from more than
+    /// `daysKeptOnWatch` days ago, done or not: the watch no longer offers
+    /// it. Failing that, for a session due today or later, the open one
+    /// furthest ahead if it is later still, so the nearest sessions are the
+    /// ones on the watch. Nil when the session is itself the furthest.
+    static func sessionToTakeOff(
+        for date: DateComponents,
+        onDevice: [ScheduledWorkoutPlan],
+        now: Date = Date(),
+        calendar: Calendar = .current
+    ) -> (session: ScheduledWorkoutPlan, keep: Bool)? {
+        let startOfToday = calendar.startOfDay(for: now)
+        let dated = onDevice.compactMap { scheduled in
+            calendar.date(from: scheduled.date).map { (session: scheduled, day: $0) }
+        }
+
+        if let cutoff = calendar.date(byAdding: .day, value: -daysKeptOnWatch, to: startOfToday),
+           let oldest = dated.filter({ $0.day < cutoff }).min(by: { $0.day < $1.day }) {
+            return (oldest.session, true)
+        }
+
+        guard let wanted = calendar.date(from: date), wanted >= startOfToday else { return nil }
+        let furthest = dated
+            .filter { !$0.session.complete && $0.day > wanted }
+            .max { $0.day < $1.day }
+        return furthest.map { ($0.session, false) }
     }
 
     // MARK: - Distance Alerts
@@ -729,8 +843,7 @@ class WorkoutScheduleManager {
 
             let date = scheduledDateMap[composition.id] ?? current.date
             await WorkoutScheduler.shared.remove(current.plan, at: date)
-            await WorkoutScheduler.shared.schedule(WorkoutPlan(.custom(workout), id: composition.id), at: date)
-            scheduledDateMap[composition.id] = date
+            guard await putOnWatch(WorkoutPlan(.custom(workout), id: composition.id), at: date) else { continue }
             rebuilt += 1
         }
         guard rebuilt > 0 else { return }
@@ -744,8 +857,10 @@ class WorkoutScheduleManager {
     /// server marks a queue item `synced` once for the whole account, so after
     /// a reinstall or on a new phone the pending queue is empty while the plan
     /// still has upcoming runs, and without this the watch, calendar and
-    /// "Upcoming" list stay empty. Nothing is confirmed back, since the items
-    /// are already `synced`. Returns how many runs were scheduled.
+    /// "Upcoming" list stay empty. It is also what brings the later runs of
+    /// a plan with more of them than the watch holds, as earlier ones make
+    /// room. Nothing is confirmed back, since the items are already
+    /// `synced`. Returns how many runs were scheduled.
     @discardableResult
     func restoreMissingWorkouts() async -> Int {
         // Without WorkoutKit authorization nothing can be scheduled, and an
@@ -767,40 +882,39 @@ class WorkoutScheduleManager {
             expected: expected,
             // A retired session isn't missing. The server stops expecting
             // one once it is completed, which can land a moment later.
-            onDevice: Set(onDevice.map(\.plan.id)).union(retired.sessions.keys),
-            // Completed workouts linger in the schedule. Counting them could
-            // leave no room at all, while an attempt past the real limit just
-            // doesn't land and is retried next sync.
-            room: WorkoutScheduler.maxAllowedScheduledWorkoutCount - onDevice.filter { !$0.complete }.count
+            onDevice: Set(onDevice.map(\.plan.id)).union(retired.sessions.keys)
         )
         guard !missing.isEmpty else { return 0 }
 
         var restored = 0
         for composition in missing {
             do {
-                try await scheduleOnWatch(composition)
+                // Soonest first, so the first with no room ends it: the
+                // watch is full of nearer sessions, and the rest wait for a
+                // later sync.
+                guard try await scheduleOnWatch(composition) else { break }
                 restored += 1
             } catch {
                 AppLog.scheduling.error("Failed to restore '\(composition.displayName, privacy: .public)': \(String(describing: error), privacy: .public)")
             }
         }
+        // A plan longer than the watch holds leaves some waiting on every
+        // sync; that is no change worth a reload.
+        guard restored > 0 else { return 0 }
         AppLog.sync.info("Restored \(restored) of \(missing.count) workouts missing from this device")
         await loadScheduledWorkouts()
         return restored
     }
 
-    /// The expected runs missing from the device, soonest first, capped at
-    /// the room WorkoutKit has left. When a long plan exceeds the limit the
-    /// nearest runs win, and later syncs add the rest as earlier ones finish.
+    /// The expected runs missing from the device, soonest first: when a plan
+    /// has more than the watch holds, the nearest are the ones to get on.
     static func workoutsToRestore(
         expected: [QueuedWorkoutComposition],
-        onDevice: Set<UUID>,
-        room: Int
+        onDevice: Set<UUID>
     ) -> [QueuedWorkoutComposition] {
-        let missing = expected
+        expected
             .filter { !onDevice.contains($0.id) }
             .sorted { $0.scheduledDate < $1.scheduledDate }
-        return Array(missing.prefix(max(room, 0)))
     }
 
     // MARK: - Remove All
@@ -874,10 +988,12 @@ class WorkoutScheduleManager {
             from: newDate
         )
 
-        await WorkoutScheduler.shared.schedule(plan, at: newDateComponents)
-        scheduledDateMap[id] = newDateComponents
+        let onWatch = await putOnWatch(plan, at: newDateComponents)
+        if !onWatch {
+            AppLog.scheduling.warning("No room on the watch for workout \(id, privacy: .public) on its new date")
+        }
         await loadScheduledWorkouts()
-        return true
+        return onWatch
     }
 
     // MARK: - Change Plans Ahead of Time
@@ -1029,7 +1145,9 @@ class WorkoutScheduleManager {
             AppLog.scheduling.warning("Could not remove old workout \(id, privacy: .public) for edit")
         }
 
-        // Schedule the updated version
+        // Schedule the updated version. One the watch has no room for still
+        // counts as edited: acknowledging the edit stores the new version on
+        // the server, and that is the one the restore pass brings later.
         do {
             try await scheduleOnWatch(composition)
             await loadScheduledWorkouts()
