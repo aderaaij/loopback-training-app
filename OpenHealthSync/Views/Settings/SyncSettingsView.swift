@@ -90,7 +90,7 @@ struct SyncSettingsView: View {
             }
         }
         .lbList()
-        .navigationTitle("Sync")
+        .navigationTitle(Text("Sync", comment: "Title of the settings page about what is synced, and its row in Settings. A noun, not a command."))
         .navigationBarTitleDisplayMode(.inline)
         .task { await loadEvidence() }
         .task { sleepStatus = await healthMetricsSyncer.sleepSyncStatus() }
@@ -139,12 +139,14 @@ struct SyncSettingsView: View {
                     // No toggle: without workouts there is no training history,
                     // which is the whole app. Saying so is more honest than
                     // offering a switch that can't be flipped.
-                    Text("Always")
+                    Text("Always", comment: "Shown in place of a switch on the one kind of data that is always shared with the coach.")
                         .font(.lbMono(.caption))
                         .tracking(0.8)
                         .foregroundStyle(LB.textMuted)
                 } else {
-                    Toggle("", isOn: binding(for: domain))
+                    // No label: an empty title would be an empty entry in
+                    // the string catalog.
+                    Toggle(isOn: binding(for: domain)) { EmptyView() }
                         .labelsHidden()
                         .tint(domain.tint)
                 }
@@ -184,20 +186,29 @@ struct SyncSettingsView: View {
         var notes: [EvidenceNote] = []
         if let synced = sleepStatus.lastSuccess {
             notes.append(EvidenceNote(
-                text: "Sleep last synced \(synced.formatted(.relative(presentation: .named))).",
+                text: String(
+                    localized: "Sleep last synced \(synced.formatted(.relative(presentation: .named))).",
+                    comment: "The placeholder is a time written out, as in “2 hours ago” or “yesterday”."
+                ),
                 isWarning: false
             ))
         }
         if let failure = sleepStatus.recentFailure {
             notes.append(EvidenceNote(
-                text: "Sleep sync failed \(failure.date.formatted(.relative(presentation: .named))): \(Self.sentence(failure.message))",
+                text: String(
+                    localized: "Sleep sync failed \(failure.date.formatted(.relative(presentation: .named))): \(Self.sentence(failure.message))",
+                    comment: "First placeholder: a time written out, as in “2 hours ago”. Second: the error's own message, a whole sentence with its full stop."
+                ),
                 isWarning: true
             ))
         } else if let failure = sleepStatus.lateFailure {
             // Recent nights are arriving; only the catch-up for readings that
             // came in days late is stuck, and the re-upload restarts it.
             notes.append(EvidenceNote(
-                text: "Uploading older sleep readings failed \(failure.date.formatted(.relative(presentation: .named))): \(Self.sentence(failure.message)) Re-upload health history below to start that over.",
+                text: String(
+                    localized: "Uploading older sleep readings failed \(failure.date.formatted(.relative(presentation: .named))): \(Self.sentence(failure.message)) Re-upload health history below to start that over.",
+                    comment: "First placeholder: a time written out, as in “2 hours ago”. Second: the error's own message, a whole sentence with its full stop. “Re-upload health history” is the button further down the page."
+                ),
                 isWarning: true
             ))
         }
@@ -243,7 +254,10 @@ struct SyncSettingsView: View {
 
         if let date = lastSeen[domain] {
             return EvidenceNote(
-                text: "Last reading \(date.formatted(.relative(presentation: .named))).",
+                text: String(
+                    localized: "Last reading \(date.formatted(.relative(presentation: .named))).",
+                    comment: "Under a kind of health data: when its newest reading was taken. The placeholder is a time written out, as in “2 hours ago” or “yesterday”."
+                ),
                 isWarning: false
             )
         }
@@ -252,7 +266,10 @@ struct SyncSettingsView: View {
         // permission and nothing for a domain the athlete simply doesn't
         // record, and it will not tell us which this is.
         return EvidenceNote(
-            text: "No readings found. If you expected some, check Loopback under Apple Health → Sharing → Apps.",
+            text: String(
+                localized: "No readings found. If you expected some, check Loopback under Apple Health → Sharing → Apps.",
+                comment: "“Sharing” and “Apps” are screens in Apple's Health app: use the names it shows in your language."
+            ),
             isWarning: true
         )
     }
@@ -290,7 +307,7 @@ struct SyncSettingsView: View {
             switch backfillState {
             case .done(let stored, let nutritionDays):
                 Text(stored > 0
-                     ? "Done — \(stored) new sleep sample\(stored == 1 ? "" : "s") stored and daily totals rebuilt."
+                     ? "Done — \(stored) new sleep samples stored and daily totals rebuilt."
                      : "Done — daily totals rebuilt; the server already had every sleep sample.")
                     .font(.lbBody(.secondary))
                     .foregroundStyle(.secondary)
@@ -300,7 +317,7 @@ struct SyncSettingsView: View {
                 if domains.contains(.nutrition) {
                     if let nutritionDays {
                         Text(nutritionDays > 0
-                             ? "Uploaded \(nutritionDays) day\(nutritionDays == 1 ? "" : "s") of logged food."
+                             ? "Uploaded \(nutritionDays) days of logged food."
                              : "No food logged in Apple Health over that period — or Nutrition isn't shared with Loopback.")
                             .font(.lbBody(.secondary))
                             .foregroundStyle(.secondary)

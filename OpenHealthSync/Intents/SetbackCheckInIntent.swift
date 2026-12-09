@@ -72,8 +72,58 @@ struct SetbackCheckInIntent: AppIntent {
             throw LoopbackIntentError.serverUnreachable
         }
 
-        let noted = "Noted for your \(setback.title.lowercased()): \(status.label.lowercased()) today."
+        let noted = Self.noted(status, for: Self.subject(of: setback))
         guard status == .fine else { return .result(dialog: "\(noted)") }
-        return .result(dialog: "\(noted) If you're over it, mark yourself recovered in Loopback.")
+        let recovered = String(localized: "If you're over it, mark yourself recovered in Loopback.")
+        return .result(dialog: "\(noted) \(recovered)")
+    }
+
+    /// "your illness", "your injury", or "your left calf" for an injury that
+    /// names where: what the check-in is about, as the sentence below takes it.
+    private static func subject(of setback: Setback) -> String {
+        if setback.kind == .injury, let bodyPart = setback.bodyPart, !bodyPart.isEmpty {
+            return String(
+                localized: "your \(bodyPart.localizedLowercase)",
+                comment: "Inside Siri's sentence 'Noted for your left calf: better today.' The placeholder is the part of the body the athlete typed for an injury."
+            )
+        }
+        switch setback.kind {
+        case .illness:
+            return String(
+                localized: "your illness",
+                comment: "Inside Siri's sentence 'Noted for your illness: better today.'"
+            )
+        case .injury:
+            return String(
+                localized: "your injury",
+                comment: "Inside Siri's sentence 'Noted for your injury: better today.'"
+            )
+        }
+    }
+
+    /// One whole sentence per answer, so none is built from a lowercased label.
+    private static func noted(_ status: SetbackStatus, for subject: String) -> String {
+        switch status {
+        case .worse:
+            return String(
+                localized: "Noted for \(subject): worse today.",
+                comment: "Siri, after a check-in on an illness or injury. The placeholder is 'your illness', 'your injury' or 'your left calf'."
+            )
+        case .same:
+            return String(
+                localized: "Noted for \(subject): same today.",
+                comment: "Siri, after a check-in on an illness or injury. The placeholder is 'your illness', 'your injury' or 'your left calf'."
+            )
+        case .better:
+            return String(
+                localized: "Noted for \(subject): better today.",
+                comment: "Siri, after a check-in on an illness or injury. The placeholder is 'your illness', 'your injury' or 'your left calf'."
+            )
+        case .fine:
+            return String(
+                localized: "Noted for \(subject): fine today.",
+                comment: "Siri, after a check-in on an illness or injury. The placeholder is 'your illness', 'your injury' or 'your left calf'."
+            )
+        }
     }
 }

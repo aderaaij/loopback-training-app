@@ -33,18 +33,22 @@ struct LastRunIntent: AppIntent {
             throw LoopbackIntentError.healthUnreadable
         }
         guard let run else {
-            return answer("There are no runs in Health yet.")
+            return answer(String(localized: "There are no runs in Health yet."))
         }
 
         let units = DisplayUnits.current
         let day = IntentPhrasing.whenPast(run.startDate)
         let time = IntentPhrasing.duration(run.duration)
         guard let meters = run.distance, meters > 0 else {
-            return answer("Your last run was \(day): \(time).")
+            return answer(String(
+                localized: "Your last run was \(day): \(time).",
+                comment: "Siri's answer about the latest run when it has no distance. First placeholder: the day, as 'today', 'yesterday' or 'on Thursday'. Second: how long it took, as '44:10'."
+            ))
         }
         let pace = units.paceNumber(duration: run.duration, meters: meters)
-        return answer(
-            "Your last run was \(day): \(units.distance(meters: meters)) in \(time), at \(pace) per \(units.distanceUnit)."
-        )
+        return answer(String(
+            localized: "Your last run was \(day): \(units.distance(meters: meters)) in \(time), at \(pace) per \(units.distanceUnit).",
+            comment: "Siri's answer about the latest run. In order: the day ('today', 'yesterday', 'on Thursday'), the distance ('8.42 km'), the time ('44:10'), the pace ('5:15') and the pace's unit ('km' or 'mi')."
+        ))
     }
 }

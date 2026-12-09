@@ -87,13 +87,13 @@ struct ShoesView: View {
                         }
                     }
                 } header: {
-                    Text("In use")
+                    Text("In use", comment: "Section title: the pairs of shoes still being worn.")
                 } footer: {
                     Text("New runs go on the default pair. You can change the pair on any workout from its detail screen.")
                 }
             }
             if !store.retired.isEmpty {
-                LBSection("Retired") {
+                LBSection(String(localized: "Retired", comment: "Section title: the pairs of shoes no longer worn.")) {
                     ForEach(store.retired) { shoe in
                         NavigationLink {
                             ShoeFormView(shoe: shoe)
@@ -108,9 +108,14 @@ struct ShoesView: View {
 
     private var failureMessage: String {
         if let serverVersion, serverVersion < Self.requiredServerVersion {
-            return "Shoe tracking needs Loopback server v\(Self.requiredServerVersion) or newer. This server is running v\(serverVersion)."
+            let needed = Self.requiredServerVersion.description
+            let running = serverVersion.description
+            return String(
+                localized: "Shoe tracking needs Loopback server v\(needed) or newer. This server is running v\(running).",
+                comment: "Both placeholders are version numbers, as in 0.1.19."
+            )
         }
-        return "Couldn't load your shoes. Check the connection to your server."
+        return String(localized: "Couldn't load your shoes. Check the connection to your server.")
     }
 }
 
@@ -128,7 +133,10 @@ struct ShoeRow: View {
                     .foregroundStyle(shoe.isRetired ? LB.textSecondary : LB.textPrimary)
                     .lineLimit(1)
                 if shoe.isDefault {
-                    LBStatusChip(text: "Default", color: LB.accent)
+                    LBStatusChip(
+                        text: String(localized: "Default", comment: "Chip on the pair of shoes that new runs are put on."),
+                        color: LB.accent
+                    )
                 }
                 Spacer(minLength: 0)
             }
@@ -174,8 +182,8 @@ struct ShoeRow: View {
     private var wearLabel: String? {
         switch shoe.wear {
         case .fine: return nil
-        case .wearingOut: return "Wearing out"
-        case .pastTarget: return "Past its target"
+        case .wearingOut: return String(localized: "Wearing out", comment: "Under a pair of shoes that is close to the distance it was expected to last.")
+        case .pastTarget: return String(localized: "Past its target", comment: "Under a pair of shoes that has gone further than the distance it was expected to last.")
         }
     }
 }
@@ -209,8 +217,9 @@ struct ShoeFormView: View {
             }
 
             LBSection {
-                distanceField("Starting mileage", text: $startText)
-                distanceField("Target", text: $targetText)
+                distanceField(String(localized: "Starting mileage"), text: $startText)
+                distanceField(String(localized: "Target", comment: "Label of a field, a noun: the distance a pair of shoes is expected to last."),
+                              text: $targetText)
             } footer: {
                 Text("Starting mileage is what the pair had already done before you added it here. Leave the target empty for no target.")
             }
@@ -277,7 +286,7 @@ struct ShoeFormView: View {
         HStack {
             Text(label)
             Spacer()
-            TextField("0", text: text)
+            TextField("0" as String, text: text)
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: 110)
@@ -339,7 +348,7 @@ struct ShoeFormView: View {
                 try await change()
                 dismiss()
             } catch {
-                errorMessage = "Couldn't save. Check the connection to your server and try again."
+                errorMessage = String(localized: "Couldn't save. Check the connection to your server and try again.")
             }
             isSaving = false
         }
@@ -352,9 +361,10 @@ struct ShoeFormView: View {
         return Double(trimmed.replacingOccurrences(of: ",", with: "."))
     }
 
+    /// One decimal at most, written the way the region writes it; `number`
+    /// reads a comma back as well as a point.
     private static func text(_ value: Double) -> String {
-        let rounded = (value * 10).rounded() / 10
-        return rounded == rounded.rounded() ? String(Int(rounded)) : String(rounded)
+        value.formatted(upTo: 1)
     }
 }
 
@@ -393,14 +403,14 @@ struct WorkoutShoeSection: View {
                     VStack(alignment: .leading, spacing: LB.Space.sm) {
                         Menu {
                             Picker("Shoes", selection: selection) {
-                                Text("None").tag(UUID?.none)
+                                Text(Self.noPair).tag(UUID?.none)
                                 ForEach(choices) { shoe in
                                     Text(shoe.name).tag(UUID?.some(shoe.id))
                                 }
                             }
                         } label: {
                             HStack {
-                                Text(store.shoe(id: selectedId)?.name ?? "None")
+                                Text(store.shoe(id: selectedId)?.name ?? Self.noPair)
                                     .font(.lbBody(.body, .semibold))
                                     .foregroundStyle(LB.textPrimary)
                                     .lineLimit(1)
@@ -412,7 +422,8 @@ struct WorkoutShoeSection: View {
                         }
 
                         if let shoe = store.shoe(id: selectedId) {
-                            Text("\(Int(units.distanceValue(meters: shoe.distance).rounded())) \(units.distanceUnit) on this pair")
+                            Text("\(Int(units.distanceValue(meters: shoe.distance).rounded())) \(units.distanceUnit) on this pair",
+                                 comment: "How far a pair of shoes has gone: a number, then km or mi, as in 412 km on this pair.")
                                 .font(.lbMono(.caption))
                                 .foregroundStyle(LB.textTertiary)
                         }
@@ -433,6 +444,13 @@ struct WorkoutShoeSection: View {
             didSeed = true
             selectedId = initial.shoeId
         }
+    }
+
+    /// "None" for no pair. Its own key: elsewhere the word stands for other
+    /// things there are none of, and a translation may differ by what.
+    private static var noPair: String {
+        String(localized: "shoes.none", defaultValue: "None",
+               comment: "Choice in the list of shoes for a workout: no pair.")
     }
 
     /// Shown while the run still has the pair it got automatically.

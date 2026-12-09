@@ -324,7 +324,7 @@ private struct DayDetailSection: View {
                         }
                         Spacer()
                         VStack(alignment: .trailing, spacing: LB.Space.xxs) {
-                            Text("\(feedback.reason.emoji) \(feedback.reason.label)")
+                            Text(verbatim: "\(feedback.reason.emoji) \(feedback.reason.label)")
                                 .font(.lbBody(.secondary))
                                 .foregroundStyle(.secondary)
                             Text(feedback.action.label)
@@ -346,7 +346,7 @@ private struct DayDetailSection: View {
                                 workoutStructureHint(plan)
                             }
                             Spacer()
-                            Text("Check in")
+                            Text("Check in", comment: "On a missed run: opens the questions about why it was missed.")
                                 .font(.lbBody(.secondary, .medium))
                                 .foregroundStyle(.orange)
                         }
@@ -479,15 +479,21 @@ private struct DayDetailSection: View {
     private func workoutDisplayName(for scheduled: ScheduledWorkoutPlan) -> String {
         switch scheduled.plan.workout {
         case .custom(let custom):
-            return custom.displayName ?? "Custom Workout"
+            return custom.displayName ?? String(localized: "Custom Workout")
         case .goal(let goal):
-            return "Goal: \(goal.activity.displayName)"
+            return String(
+                localized: "Goal: \(goal.activity.displayName)",
+                comment: "Name of a workout with a single goal and no name of its own. The placeholder is the activity, such as Running."
+            )
         case .pacer(let pacer):
-            return "Pacer: \(pacer.activity.displayName)"
+            return String(
+                localized: "Pacer: \(pacer.activity.displayName)",
+                comment: "Name of a pacer workout (a distance in a set time) with no name of its own. The placeholder is the activity, such as Running."
+            )
         case .swimBikeRun:
-            return "Swim-Bike-Run"
+            return String(localized: "Swim-Bike-Run")
         @unknown default:
-            return "Workout"
+            return String(localized: "Workout")
         }
     }
 
@@ -513,16 +519,22 @@ private struct DayDetailSection: View {
 
     private func buildStructureParts(_ custom: CustomWorkout) -> [String] {
         var parts: [String] = []
-        if custom.warmup != nil { parts.append("Warmup") }
+        if custom.warmup != nil { parts.append(String(localized: "Warmup")) }
         for block in custom.blocks {
             let stepCount = block.steps.count
             if block.iterations > 1 {
-                parts.append("\(block.iterations)x \(stepCount) steps")
+                parts.append(String(
+                    localized: "\(block.iterations)x \(stepCount) steps",
+                    comment: "A repeated block in a workout's outline: how many times it repeats, then how many steps it has, as in 4x 2 steps."
+                ))
             } else {
-                parts.append("\(stepCount) step\(stepCount == 1 ? "" : "s")")
+                parts.append(String(
+                    localized: "\(stepCount) steps",
+                    comment: "A block in a workout's outline: how many steps it has."
+                ))
             }
         }
-        if custom.cooldown != nil { parts.append("Cooldown") }
+        if custom.cooldown != nil { parts.append(String(localized: "Cooldown")) }
         return parts
     }
 
@@ -556,10 +568,13 @@ private struct DayDetailSection: View {
     private func doneOnAnotherDayHint(_ summary: WorkoutSummary, plan: ScheduledWorkoutPlan) -> some View {
         if let scheduledDate = Calendar.current.date(from: plan.date),
            !Calendar.current.isDate(summary.startDate, inSameDayAs: scheduledDate) {
-            Text("Done \(summary.startDate.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))")
-                .font(.lbBody(.secondary))
-                .foregroundStyle(.tertiary)
-                .padding(.leading, 40)
+            Text(
+                "Done \(summary.startDate.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))",
+                comment: "Under a run that was done on another day than planned. The placeholder is that day, such as Wed 18 Nov."
+            )
+            .font(.lbBody(.secondary))
+            .foregroundStyle(.tertiary)
+            .padding(.leading, 40)
         }
     }
 
@@ -573,14 +588,7 @@ private struct DayDetailSection: View {
     }
 
     private func formatDuration(_ seconds: TimeInterval) -> String {
-        let mins = Int(seconds) / 60
-        let secs = Int(seconds) % 60
-        if mins >= 60 {
-            let hours = mins / 60
-            let remainMins = mins % 60
-            return "\(hours)h \(remainMins)m"
-        }
-        return "\(mins):\(String(format: "%02d", secs))"
+        DurationText.compact(seconds)
     }
 
     // MARK: - Past Workout Metrics

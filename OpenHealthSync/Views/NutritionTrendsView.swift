@@ -203,8 +203,9 @@ struct NutritionTrendsView: View {
                 LBTrendTile(value: avgEnergy.map { formatInt($0) } ?? "—", label: "kcal/day")
                 LBTrendTile(value: avgProtein.map { formatInt($0) } ?? "—", label: "g protein")
                 LBTrendTile(
-                    value: proteinPerKg.map { String(format: "%.1f", $0) } ?? "—",
-                    label: "g/kg"
+                    value: proteinPerKg.map { $0.formatted(decimals: 1) } ?? "—",
+                    // The same in every language, so not a catalog key.
+                    label: "g/kg" as String
                 )
             }
             if proteinPerKg == nil, avgProtein != nil {
@@ -229,11 +230,15 @@ struct NutritionTrendsView: View {
                 let total = kcal.reduce(0, +)
                 macroBar(shares: total > 0 ? kcal.map { $0 / total } : [0, 0, 0])
                 VStack(spacing: LB.Space.sm) {
-                    macroRow(label: "Carbs", grams: carbs, share: total > 0 ? kcal[0] / total : nil, color: LB.amber)
-                    macroRow(label: "Protein", grams: protein, share: total > 0 ? kcal[1] / total : nil, color: LB.blue)
-                    macroRow(label: "Fat", grams: fat, share: total > 0 ? kcal[2] / total : nil, color: LB.violet)
+                    macroRow(label: String(localized: "Carbs", comment: "Carbohydrates in food, kept short."),
+                             grams: carbs, share: total > 0 ? kcal[0] / total : nil, color: LB.amber)
+                    macroRow(label: String(localized: "Protein"),
+                             grams: protein, share: total > 0 ? kcal[1] / total : nil, color: LB.blue)
+                    macroRow(label: String(localized: "Fat", comment: "Fat in food, one of the macronutrients."),
+                             grams: fat, share: total > 0 ? kcal[2] / total : nil, color: LB.violet)
                     if let avgFiber {
-                        macroRow(label: "Fiber", grams: avgFiber, share: nil, color: LB.green)
+                        macroRow(label: String(localized: "Fiber", comment: "Dietary fiber in food."),
+                                 grams: avgFiber, share: nil, color: LB.green)
                     }
                 }
             } else {
@@ -271,11 +276,11 @@ struct NutritionTrendsView: View {
                 .foregroundStyle(LB.textSecondary)
             Spacer()
             if let share {
-                Text("\(Int((share * 100).rounded()))%")
+                Text(share.formatted(.percent.precision(.fractionLength(0))))
                     .font(.lbMono(.value))
                     .foregroundStyle(LB.textTertiary)
             }
-            Text("\(formatInt(grams)) g")
+            Text(verbatim: "\(formatInt(grams)) g")
                 .font(.lbMono(.value, .semibold))
                 .foregroundStyle(LB.textPrimary)
                 .frame(minWidth: 58, alignment: .trailing)
@@ -294,7 +299,7 @@ struct NutritionTrendsView: View {
 
         return VStack(alignment: .leading, spacing: LB.Space.md) {
             HStack {
-                LBSectionHeader(title: "Daily energy")
+                LBSectionHeader(title: String(localized: "Daily energy", comment: "Title over a chart of the calories eaten each day."))
                 Text("\(Self.chartDays) days")
                     .font(.lbMono(.caption))
                     .foregroundStyle(LB.textMuted)
@@ -330,7 +335,9 @@ struct NutritionTrendsView: View {
                 .frame(height: kcal.map { value in
                     max(6, maxBarHeight * CGFloat(value) / CGFloat(max(maxKcal, 1)))
                 } ?? 3)
-            Text(Self.weekdayFormatter.string(from: date).uppercased())
+            // Single-letter weekday labels under the bars.
+            Text(date.formatted(.dateTime.weekday(.narrow)))
+                .textCase(.uppercase)
                 .font(.lbMono(.caption))
                 .foregroundStyle(LB.textTertiary)
         }
@@ -341,7 +348,7 @@ struct NutritionTrendsView: View {
 
     private var loggingCard: some View {
         VStack(alignment: .leading, spacing: LB.Space.md) {
-            LBSectionHeader(title: "Logging")
+            LBSectionHeader(title: String(localized: "Logging", comment: "Title over figures on how regularly the athlete writes down what they eat."))
             LBTileRow {
                 LBTrendTile(
                     value: "\(recentLoggedCount)/\(Self.recentDays)",
@@ -350,12 +357,13 @@ struct NutritionTrendsView: View {
                 )
                 LBTrendTile(value: "\(loggedDays.count)/\(Self.windowDays)", label: "Last 4 wks")
                 LBTrendTile(
-                    value: avgEntriesPerLoggedDay.map { String(format: "%.1f", $0) } ?? "—",
-                    label: "Entries/day"
+                    value: avgEntriesPerLoggedDay.map { $0.formatted(decimals: 1) } ?? "—",
+                    label: String(localized: "Entries/day", comment: "Label under a number: food diary entries per day, on average.")
                 )
             }
             if !sources.isEmpty {
-                Text("Logged in \(sources.joined(separator: ", ")).")
+                Text("Logged in \(sources.formatted(.list(type: .and))).",
+                     comment: "Which apps the food entries were written in. The placeholder is a list of app names.")
                     .font(.lbBody(.secondary))
                     .foregroundStyle(LB.textMuted)
                     .padding(.horizontal, LB.Space.xs)
@@ -444,13 +452,6 @@ struct NutritionTrendsView: View {
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = TimeZone.current
         formatter.dateFormat = "yyyy-MM-dd"
-        return formatter
-    }()
-
-    /// Single-letter weekday labels under the bars.
-    private static let weekdayFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "EEEEE"
         return formatter
     }()
 }

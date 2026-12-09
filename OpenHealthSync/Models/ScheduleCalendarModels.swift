@@ -92,6 +92,16 @@ nonisolated struct PlanSchedule: Codable, Sendable {
 
     static let weekdayOrder = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 
+    /// A weekday key as the reader's language abbreviates the day: "Tue",
+    /// "di". Nil for a key that isn't one of "mon".."sun".
+    static func weekdaySymbol(for key: String) -> String? {
+        guard let index = weekdayOrder.firstIndex(of: key.lowercased()) else { return nil }
+        // The calendar's list starts on Sunday, the keys on Monday.
+        let symbols = Calendar.current.shortStandaloneWeekdaySymbols
+        guard symbols.count == weekdayOrder.count else { return nil }
+        return symbols[(index + 1) % symbols.count]
+    }
+
     /// Cadence entries in mon..sun order (unknown keys sort last).
     var orderedDays: [(weekday: String, routine: RoutineRef)] {
         days
@@ -108,7 +118,7 @@ nonisolated struct PlanSchedule: Codable, Sendable {
     var summary: String {
         guard days.isEmpty else {
             return orderedDays
-                .map { "\($0.weekday.capitalized) \($0.routine.title)" }
+                .map { "\(Self.weekdaySymbol(for: $0.weekday) ?? $0.weekday.capitalized) \($0.routine.title)" }
                 .joined(separator: " · ")
         }
         let today = Calendar.current.startOfDay(for: Date())

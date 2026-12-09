@@ -70,9 +70,9 @@ struct NextRunSnippet: View {
                     .font(.headline)
                     .foregroundStyle(LB.textPrimary)
                 HStack(spacing: LB.Space.xs) {
-                    Text(run.when.prefix(1).uppercased() + run.when.dropFirst())
+                    Text(IntentPhrasing.standalone(run.when))
                     if let distance = run.distance {
-                        Text("·")
+                        Text(verbatim: "·")
                         Text(distance)
                     }
                 }

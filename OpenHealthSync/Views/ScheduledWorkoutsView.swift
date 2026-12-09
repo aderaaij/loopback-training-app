@@ -244,7 +244,7 @@ struct TrainingTabView: View {
                                         ScheduledWorkoutRow(scheduled: scheduled, isMissed: true)
                                         Spacer()
                                         VStack(alignment: .trailing, spacing: LB.Space.xxs) {
-                                            Text("\(feedback.reason.emoji) \(feedback.reason.label)")
+                                            Text(verbatim: "\(feedback.reason.emoji) \(feedback.reason.label)")
                                                 .font(.lbBody(.secondary))
                                                 .foregroundStyle(.secondary)
                                             Text(feedback.action.label)
@@ -267,7 +267,14 @@ struct TrainingTabView: View {
                                 }
                             }
                         } header: {
-                            LBSectionHeader(title: "Missed")
+                            // Its own key: a heading for the missed runs as
+                            // a group, where "Missed" elsewhere describes
+                            // one session.
+                            LBSectionHeader(title: String(
+                                localized: "training.missed",
+                                defaultValue: "Missed",
+                                comment: "Section heading on the Training tab: the runs from the current plan that weren't done on their day, as a group."
+                            ))
                         }
                     }
 
@@ -387,7 +394,7 @@ struct TrainingTabView: View {
                 ContentUnavailableView(
                     "No Workouts",
                     systemImage: "figure.run.circle",
-                    description: Text("Tap \"Check for New Workouts\" to fetch plans, or complete a workout to see it here.")
+                    description: Text("Tap \"Sync Workouts\" to fetch plans, or complete a workout to see it here.")
                 )
             }
         }
@@ -409,15 +416,21 @@ struct TrainingTabView: View {
     private func workoutDisplayName(for scheduled: ScheduledWorkoutPlan) -> String {
         switch scheduled.plan.workout {
         case .custom(let custom):
-            return custom.displayName ?? "Custom Workout"
+            return custom.displayName ?? String(localized: "Custom Workout")
         case .goal(let goal):
-            return "Goal: \(goal.activity.name)"
+            return String(
+                localized: "Goal: \(goal.activity.name)",
+                comment: "Name of a workout with a single goal and no name of its own. The placeholder is the activity, such as Running."
+            )
         case .pacer(let pacer):
-            return "Pacer: \(pacer.activity.name)"
+            return String(
+                localized: "Pacer: \(pacer.activity.name)",
+                comment: "Name of a pacer workout (a distance in a set time) with no name of its own. The placeholder is the activity, such as Running."
+            )
         case .swimBikeRun:
-            return "Swim-Bike-Run"
+            return String(localized: "Swim-Bike-Run")
         @unknown default:
-            return "Workout"
+            return String(localized: "Workout")
         }
     }
 }
@@ -462,15 +475,21 @@ struct ScheduledWorkoutRow: View {
     private var workoutName: String {
         switch scheduled.plan.workout {
         case .custom(let custom):
-            return custom.displayName ?? "Custom Workout"
+            return custom.displayName ?? String(localized: "Custom Workout")
         case .goal(let goal):
-            return "Goal: \(goal.activity.name)"
+            return String(
+                localized: "Goal: \(goal.activity.name)",
+                comment: "Name of a workout with a single goal and no name of its own. The placeholder is the activity, such as Running."
+            )
         case .pacer(let pacer):
-            return "Pacer: \(pacer.activity.name)"
+            return String(
+                localized: "Pacer: \(pacer.activity.name)",
+                comment: "Name of a pacer workout (a distance in a set time) with no name of its own. The placeholder is the activity, such as Running."
+            )
         case .swimBikeRun:
-            return "Swim-Bike-Run"
+            return String(localized: "Swim-Bike-Run")
         @unknown default:
-            return "Workout"
+            return String(localized: "Workout")
         }
     }
 
@@ -542,12 +561,12 @@ private struct OnboardingNudgeCard: View {
 private extension HKWorkoutActivityType {
     var name: String {
         switch self {
-        case .running: return "Running"
-        case .cycling: return "Cycling"
-        case .walking: return "Walking"
-        case .hiking: return "Hiking"
-        case .swimming: return "Swimming"
-        default: return "Workout"
+        case .running: return String(localized: "Running", comment: "Name of an activity.")
+        case .cycling: return String(localized: "Cycling", comment: "Name of an activity.")
+        case .walking: return String(localized: "Walking", comment: "Name of an activity.")
+        case .hiking: return String(localized: "Hiking", comment: "Name of an activity.")
+        case .swimming: return String(localized: "Swimming", comment: "Name of an activity.")
+        default: return String(localized: "Workout")
         }
     }
 }

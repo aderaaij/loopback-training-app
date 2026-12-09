@@ -134,7 +134,13 @@ struct LoopbackApp: App {
                 .alert("Already signed in", isPresented: $showAlreadySignedIn) {
                     Button("OK", role: .cancel) {}
                 } message: {
-                    Text("This phone is signed in as \(session.accountLabel). To connect it to another server or account, sign out first, then scan the code again.")
+                    // Two whole sentences, so that no stand-in for a missing
+                    // name has to fit after "signed in as" in every language.
+                    if let name = session.accountName {
+                        Text("This phone is signed in as \(name). To connect it to another server or account, sign out first, then scan the code again.")
+                    } else {
+                        Text("This phone is already signed in. To connect it to another server or account, sign out first, then scan the code again.")
+                    }
                 }
         }
         .modelContainer(for: WorkoutFeedback.self)

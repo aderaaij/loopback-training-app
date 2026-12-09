@@ -98,7 +98,10 @@ struct MoveRunIntent: AppIntent {
         guard stillOn.isEmpty else {
             return .result(dialog: "\(MissedWorkoutFeedbackSheet.partialMoveMessage(moved: workout, stillOn: stillOn))")
         }
-        let moved = "\(workout.displayName) is now \(IntentPhrasing.when(newDate))."
+        let moved = String(
+            localized: "\(workout.displayName) is now \(IntentPhrasing.when(newDate)).",
+            comment: "Siri, after moving a run. First placeholder: the run's name. Second: its new day and time, as 'tomorrow at 18:00' or 'on Sunday'."
+        )
         return .result(dialog: "\([moved, setback].compactMap { $0 }.joined(separator: " "))")
     }
 }

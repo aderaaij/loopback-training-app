@@ -32,7 +32,9 @@ struct StrengthSessionRow: View {
         if let planName = entry.planName {
             parts.append(planName)
         }
-        return parts.isEmpty ? "Strength" : parts.joined(separator: " · ")
+        return parts.isEmpty
+            ? String(localized: "Strength", comment: "Name of an activity: strength training.")
+            : parts.joined(separator: " · ")
     }
 
     var body: some View {
@@ -57,7 +59,7 @@ struct StrengthSessionRow: View {
                         HStack(spacing: LB.Space.xs) {
                             Image(systemName: "exclamationmark.triangle.fill")
                                 .font(.system(size: 9, weight: .semibold))
-                            Text("Run day")
+                            Text("Run day", comment: "Warning on a strength session that falls on the same day as a run.")
                                 .font(.lbBody(.caption, .medium))
                         }
                         .foregroundStyle(LB.amber)
@@ -151,7 +153,7 @@ struct StrengthCycleCardLabel: View {
             } else if days == 0 {
                 LBStatusChip(text: "Ends today", color: LB.amber)
             } else if days <= 7 {
-                LBStatusChip(text: "\(days) day\(days == 1 ? "" : "s") left", color: LB.amber)
+                LBStatusChip(text: "\(days) days left", color: LB.amber)
             } else {
                 LBStatusChip(text: "\(days) days left", color: LB.textSecondary)
             }

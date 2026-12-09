@@ -24,11 +24,11 @@ nonisolated enum WorkoutHistoryWindow: String, CaseIterable, Identifiable, Senda
 
     var label: String {
         switch self {
-        case .threeMonths: return "3 months"
-        case .sixMonths: return "6 months"
-        case .oneYear: return "1 year"
-        case .twoYears: return "2 years"
-        case .everything: return "Everything"
+        case .threeMonths: return String(localized: "3 months")
+        case .sixMonths: return String(localized: "6 months")
+        case .oneYear: return String(localized: "1 year")
+        case .twoYears: return String(localized: "2 years")
+        case .everything: return String(localized: "Everything", comment: "Choice for how far back workouts are read from Apple Health: all of them.")
         }
     }
 

@@ -95,7 +95,7 @@ struct WorkoutHistoryView: View {
                 } label: {
                     // Text, not an icon: the chosen year has to be readable
                     // at a glance, since it changes what the list covers.
-                    Text(year.map(String.init) ?? "All years")
+                    Text(year.map(String.init) ?? String(localized: "All years"))
                         .font(.lbBody(.body, .semibold))
                 }
             }
@@ -110,7 +110,8 @@ struct WorkoutHistoryView: View {
     private func activityChips(_ options: [ActivityOption], total: Int) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: LB.Space.sm) {
-                chip("All", count: total, isOn: activity == nil) { activity = nil }
+                chip(String(localized: "All", comment: "Filter choice in a list of workouts: every kind of activity."),
+                     count: total, isOn: activity == nil) { activity = nil }
                 ForEach(options) { option in
                     chip(option.name, count: option.count, isOn: activity == option.key) {
                         activity = option.key
@@ -142,7 +143,8 @@ struct WorkoutHistoryView: View {
             )
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(title), \(count) workouts")
+        .accessibilityLabel(Text("\(title), \(count) workouts",
+                                 comment: "Read aloud for a filter button: the kind of activity, then how many workouts of it there are."))
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
@@ -185,7 +187,7 @@ struct WorkoutHistoryView: View {
 
     /// "12 workouts · 84 km"; the distance part only when something has one.
     private static func totalsLine(for workouts: [WorkoutSummary], units: DisplayUnits) -> String {
-        let count = "\(workouts.count) workout\(workouts.count == 1 ? "" : "s")"
+        let count = String(localized: "\(workouts.count) workouts")
         let meters = workouts.compactMap(\.distance).reduce(0, +)
         guard meters > 0 else { return count }
         return "\(count) · \(Int(units.distanceValue(meters: meters).rounded())) \(units.distanceUnit)"

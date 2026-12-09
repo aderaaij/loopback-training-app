@@ -37,8 +37,8 @@ enum DisplayUnits: String, CaseIterable, Identifiable, Sendable {
 
     var label: String {
         switch self {
-        case .metric: "Kilometers"
-        case .imperial: "Miles"
+        case .metric: String(localized: "Kilometers")
+        case .imperial: String(localized: "Miles")
         }
     }
 
@@ -74,8 +74,9 @@ enum DisplayUnits: String, CaseIterable, Identifiable, Sendable {
     }
 
     /// "8.42" — the bare number, for tiles that show the unit separately.
+    /// "8,42" where the region writes a decimal comma.
     func distanceNumber(meters: Double) -> String {
-        String(format: "%.2f", distanceValue(meters: meters))
+        distanceValue(meters: meters).formatted(decimals: 2)
     }
 
     /// "8.42 km" / "5.23 mi"
@@ -131,15 +132,17 @@ enum DisplayUnits: String, CaseIterable, Identifiable, Sendable {
     // MARK: - Speed
 
     /// "km/h" / "mph"
-    var speedUnit: String { self == .imperial ? "mph" : "km/h" }
+    var speedUnit: String {
+        self == .imperial
+            ? String(localized: "mph", comment: "Unit of speed, abbreviated: miles per hour.")
+            : String(localized: "km/h", comment: "Unit of speed, abbreviated: kilometers per hour.")
+    }
 
     /// "28.5 – 32 km/h" from a speed range in m/s, for activities where
     /// speed, not pace, is the working number (cycling).
     func speedRange(metersPerSecond lower: Double, _ upper: Double) -> String {
         func number(_ mps: Double) -> String {
-            let value = mps * 3600 / metersPerUnit
-            let rounded = (value * 10).rounded() / 10
-            return rounded == rounded.rounded() ? String(format: "%.0f", rounded) : String(format: "%.1f", rounded)
+            (mps * 3600 / metersPerUnit).formatted(upTo: 1)
         }
         return "\(number(min(lower, upper))) – \(number(max(lower, upper))) \(speedUnit)"
     }

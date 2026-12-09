@@ -82,7 +82,9 @@ struct RunCheckInSheet: View {
                         .buttonStyle(.plain)
                     }
 
-                    Text("Your coach reads this with the \(checkIn.noun), so the next plan change starts from what happened.")
+                    Text(checkIn.isRun
+                         ? "Your coach reads this with the run, so the next plan change starts from what happened."
+                         : "Your coach reads this with the workout, so the next plan change starts from what happened.")
                         .font(.lbBody(.secondary))
                         .foregroundStyle(LB.textTertiary)
                 }
@@ -119,7 +121,8 @@ struct RunCheckInSheet: View {
                 Text(deviation.headline)
                     .font(.lbDisplay(.headline, .semibold))
                     .foregroundStyle(LB.textPrimary)
-                Text("\(checkIn.sessionName.uppercased()) · \(checkIn.workoutEnd.formatted(.dateTime.day().month(.abbreviated)).uppercased())")
+                Text(verbatim: "\(checkIn.sessionName) · \(checkIn.workoutEnd.formatted(.dateTime.day().month(.abbreviated)))")
+                    .textCase(.uppercase)
                     .font(.lbMono(.caption))
                     .foregroundStyle(LB.textTertiary)
                 Text(deviation.summary(units: units))
@@ -131,11 +134,9 @@ struct RunCheckInSheet: View {
 
     private func setbackExplanation(for kind: SetbackKind) -> String {
         let day = min(SetbackDay(checkIn.workoutEnd), .today)
-        if setbackStore.setback(kind: kind, covering: day) != nil
-            || setbackStore.active.contains(where: { $0.kind == kind }) {
-            return "This goes with the \(kind.label.lowercased()) you already logged."
-        }
-        return "This also logs an \(kind.label.lowercased()) starting that day, so your coach knows. You can mark yourself recovered from the Training tab."
+        let alreadyLogged = setbackStore.setback(kind: kind, covering: day) != nil
+            || setbackStore.active.contains(where: { $0.kind == kind })
+        return kind.checkInExplanation(alreadyLogged: alreadyLogged)
     }
 
     private func save() {
@@ -216,7 +217,7 @@ struct RunCheckInBanner: View {
                     .font(.system(size: 22))
 
                 VStack(alignment: .leading, spacing: LB.Space.xs) {
-                    Text("\(checkIn.sessionName): \(checkIn.deviation.headline.lowercased())")
+                    Text(checkIn.deviation.headline(for: checkIn.sessionName))
                         .font(.lbDisplay(.subheadline, .semibold))
                         .foregroundStyle(LB.textPrimary)
                     Text(checkIn.deviation.summary(units: units))
@@ -273,7 +274,9 @@ struct RunCheckInSection: View {
     var body: some View {
         VStack(spacing: 0) {
             if let checkIn = store.entry(for: workoutId) {
-                LBDetailSection(title: "Against the plan") {
+                LBDetailSection(
+                    title: String(localized: "Against the plan", comment: "Heading on a workout's screen: how the run compared with its planned session.")
+                ) {
                     VStack(alignment: .leading, spacing: LB.Space.sm) {
                         Text(checkIn.deviation.headline)
                             .font(.lbBody(.body, .semibold))
@@ -299,7 +302,9 @@ struct RunCheckInSection: View {
                             Button {
                                 answering = checkIn
                             } label: {
-                                Text(checkIn.isAnswered ? "Change" : "Say why")
+                                (checkIn.isAnswered
+                                 ? Text("Change", comment: "Button beside the reason given for a run that differed from its plan: opens the reasons again to pick another.")
+                                 : Text("Say why"))
                                     .font(.lbBody(.secondary, .semibold))
                                     .foregroundStyle(LB.accent)
                             }
@@ -315,7 +320,9 @@ struct RunCheckInSection: View {
     }
 
     private func status(of checkIn: RunCheckIn) -> String {
-        if !checkIn.isAnswered { return "Your coach sees this, not why" }
-        return checkIn.answerSent ? "Your coach sees this" : "Waiting to reach your server"
+        if !checkIn.isAnswered { return String(localized: "Your coach sees this, not why") }
+        return checkIn.answerSent
+            ? String(localized: "Your coach sees this")
+            : String(localized: "Waiting to reach your server")
     }
 }

@@ -42,16 +42,20 @@ struct ServerURLInput: View {
 
     var body: some View {
         HStack(spacing: LB.Space.sm) {
-            Picker("Scheme", selection: $scheme) {
+            Picker(selection: $scheme) {
                 ForEach(ServerScheme.allCases) { scheme in
                     Text(scheme.label).tag(scheme)
                 }
+            } label: {
+                Text("Scheme", comment: "Read out by VoiceOver for the menu that chooses between http:// and https:// in front of a server address. Not a training scheme.")
             }
             .pickerStyle(.menu)
             .labelsHidden()
             .fixedSize()
 
-            TextField("server.example.com:8443", text: $host)
+            // An example address, the same in every language, so it is
+            // passed as a plain string and stays out of the string catalog.
+            TextField("server.example.com:8443" as String, text: $host)
                 .keyboardType(.URL)
                 .textContentType(.URL)
                 .textInputAutocapitalization(.never)

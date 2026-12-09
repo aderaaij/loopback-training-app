@@ -84,14 +84,24 @@ nonisolated struct DataDomains: OptionSet, Sendable, Hashable {
 
 @MainActor
 extension DataDomains {
+    // The three texts below are only ever shown. Nothing is sent or compared
+    // by them: the server gets `wireValue`, and code tells domains apart by
+    // the flags themselves.
+
     var title: String {
         switch self {
-        case .training:  return "Training"
-        case .recovery:  return "Recovery"
-        case .body:      return "Body"
-        case .activity:  return "Daily activity"
-        case .nutrition: return "Nutrition"
-        default:         return "Health data"
+        case .training:
+            return String(localized: "Training")
+        case .recovery:
+            return String(localized: "Recovery", comment: "Name of a kind of health data the athlete can share with the coach: sleep, resting heart rate, HRV and the like.")
+        case .body:
+            return String(localized: "Body", comment: "Name of a kind of health data the athlete can share with the coach: weight, body composition, VO₂ max.")
+        case .activity:
+            return String(localized: "Daily activity", comment: "Name of a kind of health data the athlete can share with the coach: steps and energy burned.")
+        case .nutrition:
+            return String(localized: "Nutrition")
+        default:
+            return String(localized: "Health data")
         }
     }
 
@@ -100,11 +110,11 @@ extension DataDomains {
     /// shows this line next to it.
     var subtitle: String {
         switch self {
-        case .training:  return "Runs, routes, heart rate and effort"
-        case .recovery:  return "Sleep, resting heart rate, HRV, breathing, blood oxygen and wrist temperature"
-        case .body:      return "Weight, body composition and VO₂ max"
-        case .activity:  return "Steps and energy burned across the day"
-        case .nutrition: return "Food and drink you log, and what you take on a run"
+        case .training:  return String(localized: "Runs, routes, heart rate and effort")
+        case .recovery:  return String(localized: "Sleep, resting heart rate, HRV, breathing, blood oxygen and wrist temperature")
+        case .body:      return String(localized: "Weight, body composition and VO₂ max")
+        case .activity:  return String(localized: "Steps and energy burned across the day")
+        case .nutrition: return String(localized: "Food and drink you log, and what you take on a run")
         default:         return ""
         }
     }
@@ -113,12 +123,18 @@ extension DataDomains {
     /// deciding rather than reviewing.
     var rationale: String {
         switch self {
-        case .training:  return "How your training is actually going."
-        case .recovery:  return "Whether you're absorbing the work or digging a hole."
-        case .body:      return "Long-range changes in fitness and body composition."
-        case .activity:  return "What you do on the other 23 hours of the day."
-        case .nutrition: return "Whether you're fuelling the training you're doing."
-        default:         return ""
+        case .training:
+            return String(localized: "How your training is actually going.", comment: "What sharing training data tells the coach. Under “What should your coach see?” in onboarding.")
+        case .recovery:
+            return String(localized: "Whether you're absorbing the work or digging a hole.", comment: "What sharing recovery data (sleep, resting heart rate) tells the coach: whether the athlete recovers from training or wears down. Under “What should your coach see?” in onboarding.")
+        case .body:
+            return String(localized: "Long-range changes in fitness and body composition.", comment: "What sharing body data tells the coach. Under “What should your coach see?” in onboarding.")
+        case .activity:
+            return String(localized: "What you do on the other 23 hours of the day.", comment: "What sharing daily activity tells the coach: the day outside the run. Under “What should your coach see?” in onboarding.")
+        case .nutrition:
+            return String(localized: "Whether you're fuelling the training you're doing.", comment: "What sharing nutrition data tells the coach: whether the athlete eats enough for the training. Under “What should your coach see?” in onboarding.")
+        default:
+            return ""
         }
     }
 

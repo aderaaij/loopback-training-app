@@ -8,10 +8,27 @@
 import SwiftUI
 
 struct PreferenceRow: View {
-    let systemImage: String
-    let tint: Color
-    let title: String
-    var subtitle: String? = nil
+    private let systemImage: String
+    private let tint: Color
+    private let title: Text
+    private let subtitle: String?
+
+    /// A literal title is a key in the string catalog, as with `Text`. The
+    /// subtitle is a value (an account name, a count), shown as it stands.
+    init(systemImage: String, tint: Color, title: LocalizedStringKey, subtitle: String? = nil) {
+        self.systemImage = systemImage
+        self.tint = tint
+        self.title = Text(title)
+        self.subtitle = subtitle
+    }
+
+    @_disfavoredOverload
+    init(systemImage: String, tint: Color, title: some StringProtocol, subtitle: String? = nil) {
+        self.systemImage = systemImage
+        self.tint = tint
+        self.title = Text(title)
+        self.subtitle = subtitle
+    }
 
     var body: some View {
         HStack(spacing: LB.Space.md) {
@@ -26,7 +43,7 @@ struct PreferenceRow: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: LB.Space.xs) {
-                Text(title)
+                title
                     .font(.lbDisplay(.subheadline, .semibold))
                     .foregroundStyle(LB.textPrimary)
                 if let subtitle {

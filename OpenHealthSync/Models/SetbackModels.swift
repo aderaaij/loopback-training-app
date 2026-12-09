@@ -17,16 +17,24 @@ nonisolated enum SetbackKind: String, CaseIterable, Identifiable, Sendable {
 
     var label: String {
         switch self {
-        case .illness: return "Illness"
-        case .injury: return "Injury"
+        case .illness: return String(localized: "Illness")
+        case .injury: return String(localized: "Injury")
         }
     }
 
-    /// "Sick since…" / "Injured since…"
-    var adjective: String {
-        switch self {
-        case .illness: return "Sick"
-        case .injury: return "Injured"
+    /// Under a check-in whose reason is this kind of setback: what giving
+    /// that reason does besides. One whole sentence per kind, so none is
+    /// built around a lowercased label.
+    func checkInExplanation(alreadyLogged: Bool) -> String {
+        switch (self, alreadyLogged) {
+        case (.illness, true):
+            return String(localized: "This goes with the illness you already logged.")
+        case (.injury, true):
+            return String(localized: "This goes with the injury you already logged.")
+        case (.illness, false):
+            return String(localized: "This also logs an illness starting that day, so your coach knows. You can mark yourself recovered from the Training tab.")
+        case (.injury, false):
+            return String(localized: "This also logs an injury starting that day, so your coach knows. You can mark yourself recovered from the Training tab.")
         }
     }
 
@@ -45,14 +53,20 @@ nonisolated enum SetbackSeverity: String, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
-    var label: String { rawValue.capitalized }
+    var label: String {
+        switch self {
+        case .mild: return String(localized: "Mild", comment: "How bad an illness or injury is: the lightest of three.")
+        case .moderate: return String(localized: "Moderate", comment: "How bad an illness or injury is: the middle of three.")
+        case .severe: return String(localized: "Severe", comment: "How bad an illness or injury is: the worst of three.")
+        }
+    }
 
     func explanation(for kind: SetbackKind) -> String {
         switch (self, kind) {
-        case (.mild, _): return "You could still do an easy run."
-        case (.moderate, _): return "No training for now."
-        case (.severe, .illness): return "In bed, or a fever."
-        case (.severe, .injury): return "Walking hurts."
+        case (.mild, _): return String(localized: "You could still do an easy run.")
+        case (.moderate, _): return String(localized: "No training for now.")
+        case (.severe, .illness): return String(localized: "In bed, or a fever.")
+        case (.severe, .injury): return String(localized: "Walking hurts.")
         }
     }
 }
@@ -67,10 +81,14 @@ nonisolated enum SetbackStatus: String, CaseIterable, Identifiable, Sendable {
 
     var label: String {
         switch self {
-        case .worse: return "Worse"
-        case .same: return "Same"
-        case .better: return "Better"
-        case .fine: return "Fine"
+        case .worse:
+            return String(localized: "Worse", comment: "How the athlete feels today during an illness or injury, against the day before.")
+        case .same:
+            return String(localized: "Same", comment: "How the athlete feels today during an illness or injury, against the day before.")
+        case .better:
+            return String(localized: "Better", comment: "How the athlete feels today during an illness or injury, against the day before.")
+        case .fine:
+            return String(localized: "Fine", comment: "How the athlete feels today during an illness or injury: nothing wrong any more.")
         }
     }
 }

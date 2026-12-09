@@ -17,13 +17,13 @@ struct WorkoutListView: View {
     @State private var isResyncing = false
 
     private let filterOptions: [(String, HKWorkoutActivityType?)] = [
-        ("All", nil),
-        ("Run", .running),
-        ("Walk", .walking),
-        ("Cycle", .cycling),
-        ("Hike", .hiking),
-        ("Swim", .swimming),
-        ("Strength", .functionalStrengthTraining),
+        (String(localized: "All", comment: "Filter choice in a list of workouts: every kind of activity."), nil),
+        (String(localized: "Run", comment: "A kind of workout, as a noun: a run."), .running),
+        (String(localized: "Walk", comment: "A kind of workout, as a noun: a walk."), .walking),
+        (String(localized: "Cycle", comment: "A kind of workout, as a noun: a bike ride."), .cycling),
+        (String(localized: "Hike", comment: "A kind of workout, as a noun: a hike."), .hiking),
+        (String(localized: "Swim", comment: "A kind of workout, as a noun: a swim."), .swimming),
+        (String(localized: "Strength", comment: "A kind of workout: strength training."), .functionalStrengthTraining),
     ]
 
     var body: some View {
@@ -32,7 +32,9 @@ struct WorkoutListView: View {
                 ContentUnavailableView(
                     "No Workouts",
                     systemImage: "figure.run",
-                    description: Text("No \(filterLabel.lowercased()) workouts found.")
+                    description: Text(workoutManager.activeFilter == nil
+                                      ? "No workouts found."
+                                      : "No workouts found for this filter: \(filterLabel)")
                 )
             } else {
                 ForEach(workoutManager.workouts) { summary in
@@ -68,7 +70,9 @@ struct WorkoutListView: View {
                     .disabled(isResyncing || workoutManager.workouts.isEmpty)
 
                     Menu {
-                        ForEach(filterOptions, id: \.0) { label, type in
+                        // Told apart by activity, not by label: two labels
+                        // can come out the same in a translation.
+                        ForEach(filterOptions, id: \.1) { label, type in
                             Button {
                                 workoutManager.activeFilter = type
                                 workoutManager.fetchRecentWorkouts()
@@ -87,7 +91,7 @@ struct WorkoutListView: View {
             }
         }
         .confirmationDialog(
-            "Re-sync all \(filterLabel.lowercased()) workouts?",
+            resyncTitle,
             isPresented: $showResyncConfirmation,
             titleVisibility: .visible
         ) {
@@ -108,7 +112,15 @@ struct WorkoutListView: View {
     }
 
     private var filterLabel: String {
-        filterOptions.first(where: { $0.1 == workoutManager.activeFilter })?.0 ?? "All"
+        filterOptions.first(where: { $0.1 == workoutManager.activeFilter })?.0 ?? filterOptions[0].0
+    }
+
+    /// The filter's name stands after a colon, so a translation never has to
+    /// fit it into the sentence.
+    private var resyncTitle: Text {
+        workoutManager.activeFilter == nil
+            ? Text("Re-sync all workouts?")
+            : Text("Re-sync all workouts under this filter: \(filterLabel)?")
     }
 }
 
@@ -216,14 +228,7 @@ struct WorkoutRow: View {
     }
 
     private func formatDuration(_ seconds: TimeInterval) -> String {
-        let minutes = Int(seconds) / 60
-        let secs = Int(seconds) % 60
-        if minutes >= 60 {
-            let hours = minutes / 60
-            let mins = minutes % 60
-            return "\(hours)h \(mins)m"
-        }
-        return "\(minutes):\(String(format: "%02d", secs))"
+        DurationText.compact(seconds)
     }
 }
 
@@ -330,16 +335,17 @@ struct WorkoutDetailView: View {
     /// The server's authoritative linkage: which queued session this workout
     /// fulfilled, in which plan, with live status and any missed-day feedback.
     private func planSection(context: WorkoutContext, item: WorkoutContextQueueItem) -> some View {
-        LBDetailSection(title: "Plan", trailing: context.plan?.name?.uppercased()) {
+        LBDetailSection(title: String(localized: "Plan", comment: "Section title, a noun: the training plan a workout belongs to."),
+                        trailing: context.plan?.name?.localizedUppercase) {
             VStack(alignment: .leading, spacing: LB.Space.sm) {
                 HStack(spacing: LB.Space.sm) {
-                    Text(item.title ?? "Planned session")
+                    Text(item.title ?? String(localized: "Planned session"))
                         .font(.lbBody(.body, .semibold))
                         .foregroundStyle(LB.textPrimary)
                         .lineLimit(2)
                     Spacer()
                     if let status = item.status {
-                        LBStatusChip(text: status, color: statusChipColor(status))
+                        LBStatusChip(text: statusChipLabel(status), color: statusChipColor(status))
                     }
                 }
 
@@ -383,7 +389,7 @@ struct WorkoutDetailView: View {
                                 Label("Unlink", systemImage: "link.badge.minus")
                             }
                         } label: {
-                            Text("Change")
+                            Text("Change", comment: "Button, a verb: opens the choices for which planned session a workout counts for.")
                                 .font(.lbBody(.secondary, .semibold))
                                 .foregroundStyle(LB.accent)
                         }
@@ -447,11 +453,31 @@ struct WorkoutDetailView: View {
         }
     }
 
-    /// "Done as a walk instead" when the workout isn't the kind of session
+    /// "Planned: Run · Done: Walk" when the workout isn't the kind of session
     /// that was planned. It still counts; this just keeps the swap visible.
+    /// Both names stand after a colon, so a translation never has to fit one
+    /// into a sentence.
     private func substitutionLine(for item: WorkoutContextQueueItem) -> String? {
         guard let planned = item.activityType, planned != summary.activityType else { return nil }
-        return "Done as \(summary.activityName.lowercased()) instead of \(planned)"
+        let plannedName = Self.plannedActivityName(planned)
+        return String(
+            localized: "Planned: \(plannedName) · Done: \(summary.activityName)",
+            comment: "On a finished workout that was a different kind of activity than its planned session. First the planned kind, then the kind that was done, as in: Planned: Run · Done: Walk."
+        )
+    }
+
+    /// The name for a planned session's kind, from the server's code. A code
+    /// the app doesn't know is shown as it came.
+    private static func plannedActivityName(_ code: String) -> String {
+        switch code.lowercased() {
+        case "running": return String(localized: "Run", comment: "A kind of workout, as a noun: a run.")
+        case "walking": return String(localized: "Walk", comment: "A kind of workout, as a noun: a walk.")
+        case "cycling": return String(localized: "Cycle", comment: "A kind of workout, as a noun: a bike ride.")
+        case "hiking": return String(localized: "Hike", comment: "A kind of workout, as a noun: a hike.")
+        case "swimming": return String(localized: "Swim", comment: "A kind of workout, as a noun: a swim.")
+        case "strength": return String(localized: "Strength", comment: "A kind of workout: strength training.")
+        default: return code
+        }
     }
 
     /// "Skipped — 😴 Tired / low energy" from the missed-day check-in, when
@@ -477,16 +503,26 @@ struct WorkoutDetailView: View {
     /// "Planned Mon 08:00 · ran 08:14" — scheduled vs actual start.
     private var scheduleLine: String? {
         guard let scheduled = parseServerDate(context?.queueItem?.scheduledDate) else { return nil }
-        let planned = Self.plannedFormatter.string(from: scheduled)
         guard Calendar.current.isDate(scheduled, inSameDayAs: summary.startDate) else {
             // Linked across days: the weekday alone no longer says which.
             let day = Date.FormatStyle.dateTime.weekday(.abbreviated).day().month(.abbreviated)
-            return "Planned \(scheduled.formatted(day)) · done \(summary.startDate.formatted(day))"
+            let plannedDay = scheduled.formatted(day)
+            let doneDay = summary.startDate.formatted(day)
+            return String(
+                localized: "Planned \(plannedDay) · done \(doneDay)",
+                comment: "On a finished workout counted for a session planned on another day. First the planned day, then the day it was done, as in: Planned Mon 3 Aug · done Wed 5 Aug."
+            )
         }
+        let planned = scheduled.formatted(.dateTime.weekday(.abbreviated).hour().minute())
         let actual = summary.startDate.formatted(.dateTime.hour().minute())
-        return "Planned \(planned) · ran \(actual)"
+        return String(
+            localized: "Planned \(planned) · ran \(actual)",
+            comment: "On a finished workout: when its session was planned and when it started. First a weekday and time, then a time, as in: Planned Mon 08:00 · ran 08:14."
+        )
     }
 
+    /// The colour goes by the server's status code, never by the words shown
+    /// for it.
     private func statusChipColor(_ status: String) -> Color {
         switch status {
         case "completed": return LB.green
@@ -496,11 +532,28 @@ struct WorkoutDetailView: View {
         }
     }
 
-    private static let plannedFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "EEE HH:mm"
-        return f
-    }()
+    /// The words for a planned session's status, from the same code. One the
+    /// app doesn't know is shown as it came.
+    private func statusChipLabel(_ status: String) -> String {
+        switch status {
+        case "completed":
+            return String(localized: "Completed", comment: "Status of a planned session: done.")
+        case "skipped":
+            return String(localized: "Skipped", comment: "Status of a planned session: the athlete chose not to do it.")
+        case "pending":
+            return String(localized: "Pending", comment: "Status of a planned session: on the server, not yet picked up by the phone.")
+        case "scheduled":
+            return String(localized: "Scheduled", comment: "Status of a planned session: it has a day and is waiting to be done.")
+        case "queued":
+            return String(localized: "Queued", comment: "Status of a planned session: waiting to be sent to the watch.")
+        case "fetched":
+            return String(localized: "Fetched", comment: "Status of a planned session: the phone has picked it up from the server.")
+        case "synced":
+            return String(localized: "Synced", comment: "Status of a planned session: it is on the watch.")
+        default:
+            return status
+        }
+    }
 
     // MARK: Header
 
@@ -557,6 +610,8 @@ struct WorkoutDetailView: View {
 
     // MARK: Stat grid + effort gauge (equal-height row)
 
+    /// `label` is already in the reader's language: `LBStatTile` shows a
+    /// `String` as it stands.
     private struct StatSpec: Identifiable {
         let id = UUID()
         let label: String
@@ -568,16 +623,18 @@ struct WorkoutDetailView: View {
     private func statSpecs(_ d: DetailedWorkout) -> [StatSpec] {
         var specs: [StatSpec] = []
         if let dist = d.totalDistance, dist > 0 {
-            specs.append(StatSpec(label: "Distance", value: units.distanceNumber(meters: dist), unit: units.distanceUnit))
+            specs.append(StatSpec(label: String(localized: "Distance"), value: units.distanceNumber(meters: dist), unit: units.distanceUnit))
         }
-        specs.append(StatSpec(label: "Duration", value: formatDuration(d.duration)))
+        specs.append(StatSpec(label: String(localized: "Duration"), value: formatDuration(d.duration)))
         if let dist = d.totalDistance, dist > 0 {
-            specs.append(StatSpec(label: "Avg pace",
+            specs.append(StatSpec(label: String(localized: "Avg pace", comment: "Label over a workout's average pace, kept short."),
                                   value: paceValue(duration: d.duration, distance: dist),
                                   unit: units.paceUnit, accent: true))
         }
         if let hr = avgHR(d) {
-            specs.append(StatSpec(label: "Avg HR", value: "\(hr)", unit: "bpm"))
+            specs.append(StatSpec(
+                label: String(localized: "Avg HR", comment: "Label over a workout's average heart rate, kept short."),
+                value: "\(hr)", unit: UnitLabel.bpm))
         }
         return specs
     }
@@ -606,13 +663,17 @@ struct WorkoutDetailView: View {
     private func afterWorkoutSpecs(_ d: DetailedWorkout) -> [StatSpec] {
         var specs: [StatSpec] = []
         if let recovery = d.heartRateRecovery {
-            specs.append(StatSpec(label: "HR drop 1 min", value: "\(recovery.dropAfterOneMinute)", unit: "bpm"))
+            specs.append(StatSpec(
+                label: String(localized: "HR drop 1 min", comment: "Label over how far heart rate fell in the first minute after a workout, kept short."),
+                value: "\(recovery.dropAfterOneMinute)", unit: UnitLabel.bpm))
             if let two = recovery.dropAfterTwoMinutes {
-                specs.append(StatSpec(label: "HR drop 2 min", value: "\(two)", unit: "bpm"))
+                specs.append(StatSpec(
+                    label: String(localized: "HR drop 2 min", comment: "Label over how far heart rate fell in the two minutes after a workout, kept short."),
+                    value: "\(two)", unit: UnitLabel.bpm))
             }
         }
         if let vo2Max = d.vo2Max {
-            specs.append(StatSpec(label: "VO2 max", value: String(format: "%.1f", vo2Max)))
+            specs.append(StatSpec(label: String(localized: "VO2 max"), value: vo2Max.formatted(decimals: 1)))
         }
         return specs
     }
@@ -667,11 +728,11 @@ struct WorkoutDetailView: View {
     private var summaryStatGrid: some View {
         var specs: [StatSpec] = []
         if let distance = summary.distance, distance > 0 {
-            specs.append(StatSpec(label: "Distance", value: units.distanceNumber(meters: distance), unit: units.distanceUnit))
+            specs.append(StatSpec(label: String(localized: "Distance"), value: units.distanceNumber(meters: distance), unit: units.distanceUnit))
         }
-        specs.append(StatSpec(label: "Duration", value: formatDuration(summary.duration)))
+        specs.append(StatSpec(label: String(localized: "Duration"), value: formatDuration(summary.duration)))
         if let distance = summary.distance, distance > 0 {
-            specs.append(StatSpec(label: "Avg pace",
+            specs.append(StatSpec(label: String(localized: "Avg pace", comment: "Label over a workout's average pace, kept short."),
                                   value: paceValue(duration: summary.duration, distance: distance),
                                   unit: units.paceUnit, accent: true))
         }
@@ -681,8 +742,8 @@ struct WorkoutDetailView: View {
     // MARK: Derived strings
 
     private var metaLine: String {
-        let kind = summary.activityName.uppercased()
-        let date = summary.startDate.formatted(.dateTime.day().month(.abbreviated).year()).uppercased()
+        let kind = summary.activityName.localizedUppercase
+        let date = summary.startDate.formatted(.dateTime.day().month(.abbreviated).year()).localizedUppercase
         let time = summary.startDate.formatted(.dateTime.hour().minute())
         return "\(kind) · \(date) · \(time)"
     }
@@ -711,11 +772,23 @@ struct WorkoutDetailView: View {
         case ..<0.90: zone = 4
         default:      zone = 5
         }
-        let names   = ["", "Recovery", "Easy", "Moderate", "Threshold", "Max"]
+        // "Recovery" and "Moderate" have their own keys: elsewhere the words
+        // name a kind of health data and how bad a setback is.
+        let names   = [
+            "",
+            String(localized: "zone.recovery", defaultValue: "Recovery", comment: "Name of heart-rate zone 1, the lightest."),
+            String(localized: "Easy", comment: "How hard a workout was: light. Also the name of heart-rate zone 2."),
+            String(localized: "effort.moderate", defaultValue: "Moderate", comment: "How hard a workout was: in the middle. Also the name of heart-rate zone 3."),
+            String(localized: "Threshold", comment: "Name of heart-rate zone 4, around the lactate threshold."),
+            String(localized: "Max", comment: "How hard a workout was: all out. Also the name of heart-rate zone 5."),
+        ]
         let colors  = [LB.zone1, LB.zone1, LB.zone2, LB.zone3, LB.zone4, LB.zone5]
+        let zoneNumber = String(localized: "Zone \(zone)", comment: "A heart-rate zone by its number, 1 to 5.")
         return LBEffortZone(
-            type: zone <= 3 ? "Aerobic" : "Anaerobic",
-            detail: "Zone \(zone) · \(names[zone])",
+            type: zone <= 3
+                ? String(localized: "Aerobic", comment: "Kind of effort a workout mostly was, by heart rate.")
+                : String(localized: "Anaerobic", comment: "Kind of effort a workout mostly was, by heart rate."),
+            detail: "\(zoneNumber) · \(names[zone])",
             color: colors[zone]
         )
     }
@@ -730,7 +803,10 @@ struct WorkoutDetailView: View {
         guard !vals.isEmpty else { return "" }
         let avg = Int((vals.reduce(0, +) / Double(vals.count)).rounded())
         let mx = Int(vals.max() ?? 0)
-        return "\(avg) avg · \(mx) max"
+        return String(
+            localized: "\(avg) avg · \(mx) max",
+            comment: "Beside the heart-rate chart of a workout: the average and the highest heart rate in beats per minute, kept short."
+        )
     }
 
     private func splitsTrailing(_ splits: [Split]) -> String {
@@ -739,14 +815,23 @@ struct WorkoutDetailView: View {
         let avg = paces.reduce(0, +) / Double(paces.count)
         // The splits themselves stay 1 km long; only their pace converts, so
         // say which pace this is when it isn't per km.
-        let suffix = units == .metric ? "" : " \(units.paceUnit)"
-        return "avg \(units.paceNumber(secondsPerKm: avg))\(suffix)"
+        let pace = units.paceNumber(secondsPerKm: avg)
+        guard units != .metric else {
+            return String(
+                localized: "avg \(pace)",
+                comment: "Beside a workout's 1 km splits: their average pace, kept short, as in: avg 5:42."
+            )
+        }
+        return String(
+            localized: "avg \(pace) \(units.paceUnit)",
+            comment: "Beside a workout's 1 km splits: their average pace and its unit, kept short, as in: avg 9:10 /mi."
+        )
     }
 
     private var extractionCard: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Extraction")
+                Text("Extraction", comment: "Label of a row: reading a workout out of Apple Health and sending it to the server.")
                     .font(.lbBody(.body))
                     .foregroundStyle(LB.textBright)
                 Spacer()
@@ -785,7 +870,8 @@ struct WorkoutDetailView: View {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 14))
                     .foregroundStyle(LB.green)
-                Text("Sent \(date.formatted(date: .omitted, time: .shortened))")
+                Text("Sent \(date.formatted(date: .omitted, time: .shortened))",
+                     comment: "A workout was sent to the server. The placeholder is the time of day it was sent.")
                     .font(.lbMono(.value))
                     .foregroundStyle(LB.textSecondary)
             }
@@ -836,14 +922,7 @@ struct WorkoutDetailView: View {
     }
 
     private func formatDuration(_ seconds: TimeInterval) -> String {
-        let minutes = Int(seconds) / 60
-        let secs = Int(seconds) % 60
-        if minutes >= 60 {
-            let hours = minutes / 60
-            let mins = minutes % 60
-            return "\(hours)h \(mins)m \(secs)s"
-        }
-        return "\(minutes):\(String(format: "%02d", secs))"
+        DurationText.exact(seconds)
     }
 
     private func paceValue(duration: TimeInterval, distance: Double) -> String {

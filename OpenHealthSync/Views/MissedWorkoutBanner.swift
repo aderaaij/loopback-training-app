@@ -57,7 +57,7 @@ struct MissedWorkoutBanner: View {
                 Button {
                     showFeedbackSheet = true
                 } label: {
-                    Text("Check in")
+                    Text("Check in", comment: "Button and screen title: say why a run was missed, or why it went differently than planned.")
                         .font(.lbBody(.body, .semibold))
                         .foregroundStyle(LB.bg)
                         .frame(maxWidth: .infinity)
@@ -101,6 +101,10 @@ struct MissedWorkoutBanner: View {
     private func relativeDate(_ date: Date) -> String {
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .full
-        return "Scheduled \(formatter.localizedString(for: date, relativeTo: Date()))"
+        let when = formatter.localizedString(for: date, relativeTo: Date())
+        return String(
+            localized: "Scheduled \(when)",
+            comment: "Under the name of a missed run. The placeholder is when it was planned, counted back from now, as '2 days ago'."
+        )
     }
 }

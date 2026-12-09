@@ -78,7 +78,10 @@ struct SkipRunIntent: AppIntent {
         )
         await scheduleManager.settleChangeFromAction(saving: context)
 
-        let skipped = "Skipped \(workout.displayName)."
+        let skipped = String(
+            localized: "Skipped \(workout.displayName).",
+            comment: "Siri, after skipping a run. The placeholder is the run's name."
+        )
         return .result(dialog: "\([skipped, setback].compactMap { $0 }.joined(separator: " "))")
     }
 }

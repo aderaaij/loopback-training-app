@@ -27,10 +27,10 @@ nonisolated enum RaceDistance: String, CaseIterable, Identifiable, Sendable {
 
     var label: String {
         switch self {
-        case .fiveK: "5K"
-        case .tenK: "10K"
-        case .half: "Half"
-        case .marathon: "Marathon"
+        case .fiveK: String(localized: "5K", comment: "A race distance, kept short: 5 kilometers.")
+        case .tenK: String(localized: "10K", comment: "A race distance, kept short: 10 kilometers.")
+        case .half: String(localized: "Half", comment: "A race distance, kept short: the half marathon.")
+        case .marathon: String(localized: "Marathon", comment: "A race distance: the marathon.")
         }
     }
 }
@@ -44,9 +44,9 @@ nonisolated enum PaceCalculator {
 
         var label: String {
             switch self {
-            case .pace: "Pace"
-            case .time: "Time"
-            case .distance: "Distance"
+            case .pace: String(localized: "Pace")
+            case .time: String(localized: "Time", comment: "A length of time, not a time of day: time spent running, or the time a distance takes.")
+            case .distance: String(localized: "Distance")
             }
         }
     }
@@ -99,9 +99,15 @@ nonisolated enum PaceCalculator {
     }
 
     /// The marks a race clock is usually read at, besides every km or mile.
-    private static let checkpoints: [(label: String, meters: Double)] = [
-        ("5K", 5_000), ("10K", 10_000), ("Half", 21_097.5), ("30K", 30_000),
-    ]
+    /// Named as the reader's language names them, so read on each use.
+    private static var checkpoints: [(label: String, meters: Double)] {
+        [
+            (RaceDistance.fiveK.label, 5_000),
+            (RaceDistance.tenK.label, 10_000),
+            (RaceDistance.half.label, 21_097.5),
+            (String(localized: "30K", comment: "A mark in a race, kept short: 30 kilometers."), 30_000),
+        ]
+    }
 
     /// Beyond this many kilometers or miles the table keeps to the named
     /// marks and the finish; a row for each would be a list nobody reads.

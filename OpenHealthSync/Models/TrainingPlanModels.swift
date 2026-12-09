@@ -17,12 +17,23 @@ enum PlanLifecycle: String, Sendable {
     case completed
     case archived
 
+    /// The heading over the plans in this state. Its own keys: the same
+    /// words elsewhere describe one plan or one session, and a language may
+    /// write a group differently.
     var label: String {
         switch self {
-        case .upcoming: return "Upcoming"
-        case .current: return "Current"
-        case .completed: return "Completed"
-        case .archived: return "Archived"
+        case .upcoming:
+            return String(localized: "plans.upcoming", defaultValue: "Upcoming",
+                          comment: "Heading on the Plans screen: the training plans that haven't started yet, as a group.")
+        case .current:
+            return String(localized: "plans.current", defaultValue: "Current",
+                          comment: "Heading on the Plans screen: the training plans that are running now, as a group.")
+        case .completed:
+            return String(localized: "plans.completed", defaultValue: "Completed",
+                          comment: "Heading on the Plans screen: the training plans that were finished, as a group.")
+        case .archived:
+            return String(localized: "plans.archived", defaultValue: "Archived",
+                          comment: "Heading on the Plans screen: the training plans that were retired, as a group.")
         }
     }
 }
@@ -293,12 +304,14 @@ nonisolated enum PlanGoalTarget: Codable, Sendable {
         return nil
     }
 
-    /// Human-readable representation for display.
+    /// Human-readable representation for display. A number follows the
+    /// region ("42.195" / "42,195"), to three decimals at most: enough for
+    /// a marathon in km.
     var displayString: String {
         switch self {
         case .number(let value):
             return value.truncatingRemainder(dividingBy: 1) == 0
-                ? String(Int(value)) : String(value)
+                ? String(Int(value)) : value.formatted(upTo: 3)
         case .text(let value):
             return value
         }

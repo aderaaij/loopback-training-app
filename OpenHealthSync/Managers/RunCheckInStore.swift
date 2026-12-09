@@ -157,7 +157,7 @@ final class RunCheckInStore {
         entries[workout.id] = RunCheckIn(
             workoutId: workout.id,
             sessionId: sessionId,
-            sessionName: record.sessionName ?? "Planned session",
+            sessionName: record.sessionName ?? String(localized: "Planned session", comment: "Stands in for the name of a planned workout when the server has none."),
             activity: workout.activityType,
             workoutEnd: workout.startDate.addingTimeInterval(workout.duration),
             deviation: deviation,

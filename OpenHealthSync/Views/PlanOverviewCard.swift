@@ -35,15 +35,13 @@ struct PlanOverviewCard: View {
         return Double(completedCount) / Double(totalCount)
     }
 
-    private static let dateFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "MMM d"
-        return f
-    }()
-
+    /// "Dec 8 — Jan 5", each end in the reader's own order ("8 dec"). Shown
+    /// in capitals, which the text view does.
     private var dateRange: String? {
         guard let start = plan.start, let end = plan.end else { return nil }
-        return "\(Self.dateFormatter.string(from: start)) — \(Self.dateFormatter.string(from: end))".uppercased()
+        let first = start.formatted(.dateTime.month(.abbreviated).day())
+        let last = end.formatted(.dateTime.month(.abbreviated).day())
+        return "\(first) — \(last)"
     }
 
     var body: some View {
@@ -98,6 +96,7 @@ struct PlanOverviewCard: View {
                     .foregroundStyle(LB.textPrimary)
                 if let dateRange {
                     Text(dateRange)
+                        .textCase(.uppercase)
                         .font(.lbMono(.caption))
                         .tracking(-0.3)
                         .foregroundStyle(LB.textTertiary)
@@ -108,16 +107,20 @@ struct PlanOverviewCard: View {
                 // Strength cycles have no queue workouts — a "0/0" reads broken.
                 if totalCount > 0 {
                     HStack(spacing: 0) {
-                        Text("\(completedCount)").foregroundStyle(LB.accent)
-                        Text("/\(totalCount)").foregroundStyle(LB.textMuted)
+                        Text(verbatim: "\(completedCount)").foregroundStyle(LB.accent)
+                        Text(verbatim: "/\(totalCount)").foregroundStyle(LB.textMuted)
                     }
                     .font(.lbMono(.metric, .semibold))
                 }
                 if let currentWeek = plan.currentWeek, let totalWeeks = plan.totalWeeks {
-                    Text("WEEK \(currentWeek + 1)/\(totalWeeks)")
-                        .font(.lbMono(.caption))
-                        .tracking(0.5)
-                        .foregroundStyle(LB.textTertiary)
+                    Text(
+                        "Week \(currentWeek + 1)/\(totalWeeks)",
+                        comment: "How far into a plan the athlete is: the current week, then how many weeks the plan has."
+                    )
+                    .textCase(.uppercase)
+                    .font(.lbMono(.caption))
+                    .tracking(0.5)
+                    .foregroundStyle(LB.textTertiary)
                 }
             }
         }
@@ -182,7 +185,7 @@ struct PlanOverviewCard: View {
                     .font(.lbBody(.secondary))
                     .tracking(0.3)
                     .foregroundStyle(LB.textTertiary)
-                Text("· \(phase.name)")
+                Text(verbatim: "· \(phase.name)")
                     .font(.lbBody(.secondary, .semibold))
                     .foregroundStyle(LB.textPrimary)
                     .lineLimit(1)
@@ -239,11 +242,11 @@ struct PlanOverviewCard: View {
                     .foregroundStyle(LB.textPrimary)
                 Spacer()
                 if phase.weeks.count == 1 {
-                    Text("Week \(phase.weeks[0] + 1)")
+                    Text("Week \(phase.weeks[0] + 1)", comment: "The one week of the plan a phase covers, by number.")
                         .font(.lbMono(.caption))
                         .foregroundStyle(LB.textTertiary)
                 } else if let first = phase.weeks.first, let last = phase.weeks.last {
-                    Text("Weeks \(first + 1)–\(last + 1)")
+                    Text("Weeks \(first + 1)–\(last + 1)", comment: "The weeks of the plan a phase covers: the first and the last, by number.")
                         .font(.lbMono(.caption))
                         .foregroundStyle(LB.textTertiary)
                 }
@@ -254,9 +257,12 @@ struct PlanOverviewCard: View {
                     Image(systemName: "arrow.up.right")
                         .font(.system(size: 11, weight: .bold))
                         .foregroundStyle(LB.accent)
-                    Text("Target: \(Int(units.distanceValue(km: volume).rounded())) \(units.distanceUnit)/week")
-                        .font(.lbBody(.secondary))
-                        .foregroundStyle(LB.textSecondary)
+                    Text(
+                        "Target: \(Int(units.distanceValue(km: volume).rounded())) \(units.distanceUnit)/week",
+                        comment: "A phase's weekly distance target: the number, then the unit (km or mi)."
+                    )
+                    .font(.lbBody(.secondary))
+                    .foregroundStyle(LB.textSecondary)
                 }
             }
 

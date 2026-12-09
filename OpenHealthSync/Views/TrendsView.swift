@@ -56,11 +56,17 @@ struct TrendsView: View {
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Picker("Section", selection: $segment) {
-                    Text("Mileage").tag(Segment.mileage)
+                    Text("Mileage", comment: "Tab on the Trends screen: distance run per year and per month.")
+                        .tag(Segment.mileage)
                     if showsFuel {
-                        Text("Fuel").tag(Segment.nutrition)
+                        Text("Fuel", comment: "Tab on the Trends screen, a noun: what the athlete has been eating.")
+                            .tag(Segment.nutrition)
                     }
-                    Text("Missed").tag(Segment.missed)
+                    // Its own key: a heading for the missed workouts as a
+                    // group, where "Missed" elsewhere describes one session.
+                    Text(String(localized: "trends.missed", defaultValue: "Missed",
+                                comment: "Tab on the Trends screen: the workouts that were missed, as a group, and the reasons given."))
+                        .tag(Segment.missed)
                 }
                 .pickerStyle(.segmented)
                 .frame(width: showsFuel ? 260 : 180)
@@ -174,8 +180,10 @@ struct TrendsView: View {
             LBSectionHeader(title: title)
             LBTileRow {
                 LBTrendTile(value: formatDistance(units.distanceValue(meters: totals.distance)), label: units.distanceUnit)
-                LBTrendTile(value: "\(totals.runs)", label: "Runs")
-                LBTrendTile(value: formatHours(totals.duration), label: "Time")
+                LBTrendTile(value: "\(totals.runs)",
+                            label: String(localized: "Runs", comment: "Label under a number, a noun: how many runs were done in a year."))
+                LBTrendTile(value: formatHours(totals.duration),
+                            label: String(localized: "Time", comment: "A length of time, not a time of day: time spent running, or the time a distance takes."))
             }
         }
     }
@@ -200,7 +208,7 @@ struct TrendsView: View {
         return HStack(alignment: .bottom, spacing: LB.Space.xs) {
             ForEach(months, id: \.month) { entry in
                 VStack(spacing: LB.Space.xs) {
-                    Text(entry.distance > 0 ? "\(Int(entry.distance.rounded()))" : " ")
+                    Text(verbatim: entry.distance > 0 ? "\(Int(entry.distance.rounded()))" : " ")
                         .font(.lbMono(.caption))
                         .foregroundStyle(LB.textSecondary)
                         .lineLimit(1)
@@ -210,7 +218,9 @@ struct TrendsView: View {
                         .frame(height: entry.distance > 0
                                ? max(6, maxBarHeight * CGFloat(entry.distance) / CGFloat(max(maxDistance, 1)))
                                : 3)
-                    Text(Self.monthFormatter.string(from: entry.month).uppercased())
+                    // Single-letter month labels under the bars ("J F M A …").
+                    Text(entry.month.formatted(.dateTime.month(.narrow)))
+                        .textCase(.uppercase)
                         .font(.lbMono(.caption))
                         .foregroundStyle(LB.textTertiary)
                 }
@@ -257,18 +267,10 @@ struct TrendsView: View {
     // MARK: - Formatting
 
     private func formatDistance(_ value: Double) -> String {
-        value >= 100 ? String(format: "%.0f", value) : String(format: "%.1f", value)
+        value >= 100 ? value.formatted(decimals: 0) : value.formatted(decimals: 1)
     }
 
     private func formatHours(_ seconds: Double) -> String {
-        let hours = Int((seconds / 3600).rounded())
-        return "\(hours)h"
+        DurationText.wholeHours(seconds)
     }
-
-    /// Single-letter month labels under the bars ("J F M A …").
-    private static let monthFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "MMMMM"
-        return f
-    }()
 }

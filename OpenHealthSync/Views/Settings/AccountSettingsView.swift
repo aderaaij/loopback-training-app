@@ -56,7 +56,7 @@ struct AccountSettingsView: View {
                         Text("Version")
                             .foregroundStyle(.secondary)
                         Spacer()
-                        Text("v\(version.description)")
+                        Text(verbatim: "v\(version.description)")
                             .font(.lbBody(.secondary))
                             .foregroundStyle(.secondary)
                     }
@@ -158,7 +158,7 @@ struct AccountSettingsView: View {
     }
 
     @ViewBuilder
-    private func saveButtonLabel(_ title: String) -> some View {
+    private func saveButtonLabel(_ title: LocalizedStringKey) -> some View {
         HStack(spacing: LB.Space.sm) {
             if status == .connecting {
                 ProgressView()

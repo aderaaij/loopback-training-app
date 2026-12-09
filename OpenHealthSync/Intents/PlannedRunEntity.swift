@@ -28,10 +28,9 @@ struct PlannedRunEntity: AppEntity {
     var distance: Measurement<UnitLength>?
 
     var displayRepresentation: DisplayRepresentation {
-        let when = IntentPhrasing.when(date)
-        return DisplayRepresentation(
+        DisplayRepresentation(
             title: "\(name)",
-            subtitle: "\(when.prefix(1).uppercased() + when.dropFirst())"
+            subtitle: "\(IntentPhrasing.standalone(IntentPhrasing.when(date)))"
         )
     }
 
