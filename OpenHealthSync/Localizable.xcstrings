@@ -6477,7 +6477,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zelfgehoste training"
+            "value" : "Self-hosted training"
           }
         }
       }
