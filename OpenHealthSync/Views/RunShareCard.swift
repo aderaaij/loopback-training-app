@@ -1,0 +1,297 @@
+//
+//  RunShareCard.swift
+//  OpenHealthSync
+//
+//  The picture an athlete shares of a finished run: a fixed-size composition
+//  in the app's warm-black look, drawn off screen (see `RunSharePicture`) and
+//  handed to the share sheet as an image. It is never put on screen as a
+//  view, so it has its own measures instead of the screen's.
+//
+//  Shapes and text only: no map, no material, nothing from UIKit. Everything
+//  on it is a fixed colour, so the phone's light or dark appearance changes
+//  nothing.
+//
+
+import SwiftUI
+
+// MARK: - Measures
+
+/// The card's own type steps. It is a poster, looked at small in a feed or a
+/// chat, so it runs larger than the screen scale in Theme.swift. The faces
+/// are the app's three.
+private enum CardType {
+    /// The distance, where it leads the card.
+    case hero
+    case heroUnit
+    /// The run's name.
+    case title
+    /// Time and pace.
+    case figure
+    /// The figures under the hairline.
+    case minor
+    case unit
+    /// The capitals over a figure.
+    case label
+    case date
+    case wordmark
+
+    var font: Font {
+        switch self {
+        case .hero: .custom("SpaceGrotesk-Bold", fixedSize: 76)
+        case .heroUnit: .custom("SpaceGrotesk-Medium", fixedSize: 24)
+        case .title: .custom("SpaceGrotesk-Bold", fixedSize: 26)
+        case .figure: .custom("SpaceGrotesk-SemiBold", fixedSize: 22)
+        case .minor: .custom("SpaceGrotesk-Medium", fixedSize: 17)
+        case .unit: .custom("HankenGrotesk-Medium", fixedSize: 12)
+        case .label: .custom("HankenGrotesk-SemiBold", fixedSize: 10)
+        case .date: .custom("JetBrainsMono-Medium", fixedSize: 11)
+        case .wordmark: .custom("SpaceGrotesk-SemiBold", fixedSize: 14)
+        }
+    }
+}
+
+private enum CardSpace {
+    /// The margin all round.
+    static let edge: CGFloat = 28
+    /// A story is shown under the app's own controls at the top and the
+    /// bottom, so the tall shape keeps clear of both.
+    static let storyTop: CGFloat = 84
+    static let storyBottom: CGFloat = 76
+    /// Around the drawing in the middle.
+    static let drawing: CGFloat = 22
+    /// The route's line, and the marks at its two ends.
+    static let stroke: CGFloat = 3.5
+    static let mark: CGFloat = 11
+}
+
+// MARK: - Card
+
+struct RunShareCard: View {
+    let content: RunShareCardContent
+    let format: RunShareFormat
+
+    /// The distance stands alone, large, where there is room for it: in the
+    /// tall shape, and where no drawing takes the middle of the card.
+    private var distanceLeads: Bool {
+        format == .story || content.graphic == .none
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            masthead
+            title
+                .padding(.top, LB.Space.sm)
+            middle
+            figures
+        }
+        .padding(.horizontal, CardSpace.edge)
+        .padding(.top, format == .story ? CardSpace.storyTop : CardSpace.edge)
+        .padding(.bottom, format == .story ? CardSpace.storyBottom : CardSpace.edge)
+        .frame(width: format.canvas.width, height: format.canvas.height, alignment: .topLeading)
+        .background(LB.bg)
+        .environment(\.colorScheme, .dark)
+    }
+
+    // MARK: Top
+
+    private var masthead: some View {
+        HStack(alignment: .center, spacing: LB.Space.sm) {
+            Text(verbatim: content.dateLine)
+                .font(CardType.date.font)
+                .tracking(1)
+                .foregroundStyle(LB.textTertiary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Spacer(minLength: LB.Space.sm)
+            HStack(spacing: LB.Space.xs + LB.Space.xxs) {
+                Image("Logo")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: 10)
+                Text(verbatim: "Loopback")
+                    .font(CardType.wordmark.font)
+                    .tracking(-0.3)
+                    .foregroundStyle(LB.textPrimary)
+            }
+            .fixedSize()
+        }
+    }
+
+    private var title: some View {
+        Text(verbatim: content.title)
+            .font(CardType.title.font)
+            .tracking(-0.6)
+            .foregroundStyle(LB.textPrimary)
+            .lineLimit(2)
+            .minimumScaleFactor(0.75)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    // MARK: Middle
+
+    @ViewBuilder
+    private var middle: some View {
+        switch content.graphic {
+        case .route(let route):
+            RunShareRouteDrawing(route: route)
+                .padding(.vertical, CardSpace.drawing)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        case .splits(let paces):
+            RunShareSplitBars(paces: paces)
+                .padding(.vertical, CardSpace.drawing)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        case .none:
+            Spacer(minLength: LB.Space.lg)
+        }
+    }
+
+    // MARK: Figures
+
+    private var figures: some View {
+        VStack(alignment: .leading, spacing: LB.Space.md) {
+            if distanceLeads {
+                HStack(alignment: .firstTextBaseline, spacing: LB.Space.sm) {
+                    Text(verbatim: content.distance.value)
+                        .font(CardType.hero.font)
+                        .tracking(-3)
+                        .foregroundStyle(LB.textPrimary)
+                    if let unit = content.distance.unit {
+                        Text(verbatim: unit)
+                            .font(CardType.heroUnit.font)
+                            .foregroundStyle(LB.textTertiary)
+                    }
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                // The face's own line height leaves a gap under a number
+                // this large.
+                .padding(.vertical, -LB.Space.sm)
+            }
+
+            row(distanceLeads ? content.headline : [content.distance] + content.headline, type: .figure)
+
+            if !content.secondary.isEmpty {
+                Rectangle().fill(LB.lineStrong).frame(height: 1)
+                row(content.secondary, type: .minor)
+            }
+        }
+    }
+
+    /// Three columns, whatever the number of figures, so the row under the
+    /// hairline lines up with the one above it.
+    private func row(_ figures: [RunShareFigure], type: CardType) -> some View {
+        HStack(alignment: .top, spacing: LB.Space.md) {
+            ForEach(0..<3, id: \.self) { column in
+                if column < figures.count {
+                    cell(figures[column], type: type)
+                } else {
+                    Color.clear.frame(maxWidth: .infinity, maxHeight: 0)
+                }
+            }
+        }
+    }
+
+    private func cell(_ figure: RunShareFigure, type: CardType) -> some View {
+        VStack(alignment: .leading, spacing: LB.Space.xs) {
+            Text(verbatim: figure.label)
+                .textCase(.uppercase)
+                .font(CardType.label.font)
+                .tracking(0.8)
+                .foregroundStyle(LB.textTertiary)
+            HStack(alignment: .firstTextBaseline, spacing: LB.Space.xs) {
+                Text(verbatim: figure.value)
+                    .font(type.font)
+                    .foregroundStyle(valueColor(figure, type: type))
+                if let unit = figure.unit {
+                    Text(verbatim: unit)
+                        .font(CardType.unit.font)
+                        .foregroundStyle(LB.textTertiary)
+                }
+            }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Pace takes the accent, as it does on the run's own screen.
+    private func valueColor(_ figure: RunShareFigure, type: CardType) -> Color {
+        if figure.kind == .pace { return LB.accent }
+        return type == .minor ? LB.textBright : LB.textPrimary
+    }
+}
+
+// MARK: - Route
+
+/// The route as a line: as large as fits, north up, with a ring where the
+/// drawn line begins and a dot where it ends.
+private struct RunShareRouteDrawing: View {
+    let route: RunShareRoute
+
+    var body: some View {
+        GeometryReader { geometry in
+            // Room for the marks, which sit on the line's ends.
+            let frame = CGRect(origin: .zero, size: geometry.size)
+                .insetBy(dx: CardSpace.mark / 2, dy: CardSpace.mark / 2)
+            let points = route.points(in: frame)
+            if let first = points.first, let last = points.last {
+                Path { $0.addLines(points) }
+                    .stroke(LB.accent, style: StrokeStyle(lineWidth: CardSpace.stroke, lineCap: .round, lineJoin: .round))
+                Circle()
+                    .fill(LB.bg)
+                    .strokeBorder(LB.textPrimary, lineWidth: 2)
+                    .frame(width: CardSpace.mark, height: CardSpace.mark)
+                    .position(first)
+                Circle()
+                    .fill(LB.accent)
+                    .stroke(LB.bg, lineWidth: 2)
+                    .frame(width: CardSpace.mark, height: CardSpace.mark)
+                    .position(last)
+            }
+        }
+    }
+}
+
+// MARK: - Splits
+
+/// A bar for each kilometer: the faster, the taller, and the fastest in full
+/// accent. What stands in the middle of the card when the route stays off it.
+private struct RunShareSplitBars: View {
+    let paces: [Double]
+
+    private var fastest: Double { paces.min() ?? 0 }
+    private var slowest: Double { paces.max() ?? 0 }
+
+    /// The slowest kilometer still gets a bar worth looking at.
+    private func height(of pace: Double) -> Double {
+        guard slowest > fastest else { return 1 }
+        return 0.4 + 0.6 * (slowest - pace) / (slowest - fastest)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: LB.Space.md) {
+            Text(verbatim: String(localized: "1 km splits"))
+                .textCase(.uppercase)
+                .font(CardType.label.font)
+                .tracking(0.8)
+                .foregroundStyle(LB.textTertiary)
+
+            GeometryReader { geometry in
+                let gap: CGFloat = paces.count > 30 ? 1 : paces.count > 14 ? LB.Space.xxs : LB.Space.xs
+                let width = min(
+                    (geometry.size.width - gap * CGFloat(paces.count - 1)) / CGFloat(paces.count),
+                    LB.Space.xxl
+                )
+                HStack(alignment: .bottom, spacing: gap) {
+                    ForEach(Array(paces.enumerated()), id: \.offset) { _, pace in
+                        RoundedRectangle(cornerRadius: LB.Radius.bar, style: .continuous)
+                            .fill(pace == fastest ? LB.accent : LB.accent.opacity(0.45))
+                            .frame(width: max(width, 1), height: max(geometry.size.height * height(of: pace), 2))
+                    }
+                }
+                .frame(width: geometry.size.width, height: geometry.size.height, alignment: .bottomLeading)
+            }
+        }
+    }
+}
