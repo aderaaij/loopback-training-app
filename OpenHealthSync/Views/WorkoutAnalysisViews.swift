@@ -179,8 +179,8 @@ struct WorkoutAnalysisSection: View {
             if strong || emphasized {
                 intent.subtract([.stronglyEmphasized, .emphasized])
                 piece.inlinePresentationIntent = intent.isEmpty ? nil : intent
-                let font = Font.lbBody(.body, strong ? .semibold : .regular)
-                piece.font = emphasized ? font.italic() : font
+                let weight: Font.Weight = strong ? .semibold : .regular
+                piece.font = emphasized ? .lbBodyOblique(.body, weight) : .lbBody(.body, weight)
                 if strong { piece.foregroundColor = LB.textPrimary }
             }
             styled.append(piece)
