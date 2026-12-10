@@ -23,6 +23,16 @@
               "Haal mijn volgende run naar voren in ${applicationName}"
             ]
           }
+        },
+        "pt-PT" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Fazer hoje a minha próxima corrida no ${applicationName}",
+              "Fazer hoje a minha próxima corrida do ${applicationName}",
+              "Antecipar a minha próxima corrida no ${applicationName}"
+            ]
+          }
         }
       }
     },
@@ -46,6 +56,16 @@
               "Hoe ging mijn laatste run in ${applicationName}",
               "Hoe ging mijn laatste ${applicationName}-run",
               "Laatste run in ${applicationName}"
+            ]
+          }
+        },
+        "pt-PT" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Como correu a minha última corrida no ${applicationName}",
+              "Como correu a minha última corrida do ${applicationName}",
+              "Última corrida no ${applicationName}"
             ]
           }
         }
@@ -73,6 +93,16 @@
               "Check in bij ${applicationName}"
             ]
           }
+        },
+        "pt-PT" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Sinto-me ${status} no ${applicationName}",
+              "Ponto de situação do contratempo no ${applicationName}",
+              "Fazer o ponto de situação no ${applicationName}"
+            ]
+          }
         }
       }
     },
@@ -96,6 +126,16 @@
               "Log ${product} bij mijn laatste run in ${applicationName}",
               "Log sportvoeding bij mijn laatste run in ${applicationName}",
               "Log sportvoeding in ${applicationName}"
+            ]
+          }
+        },
+        "pt-PT" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Registar ${product} na minha última corrida no ${applicationName}",
+              "Registar abastecimento na minha última corrida no ${applicationName}",
+              "Registar abastecimento no ${applicationName}"
             ]
           }
         }
@@ -123,6 +163,16 @@
               "Zet mijn volgende run op een andere dag in ${applicationName}"
             ]
           }
+        },
+        "pt-PT" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Mudar a minha próxima corrida no ${applicationName}",
+              "Mudar a minha próxima corrida do ${applicationName}",
+              "Reagendar a minha próxima corrida no ${applicationName}"
+            ]
+          }
         }
       }
     },
@@ -144,6 +194,15 @@
             "values" : [
               "Sla mijn volgende run over in ${applicationName}",
               "Sla mijn volgende ${applicationName}-run over"
+            ]
+          }
+        },
+        "pt-PT" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Saltar a minha próxima corrida no ${applicationName}",
+              "Saltar a minha próxima corrida do ${applicationName}"
             ]
           }
         }
@@ -171,6 +230,16 @@
               "Volgende run in ${applicationName}"
             ]
           }
+        },
+        "pt-PT" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Qual é a minha próxima corrida no ${applicationName}",
+              "Qual é a minha próxima corrida do ${applicationName}",
+              "Próxima corrida no ${applicationName}"
+            ]
+          }
         }
       }
     },
@@ -194,6 +263,16 @@
               "Wat is het voedingsplan voor mijn volgende run in ${applicationName}",
               "Voedingsplan volgende run in ${applicationName}",
               "Voedingsplan in ${applicationName}"
+            ]
+          }
+        },
+        "pt-PT" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Qual é o plano de abastecimento da minha próxima corrida no ${applicationName}",
+              "Plano de abastecimento da próxima corrida no ${applicationName}",
+              "Plano de abastecimento no ${applicationName}"
             ]
           }
         }
