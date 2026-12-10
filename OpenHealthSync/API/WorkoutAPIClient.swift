@@ -674,6 +674,21 @@ actor WorkoutAPIClient {
         )
     }
 
+    // MARK: - Analysis
+    //
+    // The coach writes it and the app reads it in the workout's context
+    // (`WorkoutContext.analysis`); a server that predates it sends none.
+
+    /// Removes what the coach wrote about a workout. The server answers the
+    /// same whether or not there was anything, and a 404 means the workout
+    /// itself is gone from it: either way nothing is left.
+    func deleteWorkoutAnalysis(workoutId: UUID) async throws {
+        try await perform(
+            "DELETE", "api/workouts/\(workoutId.uuidString)/analysis",
+            accepting: [404]
+        )
+    }
+
     // MARK: - Shoes (server 0.1.19+)
 
     func fetchShoes() async throws -> [Shoe] {

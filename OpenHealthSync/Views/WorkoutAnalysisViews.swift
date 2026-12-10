@@ -1,0 +1,302 @@
+//
+//  WorkoutAnalysisViews.swift
+//  OpenHealthSync
+//
+//  What the coach wrote about a workout, on the workout's own screen, and
+//  the mark that says so in a list. The coach saves the text on the server
+//  when the athlete talks the workout through with it; here it can be read,
+//  copied and deleted.
+//
+
+import SwiftUI
+import os
+
+// MARK: - Card (workout screen)
+
+/// "Analysis" card on a workout's detail screen. The parent shows it only
+/// when the workout has one, so there is no empty state.
+struct WorkoutAnalysisSection: View {
+    let analysis: WorkoutAnalysis
+    /// Deletes the analysis on the server and takes this card away. Throws
+    /// when the server could not be told, and the text then stays.
+    let delete: () async throws -> Void
+
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverOn
+    @State private var isExpanded = false
+    @State private var confirmingDelete = false
+    @State private var isDeleting = false
+    @State private var deleteFailed = false
+
+    private let text: AnalysisText
+
+    /// How much of a long text shows before "Show more": about ten lines.
+    private static let foldedHeight: CGFloat = 230
+    /// A text is folded only when that hides this much of it, about four
+    /// lines. Less is not worth a button.
+    private static let foldSlack: CGFloat = 92
+
+    init(analysis: WorkoutAnalysis, delete: @escaping () async throws -> Void) {
+        self.analysis = analysis
+        self.delete = delete
+        self.text = AnalysisText(analysis.summary)
+    }
+
+    var body: some View {
+        LBDetailSection(
+            title: String(localized: "Analysis", comment: "Heading on a workout's screen: what the coach wrote about this workout after talking it through with the athlete.")
+        ) {
+            VStack(alignment: .leading, spacing: LB.Space.md) {
+                if let headline = analysis.shownHeadline {
+                    Text(headline)
+                        .font(.lbDisplay(.subheadline, .semibold))
+                        .foregroundStyle(LB.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
+                }
+
+                if !text.blocks.isEmpty {
+                    foldingText
+                }
+
+                Rectangle().fill(LB.line).frame(height: 1)
+
+                HStack(spacing: LB.Space.sm) {
+                    Text(attribution)
+                        .font(.lbMono(.caption))
+                        .foregroundStyle(LB.textTertiary)
+                    Spacer()
+                    if isDeleting {
+                        ProgressView().controlSize(.small).tint(LB.accent)
+                    } else {
+                        menu
+                    }
+                }
+
+                if deleteFailed {
+                    Text("Couldn't delete the analysis. Check the connection to your server and try again.")
+                        .font(.lbBody(.secondary))
+                        .foregroundStyle(LB.red)
+                }
+            }
+        }
+        .confirmationDialog(
+            "Delete this analysis?",
+            isPresented: $confirmingDelete,
+            titleVisibility: .visible
+        ) {
+            Button("Delete", role: .destructive, action: deleteAnalysis)
+        } message: {
+            Text("The analysis is deleted from your server. This can't be undone.")
+        }
+    }
+
+    // MARK: Text
+
+    /// A long text shows its start and a "Show more". Read aloud it is
+    /// never folded: VoiceOver would read on into the hidden part anyway.
+    @ViewBuilder
+    private var foldingText: some View {
+        if isExpanded || voiceOverOn {
+            blocks
+        } else {
+            HeightOffer(height: Self.foldedHeight + Self.foldSlack) {
+                ViewThatFits(in: .vertical) {
+                    blocks
+
+                    VStack(alignment: .leading, spacing: LB.Space.sm) {
+                        blocks
+                            .frame(height: Self.foldedHeight, alignment: .top)
+                            .clipped()
+                            .mask {
+                                LinearGradient(
+                                    stops: [
+                                        .init(color: .black, location: 0),
+                                        .init(color: .black, location: 0.7),
+                                        .init(color: .clear, location: 1),
+                                    ],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                            }
+                        Button {
+                            isExpanded = true
+                        } label: {
+                            Text("Show more", comment: "Button under the start of a long text: shows the rest of it.")
+                                .font(.lbBody(.secondary, .semibold))
+                                .foregroundStyle(LB.accent)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+    }
+
+    private var blocks: some View {
+        VStack(alignment: .leading, spacing: LB.Space.md) {
+            ForEach(Array(text.blocks.enumerated()), id: \.offset) { _, block in
+                switch block {
+                case .paragraph(let paragraph):
+                    line(paragraph)
+                case .bullets(let items):
+                    VStack(alignment: .leading, spacing: LB.Space.sm) {
+                        ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                            // The mark hangs: a second line starts under
+                            // the first one's text, not under the mark.
+                            HStack(alignment: .firstTextBaseline, spacing: LB.Space.sm) {
+                                Text(verbatim: "•")
+                                    .foregroundStyle(LB.textTertiary)
+                                line(item)
+                            }
+                            .accessibilityElement(children: .combine)
+                        }
+                    }
+                }
+            }
+        }
+        .font(.lbBody(.body))
+        .foregroundStyle(LB.textBright)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .textSelection(.enabled)
+    }
+
+    /// Never cut short with an ellipsis: the fold clips whole lines away.
+    private func line(_ text: AttributedString) -> some View {
+        Text(Self.styled(text))
+            .lineSpacing(LB.Space.xs)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Bold and italic in the app's own face. Left to the system they come
+    /// out in a face and weight of its choosing.
+    private static func styled(_ source: AttributedString) -> AttributedString {
+        var styled = AttributedString()
+        for run in source.runs {
+            var piece = AttributedString(source[run.range])
+            var intent = run.inlinePresentationIntent ?? []
+            let strong = intent.contains(.stronglyEmphasized)
+            let emphasized = intent.contains(.emphasized)
+            if strong || emphasized {
+                intent.subtract([.stronglyEmphasized, .emphasized])
+                piece.inlinePresentationIntent = intent.isEmpty ? nil : intent
+                let font = Font.lbBody(.body, strong ? .semibold : .regular)
+                piece.font = emphasized ? font.italic() : font
+                if strong { piece.foregroundColor = LB.textPrimary }
+            }
+            styled.append(piece)
+        }
+        return styled
+    }
+
+    // MARK: Who and when
+
+    private var attribution: String {
+        if let changed = analysis.changed {
+            return String(
+                localized: "From your coach · updated \(Self.when(changed))",
+                comment: "Under the coach's analysis of a workout, when the coach changed it after writing it. The placeholder says when: 'yesterday', '2 days ago' or a day such as '8 Dec'."
+            )
+        }
+        if let written = analysis.written {
+            return String(
+                localized: "From your coach · \(Self.when(written))",
+                comment: "Under the coach's analysis of a workout. The placeholder says when it was written: 'yesterday', '2 days ago' or a day such as '8 Dec'."
+            )
+        }
+        return String(localized: "From your coach", comment: "Under the coach's analysis of a workout, when it is not known when it was written.")
+    }
+
+    /// "2 days ago" within a week, after that the day, with its year once
+    /// that is not this year.
+    private static func when(_ date: Date) -> String {
+        let now = Date()
+        let date = min(date, now)
+        if now.timeIntervalSince(date) < 7 * 24 * 60 * 60 {
+            return date.formatted(.relative(presentation: .named))
+        }
+        let thisYear = Calendar.current.isDate(date, equalTo: now, toGranularity: .year)
+        return date.formatted(
+            thisYear
+                ? .dateTime.day().month(.abbreviated)
+                : .dateTime.day().month(.abbreviated).year()
+        )
+    }
+
+    // MARK: Copy and delete
+
+    private var menu: some View {
+        Menu {
+            Button {
+                UIPasteboard.general.string = copyText
+            } label: {
+                Label("Copy", systemImage: "doc.on.doc")
+            }
+            Button(role: .destructive) {
+                confirmingDelete = true
+            } label: {
+                Label("Delete…", systemImage: "trash")
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(LB.textTertiary)
+                // The mark is small; the place to tap needn't be.
+                .frame(width: 44, height: 28, alignment: .trailing)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(Text("More", comment: "Read aloud for a button with three dots: opens a short menu of things to do with the text beside it."))
+    }
+
+    /// The headline and the text as they read on screen, without the marks
+    /// the coach typed for bold and italic.
+    private var copyText: String {
+        [analysis.shownHeadline, text.plain]
+            .compactMap(\.self)
+            .filter { !$0.isEmpty }
+            .joined(separator: "\n\n")
+    }
+
+    private func deleteAnalysis() {
+        isDeleting = true
+        deleteFailed = false
+        Task {
+            do {
+                try await delete()
+            } catch {
+                AppLog.sync.error("Failed to delete a workout's analysis: \(String(describing: error), privacy: .public)")
+                deleteFailed = true
+            }
+            isDeleting = false
+        }
+    }
+}
+
+/// Offers its one child a height to fit into, and is as tall as the child
+/// then turns out. A scroll view offers no height at all, and `ViewThatFits`
+/// needs one to choose by.
+private struct HeightOffer: Layout {
+    let height: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let child = subviews.first else { return .zero }
+        return child.sizeThatFits(ProposedViewSize(width: proposal.width, height: height))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(
+            at: bounds.origin,
+            proposal: ProposedViewSize(width: bounds.width, height: height)
+        )
+    }
+}
+
+// MARK: - Mark (lists)
+
+/// On a workout in a list: the coach wrote an analysis of it. Takes its size
+/// and colour from the line of text it sits in.
+struct WorkoutAnalysisMark: View {
+    var body: some View {
+        Image(systemName: "text.bubble")
+            .accessibilityLabel(Text("Has an analysis from your coach", comment: "Read aloud for a small mark on a workout in a list."))
+    }
+}

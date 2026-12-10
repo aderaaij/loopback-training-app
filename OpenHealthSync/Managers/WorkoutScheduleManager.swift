@@ -63,6 +63,10 @@ class WorkoutScheduleManager {
     private(set) var sessionLinks: [UUID: UUID] = [:]
     /// Whether the links were asked for this launch, successfully or not.
     private(set) var didLoadSessionLinks = false
+    /// Workouts the coach wrote an analysis of, from the same rows as the
+    /// links, so as recent as they are and no further back. For a mark in
+    /// lists; the workout's own screen asks the server.
+    private(set) var analysedWorkoutIds: Set<UUID> = []
     var refreshState: RefreshState = .idle
     var authorizationState: WorkoutScheduler.AuthorizationState = .notDetermined
     var activePlan: TrainingPlan?
@@ -235,6 +239,7 @@ class WorkoutScheduleManager {
         }
         if let links = await apiClient.cachedWorkoutPlanLinks() {
             setSessionLinks(from: links)
+            setAnalysedWorkouts(from: links)
         }
         if let plans = await apiClient.cachedAllPlans() {
             allPlans = plans
@@ -294,7 +299,9 @@ class WorkoutScheduleManager {
 
     func loadSessionLinks() async {
         do {
-            let changed = setSessionLinks(from: try await apiClient.fetchWorkoutPlanLinks())
+            let links = try await apiClient.fetchWorkoutPlanLinks()
+            setAnalysedWorkouts(from: links)
+            let changed = setSessionLinks(from: links)
             let firstFetch = !didFetchSessionLinks
             didFetchSessionLinks = true
             if changed || firstFetch {
@@ -323,6 +330,22 @@ class WorkoutScheduleManager {
         sessionLinks = map
         applySessionLinks()
         return true
+    }
+
+    private func setAnalysedWorkouts(from links: [WorkoutPlanLink]) {
+        let ids = Set(links.filter { $0.hasAnalysis == true }.map(\.id))
+        if ids != analysedWorkoutIds { analysedWorkoutIds = ids }
+    }
+
+    /// The workout's own screen found an analysis the list didn't know of
+    /// yet, or the athlete removed one there.
+    func noteAnalysis(onWorkout id: UUID, exists: Bool) {
+        guard analysedWorkoutIds.contains(id) != exists else { return }
+        if exists {
+            analysedWorkoutIds.insert(id)
+        } else {
+            analysedWorkoutIds.remove(id)
+        }
     }
 
     private func applySessionLinks() {

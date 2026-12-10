@@ -1506,6 +1506,17 @@
         }
       }
     },
+    "Analysis" : {
+      "comment" : "Heading on a workout's screen: what the coach wrote about this workout after talking it through with the athlete.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analyse"
+          }
+        }
+      }
+    },
     "Any injuries we should train around?" : {
       "localizations" : {
         "nl" : {
@@ -2194,6 +2205,16 @@
         }
       }
     },
+    "Copy" : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopieer"
+          }
+        }
+      }
+    },
     "Core" : {
       "comment" : "Kind of workout: core training.",
       "localizations" : {
@@ -2222,6 +2243,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Het paar wijzigen lukte niet. Probeer het opnieuw."
+          }
+        }
+      }
+    },
+    "Couldn't delete the analysis. Check the connection to your server and try again." : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De analyse verwijderen lukte niet. Controleer de verbinding met je server en probeer het opnieuw."
           }
         }
       }
@@ -2784,6 +2815,16 @@
         }
       }
     },
+    "Delete this analysis?" : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze analyse verwijderen?"
+          }
+        }
+      }
+    },
     "Delete this entry?" : {
       "localizations" : {
         "nl" : {
@@ -2810,6 +2851,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dit product verwijderen?"
+          }
+        }
+      }
+    },
+    "Delete…" : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwijder…"
           }
         }
       }
@@ -3613,6 +3664,39 @@
         }
       }
     },
+    "From your coach" : {
+      "comment" : "Under the coach's analysis of a workout, when it is not known when it was written.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Van je coach"
+          }
+        }
+      }
+    },
+    "From your coach · %@" : {
+      "comment" : "Under the coach's analysis of a workout. The placeholder says when it was written: 'yesterday', '2 days ago' or a day such as '8 Dec'.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Van je coach · %@"
+          }
+        }
+      }
+    },
+    "From your coach · updated %@" : {
+      "comment" : "Under the coach's analysis of a workout, when the coach changed it after writing it. The placeholder says when: 'yesterday', '2 days ago' or a day such as '8 Dec'.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Van je coach · bijgewerkt %@"
+          }
+        }
+      }
+    },
     "Fuel" : {
       "comment" : "Tab on the Trends screen, a noun: what the athlete has been eating.",
       "localizations" : {
@@ -3859,6 +3943,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zwaar"
+          }
+        }
+      }
+    },
+    "Has an analysis from your coach" : {
+      "comment" : "Read aloud for a small mark on a workout in a list.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heeft een analyse van je coach"
           }
         }
       }
@@ -4903,6 +4998,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afstand per maand"
+          }
+        }
+      }
+    },
+    "More" : {
+      "comment" : "Read aloud for a button with three dots: opens a short menu of things to do with the text beside it.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meer"
           }
         }
       }
@@ -7240,6 +7346,17 @@
         }
       }
     },
+    "Show more" : {
+      "comment" : "Button under the start of a long text: shows the rest of it.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon meer"
+          }
+        }
+      }
+    },
     "Sick" : {
       "comment" : "A reason a run was missed: the athlete was ill.",
       "localizations" : {
@@ -8231,6 +8348,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dat zit erop"
+          }
+        }
+      }
+    },
+    "The analysis is deleted from your server. This can't be undone." : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De analyse wordt van je server verwijderd. Dit kan niet ongedaan worden gemaakt."
           }
         }
       }
