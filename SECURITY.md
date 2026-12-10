@@ -54,7 +54,8 @@ asks for no permission to write.
 
 - **To your server.** Everything the app reads from Apple Health for the groups you
   share, which includes the GPS routes of your workouts, and what you enter in the
-  app. It goes to the address you signed in to and to no other server. The
+  app. It goes to the address you signed in to, or to the fallback address if you set
+  one, and to no other server. The
   [privacy policy](https://loopback.ardenlab.dev/privacy/) lists it.
 - **To Apple, for the map.** A route is drawn on Apple's maps, so the phone fetches
   map tiles for that area from Apple.
@@ -76,7 +77,10 @@ receives nothing from it.
 - **The app sends your data wherever it is signed in.** A QR code or a sign-in link
   can name any server. The app shows the account and the address and asks before it
   connects, and a link never replaces a sign-in that already exists. Only connect to
-  a server that is yours or that you trust with your health data.
+  a server that is yours or that you trust with your health data. The fallback
+  address under Settings → Sync is sent the same token and the same data when the
+  first address cannot be reached, so enter only a second route to your own server
+  there.
 - **Whoever runs the server can read everything the app sends.** That is the server's
   design, described on its own security page.
 - **An unlocked phone is an open door.** The app has no lock of its own. Anyone who
