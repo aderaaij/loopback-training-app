@@ -74,36 +74,47 @@ nonisolated struct TrainingPlan: Codable, Sendable, Identifiable {
     }
 
     /// Parse startDate string to Date
-    var start: Date? {
-        let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd"
-        return f.date(from: startDate)
+    var start: Date? { start(in: .current) }
+
+    var end: Date? { end(in: .current) }
+
+    /// The plan's first day at midnight in the calendar's time zone. Read
+    /// with a fixed formatter: one that follows the phone's calendar reads
+    /// the server's "2026" as a year of the Buddhist era on a phone set to
+    /// that calendar, five centuries back.
+    func start(in calendar: Calendar) -> Date? {
+        ScheduleDay.date(from: startDate, in: calendar.timeZone)
     }
 
-    var end: Date? {
+    func end(in calendar: Calendar) -> Date? {
         guard let endDate else { return nil }
-        let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd"
-        return f.date(from: endDate)
+        return ScheduleDay.date(from: endDate, in: calendar.timeZone)
     }
 
     /// Current week number (0-indexed from start date)
-    var currentWeek: Int? {
-        guard let start else { return nil }
-        let days = Calendar.current.dateComponents([.day], from: start, to: Date()).day ?? 0
+    var currentWeek: Int? { week(on: Date()) }
+
+    /// The plan's week that `date` falls in, counted from 0.
+    func week(on date: Date, calendar: Calendar = .current) -> Int? {
+        guard let start = start(in: calendar) else { return nil }
+        let days = calendar.dateComponents([.day], from: start, to: date).day ?? 0
         return max(0, days / 7)
     }
 
     /// Total weeks in the plan
-    var totalWeeks: Int? {
-        guard let start, let end else { return nil }
-        let days = Calendar.current.dateComponents([.day], from: start, to: end).day ?? 0
+    var totalWeeks: Int? { totalWeeks(calendar: .current) }
+
+    func totalWeeks(calendar: Calendar) -> Int? {
+        guard let start = start(in: calendar), let end = end(in: calendar) else { return nil }
+        let days = calendar.dateComponents([.day], from: start, to: end).day ?? 0
         return max(1, (days / 7) + 1)
     }
 
     /// Current phase based on week number
-    var currentPhase: PlanPhase? {
-        guard let week = currentWeek else { return nil }
+    var currentPhase: PlanPhase? { phase(on: Date()) }
+
+    func phase(on date: Date, calendar: Calendar = .current) -> PlanPhase? {
+        guard let week = week(on: date, calendar: calendar) else { return nil }
         return metadata?.phases?.first { $0.weeks.contains(week) }
     }
 
@@ -116,12 +127,13 @@ nonisolated struct TrainingPlan: Codable, Sendable, Identifiable {
     /// Whole days from today until the plan's end date (0 = ends today,
     /// negative = already ended, nil = open-ended). Drives the cycle-horizon
     /// chip that cues planning the next cycle.
-    var daysRemaining: Int? {
-        guard let end else { return nil }
-        let calendar = Calendar.current
+    var daysRemaining: Int? { daysRemaining(on: Date()) }
+
+    func daysRemaining(on date: Date, calendar: Calendar = .current) -> Int? {
+        guard let end = end(in: calendar) else { return nil }
         return calendar.dateComponents(
             [.day],
-            from: calendar.startOfDay(for: Date()),
+            from: calendar.startOfDay(for: date),
             to: calendar.startOfDay(for: end)
         ).day
     }
@@ -135,7 +147,9 @@ nonisolated struct TrainingPlan: Codable, Sendable, Identifiable {
     /// status, dates decide: starting in the future is upcoming, a passed end
     /// date is archived, otherwise current (including open-ended plans with no
     /// end date).
-    var lifecycle: PlanLifecycle {
+    var lifecycle: PlanLifecycle { lifecycle(on: Date()) }
+
+    func lifecycle(on date: Date, calendar: Calendar = .current) -> PlanLifecycle {
         switch status.lowercased() {
         case "active": return .current
         case "completed": return .completed
@@ -143,13 +157,12 @@ nonisolated struct TrainingPlan: Codable, Sendable, Identifiable {
         default: break
         }
 
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: Date())
+        let today = calendar.startOfDay(for: date)
 
-        if let start, today < calendar.startOfDay(for: start) {
+        if let start = start(in: calendar), today < calendar.startOfDay(for: start) {
             return .upcoming
         }
-        if let end, today > calendar.startOfDay(for: end) {
+        if let end = end(in: calendar), today > calendar.startOfDay(for: end) {
             return .archived
         }
         return .current

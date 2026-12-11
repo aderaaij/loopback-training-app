@@ -94,10 +94,10 @@ nonisolated struct PlanSchedule: Codable, Sendable {
 
     /// A weekday key as the reader's language abbreviates the day: "Tue",
     /// "di". Nil for a key that isn't one of "mon".."sun".
-    static func weekdaySymbol(for key: String) -> String? {
+    static func weekdaySymbol(for key: String, calendar: Calendar = .current) -> String? {
         guard let index = weekdayOrder.firstIndex(of: key.lowercased()) else { return nil }
         // The calendar's list starts on Sunday, the keys on Monday.
-        let symbols = Calendar.current.shortStandaloneWeekdaySymbols
+        let symbols = calendar.shortStandaloneWeekdaySymbols
         guard symbols.count == weekdayOrder.count else { return nil }
         return symbols[(index + 1) % symbols.count]
     }
@@ -115,19 +115,29 @@ nonisolated struct PlanSchedule: Codable, Sendable {
     /// Compact cadence summary like "Tue Legs · Thu Upper Push". A plan
     /// without a weekly cadence names its next dated sessions instead, like
     /// "Thu 26 Nov Legs · Sat 28 Nov Upper Push". Empty when it has neither.
-    var summary: String {
+    var summary: String { summary(on: Date()) }
+
+    /// The summary as it reads on `now`, in a calendar that carries the
+    /// reader's language and time zone.
+    func summary(on now: Date, calendar: Calendar = .current) -> String {
         guard days.isEmpty else {
             return orderedDays
-                .map { "\(Self.weekdaySymbol(for: $0.weekday) ?? $0.weekday.capitalized) \($0.routine.title)" }
+                .map { "\(Self.weekdaySymbol(for: $0.weekday, calendar: calendar) ?? $0.weekday.capitalized) \($0.routine.title)" }
                 .joined(separator: " · ")
         }
-        let today = Calendar.current.startOfDay(for: Date())
+        var dayStyle = Date.FormatStyle.dateTime.weekday(.abbreviated).day().month(.abbreviated)
+        dayStyle.calendar = calendar
+        dayStyle.timeZone = calendar.timeZone
+        if let locale = calendar.locale { dayStyle.locale = locale }
+        let today = calendar.startOfDay(for: now)
         return (sessions ?? [])
-            .compactMap { session in session.day.map { (day: $0, title: session.title) } }
+            .compactMap { session in
+                ScheduleDay.date(from: session.date, in: calendar.timeZone).map { (day: $0, title: session.title) }
+            }
             .filter { $0.day >= today }
             .sorted { $0.day < $1.day }
             .prefix(2)
-            .map { "\($0.day.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))) \($0.title)" }
+            .map { "\($0.day.formatted(dayStyle)) \($0.title)" }
             .joined(separator: " · ")
     }
 }
@@ -157,14 +167,36 @@ nonisolated struct ScheduleSession: Decodable, Sendable, Identifiable {
 // MARK: - Day-string parsing
 
 nonisolated enum ScheduleDay {
-    private static let formatter: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd"
-        f.calendar = Calendar(identifier: .gregorian)
-        return f
-    }()
+    private static let localDays = formatter()
 
+    /// The day at midnight in the phone's time zone.
     static func date(from string: String) -> Date? {
-        formatter.date(from: string)
+        localDays.date(from: string)
+    }
+
+    /// The day at midnight in `timeZone`.
+    static func date(from string: String, in timeZone: TimeZone) -> Date? {
+        formatter(timeZone: timeZone).date(from: string)
+    }
+
+    /// A formatter for a day as the server writes and reads it, "yyyy-MM-dd".
+    /// The fixed locale keeps it on the Gregorian calendar and on Latin
+    /// digits: a phone set to the Buddhist calendar (the default in
+    /// Thailand) would otherwise write this year as 2569 and read the
+    /// server's 2026 as a year five centuries ago.
+    /// The calendar is set as well. It is what reads a day whose midnight
+    /// does not exist (the Azores, Beirut or Cairo on the day their clocks go
+    /// forward at 00:00) as that day's first moment; without it such a day
+    /// comes back nil and its entries drop out of the calendar.
+    /// Days are in the phone's time zone unless one is given.
+    static func formatter(timeZone: TimeZone? = nil) -> DateFormatter {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        var calendar = Calendar(identifier: .gregorian)
+        if let timeZone { calendar.timeZone = timeZone }
+        f.calendar = calendar
+        if let timeZone { f.timeZone = timeZone }
+        f.dateFormat = "yyyy-MM-dd"
+        return f
     }
 }
