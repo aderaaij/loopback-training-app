@@ -330,6 +330,8 @@ enum RunShareGraphic: Equatable {
 /// content are the same picture.
 struct RunShareCardContent: Equatable {
     let title: String
+    /// When the run began. Only its day is used.
+    let date: Date
     /// "SAT 12 DEC 2026": the day only. When someone is usually out is not
     /// for a picture.
     let dateLine: String
@@ -344,6 +346,7 @@ struct RunShareCardContent: Equatable {
 
     init(run: RunShareRun, showRoute: Bool, showHeartRate: Bool, units: DisplayUnits) {
         title = run.title
+        date = run.date
         dateLine = run.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).year()).localizedUppercase
         distance = RunShareFigure(
             kind: .distance, label: String(localized: "Distance"),

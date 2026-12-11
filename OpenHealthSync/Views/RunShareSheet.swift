@@ -213,7 +213,8 @@ struct RunShareSheet: View {
 nonisolated struct RunSharePicture: Transferable, Sendable {
     let format: RunShareFormat
     let image: UIImage
-    /// 8 bits a channel, sRGB, no transparency, no metadata.
+    /// 8 bits a channel, sRGB, no transparency. The file says nothing but
+    /// its own size and colour space: no place, no phone, no time.
     let png: Data
     /// The run's name, for the share sheet's own header.
     let title: String
@@ -229,11 +230,12 @@ nonisolated struct RunSharePicture: Transferable, Sendable {
     /// Draws the card off screen and encodes it. Drawing has to happen on
     /// the main actor; the encoding, which is the slow half, does not.
     @MainActor
-    static func make(of content: RunShareCardContent, format: RunShareFormat, date: Date = Date()) async -> RunSharePicture? {
+    static func make(of content: RunShareCardContent, format: RunShareFormat) async -> RunSharePicture? {
         guard let bitmap = draw(content, format: format),
               let png = await encoded(bitmap)
         else { return nil }
-        let day = date.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())
+        // The day of the run, as on the card.
+        let day = content.date.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())
         return RunSharePicture(
             format: format,
             image: UIImage(cgImage: bitmap, scale: RunShareFormat.pixelsPerPoint, orientation: .up),
