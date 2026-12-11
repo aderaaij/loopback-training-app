@@ -118,23 +118,23 @@ nonisolated enum WorkoutCompositionBuilder {
 
         switch alert.type {
         case "speed":
-            guard let min = alert.min, let max = alert.max else { return nil }
+            guard let (min, max) = bounds(alert) else { return nil }
             let unit = mapSpeedUnit(alert.unit)
             return SpeedRangeAlert(
                 target: Measurement(value: min, unit: unit)...Measurement(value: max, unit: unit),
                 metric: .current
             )
         case "heartRate":
-            guard let min = alert.min, let max = alert.max else { return nil }
+            guard let (min, max) = bounds(alert) else { return nil }
             return HeartRateRangeAlert.heartRate(min...max)
         case "heartRateZone":
             guard let zone = alert.zone else { return nil }
             return HeartRateZoneAlert(zone: zone)
         case "cadence":
-            guard let min = alert.min, let max = alert.max else { return nil }
+            guard let (min, max) = bounds(alert) else { return nil }
             return CadenceRangeAlert.cadence(min...max)
         case "power":
-            guard let min = alert.min, let max = alert.max else { return nil }
+            guard let (min, max) = bounds(alert) else { return nil }
             return PowerRangeAlert.power(min...max, unit: .watts)
         case "powerZone":
             guard let zone = alert.zone else { return nil }
@@ -144,10 +144,19 @@ nonisolated enum WorkoutCompositionBuilder {
         }
     }
 
+    /// A range alert's two ends, lowest first. The queue stores what it is
+    /// sent, and a range written the wrong way round ("max": 2.9, "min": 3.3)
+    /// would stop the app where the range is built.
+    private static func bounds(_ alert: CompositionAlert) -> (Double, Double)? {
+        guard let min = alert.min, let max = alert.max else { return nil }
+        return (Swift.min(min, max), Swift.max(min, max))
+    }
+
     private static func mapPurpose(_ purpose: String) -> IntervalStep.Purpose {
         switch purpose {
         case "work": return .work
-        case "recovery": return .recovery
+        // "rest" is what older queue rows call it.
+        case "recovery", "rest": return .recovery
         default: return .work
         }
     }
