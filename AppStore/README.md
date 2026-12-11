@@ -13,6 +13,11 @@ one with headless Chrome:
 
 Headlines and the screen order live in the `SHOTS` table in `compose.html`.
 
+The texts and answers for the rest of the listing (subtitle, description,
+keywords, age rating, review notes, App Privacy, trader status) are candidates
+in [`listing.md`](listing.md). `python3 AppStore/check-listing.py` counts them
+against App Store Connect's limits.
+
 ## Retaking the raw captures
 
 1. Run the demo server locally (`docker compose -f docker-compose.demo.yml up -d`
