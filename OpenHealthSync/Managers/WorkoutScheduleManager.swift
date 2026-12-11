@@ -528,11 +528,7 @@ class WorkoutScheduleManager {
 
     // MARK: - Unified Schedule Calendar
 
-    private static let calendarDayFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd"
-        return f
-    }()
+    private static let calendarDayFormatter = ScheduleDay.formatter()
 
     /// Refreshes the merged run + strength agenda: two weeks back (so
     /// completed strength sessions keep their ✓ on the timeline) through
