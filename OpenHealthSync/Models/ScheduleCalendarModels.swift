@@ -180,13 +180,21 @@ nonisolated enum ScheduleDay {
     }
 
     /// A formatter for a day as the server writes and reads it, "yyyy-MM-dd".
-    /// The fixed locale keeps it on the Gregorian calendar: a phone set to
-    /// the Buddhist one (the default in Thailand) would otherwise write this
-    /// year as 2569 and read the server's 2026 as a year five centuries ago.
+    /// The fixed locale keeps it on the Gregorian calendar and on Latin
+    /// digits: a phone set to the Buddhist calendar (the default in
+    /// Thailand) would otherwise write this year as 2569 and read the
+    /// server's 2026 as a year five centuries ago.
+    /// The calendar is set as well. It is what reads a day whose midnight
+    /// does not exist (the Azores, Beirut or Cairo on the day their clocks go
+    /// forward at 00:00) as that day's first moment; without it such a day
+    /// comes back nil and its entries drop out of the calendar.
     /// Days are in the phone's time zone unless one is given.
     static func formatter(timeZone: TimeZone? = nil) -> DateFormatter {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
+        var calendar = Calendar(identifier: .gregorian)
+        if let timeZone { calendar.timeZone = timeZone }
+        f.calendar = calendar
         if let timeZone { f.timeZone = timeZone }
         f.dateFormat = "yyyy-MM-dd"
         return f

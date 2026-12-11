@@ -364,11 +364,31 @@ private func makePlan(
         #expect(following.string(from: day(2026, 12, 2, in: lisbon)) == "2569-12-02")
 
         let fixed = ScheduleDay.formatter(timeZone: lisbon.timeZone)
+        // Asked of the formatter itself: on a Gregorian machine the lines
+        // below pass with or without the fixed locale.
+        #expect(fixed.locale.identifier == "en_US_POSIX")
         #expect(fixed.calendar.identifier == .gregorian)
         #expect(fixed.date(from: "2026-11-02") == day(2026, 11, 2, in: lisbon))
         #expect(fixed.string(from: day(2026, 12, 2, in: lisbon)) == "2026-12-02")
         #expect(ScheduleDay.date(from: "2026-11-02", in: lisbon.timeZone) == day(2026, 11, 2, in: lisbon))
         #expect(ScheduleDay.date(from: "02/11/2026", in: lisbon.timeZone) == nil)
+    }
+
+    /// Where the clocks go forward at midnight, that day has no 00:00. The
+    /// day is still read, as its first moment: a nil here drops the day's
+    /// entries from the training calendar and the plan's sessions.
+    @Test(arguments: [
+        ("Atlantic/Azores", "2027-03-28"),
+        ("Asia/Beirut", "2027-03-28"),
+        ("Africa/Cairo", "2027-04-30"),
+        ("America/Santiago", "2027-09-05"),
+    ])
+    func aDayWithoutAMidnightIsStillRead(zone: String, day: String) throws {
+        let timeZone = try #require(TimeZone(identifier: zone))
+        let read = try #require(ScheduleDay.date(from: day, in: timeZone))
+        #expect(ScheduleDay.formatter(timeZone: timeZone).string(from: read) == day)
+        // Its first moment: a second earlier is still the day before.
+        #expect(ScheduleDay.formatter(timeZone: timeZone).string(from: read.addingTimeInterval(-1)) != day)
     }
 
     /// A day string names a day in a time zone: the same string is a
