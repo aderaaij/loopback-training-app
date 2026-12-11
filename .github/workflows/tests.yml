@@ -43,10 +43,10 @@ jobs:
             -destination "$DESTINATION" -derivedDataPath build \
             | xcbeautify --renderer github-actions
 
+      # Unfiltered: the filter used on the build leaves out a test that takes
+      # arguments, and the closing count of tests with it.
       - name: Run the tests
         run: |
-          set -o pipefail
           xcodebuild test-without-building \
             -project OpenHealthSync.xcodeproj -scheme OpenHealthSync \
-            -destination "$DESTINATION" -derivedDataPath build \
-            | xcbeautify --renderer github-actions
+            -destination "$DESTINATION" -derivedDataPath build
