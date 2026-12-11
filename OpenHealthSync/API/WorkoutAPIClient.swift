@@ -69,14 +69,14 @@ actor WorkoutAPIClient {
 
     // The API speaks ISO-8601 dates in both directions; every endpoint goes
     // through these shared coders so no method can drift to a different
-    // date strategy.
-    private static let decoder: JSONDecoder = {
+    // date strategy. Not private, so the tests decode with the same one.
+    static let decoder: JSONDecoder = {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         return decoder
     }()
 
-    private static let encoder: JSONEncoder = {
+    static let encoder: JSONEncoder = {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         return encoder

@@ -1,0 +1,52 @@
+name: Tests
+
+# Builds the app for the simulator and runs the unit tests, on every pull
+# request and on main. No signing and no secrets are involved, so a pull
+# request from a fork runs the same way.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build and test
+    # The image and the Xcode on it are named, not "latest": the project is
+    # built with Xcode 27.2, and a new default should not change the result
+    # of a pull request on its own.
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      DESTINATION: platform=iOS Simulator,name=iPhone 17,OS=latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Show the tools
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available iPhone
+
+      - name: Build the app and its tests
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -project OpenHealthSync.xcodeproj -scheme OpenHealthSync \
+            -destination "$DESTINATION" -derivedDataPath build \
+            | xcbeautify --renderer github-actions
+
+      # Unfiltered: the filter used on the build leaves out a test that takes
+      # arguments, and the closing count of tests with it.
+      - name: Run the tests
+        run: |
+          xcodebuild test-without-building \
+            -project OpenHealthSync.xcodeproj -scheme OpenHealthSync \
+            -destination "$DESTINATION" -derivedDataPath build
