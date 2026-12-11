@@ -130,6 +130,7 @@ struct WorkoutRow: View {
     let summary: WorkoutSummary
     @AppStorage(DisplayUnits.storageKey) private var units: DisplayUnits = .deviceDefault
     @Environment(ShoeStore.self) private var shoeStore
+    @Environment(WorkoutScheduleManager.self) private var scheduleManager
     var status: WorkoutExtractionStatus?
 
     var body: some View {
@@ -153,6 +154,9 @@ struct WorkoutRow: View {
                         Text(formatDistance(distance))
                     }
                     Text(formatDuration(summary.duration))
+                    if scheduleManager.analysedWorkoutIds.contains(summary.id) {
+                        WorkoutAnalysisMark()
+                    }
                 }
                 .font(.lbMono(.caption))
                 .foregroundStyle(LB.textTertiary)
@@ -241,6 +245,10 @@ struct WorkoutDetailView: View {
     @AppStorage(DisplayUnits.storageKey) private var units: DisplayUnits = .deviceDefault
     @State private var detailed: DetailedWorkout?
     @State private var context: WorkoutContext?
+    /// What the coach wrote about this workout; nil hides the Analysis card.
+    /// Kept apart from the context, which is replaced when the plan link
+    /// changes, while this only goes when the athlete deletes it.
+    @State private var analysis: WorkoutAnalysis?
     /// The pair on this workout; nil hides the Shoes card.
     @State private var workoutShoe: WorkoutShoe?
     @Environment(ShoeStore.self) private var shoeStore
@@ -272,10 +280,22 @@ struct WorkoutDetailView: View {
 
                 if loading {
                     loadingTile
-                } else if let d = detailed {
-                    richContent(d)
                 } else {
-                    summaryStatGrid
+                    if let d = detailed {
+                        figures(d)
+                    } else {
+                        summaryStatGrid
+                    }
+
+                    // Under the figures and over the traces: what the run
+                    // came to, then what it meant, then where that shows.
+                    if let analysis {
+                        WorkoutAnalysisSection(analysis: analysis, delete: deleteAnalysis)
+                    }
+
+                    if let d = detailed {
+                        traces(d)
+                    }
                 }
 
                 if let context, let item = context.queueItem {
@@ -336,7 +356,13 @@ struct WorkoutDetailView: View {
             async let contextTask = workoutManager.apiClient.fetchWorkoutContext(id: summary.id)
             detailed = await detailedTask
             context = (try? await contextTask) ?? nil
+            analysis = context?.analysis
             loading = false
+            // The lists mark a workout that has an analysis from rows read
+            // at launch; this answer is newer.
+            if context != nil {
+                scheduleManager.noteAnalysis(onWorkout: summary.id, exists: analysis != nil)
+            }
             // A difference the server knows of and this phone doesn't: a new
             // phone, or a reinstall since the run.
             if let record = context?.planDeviation,
@@ -355,6 +381,16 @@ struct WorkoutDetailView: View {
                 workoutFuel = await fuelStore.workoutFuel(workoutId: summary.id)
             }
         }
+    }
+
+    // MARK: Analysis
+
+    /// Deletes the coach's analysis on the server; the card goes once the
+    /// server has let go of it, and stays when it couldn't be reached.
+    private func deleteAnalysis() async throws {
+        try await workoutManager.apiClient.deleteWorkoutAnalysis(workoutId: summary.id)
+        analysis = nil
+        scheduleManager.noteAnalysis(onWorkout: summary.id, exists: false)
     }
 
     // MARK: Plan linkage (server context)
@@ -611,11 +647,16 @@ struct WorkoutDetailView: View {
 
     // MARK: Rich content (from DetailedWorkout)
 
+    /// The workout in numbers.
     @ViewBuilder
-    private func richContent(_ d: DetailedWorkout) -> some View {
+    private func figures(_ d: DetailedWorkout) -> some View {
         statSection(d)
         afterWorkoutTiles(d)
+    }
 
+    /// The workout over its course: where, how hard, how fast.
+    @ViewBuilder
+    private func traces(_ d: DetailedWorkout) -> some View {
         if let route = d.route, route.count > 1 {
             LBDetailSection(title: "Route", trailing: routeTrailing(d), fill: LB.surfaceSunken) {
                 LBRouteMap(route: route)

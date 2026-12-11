@@ -433,3 +433,5 @@ nonisolated struct FailableDecodable<Wrapped: Decodable>: Decodable {
         value = try? container.decode(Wrapped.self)
     }
 }
+
+extension FailableDecodable: Sendable where Wrapped: Sendable {}
