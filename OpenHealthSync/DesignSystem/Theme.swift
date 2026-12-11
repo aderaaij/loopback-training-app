@@ -324,6 +324,20 @@ extension Font {
         }
         return .custom(face, fixedSize: size.rawValue)
     }
+
+    /// Body text leaning over, for a stressed word inside a sentence. Hanken
+    /// Grotesk is bundled without an italic and the system makes none up for
+    /// a custom face, so the upright one is sheared.
+    static func lbBodyOblique(_ size: LBBodySize, _ weight: Font.Weight = .regular) -> Font {
+        let face: String
+        switch weight {
+        case .black, .heavy, .bold, .semibold: face = "HankenGrotesk-SemiBold"
+        default:                               face = "HankenGrotesk-Regular"
+        }
+        let shear = CGAffineTransform(a: 1, b: 0, c: 0.2, d: 1, tx: 0, ty: 0)
+        let font = UIFont(descriptor: UIFontDescriptor(name: face, matrix: shear), size: size.rawValue)
+        return Font(font as CTFont)
+    }
 }
 
 // MARK: - Card surface

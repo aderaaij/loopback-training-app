@@ -107,6 +107,9 @@ struct LBDetailSection<Content: View>: View {
                     .font(.lbBody(.secondary, .bold))
                     .tracking(0.4)
                     .foregroundStyle(LB.textTertiary)
+                    // So VoiceOver can step from card to card by heading,
+                    // past a card with a long text in it.
+                    .accessibilityAddTraits(.isHeader)
                 Spacer()
                 if let trailing {
                     Text(trailing)
