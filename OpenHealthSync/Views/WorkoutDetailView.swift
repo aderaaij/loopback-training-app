@@ -261,6 +261,13 @@ struct WorkoutDetailView: View {
     @State private var pickingSession = false
     @State private var isUnlinking = false
     @State private var unlinkFailed = false
+    @State private var sharing = false
+
+    /// A run with a distance can be shared as a picture. Other kinds of
+    /// workout have no card yet.
+    private var canShare: Bool {
+        summary.activityType == "running" && (summary.distance ?? 0) > 0
+    }
 
     private var status: WorkoutExtractionStatus {
         workoutManager.extractionStatuses[summary.id] ?? .notExtracted
@@ -320,6 +327,26 @@ struct WorkoutDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $pickingSession) {
             SessionPickerSheet(workout: summary) { context = $0 }
+        }
+        .toolbar {
+            if canShare {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        sharing = true
+                    } label: {
+                        Label {
+                            Text("Share", comment: "Button, a verb: opens the system share sheet.")
+                        } icon: {
+                            Image(systemName: "square.and.arrow.up")
+                        }
+                    }
+                    // The card is made from what this screen has loaded.
+                    .disabled(loading)
+                }
+            }
+        }
+        .sheet(isPresented: $sharing) {
+            RunShareSheet(summary: summary, detailed: detailed, sessionTitle: context?.queueItem?.title)
         }
         .task {
             // HealthKit detail and server plan-linkage load in parallel; the

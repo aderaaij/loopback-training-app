@@ -129,6 +129,16 @@ enum DisplayUnits: String, CaseIterable, Identifiable, Sendable {
         return "\(fastPace) – \(slowPace) \(paceUnit)"
     }
 
+    // MARK: - Elevation
+
+    /// "m" / "ft"
+    var elevationUnit: String { self == .imperial ? "ft" : "m" }
+
+    /// "124": meters or feet climbed, as a whole number.
+    func elevationNumber(meters: Double) -> String {
+        (self == .imperial ? meters / 0.3048 : meters).formatted(decimals: 0)
+    }
+
     // MARK: - Speed
 
     /// "km/h" / "mph"

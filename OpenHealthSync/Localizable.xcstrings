@@ -3227,6 +3227,28 @@
         }
       }
     },
+    "Effort" : {
+      "comment" : "Label over how hard the athlete rated a run, from 1 to 10.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inspanning"
+          }
+        }
+      }
+    },
+    "Elev gain" : {
+      "comment" : "Label over how many meters or feet a run climbed in total, kept short.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoogtemeters"
+          }
+        }
+      }
+    },
     "Elliptical" : {
       "comment" : "Kind of workout: on an elliptical trainer.\nName of an activity: a session on an elliptical trainer.",
       "localizations" : {
@@ -3649,6 +3671,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Horloge vergeten te stoppen"
+          }
+        }
+      }
+    },
+    "Format" : {
+      "comment" : "Name of a choice between two shapes of a picture to share: tall for a story, or less tall for a post.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formaat"
           }
         }
       }
@@ -6129,6 +6162,17 @@
         }
       }
     },
+    "Picture to share" : {
+      "comment" : "VoiceOver name of the preview of a picture of a run. Its description follows.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afbeelding om te delen"
+          }
+        }
+      }
+    },
     "Pieces of a gel or anything else; servings of a drink." : {
       "localizations" : {
         "nl" : {
@@ -6297,6 +6341,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aponta a câmara para o código"
+          }
+        }
+      }
+    },
+    "Post" : {
+      "comment" : "A choice of shape for a picture to share: 4 by 5, as a post in a feed on social media. A noun.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Post"
           }
         }
       }
@@ -7270,6 +7325,27 @@
         }
       }
     },
+    "Share" : {
+      "comment" : "Button, a verb: opens the system share sheet.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deel"
+          }
+        }
+      }
+    },
+    "Share run" : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run delen"
+          }
+        }
+      }
+    },
     "Shared with your coach" : {
       "localizations" : {
         "nl" : {
@@ -7330,6 +7406,16 @@
         }
       }
     },
+    "Show heart rate" : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon hartslag"
+          }
+        }
+      }
+    },
     "Show in iOS Calendar" : {
       "localizations" : {
         "nl" : {
@@ -7353,6 +7439,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toon meer"
+          }
+        }
+      }
+    },
+    "Show route" : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon route"
           }
         }
       }
@@ -7901,6 +7997,17 @@
         }
       }
     },
+    "Story" : {
+      "comment" : "A choice of shape for a picture to share: tall, 9 by 16, as a story on social media.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Story"
+          }
+        }
+      }
+    },
     "Strength" : {
       "comment" : "A kind of workout: strength training.\nKind of workout: strength training.\nName of an activity: strength training.",
       "localizations" : {
@@ -8382,6 +8489,27 @@
         }
       }
     },
+    "The pace of each kilometer as bars" : {
+      "comment" : "Part of a spoken description of a picture of a run, after its figures.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het tempo van elke kilometer als staven"
+          }
+        }
+      }
+    },
+    "The picture is made on this phone. Nothing is uploaded." : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De afbeelding wordt op deze telefoon gemaakt. Er wordt niets geüpload."
+          }
+        }
+      }
+    },
     "The quick way in. Open your server's dashboard on a computer, go to Settings and choose Connect the iPhone app. Or sign in below." : {
       "localizations" : {
         "nl" : {
@@ -8394,6 +8522,27 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O caminho mais rápido. No dashboard do servidor, num computador, abre Definições e escolhe Ligar a app do iPhone. Ou inicia sessão abaixo."
+          }
+        }
+      }
+    },
+    "The route as a line, without a map" : {
+      "comment" : "Part of a spoken description of a picture of a run, after its figures.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De route als lijn, zonder kaart"
+          }
+        }
+      }
+    },
+    "The route is drawn as a line, without a map, place names or coordinates. The first and last stretch are left off, so the line doesn't start or end at your door." : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De route wordt als lijn getekend, zonder kaart, plaatsnamen of coördinaten. Het eerste en het laatste stuk blijven weg, zodat de lijn niet bij je voordeur begint of eindigt."
           }
         }
       }
