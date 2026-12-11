@@ -158,6 +158,21 @@ Build and run on a physical device. On first launch, connect the app to your ser
 
 > HealthKit is available in the simulator but has no data. For full testing, use a physical device with an Apple Watch.
 
+## Tests
+
+The `OpenHealthSyncTests` target holds unit tests for the logic that needs no phone: the server version check, the QR sign-in link, comparing a run with its planned session, reading plans and working out their weeks and phases, and building watch workouts from the server's queue. They use [Swift Testing](https://developer.apple.com/documentation/testing) and run in the simulator, without a server, a network or Health data.
+
+The shared `OpenHealthSync` scheme runs them:
+
+```bash
+xcodebuild test -project OpenHealthSync.xcodeproj -scheme OpenHealthSync \
+  -destination 'platform=iOS Simulator,name=iPhone 17'
+```
+
+Any installed simulator will do (`xcrun simctl list devices available`), but pick one you do not use the app on. The tests are hosted in the app, so the app starts first: on a simulator where a copy is signed in, a test run replaces that copy and starts its sync with the server. A test hands in its own date, calendar, time zone and language instead of reading the machine's, so the result is the same on any Mac on any day. New tests go in the `OpenHealthSyncTests` folder, which the target picks up by itself.
+
+Every pull request, and every push to `main`, gets the same check on GitHub Actions ([`tests.yml`](.github/workflows/tests.yml)): the app is built for the simulator with Xcode 27.2 and the tests are run. It signs nothing and uses no secrets, so a pull request from a fork is checked the same way.
+
 ## Architecture
 
 | Component | Role |

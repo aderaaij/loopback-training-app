@@ -282,9 +282,7 @@ actor HealthMetricsSyncer {
         to endDate: Date,
         domains: DataDomains
     ) async throws -> [DailyHealthMetrics] {
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateFormat = "yyyy-MM-dd"
-        dateFormatter.timeZone = calendar.timeZone
+        let dateFormatter = ScheduleDay.formatter(timeZone: calendar.timeZone)
 
         let recovery = domains.contains(.recovery)
         let body = domains.contains(.body)
@@ -415,9 +413,7 @@ actor HealthMetricsSyncer {
     }
 
     private func fetchNutritionDays(from startDate: Date, to endDate: Date) async throws -> [DailyNutrition] {
-        let dateFormatter = DateFormatter()
-        dateFormatter.dateFormat = "yyyy-MM-dd"
-        dateFormatter.timeZone = calendar.timeZone
+        let dateFormatter = ScheduleDay.formatter(timeZone: calendar.timeZone)
 
         async let energyData = fetchSumByDay(.dietaryEnergyConsumed, unit: .kilocalorie(), from: startDate, to: endDate)
         async let carbsData = fetchSumByDay(.dietaryCarbohydrates, unit: .gram(), from: startDate, to: endDate)
