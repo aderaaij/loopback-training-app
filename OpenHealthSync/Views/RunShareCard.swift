@@ -20,6 +20,8 @@ import SwiftUI
 /// chat, so it runs larger than the screen scale in Theme.swift. The faces
 /// are the app's three.
 private enum CardType {
+    /// The distance on a card with no drawing, where it is the picture.
+    case giant
     /// The distance, where it leads the card.
     case hero
     case heroUnit
@@ -37,6 +39,7 @@ private enum CardType {
 
     var font: Font {
         switch self {
+        case .giant: .custom("SpaceGrotesk-Bold", fixedSize: 112)
         case .hero: .custom("SpaceGrotesk-Bold", fixedSize: 76)
         case .heroUnit: .custom("SpaceGrotesk-Medium", fixedSize: 24)
         case .title: .custom("SpaceGrotesk-Bold", fixedSize: 26)
@@ -142,31 +145,42 @@ struct RunShareCard: View {
                 .padding(.vertical, CardSpace.drawing)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .none:
-            Spacer(minLength: LB.Space.lg)
+            // No drawing: the distance is the picture, in the middle of the
+            // card, between a pair of the corner ticks the plan card wears.
+            leadingDistance(.giant)
+                .padding(.vertical, LB.Space.xl)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .overlay(LBCornerTicks(color: LB.textPrimary.opacity(0.22), inset: 0))
+                .frame(maxHeight: .infinity)
+                .padding(.vertical, LB.Space.lg)
         }
     }
 
     // MARK: Figures
 
+    private func leadingDistance(_ type: CardType) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: LB.Space.sm) {
+            Text(verbatim: content.distance.value)
+                .font(type.font)
+                .tracking(type == .giant ? -5 : -3)
+                .foregroundStyle(LB.textPrimary)
+            if let unit = content.distance.unit {
+                Text(verbatim: unit)
+                    .font(CardType.heroUnit.font)
+                    .foregroundStyle(LB.textTertiary)
+            }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.4)
+    }
+
     private var figures: some View {
         VStack(alignment: .leading, spacing: LB.Space.md) {
-            if distanceLeads {
-                HStack(alignment: .firstTextBaseline, spacing: LB.Space.sm) {
-                    Text(verbatim: content.distance.value)
-                        .font(CardType.hero.font)
-                        .tracking(-3)
-                        .foregroundStyle(LB.textPrimary)
-                    if let unit = content.distance.unit {
-                        Text(verbatim: unit)
-                            .font(CardType.heroUnit.font)
-                            .foregroundStyle(LB.textTertiary)
-                    }
-                }
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                // The face's own line height leaves a gap under a number
-                // this large.
-                .padding(.vertical, -LB.Space.sm)
+            if distanceLeads, content.graphic != .none {
+                leadingDistance(.hero)
+                    // The face's own line height leaves a gap under a
+                    // number this large.
+                    .padding(.vertical, -LB.Space.sm)
             }
 
             row(distanceLeads ? content.headline : [content.distance] + content.headline, type: .figure)
