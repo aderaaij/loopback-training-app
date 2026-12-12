@@ -493,6 +493,62 @@ struct PlanWorkout: Codable, Sendable, Identifiable {
     }
 }
 
+// MARK: - Progress bar
+
+/// What became of one planned session, as a plan's progress bar shows it.
+nonisolated enum PlanSessionMark: Equatable, Sendable {
+    /// A workout counts for it.
+    case done
+    /// The athlete let it go, or the plan ended without it.
+    case skipped
+    /// Its day passed and it is neither done nor let go.
+    case missed
+    /// The first one still to come.
+    case next
+    /// Still to come, after the next one.
+    case upcoming
+}
+
+/// A plan's sessions as its progress bar draws them: one mark each, in the
+/// order they were planned for. The bar used to count instead: so many
+/// done, drawn first, and every other session after them as still to come.
+/// A session skipped in week 2 then sat at the end of the bar, and a plan
+/// with nothing left to run showed one as up next.
+nonisolated struct PlanSessionProgress: Equatable, Sendable {
+    struct Session: Sendable {
+        let day: Date?
+        let done: Bool
+        let skipped: Bool
+    }
+
+    let marks: [PlanSessionMark]
+
+    var total: Int { marks.count }
+    var done: Int { marks.filter { $0 == .done }.count }
+
+    /// - Parameter planIsOver: nothing is still to come on a plan that is
+    ///   over, so a session it left undone reads as skipped.
+    init(sessions: [Session], planIsOver: Bool, on date: Date = Date(), calendar: Calendar = .current) {
+        let today = calendar.startOfDay(for: date)
+        // By day, as the server listed them within a day, undated ones last.
+        let ordered = sessions.enumerated().sorted { first, second in
+            let (a, b) = (first.element.day ?? .distantFuture, second.element.day ?? .distantFuture)
+            return a == b ? first.offset < second.offset : a < b
+        }
+
+        var marks: [PlanSessionMark] = ordered.map { _, session in
+            if session.done { return .done }
+            if session.skipped || planIsOver { return .skipped }
+            if let day = session.day, day < today { return .missed }
+            return .upcoming
+        }
+        if let next = marks.firstIndex(of: .upcoming) {
+            marks[next] = .next
+        }
+        self.marks = marks
+    }
+}
+
 // MARK: - Resilient Decoding
 
 /// Wraps a `Decodable` so a single failing element in an array doesn't fail the
