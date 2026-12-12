@@ -444,3 +444,85 @@ private func makePlan(
         #expect(lisbon.timeIntervalSince(auckland) == 13 * 3600)
     }
 }
+
+// MARK: - The progress bar
+
+/// The bar on a plan's card: one mark per session, in the order they were
+/// planned for.
+@Suite struct PlanProgressBar {
+    private let lisbon = makeCalendar()
+
+    private func session(
+        _ month: Int, _ dayOfMonth: Int, done: Bool = false, skipped: Bool = false
+    ) -> PlanSessionProgress.Session {
+        .init(day: day(2026, month, dayOfMonth, 8, in: lisbon), done: done, skipped: skipped)
+    }
+
+    private func progress(
+        _ sessions: [PlanSessionProgress.Session], planIsOver: Bool = false, today: Date
+    ) -> PlanSessionProgress {
+        PlanSessionProgress(sessions: sessions, planIsOver: planIsOver, on: today, calendar: lisbon)
+    }
+
+    /// The bar counted: the done ones first, then every other session as
+    /// still to come. A skipped run sat at the end, whichever week it was in.
+    @Test func aSkippedSessionKeepsItsPlace() {
+        let bar = progress(
+            [session(11, 12, done: true), session(11, 5, done: true), session(11, 10, skipped: true),
+             session(11, 19), session(11, 17)],
+            today: day(2026, 11, 14, 12, in: lisbon)
+        )
+        #expect(bar.marks == [.done, .skipped, .done, .next, .upcoming])
+        #expect(bar.done == 2)
+        #expect(bar.total == 5)
+    }
+
+    /// Fourteen runs done and four skipped showed one segment as up next and
+    /// three as still to come, on a plan with nothing left to run.
+    @Test func aPlanWithNothingLeftToRunHasNothingUpNext() {
+        let sessions = (1...18).map { number in
+            session(11, number, done: number != 8 && number <= 15, skipped: number == 8 || number > 15)
+        }
+        let bar = progress(sessions, today: day(2026, 12, 12, 12, in: lisbon))
+        #expect(bar.done == 14)
+        #expect(bar.marks.filter { $0 == .skipped }.count == 4)
+        #expect(!bar.marks.contains(.next))
+        #expect(!bar.marks.contains(.upcoming))
+        // Each skipped one where it was: the eighth, and the last three.
+        #expect(bar.marks[6...8] == [.done, .skipped, .done])
+        #expect(bar.marks.suffix(4) == [.done, .skipped, .skipped, .skipped])
+    }
+
+    @Test func aSessionWhoseDayPassedWithoutAnAnswerIsMissed() {
+        let bar = progress(
+            [session(11, 5, done: true), session(11, 10), session(11, 14), session(11, 17)],
+            today: day(2026, 11, 14, 23, in: lisbon)
+        )
+        // Today's run is still to come until the day is over.
+        #expect(bar.marks == [.done, .missed, .next, .upcoming])
+    }
+
+    @Test func onAPlanThatIsOverNothingIsStillToCome() {
+        let bar = progress(
+            [session(11, 5, done: true), session(11, 10), session(11, 12, skipped: true), session(12, 20)],
+            planIsOver: true,
+            today: day(2026, 11, 14, 12, in: lisbon)
+        )
+        #expect(bar.marks == [.done, .skipped, .skipped, .skipped])
+    }
+
+    @Test func sessionsOfOneDayKeepTheirOrderAndUndatedOnesComeLast() {
+        let undated = PlanSessionProgress.Session(day: nil, done: false, skipped: false)
+        let bar = progress(
+            [undated, session(11, 5, skipped: true), session(11, 5, done: true), undated],
+            today: day(2026, 11, 14, 12, in: lisbon)
+        )
+        #expect(bar.marks == [.skipped, .done, .next, .upcoming])
+    }
+
+    @Test func aPlanWithoutSessionsHasNoBar() {
+        let bar = progress([], today: day(2026, 11, 14, 12, in: lisbon))
+        #expect(bar.total == 0)
+        #expect(bar.done == 0)
+    }
+}

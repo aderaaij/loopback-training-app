@@ -456,10 +456,11 @@ private struct PlanWorkoutRow: View {
     let workout: PlanWorkout
 
     private var isCompleted: Bool { workout.status == "completed" }
+    private var isSkipped: Bool { workout.status == "skipped" }
 
     var body: some View {
         HStack(spacing: LB.Space.sm) {
-            Image(systemName: isCompleted ? "checkmark.circle.fill" : "circle")
+            Image(systemName: PlanWorkoutStatus.icon(for: workout.status))
                 .foregroundStyle(isCompleted ? LB.green : LB.textFaint)
             VStack(alignment: .leading, spacing: LB.Space.xs) {
                 Text(workout.title)
@@ -472,8 +473,24 @@ private struct PlanWorkoutRow: View {
                 }
             }
             Spacer()
+            // An empty circle alone read as "still to come".
+            if isSkipped {
+                LBStatusChip(text: "Skipped", color: LB.textMuted)
+            }
         }
         .padding(.vertical, LB.Space.xxs)
+    }
+}
+
+/// The mark in front of a planned session in a list: done, skipped, or
+/// neither yet.
+enum PlanWorkoutStatus {
+    static func icon(for status: String) -> String {
+        switch status {
+        case "completed": "checkmark.circle.fill"
+        case "skipped": "slash.circle"
+        default: "circle"
+        }
     }
 }
 
