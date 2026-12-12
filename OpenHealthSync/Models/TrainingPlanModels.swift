@@ -107,6 +107,18 @@ nonisolated struct TrainingPlan: Codable, Sendable, Identifiable {
         return max(0, days / 7)
     }
 
+    /// The week a running plan is in, counted from 1, and how many weeks
+    /// it has: "Week 3/8". Nil for a plan that is over or has not begun,
+    /// which is not in any week: a six-week plan that ended in October read
+    /// "Week 15/6". A plan past its last day and not wrapped up yet stays
+    /// in its last week.
+    func runningWeek(on date: Date = Date(), calendar: Calendar = .current) -> (number: Int, of: Int)? {
+        guard lifecycle(on: date, calendar: calendar) == .current,
+              let week = week(on: date, calendar: calendar),
+              let total = totalWeeks(calendar: calendar) else { return nil }
+        return (min(week + 1, total), total)
+    }
+
     /// Total weeks in the plan
     var totalWeeks: Int? { totalWeeks(calendar: .current) }
 
@@ -232,6 +244,9 @@ nonisolated struct TrainingPlanMetadata: Codable, Sendable {
     let goals: [PlanGoal]?
     let guardrails: [String]?
     let phases: [PlanPhase]?
+    /// The plan numbers its weeks from 0: one of its phases names week 0
+    /// (see `zeroBased`). Its goals count the same way.
+    private let weeksFromZero: Bool
     let background: String?
     let athleteContext: AthleteContext?
     /// Weekly cadence for strength cycles. Nested camelCase even though the
@@ -254,10 +269,10 @@ nonisolated struct TrainingPlanMetadata: Codable, Sendable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         goals = (try? c.decodeIfPresent([FailableDecodable<PlanGoal>].self, forKey: .goals))?
             .compactMap(\.value)
-        phases = Self.zeroBased(
-            (try? c.decodeIfPresent([FailableDecodable<PlanPhase>].self, forKey: .phases))?
-                .compactMap(\.value)
-        )
+        let written = (try? c.decodeIfPresent([FailableDecodable<PlanPhase>].self, forKey: .phases))?
+            .compactMap(\.value)
+        weeksFromZero = written?.flatMap(\.weeks).min().map { $0 < 1 } ?? false
+        phases = Self.zeroBased(written)
         schedule = try? c.decodeIfPresent(PlanSchedule.self, forKey: .schedule)
         athleteContext = try? c.decodeIfPresent(AthleteContext.self, forKey: .athleteContext)
         // Athlete context also arrives as plain prose; keep it as background
@@ -276,6 +291,15 @@ nonisolated struct TrainingPlanMetadata: Codable, Sendable {
         } else {
             guardrails = nil
         }
+    }
+
+    /// The week a goal is to be met by, counted from 1 as the screen counts
+    /// weeks. `by_week` is in the plan's own numbering: from 1 as the
+    /// server and the coach's tools count, unless the plan's phases show it
+    /// counts from 0. With no phases to tell by, it is taken as written.
+    func dueWeek(of goal: PlanGoal) -> Int? {
+        guard let week = goal.byWeek else { return nil }
+        return weeksFromZero ? week + 1 : week
     }
 
     /// The app indexes plan weeks from 0 (`TrainingPlan.currentWeek`), but

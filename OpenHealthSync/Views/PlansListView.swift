@@ -139,9 +139,9 @@ struct PlanRow: View {
     private var trailingDetail: String {
         switch plan.lifecycle {
         case .current:
-            if let week = plan.currentWeek, let total = plan.totalWeeks {
+            if let week = plan.runningWeek() {
                 return String(
-                    localized: "Week \(week + 1)/\(total)",
+                    localized: "Week \(week.number)/\(week.of)",
                     comment: "How far into a plan the athlete is: the current week, then how many weeks the plan has."
                 )
             }
@@ -170,7 +170,7 @@ struct PlanRow: View {
             if let total = plan.totalWeeks {
                 return String(
                     localized: "\(total) wk",
-                    comment: "Status chip on an archived plan: its length in weeks, abbreviated, as in 12 wk."
+                    comment: "A plan's length in weeks, abbreviated, as in 12 wk. On the status chip of an archived plan, and on the card of a plan that is over or has not begun."
                 )
             }
             return String(localized: "Archived", comment: "Status chip on a training plan that was retired.")
@@ -244,7 +244,7 @@ struct PlanDetailView: View {
             if let goals = plan.metadata?.goals, !goals.isEmpty {
                 LBSection {
                     ForEach(Array(goals.enumerated()), id: \.offset) { _, goal in
-                        GoalRow(goal: goal)
+                        GoalRow(goal: goal, dueWeek: plan.metadata?.dueWeek(of: goal))
                     }
                 } header: {
                     LBSectionHeader(title: "Goals")
@@ -357,6 +357,8 @@ struct PlanDetailView: View {
 
 private struct GoalRow: View {
     let goal: PlanGoal
+    /// The week the goal is due by, counted from 1 (`TrainingPlanMetadata.dueWeek`).
+    let dueWeek: Int?
 
     var body: some View {
         HStack(spacing: LB.Space.sm) {
@@ -375,9 +377,9 @@ private struct GoalRow: View {
             return description
         }
         var parts = [PlanGoalText.title(type: goal.type, target: goal.target, unit: goal.unit, description: nil)]
-        if let byWeek = goal.byWeek {
+        if let dueWeek {
             parts.append(String(
-                localized: "by week \(byWeek + 1)",
+                localized: "by week \(dueWeek)",
                 comment: "Last part of a goal's line, after a dot: the plan week by which the goal is to be met."
             ))
         }

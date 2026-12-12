@@ -759,7 +759,7 @@
       }
     },
     "%lld wk" : {
-      "comment" : "Status chip on an archived plan: its length in weeks, abbreviated, as in 12 wk.",
+      "comment" : "A plan's length in weeks, abbreviated, as in 12 wk. On the status chip of an archived plan, and on the card of a plan that is over or has not begun.",
       "localizations" : {
         "nl" : {
           "stringUnit" : {

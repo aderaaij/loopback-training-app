@@ -112,16 +112,25 @@ struct PlanOverviewCard: View {
                     }
                     .font(.lbMono(.metric, .semibold))
                 }
-                if let currentWeek = plan.currentWeek, let totalWeeks = plan.totalWeeks {
-                    Text(
-                        "Week \(currentWeek + 1)/\(totalWeeks)",
-                        comment: "How far into a plan the athlete is: the current week, then how many weeks the plan has."
-                    )
-                    .textCase(.uppercase)
-                    .font(.lbMono(.caption))
-                    .tracking(0.5)
-                    .foregroundStyle(LB.textTertiary)
+                // A plan that is over or has not begun is not in any week: it
+                // shows how long it is.
+                Group {
+                    if let week = plan.runningWeek() {
+                        Text(
+                            "Week \(week.number)/\(week.of)",
+                            comment: "How far into a plan the athlete is: the current week, then how many weeks the plan has."
+                        )
+                    } else if let total = plan.totalWeeks {
+                        Text(
+                            "\(total) wk",
+                            comment: "A plan's length in weeks, abbreviated, as in 12 wk. On the status chip of an archived plan, and on the card of a plan that is over or has not begun."
+                        )
+                    }
                 }
+                .textCase(.uppercase)
+                .font(.lbMono(.caption))
+                .tracking(0.5)
+                .foregroundStyle(LB.textTertiary)
             }
         }
     }
@@ -197,7 +206,8 @@ struct PlanOverviewCard: View {
 
     @ViewBuilder
     private func phasePills(_ phases: [PlanPhase]) -> some View {
-        let currentWeek = plan.currentWeek ?? -1
+        // Only a running plan is in one of its phases.
+        let currentWeek = plan.lifecycle == .current ? plan.currentWeek ?? -1 : -1
 
         FlowLayout(spacing: LB.Space.sm) {
             ForEach(Array(phases.enumerated()), id: \.offset) { index, phase in

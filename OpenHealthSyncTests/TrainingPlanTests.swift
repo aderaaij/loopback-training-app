@@ -127,6 +127,24 @@ private func makePlan(
         #expect(read.phases?.map(\.weeks) == [[0], [1, 2, 3]])
     }
 
+    /// `by_week` is in the plan's own numbering, from 1 unless its phases
+    /// name a week 0. The screen read every plan as counting from 0, so a
+    /// goal due by week 6 of a plan numbered from 1 showed "by week 7".
+    @Test func aGoalsDueWeekIsCountedFromOne() throws {
+        let fromOne = try #require(decodePlans(plansJSON).first?.metadata)
+        #expect(fromOne.goals?.map { fromOne.dueWeek(of: $0) } == [nil, 6])
+
+        let fromZero = try metadata(#"""
+        {"phases":[{"name":"Intro","weeks":[0]},{"name":"Build","weeks":[1,2,3]}],
+         "goals":[{"type":"weekly_volume","unit":"km","target":30,"by_week":3}]}
+        """#)
+        #expect(fromZero.goals?.map { fromZero.dueWeek(of: $0) } == [4])
+
+        // Without phases there is nothing to tell by: taken as written.
+        let noPhases = try metadata(#"{"goals":[{"type":"long_run","unit":"km","target":13,"by_week":5}]}"#)
+        #expect(noPhases.goals?.map { noPhases.dueWeek(of: $0) } == [5])
+    }
+
     @Test func phaseWeeksAreReadAsAListANumberOrARange() throws {
         let read = try metadata(#"{"phases":[{"name":"Base","weeks":"1-3"},{"name":"Down","weeks":4},{"name":"Later","weeks":"when ready"}]}"#)
         // A phase whose weeks can't be read is kept, without weeks.
@@ -241,6 +259,32 @@ private func makePlan(
         // Before the plan starts there is no week before the first.
         #expect(plan.week(on: day(2026, 10, 20, in: lisbon), calendar: lisbon) == 0)
         #expect(plan.totalWeeks(calendar: lisbon) == 8)
+    }
+
+    /// "Week 3/8" belongs to a plan that is running. One that is over is
+    /// not in any week: a plan that ended weeks ago kept counting.
+    @Test func onlyARunningPlanIsInAWeek() throws {
+        let lisbon = makeCalendar()
+        let running = try makePlan()
+        let first = running.runningWeek(on: day(2026, 11, 2, in: lisbon), calendar: lisbon)
+        #expect(first?.number == 1)
+        #expect(first?.of == 8)
+        #expect(running.runningWeek(on: day(2026, 12, 27, 12, in: lisbon), calendar: lisbon)?.number == 8)
+        // Past its last day and not wrapped up yet: still its last week.
+        let overdue = running.runningWeek(on: day(2027, 2, 1, in: lisbon), calendar: lisbon)
+        #expect(overdue?.number == 8)
+        #expect(overdue?.of == 8)
+
+        let later = day(2027, 2, 1, in: lisbon)
+        #expect(try makePlan(status: "completed").runningWeek(on: later, calendar: lisbon) == nil)
+        #expect(try makePlan(status: "archived").runningWeek(on: later, calendar: lisbon) == nil)
+        // A plan with a status of its own goes by its dates.
+        let paused = try makePlan(status: "paused")
+        #expect(paused.runningWeek(on: later, calendar: lisbon) == nil)
+        #expect(paused.runningWeek(on: day(2026, 10, 20, in: lisbon), calendar: lisbon) == nil)
+        #expect(paused.runningWeek(on: day(2026, 11, 10, in: lisbon), calendar: lisbon)?.number == 2)
+        // Without an end date there is no "of".
+        #expect(try makePlan(end: nil).runningWeek(on: day(2026, 11, 10, in: lisbon), calendar: lisbon) == nil)
     }
 
     @Test func thePhaseFollowsTheWeek() throws {
