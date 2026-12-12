@@ -3,7 +3,8 @@
 //  OpenHealthSync
 //
 //  Browses every training plan grouped into Current, Upcoming, and Archived,
-//  with a tappable detail view per plan.
+//  with a tappable detail view per plan. A finished running plan opens on
+//  the summary of how it went (PlanSummaryView), which links on to the plan.
 //
 
 import SwiftUI
@@ -80,7 +81,11 @@ struct PlansListView: View {
             LBSection {
                 ForEach(group) { plan in
                     NavigationLink {
-                        PlanDetailView(plan: plan, scheduleManager: scheduleManager)
+                        if plan.hasSummary {
+                            PlanSummaryView(plan: plan, scheduleManager: scheduleManager)
+                        } else {
+                            PlanDetailView(plan: plan, scheduleManager: scheduleManager)
+                        }
                     } label: {
                         PlanRow(plan: plan)
                     }
@@ -112,11 +117,16 @@ struct PlanRow: View {
                     .font(.lbDisplay(.subheadline, .semibold))
                     .foregroundStyle(LB.textPrimary)
                     .lineLimit(1)
-                if let dateRange = PlanFormat.dateRange(plan) {
-                    Text(dateRange)
-                        .font(.lbMono(.caption))
-                        .foregroundStyle(LB.textTertiary)
+                HStack(spacing: LB.Space.sm) {
+                    if let dateRange = PlanFormat.dateRange(plan) {
+                        Text(dateRange)
+                    }
+                    if plan.hasReview {
+                        PlanReviewMark()
+                    }
                 }
+                .font(.lbMono(.caption))
+                .foregroundStyle(LB.textTertiary)
             }
 
             Spacer()
@@ -129,9 +139,9 @@ struct PlanRow: View {
     private var trailingDetail: String {
         switch plan.lifecycle {
         case .current:
-            if let week = plan.currentWeek, let total = plan.totalWeeks {
+            if let week = plan.runningWeek() {
                 return String(
-                    localized: "Week \(week + 1)/\(total)",
+                    localized: "Week \(week.number)/\(week.of)",
                     comment: "How far into a plan the athlete is: the current week, then how many weeks the plan has."
                 )
             }
@@ -160,7 +170,7 @@ struct PlanRow: View {
             if let total = plan.totalWeeks {
                 return String(
                     localized: "\(total) wk",
-                    comment: "Status chip on an archived plan: its length in weeks, abbreviated, as in 12 wk."
+                    comment: "A plan's length in weeks, abbreviated, as in 12 wk. On the status chip of an archived plan, and on the card of a plan that is over or has not begun."
                 )
             }
             return String(localized: "Archived", comment: "Status chip on a training plan that was retired.")
@@ -234,7 +244,7 @@ struct PlanDetailView: View {
             if let goals = plan.metadata?.goals, !goals.isEmpty {
                 LBSection {
                     ForEach(Array(goals.enumerated()), id: \.offset) { _, goal in
-                        GoalRow(goal: goal)
+                        GoalRow(goal: goal, dueWeek: plan.metadata?.dueWeek(of: goal))
                     }
                 } header: {
                     LBSectionHeader(title: "Goals")
@@ -347,6 +357,8 @@ struct PlanDetailView: View {
 
 private struct GoalRow: View {
     let goal: PlanGoal
+    /// The week the goal is due by, counted from 1 (`TrainingPlanMetadata.dueWeek`).
+    let dueWeek: Int?
 
     var body: some View {
         HStack(spacing: LB.Space.sm) {
@@ -364,13 +376,10 @@ private struct GoalRow: View {
         if let description = goal.description, !description.isEmpty {
             return description
         }
-        var parts = [goal.type.replacingOccurrences(of: "_", with: " ").capitalized]
-        if let target = goal.target {
-            parts.append([target.displayString, goal.unit].compactMap { $0 }.joined(separator: " "))
-        }
-        if let byWeek = goal.byWeek {
+        var parts = [PlanGoalText.title(type: goal.type, target: goal.target, unit: goal.unit, description: nil)]
+        if let dueWeek {
             parts.append(String(
-                localized: "by week \(byWeek + 1)",
+                localized: "by week \(dueWeek)",
                 comment: "Last part of a goal's line, after a dot: the plan week by which the goal is to be met."
             ))
         }
@@ -465,6 +474,17 @@ private struct PlanWorkoutRow: View {
             Spacer()
         }
         .padding(.vertical, LB.Space.xxs)
+    }
+}
+
+// MARK: - Review mark
+
+/// On a plan in the list: the coach wrote a review of it. Takes its size
+/// and colour from the line of text it sits in.
+struct PlanReviewMark: View {
+    var body: some View {
+        Image(systemName: "text.bubble")
+            .accessibilityLabel(Text("Has a review from your coach", comment: "Read aloud for a small mark on a training plan in a list."))
     }
 }
 

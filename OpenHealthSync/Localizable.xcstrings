@@ -131,6 +131,23 @@
         }
       }
     },
+    "%@ in week %lld" : {
+      "comment" : "Under a goal of a finished plan that was reached. First the figure reached, such as '26 km' or '4', then the number of the plan week it was first reached in.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ in week %2$lld"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ in week %2$lld"
+          }
+        }
+      }
+    },
     "%@ is already planned for today." : {
       "localizations" : {
         "nl" : {
@@ -571,6 +588,17 @@
         }
       }
     },
+    "%lld d" : {
+      "comment" : "A number of days, abbreviated, as in 5 d: how many days of a plan an illness or injury took.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld d"
+          }
+        }
+      }
+    },
     "%lld days" : {
       "comment" : "How long an illness or injury lasted, or has lasted so far, first and last day both counted.",
       "localizations" : {
@@ -731,7 +759,7 @@
       }
     },
     "%lld wk" : {
-      "comment" : "Status chip on an archived plan: its length in weeks, abbreviated, as in 12 wk.",
+      "comment" : "A plan's length in weeks, abbreviated, as in 12 wk. On the status chip of an archived plan, and on the card of a plan that is over or has not begun.",
       "localizations" : {
         "nl" : {
           "stringUnit" : {
@@ -1257,6 +1285,17 @@
         }
       }
     },
+    "Adding up the plan…" : {
+      "comment" : "Shown with a spinner while a finished plan's summary loads.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schema optellen…"
+          }
+        }
+      }
+    },
     "Address redirects" : {
       "comment" : "Status of the connection to the server: its address forwards to another address.",
       "localizations" : {
@@ -1652,6 +1691,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Basketbal"
+          }
+        }
+      }
+    },
+    "Best: %@ in week %lld" : {
+      "comment" : "Under a goal of a finished plan that was not reached. First the best figure, such as '22 km' or '3', then the number of the plan week it was in.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Best: %1$@ in week %2$lld"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beste: %1$@ in week %2$lld"
           }
         }
       }
@@ -2056,6 +2112,17 @@
         }
       }
     },
+    "Coach's review" : {
+      "comment" : "Heading on a finished plan's screen: what the coach wrote about the whole plan after looking back on it with the athlete.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review van je coach"
+          }
+        }
+      }
+    },
     "Complete Plan" : {
       "localizations" : {
         "nl" : {
@@ -2205,6 +2272,17 @@
         }
       }
     },
+    "Copied" : {
+      "comment" : "On a button, for a moment after it copied a text to the clipboard.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gekopieerd"
+          }
+        }
+      }
+    },
     "Copy" : {
       "localizations" : {
         "nl" : {
@@ -2257,6 +2335,17 @@
         }
       }
     },
+    "Couldn't delete the review. Check the connection to your server and try again." : {
+      "comment" : "Shown when the coach's review of a training plan could not be deleted.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De review verwijderen lukte niet. Controleer de verbinding met je server en probeer het opnieuw."
+          }
+        }
+      }
+    },
     "Couldn't link these. The workout may not have synced yet, or your server needs an update." : {
       "localizations" : {
         "nl" : {
@@ -2273,6 +2362,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inname laden lukte niet"
+          }
+        }
+      }
+    },
+    "Couldn't load the summary" : {
+      "comment" : "Shown when a finished plan's summary could not be fetched from the server.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Samenvatting laden lukte niet"
           }
         }
       }
@@ -2506,6 +2606,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Laat meetellen voor een sessie"
+          }
+        }
+      }
+    },
+    "Counted up to today: the plan's end date is still ahead." : {
+      "comment" : "Under the dates of a plan's summary, when the server says the plan is still running: its figures run up to today.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geteld tot en met vandaag: de einddatum van het schema ligt nog voor je."
           }
         }
       }
@@ -2851,6 +2962,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dit product verwijderen?"
+          }
+        }
+      }
+    },
+    "Delete this review?" : {
+      "comment" : "Question before deleting the coach's review of a training plan.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze review verwijderen?"
           }
         }
       }
@@ -3665,7 +3787,7 @@
       }
     },
     "From your coach" : {
-      "comment" : "Under the coach's analysis of a workout, when it is not known when it was written.",
+      "comment" : "Under a text the coach wrote about a workout or a plan, when it is not known when it was written.",
       "localizations" : {
         "nl" : {
           "stringUnit" : {
@@ -3676,7 +3798,7 @@
       }
     },
     "From your coach · %@" : {
-      "comment" : "Under the coach's analysis of a workout. The placeholder says when it was written: 'yesterday', '2 days ago' or a day such as '8 Dec'.",
+      "comment" : "Under a text the coach wrote about a workout or a plan. The placeholder says when it was written: 'yesterday', '2 days ago' or a day such as '8 Dec'.",
       "localizations" : {
         "nl" : {
           "stringUnit" : {
@@ -3687,7 +3809,7 @@
       }
     },
     "From your coach · updated %@" : {
-      "comment" : "Under the coach's analysis of a workout, when the coach changed it after writing it. The placeholder says when: 'yesterday', '2 days ago' or a day such as '8 Dec'.",
+      "comment" : "Under a text the coach wrote about a workout or a plan, when the coach changed it after writing it. The placeholder says when: 'yesterday', '2 days ago' or a day such as '8 Dec'.",
       "localizations" : {
         "nl" : {
           "stringUnit" : {
@@ -3943,6 +4065,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zwaar"
+          }
+        }
+      }
+    },
+    "Has a review from your coach" : {
+      "comment" : "Read aloud for a small mark on a training plan in a list.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heeft een review van je coach"
           }
         }
       }
@@ -4704,6 +4837,17 @@
         }
       }
     },
+    "Long run" : {
+      "comment" : "A kind of goal in a training plan: how far the longest single run should get.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lange run"
+          }
+        }
+      }
+    },
     "Long-range changes in fitness and body composition." : {
       "comment" : "What sharing body data tells the coach. Under “What should your coach see?” in onboarding.",
       "localizations" : {
@@ -4722,6 +4866,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Langer dan gepland"
+          }
+        }
+      }
+    },
+    "Look back on my plan “%@” with me and save your review of it." : {
+      "comment" : "A sentence the athlete copies and sends to their AI coach, to ask for a review of a finished training plan. The placeholder is the plan's name. Written as the athlete speaking to the coach.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blik met me terug op mijn schema “%@” en bewaar je review ervan."
           }
         }
       }
@@ -5448,6 +5603,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Er staat nog geen hardloopschema klaar. Begin een gesprek met je coach om het volgende blok vorm te geven."
+          }
+        }
+      }
+    },
+    "No runs were recorded in the days of this plan." : {
+      "comment" : "On a finished plan's screen, in place of its figures, when the athlete did not run at all while the plan lasted.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In de dagen van dit schema zijn geen runs vastgelegd."
           }
         }
       }
@@ -6454,6 +6620,17 @@
         }
       }
     },
+    "Rated %lld out of 5" : {
+      "comment" : "Read aloud for a row of stars: the rating the athlete gave a plan, from 1 to 5.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beoordeeld met %lld van de 5"
+          }
+        }
+      }
+    },
     "Rated · RPE" : {
       "comment" : "Under a workout's effort score: the athlete rated it themselves. RPE is rate of perceived exertion.",
       "localizations" : {
@@ -6770,6 +6947,28 @@
         }
       }
     },
+    "Resting heart rate" : {
+      "comment" : "Row in the Progress table of a finished plan: the heart rate at rest, in beats per minute.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hartslag in rust"
+          }
+        }
+      }
+    },
+    "Resting heart rate is the average of the first seven days and of the last seven." : {
+      "comment" : "Footnote under the Progress table of a finished plan, for its resting heart rate row.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hartslag in rust is het gemiddelde van de eerste zeven dagen en van de laatste zeven."
+          }
+        }
+      }
+    },
     "Retire This Pair" : {
       "localizations" : {
         "nl" : {
@@ -6882,12 +7081,23 @@
       }
     },
     "Runs" : {
-      "comment" : "Label under a number, a noun: how many runs were done in a year.",
+      "comment" : "Label under a number, a noun: how many runs were done in a year or in a plan.",
       "localizations" : {
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Runs"
+          }
+        }
+      }
+    },
+    "Runs per week" : {
+      "comment" : "A kind of goal in a training plan: how many times to run in one week.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs per week"
           }
         }
       }
@@ -7095,6 +7305,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Onderdeel"
+          }
+        }
+      }
+    },
+    "See how it went" : {
+      "comment" : "Button after a plan is marked complete: opens the plan's summary, with its figures and goals.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bekijk hoe het ging"
           }
         }
       }
@@ -7817,6 +8038,17 @@
         }
       }
     },
+    "Start is the first week with a run in it, End the last full week." : {
+      "comment" : "Footnote under the Progress table of a finished plan. Start and End are the names of its first and last column: use the same words as for those headings.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Begin is de eerste week met een run erin, Eind de laatste volledige week."
+          }
+        }
+      }
+    },
     "Starting mileage" : {
       "localizations" : {
         "nl" : {
@@ -7901,6 +8133,17 @@
         }
       }
     },
+    "Stopped early: it was planned to run until %@." : {
+      "comment" : "Under the dates of a plan's summary, when the plan was ended before the date it was written to end on. The placeholder is that date.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eerder gestopt: het stond gepland tot en met %@."
+          }
+        }
+      }
+    },
     "Strength" : {
       "comment" : "A kind of workout: strength training.\nKind of workout: strength training.\nName of an activity: strength training.",
       "localizations" : {
@@ -7918,6 +8161,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Krachtsessies"
+          }
+        }
+      }
+    },
+    "Summary" : {
+      "comment" : "Title of the screen that looks back on a finished plan: its figures, goals and the coach's review.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Samenvatting"
           }
         }
       }
@@ -8382,6 +8636,17 @@
         }
       }
     },
+    "The plan and its sessions" : {
+      "comment" : "Link at the foot of a finished plan's summary: opens the plan as it was written, with its goals, phases and sessions.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het schema en de sessies"
+          }
+        }
+      }
+    },
     "The quick way in. Open your server's dashboard on a computer, go to Settings and choose Connect the iPhone app. Or sign in below." : {
       "localizations" : {
         "nl" : {
@@ -8394,6 +8659,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O caminho mais rápido. No dashboard do servidor, num computador, abre Definições e escolhe Ligar a app do iPhone. Ou inicia sessão abaixo."
+          }
+        }
+      }
+    },
+    "The review is deleted from your server. This can't be undone." : {
+      "comment" : "Under the question before deleting the coach's review of a training plan.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De review wordt van je server verwijderd. Dit kan niet ongedaan worden gemaakt."
           }
         }
       }
@@ -9101,6 +9377,17 @@
         }
       }
     },
+    "VO2 max is the first, the highest and the last reading in the plan." : {
+      "comment" : "Footnote under the Progress table of a finished plan, for its VO2 max row.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VO2 max is de eerste, de hoogste en de laatste meting in het schema."
+          }
+        }
+      }
+    },
     "Version" : {
       "localizations" : {
         "nl" : {
@@ -9303,6 +9590,34 @@
         }
       }
     },
+    "Week %lld: %@" : {
+      "comment" : "Read aloud for one bar of a chart on a finished plan's screen: the number of the plan week, then the distance run in it, such as '26.00 km'.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Week %1$lld: %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week %1$lld: %2$@"
+          }
+        }
+      }
+    },
+    "Week by week" : {
+      "comment" : "Heading on a finished plan's screen, over a bar chart: the distance run in each week of the plan.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week voor week"
+          }
+        }
+      }
+    },
     "Week starts on" : {
       "localizations" : {
         "nl" : {
@@ -9325,6 +9640,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weekritme"
+          }
+        }
+      }
+    },
+    "Weekly distance" : {
+      "comment" : "A kind of goal in a training plan: how far to run in one week.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afstand per week"
           }
         }
       }
@@ -10016,6 +10342,17 @@
         }
       }
     },
+    "Your coach can look back on this plan with you and keep its review here. Ask in your own words, or start with this:" : {
+      "comment" : "On a finished plan that has no review from the coach yet. A sentence to copy follows.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je coach kan met je terugblikken op dit schema en zijn review hier bewaren. Vraag het in je eigen woorden, of begin hiermee:"
+          }
+        }
+      }
+    },
     "Your coach can only see — and only reason about — the data you share here. Turning something off stops it syncing and removes its tools from the coach; what's already on your server stays until you delete it there." : {
       "localizations" : {
         "nl" : {
@@ -10218,6 +10555,17 @@
         }
       }
     },
+    "Your wrap-up" : {
+      "comment" : "Heading on a finished plan's screen: the rating and the words the athlete gave when they closed the plan.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jouw afronding"
+          }
+        }
+      }
+    },
     "Zone %lld" : {
       "comment" : "A heart-rate zone by its number, 1 to 5.",
       "localizations" : {
@@ -10354,6 +10702,42 @@
         }
       }
     },
+    "goal.met" : {
+      "comment" : "Status chip on a goal of a finished plan: it was reached.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Met"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gehaald"
+          }
+        }
+      }
+    },
+    "goal.missed" : {
+      "comment" : "Status chip on a goal of a finished plan: it was not reached.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Not met"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet gehaald"
+          }
+        }
+      }
+    },
     "goal.open" : {
       "comment" : "A workout step with no set distance or time: it lasts until the athlete moves on.",
       "extractionState" : "extracted_with_value",
@@ -10368,6 +10752,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open"
+          }
+        }
+      }
+    },
+    "goal.partly" : {
+      "comment" : "Status chip on a goal of a finished plan: it was reached in part.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Partly"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deels"
           }
         }
       }
@@ -10505,6 +10907,24 @@
         }
       }
     },
+    "plan.extra" : {
+      "comment" : "Label under a number: runs done while a plan lasted that were not one of its sessions.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Extra"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra"
+          }
+        }
+      }
+    },
     "plan.skipped" : {
       "comment" : "Label under a number: how many of a plan's sessions were skipped.",
       "extractionState" : "extracted_with_value",
@@ -10519,6 +10939,150 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Overgeslagen"
+          }
+        }
+      }
+    },
+    "planSummary.best" : {
+      "comment" : "Column heading in the Progress table of a finished plan: a figure at its best during the plan.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Best"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beste"
+          }
+        }
+      }
+    },
+    "planSummary.end" : {
+      "comment" : "Column heading in the Progress table of a finished plan: a figure as it was when the plan ended.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "End"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eind"
+          }
+        }
+      }
+    },
+    "planSummary.longestRun" : {
+      "comment" : "Row in the Progress table of a finished plan: the longest single run of a week.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Longest run"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langste run"
+          }
+        }
+      }
+    },
+    "planSummary.progress" : {
+      "comment" : "Heading on a finished plan's screen, over a small table: each figure at the start of the plan, at its best and at the end.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Progress"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vooruitgang"
+          }
+        }
+      }
+    },
+    "planSummary.setbackFrom" : {
+      "comment" : "The dates of an illness or injury inside a finished plan that had not ended yet. The placeholder is the day it began, such as '3 Oct'.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "From %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vanaf %@"
+          }
+        }
+      }
+    },
+    "planSummary.setbacks" : {
+      "comment" : "Heading on a finished plan's screen: the illnesses and injuries that fell inside the plan.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Setbacks"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tegenslagen"
+          }
+        }
+      }
+    },
+    "planSummary.start" : {
+      "comment" : "Column heading in the Progress table of a finished plan: a figure as it was when the plan began.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Start"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Begin"
+          }
+        }
+      }
+    },
+    "planSummary.weeklyDistance" : {
+      "comment" : "Row in the Progress table of a finished plan: the distance run in a week.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Weekly distance"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afstand per week"
           }
         }
       }
