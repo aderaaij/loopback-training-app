@@ -61,11 +61,17 @@ nonisolated struct TrainingPlan: Codable, Sendable, Identifiable {
     /// use `isFinishable`. Never derive this client-side; the rule lives on
     /// the server.
     private let finishable: Bool?
+    /// The coach saved a review of this plan. Optional for the same reason,
+    /// and absent from a server that predates plan reviews.
+    private let reviewed: Bool?
 
     var isFinishable: Bool { finishable ?? false }
 
+    var hasReview: Bool { reviewed ?? false }
+
     enum CodingKeys: String, CodingKey {
         case id, name, status, description, metadata, progress, finishable
+        case reviewed = "has_review"
         case activityType = "activity_type"
         case startDate = "start_date"
         case endDate = "end_date"
@@ -124,6 +130,11 @@ nonisolated struct TrainingPlan: Codable, Sendable, Identifiable {
         activityType.lowercased() == "strength"
     }
 
+    /// Running plans carry either code.
+    var isRunning: Bool {
+        ["running", "run"].contains(activityType.lowercased())
+    }
+
     /// Whole days from today until the plan's end date (0 = ends today,
     /// negative = already ended, nil = open-ended). Drives the cycle-horizon
     /// chip that cues planning the next cycle.
@@ -136,6 +147,20 @@ nonisolated struct TrainingPlan: Codable, Sendable, Identifiable {
             from: calendar.startOfDay(for: date),
             to: calendar.startOfDay(for: end)
         ).day
+    }
+
+    /// A running plan that is over: its screen is the summary of how it
+    /// went. The summary speaks of runs, so a plan of another activity
+    /// keeps the screen it had, and so does a strength cycle, which has no
+    /// distance or goals of that kind to sum up.
+    var hasSummary: Bool { hasSummary(on: Date()) }
+
+    func hasSummary(on date: Date, calendar: Calendar = .current) -> Bool {
+        guard isRunning else { return false }
+        switch lifecycle(on: date, calendar: calendar) {
+        case .completed, .archived: return true
+        case .current, .upcoming: return false
+        }
     }
 
     /// Bucket the plan into upcoming / current / completed / archived.
@@ -172,7 +197,7 @@ nonisolated struct TrainingPlan: Codable, Sendable, Identifiable {
 // MARK: - Plan Progress
 
 /// Run counts derived from the Apple Watch queue on a plan read.
-nonisolated struct PlanProgress: Codable, Sendable {
+nonisolated struct PlanProgress: Codable, Sendable, Equatable {
     let runsTotal: Int
     let runsCompleted: Int
     let runsSkipped: Int
@@ -279,13 +304,39 @@ nonisolated struct PlanGoal: Codable, Sendable {
         case type, target, unit, description
         case byWeek = "by_week"
     }
+
+    /// The coach words a goal under `description`, `detail` or `name`: its
+    /// own examples use the second, and a race is given by its name.
+    private enum WordingKeys: String, CodingKey {
+        case detail, name
+    }
+
+    /// Only the type is needed for a goal to be one. The rest is read a key
+    /// at a time, so a unit written as a number costs the unit, not the goal.
+    nonisolated init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        type = try c.decode(String.self, forKey: .type)
+        target = try? c.decodeIfPresent(PlanGoalTarget.self, forKey: .target)
+        unit = try? c.decodeIfPresent(String.self, forKey: .unit)
+        byWeek = try? c.decodeIfPresent(Int.self, forKey: .byWeek)
+
+        let wording = try? decoder.container(keyedBy: WordingKeys.self)
+        let candidates: [String?] = [
+            try? c.decodeIfPresent(String.self, forKey: .description),
+            try? wording?.decodeIfPresent(String.self, forKey: .detail),
+            try? wording?.decodeIfPresent(String.self, forKey: .name),
+        ]
+        description = candidates
+            .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .first { !$0.isEmpty }
+    }
 }
 
 /// A goal target is free-form on the backend: it can be numeric (e.g. `20` km)
 /// or prose (e.g. "pre-op steady pace ~6:00-6:15/km"), depending on the goal
 /// type. Decoding it as a single Swift type would fail the whole plan, so it
 /// accepts either shape.
-nonisolated enum PlanGoalTarget: Codable, Sendable {
+nonisolated enum PlanGoalTarget: Codable, Sendable, Equatable {
     case number(Double)
     case text(String)
 

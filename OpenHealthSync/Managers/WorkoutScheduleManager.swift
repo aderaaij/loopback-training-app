@@ -564,6 +564,28 @@ class WorkoutScheduleManager {
         }
     }
 
+    // MARK: - Plan Summary
+
+    /// What the summary screen showed last time, to open with.
+    func cachedSummary(forPlan planId: UUID) async -> PlanSummary? {
+        await apiClient.cachedPlanSummary(planId: planId)
+    }
+
+    /// How a plan went. Nil when the server has no summaries to give (one
+    /// older than 0.1.44); throws when it could not be reached.
+    func summary(forPlan planId: UUID) async throws -> PlanSummary? {
+        try await apiClient.fetchPlanSummary(planId: planId)
+    }
+
+    /// Removes the coach's review of a plan, and takes its mark off the
+    /// plan in the list.
+    func deleteReview(forPlan planId: UUID) async throws {
+        try await apiClient.deletePlanReview(planId: planId)
+        if !allPlans.isEmpty {
+            await loadAllPlans()
+        }
+    }
+
     /// Loads every plan so the plans browser can group them into
     /// upcoming / current / archived.
     func loadAllPlans() async {

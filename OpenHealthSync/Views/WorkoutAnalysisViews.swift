@@ -7,6 +7,9 @@
 //  when the athlete talks the workout through with it; here it can be read,
 //  copied and deleted.
 //
+//  The card itself is `CoachTextSection`, which a plan's review uses too
+//  (PlanSummaryView.swift): the same text rules, fold, copy and delete.
+//
 
 import SwiftUI
 import os
@@ -20,6 +23,52 @@ struct WorkoutAnalysisSection: View {
     /// Deletes the analysis on the server and takes this card away. Throws
     /// when the server could not be told, and the text then stays.
     let delete: () async throws -> Void
+
+    var body: some View {
+        CoachTextSection(analysis, wording: .analysis, delete: delete)
+    }
+}
+
+// MARK: - Card (any text from the coach)
+
+/// The words that differ between the coach's texts: the card's heading and
+/// what is said around deleting one. Whole sentences per kind, so each can
+/// be translated as one.
+struct CoachTextWording {
+    let title: String
+    let deleteQuestion: String
+    let deleteConsequence: String
+    let deleteFailed: String
+
+    static var analysis: CoachTextWording {
+        CoachTextWording(
+            title: String(localized: "Analysis", comment: "Heading on a workout's screen: what the coach wrote about this workout after talking it through with the athlete."),
+            deleteQuestion: String(localized: "Delete this analysis?"),
+            deleteConsequence: String(localized: "The analysis is deleted from your server. This can't be undone."),
+            deleteFailed: String(localized: "Couldn't delete the analysis. Check the connection to your server and try again.")
+        )
+    }
+
+    static var planReview: CoachTextWording {
+        CoachTextWording(
+            title: String(localized: "Coach's review", comment: "Heading on a finished plan's screen: what the coach wrote about the whole plan after looking back on it with the athlete."),
+            deleteQuestion: String(localized: "Delete this review?", comment: "Question before deleting the coach's review of a training plan."),
+            deleteConsequence: String(localized: "The review is deleted from your server. This can't be undone.", comment: "Under the question before deleting the coach's review of a training plan."),
+            deleteFailed: String(localized: "Couldn't delete the review. Check the connection to your server and try again.", comment: "Shown when the coach's review of a training plan could not be deleted.")
+        )
+    }
+}
+
+/// A text the coach saved, as a card: headline, the text folded when long,
+/// who wrote it and when, and a menu to copy or delete it.
+struct CoachTextSection: View {
+    private let headline: String?
+    private let written: Date?
+    private let changed: Date?
+    private let wording: CoachTextWording
+    /// Deletes the text on the server and takes this card away. Throws when
+    /// the server could not be told, and the text then stays.
+    private let delete: () async throws -> Void
 
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverOn
     @State private var isExpanded = false
@@ -35,18 +84,19 @@ struct WorkoutAnalysisSection: View {
     /// lines. Less is not worth a button.
     private static let foldSlack: CGFloat = 92
 
-    init(analysis: WorkoutAnalysis, delete: @escaping () async throws -> Void) {
-        self.analysis = analysis
+    init(_ source: some CoachText, wording: CoachTextWording, delete: @escaping () async throws -> Void) {
+        self.headline = source.shownHeadline
+        self.written = source.written
+        self.changed = source.changed
+        self.wording = wording
         self.delete = delete
-        self.text = AnalysisText(analysis.summary)
+        self.text = AnalysisText(source.summary)
     }
 
     var body: some View {
-        LBDetailSection(
-            title: String(localized: "Analysis", comment: "Heading on a workout's screen: what the coach wrote about this workout after talking it through with the athlete.")
-        ) {
+        LBDetailSection(title: wording.title) {
             VStack(alignment: .leading, spacing: LB.Space.md) {
-                if let headline = analysis.shownHeadline {
+                if let headline {
                     Text(headline)
                         .font(.lbDisplay(.subheadline, .semibold))
                         .foregroundStyle(LB.textPrimary)
@@ -73,20 +123,20 @@ struct WorkoutAnalysisSection: View {
                 }
 
                 if deleteFailed {
-                    Text("Couldn't delete the analysis. Check the connection to your server and try again.")
+                    Text(wording.deleteFailed)
                         .font(.lbBody(.secondary))
                         .foregroundStyle(LB.red)
                 }
             }
         }
         .confirmationDialog(
-            "Delete this analysis?",
+            wording.deleteQuestion,
             isPresented: $confirmingDelete,
             titleVisibility: .visible
         ) {
-            Button("Delete", role: .destructive, action: deleteAnalysis)
+            Button("Delete", role: .destructive, action: deleteText)
         } message: {
-            Text("The analysis is deleted from your server. This can't be undone.")
+            Text(wording.deleteConsequence)
         }
     }
 
@@ -191,19 +241,19 @@ struct WorkoutAnalysisSection: View {
     // MARK: Who and when
 
     private var attribution: String {
-        if let changed = analysis.changed {
+        if let changed {
             return String(
                 localized: "From your coach · updated \(Self.when(changed))",
-                comment: "Under the coach's analysis of a workout, when the coach changed it after writing it. The placeholder says when: 'yesterday', '2 days ago' or a day such as '8 Dec'."
+                comment: "Under a text the coach wrote about a workout or a plan, when the coach changed it after writing it. The placeholder says when: 'yesterday', '2 days ago' or a day such as '8 Dec'."
             )
         }
-        if let written = analysis.written {
+        if let written {
             return String(
                 localized: "From your coach · \(Self.when(written))",
-                comment: "Under the coach's analysis of a workout. The placeholder says when it was written: 'yesterday', '2 days ago' or a day such as '8 Dec'."
+                comment: "Under a text the coach wrote about a workout or a plan. The placeholder says when it was written: 'yesterday', '2 days ago' or a day such as '8 Dec'."
             )
         }
-        return String(localized: "From your coach", comment: "Under the coach's analysis of a workout, when it is not known when it was written.")
+        return String(localized: "From your coach", comment: "Under a text the coach wrote about a workout or a plan, when it is not known when it was written.")
     }
 
     /// "2 days ago" within a week, after that the day, with its year once
@@ -250,20 +300,20 @@ struct WorkoutAnalysisSection: View {
     /// The headline and the text as they read on screen, without the marks
     /// the coach typed for bold and italic.
     private var copyText: String {
-        [analysis.shownHeadline, text.plain]
+        [headline, text.plain]
             .compactMap(\.self)
             .filter { !$0.isEmpty }
             .joined(separator: "\n\n")
     }
 
-    private func deleteAnalysis() {
+    private func deleteText() {
         isDeleting = true
         deleteFailed = false
         Task {
             do {
                 try await delete()
             } catch {
-                AppLog.sync.error("Failed to delete a workout's analysis: \(String(describing: error), privacy: .public)")
+                AppLog.sync.error("Failed to delete a text from the coach: \(String(describing: error), privacy: .public)")
                 deleteFailed = true
             }
             isDeleting = false

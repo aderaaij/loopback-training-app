@@ -14,7 +14,19 @@ import Foundation
 
 // MARK: - Wire
 
-nonisolated struct WorkoutAnalysis: Decodable, Sendable, Equatable {
+/// A text the coach wrote to the athlete and saved on the server: on a
+/// workout (its analysis) or on a plan (its review). Both come with an
+/// optional headline and the two times the server stamps.
+nonisolated protocol CoachText: Sendable {
+    /// A few words over the text. The coach may leave it out.
+    var headline: String? { get }
+    /// Plain text or light Markdown; `AnalysisText` says what is understood.
+    var summary: String { get }
+    var createdAt: String? { get }
+    var updatedAt: String? { get }
+}
+
+nonisolated struct WorkoutAnalysis: Decodable, Sendable, Equatable, CoachText {
     /// A few words over the text. The coach may leave it out.
     let headline: String?
     /// Plain text or light Markdown; `AnalysisText` says what is understood.
@@ -29,7 +41,7 @@ nonisolated struct WorkoutAnalysis: Decodable, Sendable, Equatable {
     }
 }
 
-nonisolated extension WorkoutAnalysis {
+nonisolated extension CoachText {
     /// The headline, when it has anything in it.
     var shownHeadline: String? {
         guard let line = headline?.trimmingCharacters(in: .whitespacesAndNewlines), !line.isEmpty else { return nil }

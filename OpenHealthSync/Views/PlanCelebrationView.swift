@@ -80,6 +80,7 @@ struct PlanCelebrationSheet: View {
     /// only action left is closing the sheet.
     @State private var conflicted = false
     @State private var trophyShown = false
+    @State private var showingSummary = false
 
     /// All queued runs retired vs. the window lapsing with runs left over —
     /// the latter is framed as "wrap up", not a perfect score.
@@ -354,6 +355,22 @@ struct PlanCelebrationSheet: View {
 
             Spacer()
 
+            // Only a running plan has a summary (see `hasSummary`).
+            if plan.isRunning {
+                Button {
+                    showingSummary = true
+                } label: {
+                    Text("See how it went", comment: "Button after a plan is marked complete: opens the plan's summary, with its figures and goals.")
+                        .font(.lbBody(.body, .semibold))
+                        .foregroundStyle(LB.textPrimary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, LB.Space.lg)
+                        .lbCard(fill: LB.surfaceTile, radius: LB.Radius.inner)
+                }
+                .buttonStyle(.plain)
+                .padding(.bottom, LB.Space.md)
+            }
+
             Button {
                 dismiss()
             } label: {
@@ -371,6 +388,16 @@ struct PlanCelebrationSheet: View {
             .padding(.bottom, LB.Space.xl)
         }
         .padding(.horizontal, LB.Space.xl)
+        .sheet(isPresented: $showingSummary) {
+            NavigationStack {
+                PlanSummaryView(plan: plan, scheduleManager: scheduleManager)
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button("Done") { showingSummary = false }
+                        }
+                    }
+            }
+        }
     }
 
     private func nextUpCard(_ next: TrainingPlan) -> some View {

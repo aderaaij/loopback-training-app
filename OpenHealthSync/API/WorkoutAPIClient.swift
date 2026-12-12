@@ -429,6 +429,7 @@ actor WorkoutAPIClient {
         static let workoutPlanLinks = "workout-plan-links"
         static func sessionFuel(_ sessionId: UUID) -> String { "session-fuel-\(sessionId.uuidString)" }
         static func planWorkouts(_ planId: UUID) -> String { "plan-workouts-\(planId.uuidString)" }
+        static func planSummary(_ planId: UUID) -> String { "plan-summary-\(planId.uuidString)" }
     }
 
     private nonisolated static var cacheDirectory: URL {
@@ -440,6 +441,10 @@ actor WorkoutAPIClient {
         let directory = Self.cacheDirectory
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try? data.write(to: directory.appendingPathComponent("\(key).json"), options: .atomic)
+    }
+
+    private func removeCached(_ key: String) {
+        try? FileManager.default.removeItem(at: Self.cacheDirectory.appendingPathComponent("\(key).json"))
     }
 
     private func cached<T: Decodable>(_ key: String) -> T? {
@@ -461,6 +466,7 @@ actor WorkoutAPIClient {
     func cachedWorkoutPlanLinks() -> [WorkoutPlanLink]? { cached(CacheKey.workoutPlanLinks) }
     func cachedPlanWorkouts(planId: UUID) -> [PlanWorkout]? { cached(CacheKey.planWorkouts(planId)) }
     func cachedSessionFuel(sessionId: UUID) -> SessionFuel? { cached(CacheKey.sessionFuel(sessionId)) }
+    func cachedPlanSummary(planId: UUID) -> PlanSummary? { cached(CacheKey.planSummary(planId)) }
 
     private func cachedPlans(for key: String) -> [TrainingPlan]? {
         let wrapped: [FailableDecodable<TrainingPlan>]? = cached(key)
@@ -1118,6 +1124,43 @@ actor WorkoutAPIClient {
         )
         if status == 400 { throw WorkoutAPIError.planNotActive }
         return try Self.decoder.decode(PlanCompletionResponse.self, from: data)
+    }
+
+    // MARK: - Plan Summary (server 0.1.44+)
+    //
+    // How a plan went, with the coach's review of it. The server works it
+    // out on every read; the last answer is kept so a finished plan opens
+    // with its figures at once, offline included.
+
+    /// Nil from a server that predates the summary, which answers 404 as it
+    /// does for a plan that is gone. Either way the caller shows the plan
+    /// the way it did before.
+    func fetchPlanSummary(planId: UUID) async throws -> PlanSummary? {
+        let (data, status) = try await perform(
+            "GET", "api/plans/\(planId.uuidString)/summary",
+            accepting: [404, 405]
+        )
+        guard status != 404, status != 405 else {
+            // Nothing to show from this server, so nothing to open with
+            // next time either.
+            removeCached(CacheKey.planSummary(planId))
+            return nil
+        }
+        let summary = try Self.decoder.decode(PlanSummary.self, from: data)
+        storeCached(data, for: CacheKey.planSummary(planId))
+        return summary
+    }
+
+    /// Removes what the coach wrote about a plan. The server answers the
+    /// same whether or not there was anything, and a 404 means the plan
+    /// itself is gone from it: either way nothing is left. The kept summary
+    /// still holds the review, so it goes too.
+    func deletePlanReview(planId: UUID) async throws {
+        try await perform(
+            "DELETE", "api/plans/\(planId.uuidString)/review",
+            accepting: [404]
+        )
+        removeCached(CacheKey.planSummary(planId))
     }
 
     // MARK: - Unified Schedule Calendar (runs + strength)
