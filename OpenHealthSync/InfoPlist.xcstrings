@@ -11,6 +11,12 @@
             "value" : "When you switch on \"Show in iOS Calendar\", Loopback adds your planned runs and strength sessions to its own calendar and keeps them up to date."
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando activas «Mostrar en el Calendario de iOS», Loopback añade tus carreras y sesiones de fuerza planificadas a su propio calendario y lo mantiene al día."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -33,6 +39,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Loopback uses the camera to scan the QR code in your server's dashboard, which signs the app in without typing. Nothing is recorded or stored."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback usa la cámara para escanear el código QR del panel de tu servidor, que inicia sesión en la app sin escribir nada. No se graba ni se guarda nada."
           }
         },
         "nl" : {
@@ -59,6 +71,12 @@
             "value" : "Loopback reads your workouts, sleep, recovery and nutrition from Apple Health so your coach can build and adapt your training plan."
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback lee tus entrenamientos, sueño, recuperación y nutrición de Apple Health para que tu entrenador pueda crear y adaptar tu plan de entrenamiento."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -83,6 +101,12 @@
             "value" : "Loopback does not add or change data in Apple Health. It only reads the data you choose to share."
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback no añade ni cambia datos en Apple Health. Solo lee los datos que eliges compartir."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -105,6 +129,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Loopback connects to your self-hosted training server on your local network to sync workouts, health metrics and training plans."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback se conecta a tu servidor de entrenamiento autoalojado en tu red local para sincronizar entrenamientos, métricas de salud y planes de entrenamiento."
           }
         },
         "nl" : {

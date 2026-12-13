@@ -14,6 +14,12 @@
             ]
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer hoy mi próxima carrera en ${applicationName}"
+          }
+        },
         "nl" : {
           "stringSet" : {
             "state" : "translated",
@@ -47,6 +53,12 @@
               "How was my last ${applicationName} run",
               "Last run in ${applicationName}"
             ]
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo fue mi última carrera en ${applicationName}"
           }
         },
         "nl" : {
@@ -84,6 +96,12 @@
             ]
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me siento ${status} en ${applicationName}"
+          }
+        },
         "nl" : {
           "stringSet" : {
             "state" : "translated",
@@ -117,6 +135,12 @@
               "Log fuel on my last run in ${applicationName}",
               "Log fuel in ${applicationName}"
             ]
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar ${product} en mi última carrera en ${applicationName}"
           }
         },
         "nl" : {
@@ -154,6 +178,12 @@
             ]
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover mi próxima carrera en ${applicationName}"
+          }
+        },
         "nl" : {
           "stringSet" : {
             "state" : "translated",
@@ -186,6 +216,12 @@
               "Skip my next run in ${applicationName}",
               "Skip my next ${applicationName} run"
             ]
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir mi próxima carrera en ${applicationName}"
           }
         },
         "nl" : {
@@ -221,6 +257,12 @@
             ]
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuál es mi próxima carrera en ${applicationName}"
+          }
+        },
         "nl" : {
           "stringSet" : {
             "state" : "translated",
@@ -254,6 +296,12 @@
               "Next run fuel plan in ${applicationName}",
               "Fuel plan in ${applicationName}"
             ]
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuál es el plan de avituallamiento de mi próxima carrera en ${applicationName}"
           }
         },
         "nl" : {
