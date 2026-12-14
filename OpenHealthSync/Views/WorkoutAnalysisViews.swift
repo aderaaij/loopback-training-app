@@ -43,7 +43,7 @@ struct WorkoutAnalysisAsk: View {
             title: CoachTextWording.analysis.title,
             lead: String(
                 localized: "Your coach can go through this run with you and keep its analysis here. Ask in your own words, or start with this:",
-                comment: "On a recent run that has no analysis from the coach yet. A sentence to copy or share follows."
+                comment: "On a recent run that has no analysis from the coach yet. A sentence to copy follows."
             ),
             sentence: AnalysisAsk.sentence(started: started)
         )
@@ -53,10 +53,14 @@ struct WorkoutAnalysisAsk: View {
 // MARK: - Card (asking for a text)
 
 /// In the place of a text the coach has not written yet: says the coach can
-/// write one and gives a sentence that asks for it, to copy or to hand to
-/// another app through the share sheet. The app cannot ask the coach itself;
-/// the athlete does, in whichever assistant they use. The sentence is all
-/// that leaves the app.
+/// write one and gives a sentence that asks for it, to copy. The app cannot
+/// ask the coach itself; the athlete does, in whichever assistant and
+/// whichever chat they use. The sentence, on the clipboard, is all that
+/// leaves the app.
+///
+/// Copy is the only button. A button for the share sheet was here too, and
+/// an assistant's app puts what is shared to it in a new chat, away from the
+/// one the athlete already has with their coach.
 struct CoachAskSection: View {
     let title: String
     /// What the coach can do here, ending where the sentence begins.
@@ -85,25 +89,16 @@ struct CoachAskSection: View {
                     .lbCard(fill: LB.surfaceSunken, radius: LB.Radius.inner)
                     .textSelection(.enabled)
 
-                HStack(spacing: LB.Space.sm) {
-                    Button(action: copy) {
-                        actionLabel(systemImage: copied ? "checkmark" : "doc.on.doc") {
-                            if copied {
-                                Text("Copied", comment: "On a button, for a moment after it copied a text to the clipboard.")
-                            } else {
-                                Text("Copy")
-                            }
+                Button(action: copy) {
+                    actionLabel(systemImage: copied ? "checkmark" : "doc.on.doc") {
+                        if copied {
+                            Text("Copied", comment: "On a button, for a moment after it copied a text to the clipboard.")
+                        } else {
+                            Text("Copy")
                         }
                     }
-                    .buttonStyle(.plain)
-
-                    ShareLink(item: sentence) {
-                        actionLabel(systemImage: "square.and.arrow.up") {
-                            Text("Share", comment: "On a button that opens the iOS share sheet with a sentence to send to the athlete's AI coach.")
-                        }
-                    }
-                    .buttonStyle(.plain)
                 }
+                .buttonStyle(.plain)
             }
         }
     }
