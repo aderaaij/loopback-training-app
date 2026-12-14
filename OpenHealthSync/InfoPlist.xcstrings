@@ -150,6 +150,24 @@
           }
         }
       }
+    },
+    "NSPhotoLibraryAddUsageDescription" : {
+      "comment" : "Shown by iOS the first time the athlete chooses Save Image in the share sheet for the picture of a run. Save Image is the name of that action in the share sheet and must read as iOS shows it in this language.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Loopback adds the picture of a run to your photos when you choose Save Image while sharing it. It cannot see the photos you already have."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback zet de afbeelding van een run bij je foto's als je bij het delen 'Bewaar afbeelding' kiest. Het kan de foto's die je al hebt niet zien."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

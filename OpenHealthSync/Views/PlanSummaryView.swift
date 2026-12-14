@@ -499,12 +499,10 @@ struct PlanSummaryView: View {
 // MARK: - Asking for a review
 
 /// In the review's place while there is none: says the coach can write one
-/// and gives a sentence to send it. The app cannot ask the coach itself;
-/// the athlete does, in whichever assistant they use.
+/// and gives a sentence to send it (`CoachAskSection`, which a run without
+/// an analysis shows too).
 private struct PlanReviewAsk: View {
     let planName: String
-
-    @State private var copied = false
 
     private var sentence: String {
         String(
@@ -514,55 +512,14 @@ private struct PlanReviewAsk: View {
     }
 
     var body: some View {
-        LBDetailSection(title: CoachTextWording.planReview.title) {
-            VStack(alignment: .leading, spacing: LB.Space.md) {
-                Text("Your coach can look back on this plan with you and keep its review here. Ask in your own words, or start with this:", comment: "On a finished plan that has no review from the coach yet. A sentence to copy follows.")
-                    .font(.lbBody(.body))
-                    .foregroundStyle(LB.textBright)
-                    .lineSpacing(LB.Space.xs)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Text(sentence)
-                    .font(.lbBody(.body, .medium))
-                    .foregroundStyle(LB.textPrimary)
-                    .lineSpacing(LB.Space.xs)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(LB.Space.md)
-                    .lbCard(fill: LB.surfaceSunken, radius: LB.Radius.inner)
-                    .textSelection(.enabled)
-
-                Button(action: copy) {
-                    HStack(spacing: LB.Space.sm) {
-                        Image(systemName: copied ? "checkmark" : "doc.on.doc")
-                        if copied {
-                            Text("Copied", comment: "On a button, for a moment after it copied a text to the clipboard.")
-                        } else {
-                            Text("Copy")
-                        }
-                    }
-                    .font(.lbBody(.body, .semibold))
-                    .foregroundStyle(LB.accent)
-                    .padding(.horizontal, LB.Space.lg)
-                    .padding(.vertical, LB.Space.sm)
-                    .background(
-                        RoundedRectangle(cornerRadius: LB.Radius.inner, style: .continuous)
-                            .fill(LB.accentTint())
-                    )
-                }
-                .buttonStyle(.plain)
-            }
-        }
-    }
-
-    private func copy() {
-        UIPasteboard.general.string = sentence
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
-        copied = true
-        Task {
-            try? await Task.sleep(for: .seconds(2))
-            copied = false
-        }
+        CoachAskSection(
+            title: CoachTextWording.planReview.title,
+            lead: String(
+                localized: "Your coach can look back on this plan with you and keep its review here. Ask in your own words, or start with this:",
+                comment: "On a finished plan that has no review from the coach yet. A sentence to copy follows."
+            ),
+            sentence: sentence
+        )
     }
 }
 

@@ -1803,6 +1803,17 @@
         }
       }
     },
+    "Add photo" : {
+      "comment" : "Button on the screen that shares a picture of a run: opens the photo library to pick a photo to go behind the run's figures.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto toevoegen"
+          }
+        }
+      }
+    },
     "Add the shoes you run in to see how far each pair has gone." : {
       "localizations" : {
         "es-ES" : {
@@ -2942,6 +2953,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verandering van plannen"
+          }
+        }
+      }
+    },
+    "Change photo" : {
+      "comment" : "Button on the screen that shares a picture of a run: opens the photo library to pick another photo in place of the one behind the run's figures.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere foto kiezen"
           }
         }
       }
@@ -4987,6 +5009,28 @@
         }
       }
     },
+    "Effort" : {
+      "comment" : "Label over how hard the athlete rated a run, from 1 to 10.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inspanning"
+          }
+        }
+      }
+    },
+    "Elev gain" : {
+      "comment" : "Label over how many meters or feet a run climbed in total, kept short.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoogtemeters"
+          }
+        }
+      }
+    },
     "Elliptical" : {
       "comment" : "Kind of workout: on an elliptical trainer.\nName of an activity: a session on an elliptical trainer.",
       "localizations" : {
@@ -5623,6 +5667,17 @@
         }
       }
     },
+    "Format" : {
+      "comment" : "Name of a choice between two shapes of a picture to share: tall for a story, or less tall for a post.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formaat"
+          }
+        }
+      }
+    },
     "From %@" : {
       "comment" : "The dates of a plan with no end date. The placeholder is the date it starts.",
       "localizations" : {
@@ -5846,6 +5901,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aan de slag"
+          }
+        }
+      }
+    },
+    "Go through my run of %@ at %@ with me and save your analysis of it." : {
+      "comment" : "A sentence the athlete copies or shares to their AI coach, to ask for an analysis of one run. The first placeholder is the run's day (\"Sunday 13 December\"), the second its start time (\"07:42\"). Written as the athlete speaking to the coach.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Go through my run of %1$@ at %2$@ with me and save your analysis of it."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neem mijn run van %1$@ om %2$@ met me door en bewaar je analyse ervan."
           }
         }
       }
@@ -8336,6 +8408,28 @@
         }
       }
     },
+    "No pair planned. Pick the one you mean to wear." : {
+      "comment" : "Under the choice of shoes for a planned run when none is chosen and there is no default pair.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen paar gepland. Kies het paar dat je wilt dragen."
+          }
+        }
+      }
+    },
+    "No pair planned. The run gets your default pair, %@." : {
+      "comment" : "Under the choice of shoes for a planned run when none is chosen. The placeholder is the name the athlete gave their default pair.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen paar gepland. De run krijgt je standaardpaar, %@."
+          }
+        }
+      }
+    },
     "No plan for this run yet. Ask your coach for one, or add what you mean to take." : {
       "localizations" : {
         "es-ES" : {
@@ -9156,6 +9250,17 @@
         }
       }
     },
+    "Over a photo you chose" : {
+      "comment" : "Part of a spoken description of a picture of a run, after its figures: the figures are drawn over a photo from the reader's own library.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over een foto die je hebt gekozen"
+          }
+        }
+      }
+    },
     "Overlaps %@" : {
       "comment" : "Warning on a strength session. The placeholder names the run or runs planned for the same day.",
       "localizations" : {
@@ -9499,6 +9604,17 @@
         }
       }
     },
+    "Picture to share" : {
+      "comment" : "VoiceOver name of the preview of a picture of a run. Its description follows.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afbeelding om te delen"
+          }
+        }
+      }
+    },
     "Pieces of a gel or anything else; servings of a drink." : {
       "localizations" : {
         "es-ES" : {
@@ -9751,6 +9867,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aponta a câmara para o código"
+          }
+        }
+      }
+    },
+    "Post" : {
+      "comment" : "A choice of shape for a picture to share: 4 by 5, as a post in a feed on social media. A noun.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Post"
           }
         }
       }
@@ -10388,6 +10515,17 @@
         }
       }
     },
+    "Remove photo" : {
+      "comment" : "Button on the screen that shares a picture of a run: takes the photo behind the run's figures off again.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto verwijderen"
+          }
+        }
+      }
+    },
     "Replace Token" : {
       "localizations" : {
         "es-ES" : {
@@ -10714,7 +10852,8 @@
         }
       }
     },
-    "Runs, routes, heart rate and effort" : {
+    "Runs, routes, heart rate, speed, power, running form and effort" : {
+      "comment" : "What the Training kind of health data covers, shown under its name where the athlete reviews what they share. Running form stands for stride length, vertical oscillation and ground contact time.",
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {
@@ -10725,13 +10864,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Runs, routes, hartslag en inspanning"
+            "value" : "Runs, routes, hartslag, snelheid, vermogen, looptechniek en inspanning"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Corridas, percursos, frequência cardíaca e esforço"
+            "state" : "needs_review",
+            "value" : "Corridas, percursos, frequência cardíaca, velocidade, potência, técnica de corrida e esforço"
           }
         }
       }
@@ -11289,6 +11428,27 @@
         }
       }
     },
+    "Share" : {
+      "comment" : "Button, a verb: opens the system share sheet.\nOn a button that opens the iOS share sheet with a sentence to send to the athlete's AI coach.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deel"
+          }
+        }
+      }
+    },
+    "Share run" : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run delen"
+          }
+        }
+      }
+    },
     "Shared with your coach" : {
       "localizations" : {
         "es-ES" : {
@@ -11373,6 +11533,16 @@
         }
       }
     },
+    "Show heart rate" : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon hartslag"
+          }
+        }
+      }
+    },
     "Show in iOS Calendar" : {
       "localizations" : {
         "es-ES" : {
@@ -11395,6 +11565,17 @@
         }
       }
     },
+    "Show map" : {
+      "comment" : "Switch on the screen that shares a picture of a run: puts a map behind the line of the route.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon kaart"
+          }
+        }
+      }
+    },
     "Show more" : {
       "comment" : "Button under the start of a long text: shows the rest of it.",
       "localizations" : {
@@ -11408,6 +11589,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toon meer"
+          }
+        }
+      }
+    },
+    "Show route" : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon route"
           }
         }
       }
@@ -12254,6 +12445,17 @@
         }
       }
     },
+    "Story" : {
+      "comment" : "A choice of shape for a picture to share: tall, 9 by 16, as a story on social media.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Story"
+          }
+        }
+      }
+    },
     "Strength" : {
       "comment" : "A kind of workout: strength training.\nKind of workout: strength training.\nName of an activity: strength training.",
       "localizations" : {
@@ -12897,6 +13099,16 @@
         }
       }
     },
+    "That photo couldn't be loaded. Try another one." : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die foto kon niet worden geladen. Probeer een andere."
+          }
+        }
+      }
+    },
     "That product is no longer saved." : {
       "localizations" : {
         "es-ES" : {
@@ -13010,6 +13222,57 @@
         }
       }
     },
+    "The map couldn't be loaded, so this picture shows the route as a line. The first and last stretch are left off." : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De kaart kon niet worden geladen, dus deze afbeelding toont de route als lijn. Het eerste en het laatste stuk blijven weg."
+          }
+        }
+      }
+    },
+    "The map shows the area you ran in, with its street and place names: anyone who sees the picture can tell where you run. The first and last stretch of the route are still left off." : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De kaart laat het gebied zien waar je hebt gelopen, met straat- en plaatsnamen: wie de afbeelding ziet, weet waar je loopt. Het eerste en het laatste stuk van de route blijven nog steeds weg."
+          }
+        }
+      }
+    },
+    "The pace of each kilometer as bars" : {
+      "comment" : "Part of a spoken description of a picture of a run, after its figures.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het tempo van elke kilometer als staven"
+          }
+        }
+      }
+    },
+    "The picture is made on this phone. For the map, the phone asks Apple Maps for the area of your run. The run itself is not sent anywhere." : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De afbeelding wordt op deze telefoon gemaakt. Voor de kaart vraagt de telefoon het gebied van je run op bij Apple Kaarten. De run zelf wordt nergens naartoe gestuurd."
+          }
+        }
+      }
+    },
+    "The picture is made on this phone. Nothing is uploaded." : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De afbeelding wordt op deze telefoon gemaakt. Er wordt niets geüpload."
+          }
+        }
+      }
+    },
     "The plan and its sessions" : {
       "comment" : "Link at the foot of a finished plan's summary: opens the plan as it was written, with its goals, phases and sessions.",
       "localizations" : {
@@ -13062,6 +13325,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De review wordt van je server verwijderd. Dit kan niet ongedaan worden gemaakt."
+          }
+        }
+      }
+    },
+    "The route as a line, without a map" : {
+      "comment" : "Part of a spoken description of a picture of a run, after its figures.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De route als lijn, zonder kaart"
+          }
+        }
+      }
+    },
+    "The route is drawn as a line, without a map, place names or coordinates. The first and last stretch are left off, so the line doesn't start or end at your door." : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De route wordt als lijn getekend, zonder kaart, plaatsnamen of coördinaten. Het eerste en het laatste stuk blijven weg, zodat de lijn niet bij je voordeur begint of eindigt."
+          }
+        }
+      }
+    },
+    "The route on a map" : {
+      "comment" : "Part of a spoken description of a picture of a run, after its figures.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De route op een kaart"
           }
         }
       }
@@ -13424,6 +13719,17 @@
         }
       }
     },
+    "This pair goes on the run when it syncs." : {
+      "comment" : "Under the pair of shoes chosen for a planned run.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit paar komt op de run bij het synchroniseren."
+          }
+        }
+      }
+    },
     "This phone is already signed in. To connect it to another server or account, sign out first, then scan the code again." : {
       "localizations" : {
         "es-ES" : {
@@ -13518,13 +13824,13 @@
         }
       }
     },
-    "This server is running v%@. Nutrition sync and data-sharing controls need v%@ or newer — update the server, or those features will fail quietly." : {
+    "This server is running v%@. The app needs v%@ or newer for all of its features: update the server, or some will be missing or fail quietly." : {
       "comment" : "Both placeholders are version numbers, as in 0.1.14.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "This server is running v%1$@. Nutrition sync and data-sharing controls need v%2$@ or newer — update the server, or those features will fail quietly."
+            "value" : "This server is running v%1$@. The app needs v%2$@ or newer for all of its features: update the server, or some will be missing or fail quietly."
           }
         },
         "es-ES" : {
@@ -13536,7 +13842,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deze server draait v%1$@. Voor het synchroniseren van voeding en de instellingen voor gegevens delen is v%2$@ of nieuwer nodig: werk de server bij, anders werken die functies ongemerkt niet."
+            "value" : "Deze server draait v%1$@. De app heeft v%2$@ of nieuwer nodig voor alle functies: werk de server bij, anders ontbreken sommige functies of werken ze ongemerkt niet."
           }
         }
       }
@@ -15588,6 +15894,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je bent er klaar voor"
+          }
+        }
+      }
+    },
+    "Your coach can go through this run with you and keep its analysis here. Ask in your own words, or start with this:" : {
+      "comment" : "On a recent run that has no analysis from the coach yet. A sentence to copy or share follows.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je coach kan deze run met je doornemen en zijn analyse hier bewaren. Vraag het in je eigen woorden, of begin hiermee:"
           }
         }
       }

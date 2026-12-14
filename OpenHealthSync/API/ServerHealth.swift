@@ -97,14 +97,22 @@ nonisolated enum ServerCompatibility: Sendable, Equatable {
     /// Compared on the **full triple**, unlike the two gates around it: the
     /// server ships additive endpoints as patch releases (basal energy in
     /// 0.1.10, per-domain data consent in 0.1.12, the watch-schedule restore
-    /// in 0.1.14), so a major.minor comparison can't tell a server that has
-    /// them from one that answers 404/405 — and a 405 reads to the athlete as
-    /// "the app is broken", not "the server is behind". Raise this whenever
-    /// the app starts calling a newer endpoint.
-    static let requiredServerVersion = ServerVersion(0, 1, 14)
+    /// in 0.1.14, and on through the run check-in in 0.1.38, the coach's
+    /// analysis in 0.1.43 and the planned pair of shoes in 0.1.45), so a
+    /// major.minor comparison can't tell a server that has them from one
+    /// that answers 404/405 — and a 405 reads to the athlete as "the app is
+    /// broken", not "the server is behind".
+    ///
+    /// Raise this in the same change that makes the app need a newer server,
+    /// whether for an endpoint or for what the server does with an upload:
+    /// 0.1.46 is the first that summarises the running series for the coach,
+    /// which the app uploads since it asks Apple Health for them. It stood at
+    /// 0.1.14 for three months while the app moved on, and an App Store
+    /// update installs itself on phones whose servers have not been updated.
+    static let requiredServerVersion = ServerVersion(0, 1, 46)
     /// Newest server line this build was written against. A server minor above
     /// this only earns the soft "app is behind" note.
-    static let latestKnownServerVersion = ServerVersion(0, 1, 14)
+    static let latestKnownServerVersion = ServerVersion(0, 1, 46)
 
     static func evaluate(_ version: ServerVersion?) -> ServerCompatibility {
         guard let version else { return .unknown }
@@ -166,7 +174,7 @@ nonisolated enum ServerCompatibility: Sendable, Equatable {
             )
         case let .serverMissingFeatures(current, required):
             return String(
-                localized: "This server is running v\(current.description). Nutrition sync and data-sharing controls need v\(required.description) or newer — update the server, or those features will fail quietly.",
+                localized: "This server is running v\(current.description). The app needs v\(required.description) or newer for all of its features: update the server, or some will be missing or fail quietly.",
                 comment: "Both placeholders are version numbers, as in 0.1.14."
             )
         }
