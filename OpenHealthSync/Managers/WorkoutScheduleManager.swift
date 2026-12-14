@@ -287,6 +287,22 @@ class WorkoutScheduleManager {
         sessionLinks[id]
     }
 
+    /// The name of the plan a run on the watch belongs to. Nil for a run in
+    /// no plan, and for one outside the calendar the server sent (two weeks
+    /// back to eight ahead).
+    func planName(forSession id: UUID) -> String? {
+        calendarEntries.planName(forRun: id)
+    }
+
+    /// The same, but only for a run that is not in the running plan whose
+    /// card heads the Training tab: the card already names that one. Nil
+    /// while that plan is still being fetched, when every run would be
+    /// named for a moment and most of them lose the name again.
+    func otherPlanName(forSession id: UUID) -> String? {
+        guard !isLoadingPlan else { return nil }
+        return calendarEntries.planName(forRun: id, unless: activePlan?.id)
+    }
+
     /// Makes the links known before anything judges a session missed: the
     /// last ones the server gave (also offline), then this launch's. Without
     /// them a session counted by hand looks incomplete.

@@ -30,10 +30,15 @@ nonisolated struct CalendarEntry: Codable, Sendable, Identifiable {
     /// Runs only: pending / fetched / synced / completed.
     let status: String?
     let planId: UUID?
-    /// Populated for strength; null for runs.
+    /// The name of the plan the entry belongs to. Nil for a run that is in
+    /// no plan.
     let planName: String?
     /// Strength only — the Hevy routine id.
     let routineId: String?
+    /// Runs only: the queued workout behind the entry, which is also the id
+    /// of its session on the watch. Nil from a server that predates the
+    /// field.
+    let queueId: UUID?
     let completed: Bool
     /// True on both entries when a run and a strength session share a date.
     let conflict: Bool
@@ -42,6 +47,23 @@ nonisolated struct CalendarEntry: Codable, Sendable, Identifiable {
 
     /// The entry's day at local midnight.
     var day: Date? { ScheduleDay.date(from: date) }
+}
+
+extension Sequence where Element == CalendarEntry {
+    /// The name of the plan a run on the watch belongs to, found by the
+    /// run's id. Nil for a run in no plan, and for one the calendar doesn't
+    /// hold.
+    ///
+    /// - Parameter currentPlanId: a plan to leave unnamed. The Training tab
+    ///   passes the plan whose card heads it, which every run of that plan
+    ///   would otherwise repeat; what is left is the runs of another plan,
+    ///   such as the next block, queued before this one is over.
+    nonisolated func planName(forRun id: UUID, unless currentPlanId: UUID? = nil) -> String? {
+        guard let entry = first(where: { $0.kind == .run && $0.queueId == id }),
+              let name = entry.planName, !name.isEmpty else { return nil }
+        if let currentPlanId, entry.planId == currentPlanId { return nil }
+        return name
+    }
 }
 
 nonisolated struct CalendarResponse: Decodable, Sendable {

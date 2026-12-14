@@ -182,6 +182,13 @@ struct ScheduledWorkoutDetailView: View {
                 .textCase(.uppercase)
                 .font(.lbMono(.caption))
                 .foregroundStyle(LB.textTertiary)
+            // Which plan the run is part of. Always here, the current plan
+            // included: the row that led here only names another plan.
+            if let planName = scheduleManager.planName(forSession: scheduled.plan.id) {
+                Text(planName)
+                    .font(.lbBody(.secondary))
+                    .foregroundStyle(LB.textSecondary)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
