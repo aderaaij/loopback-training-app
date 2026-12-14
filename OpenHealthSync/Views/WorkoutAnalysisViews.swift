@@ -9,6 +9,8 @@
 //
 //  The card itself is `CoachTextSection`, which a plan's review uses too
 //  (PlanSummaryView.swift): the same text rules, fold, copy and delete.
+//  While there is no text yet, `CoachAskSection` stands in its place with a
+//  sentence that asks the coach for one.
 //
 
 import SwiftUI
@@ -17,7 +19,8 @@ import os
 // MARK: - Card (workout screen)
 
 /// "Analysis" card on a workout's detail screen. The parent shows it only
-/// when the workout has one, so there is no empty state.
+/// when the workout has one; `WorkoutAnalysisAsk` is what a recent run shows
+/// until then.
 struct WorkoutAnalysisSection: View {
     let analysis: WorkoutAnalysis
     /// Deletes the analysis on the server and takes this card away. Throws
@@ -26,6 +29,108 @@ struct WorkoutAnalysisSection: View {
 
     var body: some View {
         CoachTextSection(analysis, wording: .analysis, delete: delete)
+    }
+}
+
+/// In the Analysis card's place on a recent run that has none: says the
+/// coach can write one and gives the sentence that asks for it.
+/// `AnalysisAsk` decides when.
+struct WorkoutAnalysisAsk: View {
+    let started: Date
+
+    var body: some View {
+        CoachAskSection(
+            title: CoachTextWording.analysis.title,
+            lead: String(
+                localized: "Your coach can go through this run with you and keep its analysis here. Ask in your own words, or start with this:",
+                comment: "On a recent run that has no analysis from the coach yet. A sentence to copy or share follows."
+            ),
+            sentence: AnalysisAsk.sentence(started: started)
+        )
+    }
+}
+
+// MARK: - Card (asking for a text)
+
+/// In the place of a text the coach has not written yet: says the coach can
+/// write one and gives a sentence that asks for it, to copy or to hand to
+/// another app through the share sheet. The app cannot ask the coach itself;
+/// the athlete does, in whichever assistant they use. The sentence is all
+/// that leaves the app.
+struct CoachAskSection: View {
+    let title: String
+    /// What the coach can do here, ending where the sentence begins.
+    let lead: String
+    /// The request, written as the athlete speaking to the coach.
+    let sentence: String
+
+    @State private var copied = false
+
+    var body: some View {
+        LBDetailSection(title: title) {
+            VStack(alignment: .leading, spacing: LB.Space.md) {
+                Text(lead)
+                    .font(.lbBody(.body))
+                    .foregroundStyle(LB.textBright)
+                    .lineSpacing(LB.Space.xs)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Text(sentence)
+                    .font(.lbBody(.body, .medium))
+                    .foregroundStyle(LB.textPrimary)
+                    .lineSpacing(LB.Space.xs)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(LB.Space.md)
+                    .lbCard(fill: LB.surfaceSunken, radius: LB.Radius.inner)
+                    .textSelection(.enabled)
+
+                HStack(spacing: LB.Space.sm) {
+                    Button(action: copy) {
+                        actionLabel(systemImage: copied ? "checkmark" : "doc.on.doc") {
+                            if copied {
+                                Text("Copied", comment: "On a button, for a moment after it copied a text to the clipboard.")
+                            } else {
+                                Text("Copy")
+                            }
+                        }
+                    }
+                    .buttonStyle(.plain)
+
+                    ShareLink(item: sentence) {
+                        actionLabel(systemImage: "square.and.arrow.up") {
+                            Text("Share", comment: "On a button that opens the iOS share sheet with a sentence to send to the athlete's AI coach.")
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private func actionLabel(systemImage: String, @ViewBuilder text: () -> some View) -> some View {
+        HStack(spacing: LB.Space.sm) {
+            Image(systemName: systemImage)
+            text()
+        }
+        .font(.lbBody(.body, .semibold))
+        .foregroundStyle(LB.accent)
+        .padding(.horizontal, LB.Space.lg)
+        .padding(.vertical, LB.Space.sm)
+        .background(
+            RoundedRectangle(cornerRadius: LB.Radius.inner, style: .continuous)
+                .fill(LB.accentTint())
+        )
+    }
+
+    private func copy() {
+        UIPasteboard.general.string = sentence
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        copied = true
+        Task {
+            try? await Task.sleep(for: .seconds(2))
+            copied = false
+        }
     }
 }
 
