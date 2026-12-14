@@ -110,7 +110,11 @@ extension DataDomains {
     /// shows this line next to it.
     var subtitle: String {
         switch self {
-        case .training:  return String(localized: "Runs, routes, heart rate and effort")
+        case .training:
+            return String(
+                localized: "Runs, routes, heart rate, speed, power, running form and effort",
+                comment: "What the Training kind of health data covers, shown under its name where the athlete reviews what they share. Running form stands for stride length, vertical oscillation and ground contact time."
+            )
         case .recovery:  return String(localized: "Sleep, resting heart rate, HRV, breathing, blood oxygen and wrist temperature")
         case .body:      return String(localized: "Weight, body composition and VO₂ max")
         case .activity:  return String(localized: "Steps and energy burned across the day")
