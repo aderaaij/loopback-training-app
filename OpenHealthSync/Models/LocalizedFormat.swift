@@ -70,6 +70,14 @@ nonisolated enum DurationText {
     static func clock(_ seconds: TimeInterval) -> String {
         "\(Int(seconds) / 60):\(String(format: "%02d", Int(seconds) % 60))"
     }
+
+    /// "44:10", or "1:23:45" from an hour up: a finish time as a race clock
+    /// shows it, the same in every language.
+    static func stopwatch(_ seconds: TimeInterval) -> String {
+        let whole = Int(seconds)
+        guard whole >= 3600 else { return clock(seconds) }
+        return "\(whole / 3600):\(String(format: "%02d", whole / 60 % 60)):\(String(format: "%02d", whole % 60))"
+    }
 }
 
 // MARK: - Unit names

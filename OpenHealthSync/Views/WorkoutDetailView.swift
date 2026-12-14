@@ -261,7 +261,14 @@ struct WorkoutDetailView: View {
     @State private var pickingSession = false
     @State private var isUnlinking = false
     @State private var unlinkFailed = false
+    @State private var sharing = false
     @Environment(\.scenePhase) private var scenePhase
+
+    /// A run with a distance can be shared as a picture. Other kinds of
+    /// workout have no card yet.
+    private var canShare: Bool {
+        summary.activityType == "running" && (summary.distance ?? 0) > 0
+    }
 
     /// A recent run the coach has not written about gets the sentence that
     /// asks for it, where the analysis will be.
@@ -333,6 +340,29 @@ struct WorkoutDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $pickingSession) {
             SessionPickerSheet(workout: summary) { context = $0 }
+        }
+        .toolbar {
+            if canShare {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        sharing = true
+                    } label: {
+                        // Named for what it shares: a recent run can also
+                        // show the ask for an analysis, with a Share button
+                        // of its own.
+                        Label {
+                            Text("Share run")
+                        } icon: {
+                            Image(systemName: "square.and.arrow.up")
+                        }
+                    }
+                    // The card is made from what this screen has loaded.
+                    .disabled(loading)
+                }
+            }
+        }
+        .sheet(isPresented: $sharing) {
+            RunShareSheet(summary: summary, detailed: detailed, sessionTitle: context?.queueItem?.title)
         }
         .onChange(of: scenePhase) { _, phase in
             // Back from the assistant the sentence went to: the analysis it
