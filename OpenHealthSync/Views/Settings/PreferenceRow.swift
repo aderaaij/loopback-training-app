@@ -47,11 +47,13 @@ struct PreferenceRow: View {
                     .font(.lbDisplay(.subheadline, .semibold))
                     .foregroundStyle(LB.textPrimary)
                 if let subtitle {
+                    // Two lines at most: a translation that is longer than
+                    // the English wraps, where one line cut it in the middle.
                     Text(subtitle)
                         .font(.lbMono(.caption))
                         .foregroundStyle(LB.textTertiary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }

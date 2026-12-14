@@ -232,6 +232,10 @@ struct LoginView: View {
                 .font(.lbBody(.body))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
+                // As many lines as it takes. In a list row it was held to
+                // the two lines the English needs, and a longer translation
+                // was cut off at the end.
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, LB.Space.xl)
