@@ -3980,7 +3980,7 @@
       }
     },
     "Go through my run of %@ at %@ with me and save your analysis of it." : {
-      "comment" : "A sentence the athlete copies or shares to their AI coach, to ask for an analysis of one run. The first placeholder is the run's day (\"Sunday 13 December\"), the second its start time (\"07:42\"). Written as the athlete speaking to the coach.",
+      "comment" : "A sentence the athlete copies and sends to their AI coach, to ask for an analysis of one run. The first placeholder is the run's day (\"Sunday 13 December\"), the second its start time (\"07:42\"). Written as the athlete speaking to the coach.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7631,7 +7631,7 @@
       }
     },
     "Share" : {
-      "comment" : "Button, a verb: opens the system share sheet.\nOn a button that opens the iOS share sheet with a sentence to send to the athlete's AI coach.",
+      "comment" : "Button, a verb: opens the system share sheet.",
       "localizations" : {
         "nl" : {
           "stringUnit" : {
@@ -10649,7 +10649,7 @@
       }
     },
     "Your coach can go through this run with you and keep its analysis here. Ask in your own words, or start with this:" : {
-      "comment" : "On a recent run that has no analysis from the coach yet. A sentence to copy or share follows.",
+      "comment" : "On a recent run that has no analysis from the coach yet. A sentence to copy follows.",
       "localizations" : {
         "nl" : {
           "stringUnit" : {

@@ -347,9 +347,7 @@ struct WorkoutDetailView: View {
                     Button {
                         sharing = true
                     } label: {
-                        // Named for what it shares: a recent run can also
-                        // show the ask for an analysis, with a Share button
-                        // of its own.
+                        // Named for what it shares: the picture of the run.
                         Label {
                             Text("Share run")
                         } icon: {

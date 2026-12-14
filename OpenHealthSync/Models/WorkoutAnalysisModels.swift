@@ -66,7 +66,7 @@ nonisolated enum AnalysisAsk {
         let time = started.formatted(date: .omitted, time: .shortened)
         return String(
             localized: "Go through my run of \(day) at \(time) with me and save your analysis of it.",
-            comment: "A sentence the athlete copies or shares to their AI coach, to ask for an analysis of one run. The first placeholder is the run's day (\"Sunday 13 December\"), the second its start time (\"07:42\"). Written as the athlete speaking to the coach."
+            comment: "A sentence the athlete copies and sends to their AI coach, to ask for an analysis of one run. The first placeholder is the run's day (\"Sunday 13 December\"), the second its start time (\"07:42\"). Written as the athlete speaking to the coach."
         )
     }
 }
