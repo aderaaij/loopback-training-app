@@ -41,6 +41,36 @@ nonisolated struct WorkoutAnalysis: Decodable, Sendable, Equatable, CoachText {
     }
 }
 
+// MARK: - Asking for one
+
+/// When a workout's screen offers a sentence that asks the coach for an
+/// analysis, and the sentence. The app cannot ask the coach itself; the
+/// athlete does, in whichever assistant they use.
+nonisolated enum AnalysisAsk {
+    /// How long after a run the offer stays on its screen. An analysis is
+    /// for a run still fresh in mind; the screen of last year's run should
+    /// not ask for one each time it is opened.
+    static let window: TimeInterval = 14 * 24 * 60 * 60
+
+    /// Runs only, since the coach is a running coach, and only when the
+    /// server holds the workout, keeps analyses and has none for it
+    /// (`WorkoutContext.awaitsAnalysis`).
+    static func isOffered(activityType: String, started: Date, awaitsAnalysis: Bool, now: Date = .now) -> Bool {
+        awaitsAnalysis && activityType == "running" && now.timeIntervalSince(started) < window
+    }
+
+    /// Names the run by its day and start time, which is how the athlete
+    /// would say it and enough for the coach to find it among their runs.
+    static func sentence(started: Date) -> String {
+        let day = started.formatted(.dateTime.weekday(.wide).day().month(.wide))
+        let time = started.formatted(date: .omitted, time: .shortened)
+        return String(
+            localized: "Go through my run of \(day) at \(time) with me and save your analysis of it.",
+            comment: "A sentence the athlete copies or shares to their AI coach, to ask for an analysis of one run. The first placeholder is the run's day (\"Sunday 13 December\"), the second its start time (\"07:42\"). Written as the athlete speaking to the coach."
+        )
+    }
+}
+
 nonisolated extension CoachText {
     /// The headline, when it has anything in it.
     var shownHeadline: String? {

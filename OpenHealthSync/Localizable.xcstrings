@@ -3924,6 +3924,23 @@
         }
       }
     },
+    "Go through my run of %@ at %@ with me and save your analysis of it." : {
+      "comment" : "A sentence the athlete copies or shares to their AI coach, to ask for an analysis of one run. The first placeholder is the run's day (\"Sunday 13 December\"), the second its start time (\"07:42\"). Written as the athlete speaking to the coach.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Go through my run of %1$@ at %2$@ with me and save your analysis of it."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neem mijn run van %1$@ om %2$@ met me door en bewaar je analyse ervan."
+          }
+        }
+      }
+    },
     "Goal" : {
       "localizations" : {
         "nl" : {
@@ -7491,6 +7508,17 @@
         }
       }
     },
+    "Share" : {
+      "comment" : "On a button that opens the iOS share sheet with a sentence to send to the athlete's AI coach.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deel"
+          }
+        }
+      }
+    },
     "Shared with your coach" : {
       "localizations" : {
         "nl" : {
@@ -10338,6 +10366,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je bent er klaar voor"
+          }
+        }
+      }
+    },
+    "Your coach can go through this run with you and keep its analysis here. Ask in your own words, or start with this:" : {
+      "comment" : "On a recent run that has no analysis from the coach yet. A sentence to copy or share follows.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je coach kan deze run met je doornemen en zijn analyse hier bewaren. Vraag het in je eigen woorden, of begin hiermee:"
           }
         }
       }

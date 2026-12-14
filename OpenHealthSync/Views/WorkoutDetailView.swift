@@ -261,6 +261,17 @@ struct WorkoutDetailView: View {
     @State private var pickingSession = false
     @State private var isUnlinking = false
     @State private var unlinkFailed = false
+    @Environment(\.scenePhase) private var scenePhase
+
+    /// A recent run the coach has not written about gets the sentence that
+    /// asks for it, where the analysis will be.
+    private var offersAnalysisAsk: Bool {
+        analysis == nil && AnalysisAsk.isOffered(
+            activityType: summary.activityType,
+            started: summary.startDate,
+            awaitsAnalysis: context?.awaitsAnalysis == true
+        )
+    }
 
     private var status: WorkoutExtractionStatus {
         workoutManager.extractionStatuses[summary.id] ?? .notExtracted
@@ -284,6 +295,8 @@ struct WorkoutDetailView: View {
                     // came to, then what it meant, then where that shows.
                     if let analysis {
                         WorkoutAnalysisSection(analysis: analysis, delete: deleteAnalysis)
+                    } else if offersAnalysisAsk {
+                        WorkoutAnalysisAsk(started: summary.startDate)
                     }
 
                     if let d = detailed {
@@ -321,6 +334,12 @@ struct WorkoutDetailView: View {
         .sheet(isPresented: $pickingSession) {
             SessionPickerSheet(workout: summary) { context = $0 }
         }
+        .onChange(of: scenePhase) { _, phase in
+            // Back from the assistant the sentence went to: the analysis it
+            // asked for may be there now.
+            guard phase == .active, offersAnalysisAsk else { return }
+            Task { await lookForAnalysis() }
+        }
         .task {
             // HealthKit detail and server plan-linkage load in parallel; the
             // context call 404s (→ nil) for workouts the server never saw,
@@ -357,6 +376,15 @@ struct WorkoutDetailView: View {
     }
 
     // MARK: Analysis
+
+    /// Asks the server again whether the coach has written about this
+    /// workout. Changes nothing when it has not, or could not be asked.
+    private func lookForAnalysis() async {
+        let fresh = (try? await workoutManager.apiClient.fetchWorkoutContext(id: summary.id)) ?? nil
+        guard let found = fresh?.analysis else { return }
+        analysis = found
+        scheduleManager.noteAnalysis(onWorkout: summary.id, exists: true)
+    }
 
     /// Deletes the coach's analysis on the server; the card goes once the
     /// server has let go of it, and stays when it couldn't be reached.
