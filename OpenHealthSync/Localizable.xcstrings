@@ -7196,18 +7196,19 @@
         }
       }
     },
-    "Runs, routes, heart rate and effort" : {
+    "Runs, routes, heart rate, speed, power, running form and effort" : {
+      "comment" : "What the Training kind of health data covers, shown under its name where the athlete reviews what they share. Running form stands for stride length, vertical oscillation and ground contact time.",
       "localizations" : {
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Runs, routes, hartslag en inspanning"
+            "value" : "Runs, routes, hartslag, snelheid, vermogen, looptechniek en inspanning"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Corridas, percursos, frequência cardíaca e esforço"
+            "state" : "needs_review",
+            "value" : "Corridas, percursos, frequência cardíaca, velocidade, potência, técnica de corrida e esforço"
           }
         }
       }
