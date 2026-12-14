@@ -12,6 +12,10 @@
 //  Heart rate is health data and stays off the card until the athlete asks
 //  for it.
 //
+//  The card can be drawn over a photo of the athlete's own choosing (see
+//  RunSharePhoto). What the photo shows is theirs to judge. Nothing its file
+//  says about where and when it was taken reaches the picture.
+//
 
 import CoreGraphics
 import Foundation
@@ -124,15 +128,19 @@ nonisolated struct RunShareRoute: Sendable, Equatable {
         size = CGSize(width: box.width / longer, height: box.height / longer)
     }
 
-    /// The points placed in `rect`: as large as fits, centered, in proportion.
-    func points(in rect: CGRect) -> [CGPoint] {
+    /// The points placed in `rect`: as large as fits and in proportion.
+    ///
+    /// - Parameter anchor: Where in `rect` the drawing sits when it doesn't
+    ///   fill it, each way from 0 (left, top) to 1 (right, bottom). The
+    ///   middle by default.
+    func points(in rect: CGRect, anchor: CGPoint = CGPoint(x: 0.5, y: 0.5)) -> [CGPoint] {
         let scale = min(
             size.width > 0 ? rect.width / size.width : .infinity,
             size.height > 0 ? rect.height / size.height : .infinity
         )
         guard scale.isFinite else { return [] }
-        let left = rect.midX - size.width * scale / 2
-        let top = rect.midY - size.height * scale / 2
+        let left = rect.minX + (rect.width - size.width * scale) * anchor.x
+        let top = rect.minY + (rect.height - size.height * scale) * anchor.y
         return points.map { CGPoint(x: left + $0.x * scale, y: top + $0.y * scale) }
     }
 
@@ -341,10 +349,15 @@ struct RunShareCardContent: Equatable {
     /// At most three more, from what the run has.
     let secondary: [RunShareFigure]
     let graphic: RunShareGraphic
+    /// The card is drawn over a photo the athlete chose.
+    let overPhoto: Bool
     /// The picture in words, for VoiceOver.
     let spokenDescription: String
 
-    init(run: RunShareRun, showRoute: Bool, showHeartRate: Bool, units: DisplayUnits) {
+    /// - Parameter overPhoto: The card goes over a photo of the athlete's
+    ///   choosing. The photo is the picture then, so the bars for the splits
+    ///   stay off it.
+    init(run: RunShareRun, showRoute: Bool, showHeartRate: Bool, overPhoto: Bool = false, units: DisplayUnits) {
         title = run.title
         date = run.date
         dateLine = run.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).year()).localizedUppercase
@@ -390,9 +403,10 @@ struct RunShareCardContent: Equatable {
         }
         secondary = more
 
+        self.overPhoto = overPhoto
         if showRoute, let route = run.route {
             graphic = .route(route)
-        } else if run.splitPaces.count > 1 {
+        } else if run.splitPaces.count > 1, !overPhoto {
             graphic = .splits(run.splitPaces)
         } else {
             graphic = .none
@@ -407,6 +421,9 @@ struct RunShareCardContent: Equatable {
             spoken.append(String(localized: "The pace of each kilometer as bars", comment: "Part of a spoken description of a picture of a run, after its figures."))
         case .none:
             break
+        }
+        if overPhoto {
+            spoken.append(String(localized: "Over a photo you chose", comment: "Part of a spoken description of a picture of a run, after its figures: the figures are drawn over a photo from the reader's own library."))
         }
         spokenDescription = spoken.joined(separator: ", ")
     }
