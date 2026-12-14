@@ -7,10 +7,11 @@
 //  handed to the share sheet as an image. It is never put on screen as a
 //  view, so it has its own measures instead of the screen's.
 //
-//  Shapes and text, no map and no material. Everything on it is a fixed
-//  colour, so the phone's light or dark appearance changes nothing. The one
-//  picture on it is a photo of the athlete's own, where they chose one to go
-//  behind the figures.
+//  Shapes and text, and no material: everything on it is a fixed colour, so
+//  the phone's light or dark appearance changes nothing. The only pictures
+//  on it are the athlete's to ask for: a photo of their own behind the
+//  figures, or the map behind the route, which is fetched before the card
+//  is drawn (see RunSharePhoto and RunShareMap).
 //
 
 import SwiftUI
@@ -63,12 +64,24 @@ private enum CardSpace {
     static let storyBottom: CGFloat = 76
     /// Around the drawing in the middle.
     static let drawing: CGFloat = 22
+    /// Over and under a map, which fills the width and needs less air than
+    /// a line does.
+    static let map: CGFloat = 18
     /// The route's line, and the marks at its two ends.
     static let stroke: CGFloat = 3.5
     static let mark: CGFloat = 11
     /// The room for the route over a photo, where it is a small line above
     /// the figures and the photo keeps the middle of the card.
     static let routeOverPhoto = CGSize(width: 132, height: 96)
+}
+
+// MARK: - Measuring
+
+/// Where a card says how large its map came out. The map is fetched at that
+/// size before the card can be drawn with it, so a card with a map is laid
+/// out once without one.
+final class RunShareMapMeasure {
+    var size: CGSize = .zero
 }
 
 // MARK: - Card
@@ -78,8 +91,16 @@ struct RunShareCard: View {
     let format: RunShareFormat
     /// A photo of the athlete's to draw the card over, in place of its black.
     var photo: UIImage?
+    /// The map for a card that has one. Without it the map's place is empty.
+    var map: RunShareMap?
+    /// Set to learn how large the map's place is.
+    var measure: RunShareMapMeasure?
 
     private var overPhoto: Bool { photo != nil }
+
+    private var hasMap: Bool {
+        if case .map = content.graphic { true } else { false }
+    }
 
     /// The distance has the middle of the card to itself where nothing else
     /// is drawn there. Over a photo the middle is the photo's.
@@ -88,9 +109,10 @@ struct RunShareCard: View {
     }
 
     /// The distance stands alone, large, where there is room for it: in the
-    /// tall shape, and where it has the middle of the card.
+    /// tall shape, and where it has the middle of the card. A map is given
+    /// that room instead.
     private var distanceLeads: Bool {
-        format == .story || distanceFillsMiddle
+        (format == .story && !hasMap) || distanceFillsMiddle
     }
 
     /// The small print: the date, the capitals over a figure, a unit. Over
@@ -184,6 +206,10 @@ struct RunShareCard: View {
         case .route(let route):
             RunShareRouteDrawing(route: route)
                 .padding(.vertical, CardSpace.drawing)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        case .map:
+            RunShareMapPanel(map: map, measure: measure)
+                .padding(.vertical, CardSpace.map)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .splits(let paces):
             RunShareSplitBars(paces: paces)
@@ -331,20 +357,36 @@ private struct RunShareRouteDrawing: View {
     /// holds on any photo.
     var overPhoto = false
 
-    private func stroke(_ width: CGFloat) -> StrokeStyle {
-        StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round)
-    }
-
     var body: some View {
         GeometryReader { geometry in
             // Room for the marks, which sit on the line's ends.
             let frame = CGRect(origin: .zero, size: geometry.size)
                 .insetBy(dx: CardSpace.mark / 2, dy: CardSpace.mark / 2)
-            let points = route.points(in: frame, anchor: overPhoto ? CGPoint(x: 0, y: 1) : CGPoint(x: 0.5, y: 0.5))
-            if let first = points.first, let last = points.last {
-                if overPhoto {
+            RunShareRouteLine(
+                points: route.points(in: frame, anchor: overPhoto ? CGPoint(x: 0, y: 1) : CGPoint(x: 0.5, y: 0.5)),
+                edged: overPhoto
+            )
+        }
+    }
+}
+
+/// The line itself, with a ring where it begins and a dot where it ends.
+private struct RunShareRouteLine: View {
+    let points: [CGPoint]
+    /// Over a map or a photo the line gets a dark edge, so it stands off
+    /// what is behind it.
+    var edged = false
+
+    private func stroke(_ width: CGFloat) -> StrokeStyle {
+        StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round)
+    }
+
+    var body: some View {
+        if let first = points.first, let last = points.last {
+            ZStack {
+                if edged {
                     Path { $0.addLines(points) }
-                        .stroke(LB.bg.opacity(0.7), style: stroke(CardSpace.stroke + 2.5))
+                        .stroke(LB.bg.opacity(0.85), style: stroke(CardSpace.stroke + 3))
                 }
                 Path { $0.addLines(points) }
                     .stroke(LB.accent, style: stroke(CardSpace.stroke))
@@ -359,6 +401,47 @@ private struct RunShareRouteDrawing: View {
                     .frame(width: CardSpace.mark, height: CardSpace.mark)
                     .position(last)
             }
+        }
+    }
+}
+
+// MARK: - Map
+
+/// The route on a map: Apple's map of the area as a picture, the line drawn
+/// over it. The map is left whole to its corners, where Apple's mark and
+/// "Legal" are.
+private struct RunShareMapPanel: View {
+    let map: RunShareMap?
+    let measure: RunShareMapMeasure?
+
+    var body: some View {
+        GeometryReader { geometry in
+            let _ = measure?.size = geometry.size
+            ZStack {
+                LB.surfaceSunken
+                if let map, map.size.width > 0, map.size.height > 0 {
+                    // Apple's dark map is blue and green; most of that is
+                    // taken out, so it sits with the card's warm black and
+                    // leaves the colour to the route.
+                    Image(uiImage: map.image)
+                        .resizable()
+                        .saturation(0.3)
+                    // The map was fetched at this size, so this changes
+                    // nothing unless the two came apart by a rounding.
+                    let across = geometry.size.width / map.size.width
+                    let down = geometry.size.height / map.size.height
+                    RunShareRouteLine(
+                        points: map.line.map { CGPoint(x: $0.x * across, y: $0.y * down) },
+                        edged: true
+                    )
+                }
+            }
+            .frame(width: geometry.size.width, height: geometry.size.height)
+            .clipShape(RoundedRectangle(cornerRadius: LB.Radius.card, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: LB.Radius.card, style: .continuous)
+                    .strokeBorder(LB.lineStrong, lineWidth: 1)
+            )
         }
     }
 }

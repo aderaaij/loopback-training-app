@@ -6,11 +6,15 @@
 //  from what the run's screen already holds. Nothing here asks Apple Health
 //  or the server for anything, and nothing leaves the phone.
 //
-//  The card carries no place: no map, no place name, no coordinate and no
-//  time of day. The route is reduced to a shape, and the stretch around its
-//  start and its end is left off, so the line does not lead to a front door.
-//  Heart rate is health data and stays off the card until the athlete asks
-//  for it.
+//  As it comes, the card carries no place: no map, no place name, no
+//  coordinate and no time of day. The route is reduced to a shape, and the
+//  stretch around its start and its end is left off, so the line does not
+//  lead to a front door. Heart rate is health data and stays off the card
+//  until the athlete asks for it.
+//
+//  A map behind the route is the athlete's to switch on (see RunShareMap).
+//  It shows where the run was, so it is off until they do. The two ends of
+//  the route stay off the picture either way.
 //
 //  The card can be drawn over a photo of the athlete's own choosing (see
 //  RunSharePhoto). What the photo shows is theirs to judge. Nothing its file
@@ -55,22 +59,44 @@ nonisolated enum RunShareFormat: String, CaseIterable, Identifiable, Sendable {
 }
 
 /// What the share sheet remembers from one time to the next: the shape and
-/// the two switches. Nothing about any run.
+/// the three switches. Nothing about any run.
 enum RunSharePreferences {
     static let formatKey = "runShareFormat"
     static let showRouteKey = "runShareShowRoute"
+    static let showMapKey = "runShareShowMap"
     static let showHeartRateKey = "runShareShowHeartRate"
 }
 
 // MARK: - Route
 
-/// A run's route as a drawing: north up, no scale, no place. The points fill
-/// a box whose longer side is 1.
+/// A run's route as a drawing: north up, no scale. The points fill a box
+/// whose longer side is 1.
 nonisolated struct RunShareRoute: Sendable, Equatable {
     /// East to the right, south down.
     let points: [CGPoint]
     /// The box the points fill. Its longer side is 1.
     let size: CGSize
+    /// Where the box lies. The line on its own never uses it.
+    let ground: Ground
+
+    /// Where on earth the box of a route lies: what a map needs to be put
+    /// behind the line, and nothing a card without a map reads.
+    nonisolated struct Ground: Sendable, Equatable {
+        /// The box's top left corner, in degrees.
+        let north: Double
+        let west: Double
+        /// Degrees to the box's longer side, which is 1 in the drawing.
+        let latitudeSpan: Double
+        let longitudeSpan: Double
+
+        /// Where a point of the drawing is on earth.
+        func coordinate(of point: CGPoint) -> (latitude: Double, longitude: Double) {
+            var longitude = west + point.x * longitudeSpan
+            // Across the date line the degrees run past a half turn.
+            if longitude > 180 { longitude -= 360 } else if longitude < -180 { longitude += 360 }
+            return (north - point.y * latitudeSpan, longitude)
+        }
+    }
 
     /// How far around the start and around the end the line is left off, in
     /// meters. A route that begins and ends at home would otherwise point at
@@ -126,6 +152,12 @@ nonisolated struct RunShareRoute: Sendable, Equatable {
 
         points = drawn.map { CGPoint(x: ($0.x - box.minX) / longer, y: ($0.y - box.minY) / longer) }
         size = CGSize(width: box.width / longer, height: box.height / longer)
+        ground = Ground(
+            north: origin.latitude - box.minY / metersPerDegree,
+            west: origin.longitude + box.minX / eastScale,
+            latitudeSpan: longer / metersPerDegree,
+            longitudeSpan: longer / eastScale
+        )
     }
 
     /// The points placed in `rect`: as large as fits and in proportion.
@@ -327,6 +359,8 @@ struct RunShareFigure: Equatable, Identifiable {
 /// The drawing on the card.
 enum RunShareGraphic: Equatable {
     case route(RunShareRoute)
+    /// The same line on a map of where it was run.
+    case map(RunShareRoute)
     /// A bar for each kilometer, by its pace in seconds per kilometer.
     case splits([Double])
     /// A run with neither, such as one on a treadmill: the figures carry
@@ -348,16 +382,50 @@ struct RunShareCardContent: Equatable {
     let headline: [RunShareFigure]
     /// At most three more, from what the run has.
     let secondary: [RunShareFigure]
-    let graphic: RunShareGraphic
+    private(set) var graphic: RunShareGraphic
     /// The card is drawn over a photo the athlete chose.
     let overPhoto: Bool
-    /// The picture in words, for VoiceOver.
-    let spokenDescription: String
+    /// The name, the day and the figures in words.
+    private let spokenFigures: [String]
 
-    /// - Parameter overPhoto: The card goes over a photo of the athlete's
-    ///   choosing. The photo is the picture then, so the bars for the splits
-    ///   stay off it.
-    init(run: RunShareRun, showRoute: Bool, showHeartRate: Bool, overPhoto: Bool = false, units: DisplayUnits) {
+    /// The picture in words, for VoiceOver.
+    var spokenDescription: String {
+        var spoken = spokenFigures
+        switch graphic {
+        case .route:
+            spoken.append(String(localized: "The route as a line, without a map", comment: "Part of a spoken description of a picture of a run, after its figures."))
+        case .map:
+            spoken.append(String(localized: "The route on a map", comment: "Part of a spoken description of a picture of a run, after its figures."))
+        case .splits:
+            spoken.append(String(localized: "The pace of each kilometer as bars", comment: "Part of a spoken description of a picture of a run, after its figures."))
+        case .none:
+            break
+        }
+        if overPhoto {
+            spoken.append(String(localized: "Over a photo you chose", comment: "Part of a spoken description of a picture of a run, after its figures: the figures are drawn over a photo from the reader's own library."))
+        }
+        return spoken.joined(separator: ", ")
+    }
+
+    /// The same card with its route as a bare line: what is drawn when the
+    /// map could not be had.
+    var withoutMap: RunShareCardContent {
+        guard case .map(let route) = graphic else { return self }
+        var card = self
+        card.graphic = .route(route)
+        return card
+    }
+
+    /// - Parameters:
+    ///   - showMap: Put a map behind the route. Counts only where the route
+    ///     is shown, and not over a photo, which has the middle of the card.
+    ///   - overPhoto: The card goes over a photo of the athlete's choosing.
+    ///     The photo is the picture then, so the map and the bars for the
+    ///     splits stay off it.
+    init(
+        run: RunShareRun, showRoute: Bool, showMap: Bool = false, showHeartRate: Bool,
+        overPhoto: Bool = false, units: DisplayUnits
+    ) {
         title = run.title
         date = run.date
         dateLine = run.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).year()).localizedUppercase
@@ -405,26 +473,14 @@ struct RunShareCardContent: Equatable {
 
         self.overPhoto = overPhoto
         if showRoute, let route = run.route {
-            graphic = .route(route)
+            graphic = showMap && !overPhoto ? .map(route) : .route(route)
         } else if run.splitPaces.count > 1, !overPhoto {
             graphic = .splits(run.splitPaces)
         } else {
             graphic = .none
         }
 
-        var spoken = [run.title, run.date.formatted(date: .complete, time: .omitted)]
-        spoken += ([distance] + headline + secondary).map(\.spoken)
-        switch graphic {
-        case .route:
-            spoken.append(String(localized: "The route as a line, without a map", comment: "Part of a spoken description of a picture of a run, after its figures."))
-        case .splits:
-            spoken.append(String(localized: "The pace of each kilometer as bars", comment: "Part of a spoken description of a picture of a run, after its figures."))
-        case .none:
-            break
-        }
-        if overPhoto {
-            spoken.append(String(localized: "Over a photo you chose", comment: "Part of a spoken description of a picture of a run, after its figures: the figures are drawn over a photo from the reader's own library."))
-        }
-        spokenDescription = spoken.joined(separator: ", ")
+        spokenFigures = [run.title, run.date.formatted(date: .complete, time: .omitted)]
+            + ([distance] + headline + secondary).map(\.spoken)
     }
 }

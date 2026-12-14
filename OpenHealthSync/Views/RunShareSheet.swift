@@ -2,12 +2,14 @@
 //  RunShareSheet.swift
 //  OpenHealthSync
 //
-//  Share a finished run as a picture: the sheet that shows the card, the two
+//  Share a finished run as a picture: the sheet that shows the card, the
 //  switches for what is on it, and the button to the system share sheet.
 //  What is shown is the picture itself, not a view that looks like it.
 //
 //  The picture is made on the phone from what the run's screen has loaded.
 //  Nothing is uploaded and nothing is asked of Apple Health or the server.
+//  With the map switched on, the phone asks Apple Maps for the area of the
+//  run, as the run's own screen does; the sheet says so where it is chosen.
 //
 //  A photo to go behind the figures is picked in the system's own picker,
 //  which hands over that one photo and no access to the others. It is kept
@@ -35,6 +37,8 @@ struct RunShareSheet: View {
     /// On: the route is why a run makes a picture, and what is drawn is a
     /// shape with both ends left off, shown here before anything is shared.
     @AppStorage(RunSharePreferences.showRouteKey) private var showRoute = true
+    /// Off: a map says where someone runs, which the line alone does not.
+    @AppStorage(RunSharePreferences.showMapKey) private var showMap = false
     /// Off: heart rate is health data, and says more about a person than
     /// about a run.
     @AppStorage(RunSharePreferences.showHeartRateKey) private var showHeartRate = false
@@ -43,6 +47,9 @@ struct RunShareSheet: View {
     /// The newest picture and what it was drawn from. It stays up while the
     /// next one is drawn, so a flipped switch doesn't blink.
     @State private var drawn: (request: Request, picture: RunSharePicture)?
+    /// The last map fetched, so that a switch which leaves the map as it was
+    /// doesn't ask Apple for it again.
+    @State private var map: RunShareMap?
 
     /// What the photo picker hands back: a claim on one photo, not the photo.
     @State private var picked: PhotosPickerItem?
@@ -54,9 +61,15 @@ struct RunShareSheet: View {
     private var content: RunShareCardContent? {
         run.map {
             RunShareCardContent(
-                run: $0, showRoute: showRoute, showHeartRate: showHeartRate, overPhoto: photo != nil, units: units
+                run: $0, showRoute: showRoute, showMap: showMap, showHeartRate: showHeartRate,
+                overPhoto: photo != nil, units: units
             )
         }
+    }
+
+    /// The card asked for has a map on it.
+    private var wantsMap: Bool {
+        if case .map = content?.graphic { true } else { false }
     }
 
     /// What a picture is drawn from. A change to any of it draws a new one.
@@ -104,13 +117,20 @@ struct RunShareSheet: View {
                     LBSection {
                         if run?.route != nil {
                             Toggle("Show route", isOn: $showRoute)
+                            // Over a photo the route is a small line, and
+                            // there is no room for a map.
+                            if showRoute, photo == nil {
+                                Toggle(isOn: $showMap) {
+                                    Text("Show map", comment: "Switch on the screen that shares a picture of a run: puts a map behind the line of the route.")
+                                }
+                            }
                         }
                         if run?.averageHeartRate != nil {
                             Toggle("Show heart rate", isOn: $showHeartRate)
                         }
                     } footer: {
                         if run?.route != nil {
-                            Text("The route is drawn as a line, without a map, place names or coordinates. The first and last stretch are left off, so the line doesn't start or end at your door.")
+                            routeNote
                         }
                     }
                 }
@@ -120,7 +140,11 @@ struct RunShareSheet: View {
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets())
                 } footer: {
-                    Text("The picture is made on this phone. Nothing is uploaded.")
+                    if wantsMap {
+                        Text("The picture is made on this phone. For the map, the phone asks Apple Maps for the area of your run. The run itself is not sent anywhere.")
+                    } else {
+                        Text("The picture is made on this phone. Nothing is uploaded.")
+                    }
                 }
             }
             .lbList()
@@ -149,10 +173,13 @@ struct RunShareSheet: View {
         .task(id: request) {
             let request = request
             guard let content = request.content,
-                  let picture = await RunSharePicture.make(of: content, format: request.format, photo: request.photo)
+                  let picture = await RunSharePicture.make(
+                    of: content, format: request.format, photo: request.photo, reusing: map
+                  )
             else { return }
             // A switch flipped meanwhile has its own picture on the way.
             guard !Task.isCancelled else { return }
+            if let fetched = picture.map { map = fetched }
             drawn = (request, picture)
         }
         .task(id: picked) {
@@ -215,6 +242,19 @@ struct RunShareSheet: View {
         }
     }
 
+    /// What the route on the picture gives away, under the switches that
+    /// decide it.
+    @ViewBuilder
+    private var routeNote: some View {
+        if !wantsMap {
+            Text("The route is drawn as a line, without a map, place names or coordinates. The first and last stretch are left off, so the line doesn't start or end at your door.")
+        } else if current?.mapMissing == true {
+            Text("The map couldn't be loaded, so this picture shows the route as a line. The first and last stretch are left off.")
+        } else {
+            Text("The map shows the area you ran in, with its street and place names: anyone who sees the picture can tell where you run. The first and last stretch of the route are still left off.")
+        }
+    }
+
     // MARK: Preview
 
     /// The picture, as large as fits beside the controls. While the first
@@ -234,6 +274,12 @@ struct RunShareSheet: View {
                     .aspectRatio(format.canvas.width / format.canvas.height, contentMode: .fit)
                     .overlay { ProgressView().tint(LB.accent) }
                     .accessibilityHidden(true)
+            }
+        }
+        // A map takes a moment to come. Any other picture is there at once.
+        .overlay {
+            if wantsMap, drawn != nil, current == nil {
+                ProgressView().tint(LB.accent)
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: LB.Radius.card, style: .continuous))
@@ -292,9 +338,14 @@ struct RunShareSheet: View {
 nonisolated struct RunSharePicture: Transferable, Sendable {
     let format: RunShareFormat
     let image: UIImage
-    /// 8 bits a channel, sRGB, no transparency. The file says nothing but
-    /// its own size and colour space: no place, no phone, no time.
+    /// 8 bits a channel, sRGB, no transparency. Beside the picture the file
+    /// says nothing but its own size and colour space: no place, no phone,
+    /// no time.
     let png: Data
+    /// The map the picture was drawn with, if it has one.
+    let map: RunShareMap?
+    /// A map was asked for and could not be had: the route is a line.
+    let mapMissing: Bool
     /// The run's name, for the share sheet's own header.
     let title: String
     let spokenDescription: String
@@ -309,13 +360,34 @@ nonisolated struct RunSharePicture: Transferable, Sendable {
     /// Draws the card off screen and encodes it. Drawing has to happen on
     /// the main actor; the encoding, which is the slow half, does not.
     ///
-    /// - Parameter photo: A photo to draw the card over. Only its pixels end
-    ///   up in the picture: the bitmap and the file are made here.
+    /// - Parameters:
+    ///   - photo: A photo to draw the card over. Only its pixels end up in
+    ///     the picture: the bitmap and the file are made here.
+    ///   - kept: A map fetched earlier, used again if it is the one this
+    ///     card needs.
     @MainActor
     static func make(
-        of content: RunShareCardContent, format: RunShareFormat, photo: RunSharePhoto? = nil
+        of content: RunShareCardContent, format: RunShareFormat,
+        photo: RunSharePhoto? = nil, reusing kept: RunShareMap? = nil
     ) async -> RunSharePicture? {
-        guard let bitmap = draw(content, format: format, photo: photo?.image),
+        var content = content
+        var map: RunShareMap?
+        var mapMissing = false
+        if case .map(let route) = content.graphic {
+            let size = mapSize(on: content, format: format)
+            if let kept, kept.fits(route, size: size) {
+                map = kept
+            } else {
+                map = await RunShareMap.make(of: route, size: size)
+            }
+            // No map, no reason to keep anyone from sharing: the line.
+            if map == nil {
+                content = content.withoutMap
+                mapMissing = true
+            }
+        }
+
+        guard let bitmap = draw(content, format: format, photo: photo?.image, map: map),
               let png = await encoded(bitmap)
         else { return nil }
         // The day of the run, as on the card.
@@ -324,6 +396,8 @@ nonisolated struct RunSharePicture: Transferable, Sendable {
             format: format,
             image: UIImage(cgImage: bitmap, scale: RunShareFormat.pixelsPerPoint, orientation: .up),
             png: png,
+            map: map,
+            mapMissing: mapMissing,
             title: content.title,
             spokenDescription: content.spokenDescription,
             fileName: "Loopback \(day)"
@@ -334,8 +408,12 @@ nonisolated struct RunSharePicture: Transferable, Sendable {
     /// the colour space are what is written here, not what the screen of
     /// the phone at hand happens to have.
     @MainActor
-    private static func draw(_ content: RunShareCardContent, format: RunShareFormat, photo: UIImage?) -> CGImage? {
-        let renderer = ImageRenderer(content: RunShareCard(content: content, format: format, photo: photo))
+    private static func draw(
+        _ content: RunShareCardContent, format: RunShareFormat, photo: UIImage?, map: RunShareMap?
+    ) -> CGImage? {
+        let renderer = ImageRenderer(
+            content: RunShareCard(content: content, format: format, photo: photo, map: map)
+        )
         renderer.proposedSize = ProposedViewSize(format.canvas)
         let scale = RunShareFormat.pixelsPerPoint
         var bitmap: CGImage?
@@ -356,6 +434,18 @@ nonisolated struct RunSharePicture: Transferable, Sendable {
             bitmap = context.makeImage()
         }
         return bitmap
+    }
+
+    /// How large the map on this card is, found by laying the card out once
+    /// with the map's place empty. Its size hangs on the rest of the card:
+    /// a name of two lines or a second row of figures leaves it less room.
+    @MainActor
+    private static func mapSize(on content: RunShareCardContent, format: RunShareFormat) -> CGSize {
+        let measure = RunShareMapMeasure()
+        let renderer = ImageRenderer(content: RunShareCard(content: content, format: format, measure: measure))
+        renderer.proposedSize = ProposedViewSize(format.canvas)
+        _ = renderer.cgImage
+        return measure.size
     }
 
     @concurrent
