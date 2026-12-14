@@ -7693,6 +7693,17 @@
         }
       }
     },
+    "Show map" : {
+      "comment" : "Switch on the screen that shares a picture of a run: puts a map behind the line of the route.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon kaart"
+          }
+        }
+      }
+    },
     "Show more" : {
       "comment" : "Button under the start of a long text: shows the rest of it.",
       "localizations" : {
@@ -8783,6 +8794,26 @@
         }
       }
     },
+    "The map couldn't be loaded, so this picture shows the route as a line. The first and last stretch are left off." : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De kaart kon niet worden geladen, dus deze afbeelding toont de route als lijn. Het eerste en het laatste stuk blijven weg."
+          }
+        }
+      }
+    },
+    "The map shows the area you ran in, with its street and place names: anyone who sees the picture can tell where you run. The first and last stretch of the route are still left off." : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De kaart laat het gebied zien waar je hebt gelopen, met straat- en plaatsnamen: wie de afbeelding ziet, weet waar je loopt. Het eerste en het laatste stuk van de route blijven nog steeds weg."
+          }
+        }
+      }
+    },
     "The pace of each kilometer as bars" : {
       "comment" : "Part of a spoken description of a picture of a run, after its figures.",
       "localizations" : {
@@ -8790,6 +8821,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Het tempo van elke kilometer als staven"
+          }
+        }
+      }
+    },
+    "The picture is made on this phone. For the map, the phone asks Apple Maps for the area of your run. The run itself is not sent anywhere." : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De afbeelding wordt op deze telefoon gemaakt. Voor de kaart vraagt de telefoon het gebied van je run op bij Apple Kaarten. De run zelf wordt nergens naartoe gestuurd."
           }
         }
       }
@@ -8859,6 +8900,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De route wordt als lijn getekend, zonder kaart, plaatsnamen of coördinaten. Het eerste en het laatste stuk blijven weg, zodat de lijn niet bij je voordeur begint of eindigt."
+          }
+        }
+      }
+    },
+    "The route on a map" : {
+      "comment" : "Part of a spoken description of a picture of a run, after its figures.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De route op een kaart"
           }
         }
       }

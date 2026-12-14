@@ -7,9 +7,10 @@
 //  handed to the share sheet as an image. It is never put on screen as a
 //  view, so it has its own measures instead of the screen's.
 //
-//  Shapes and text only: no map, no material, nothing from UIKit. Everything
-//  on it is a fixed colour, so the phone's light or dark appearance changes
-//  nothing.
+//  Shapes and text, and no material: everything on it is a fixed colour, so
+//  the phone's light or dark appearance changes nothing. The one picture on
+//  it is the map behind the route, where the athlete asked for one, and that
+//  is fetched before the card is drawn (see RunShareMap).
 //
 
 import SwiftUI
@@ -62,9 +63,21 @@ private enum CardSpace {
     static let storyBottom: CGFloat = 76
     /// Around the drawing in the middle.
     static let drawing: CGFloat = 22
+    /// Over and under a map, which fills the width and needs less air than
+    /// a line does.
+    static let map: CGFloat = 18
     /// The route's line, and the marks at its two ends.
     static let stroke: CGFloat = 3.5
     static let mark: CGFloat = 11
+}
+
+// MARK: - Measuring
+
+/// Where a card says how large its map came out. The map is fetched at that
+/// size before the card can be drawn with it, so a card with a map is laid
+/// out once without one.
+final class RunShareMapMeasure {
+    var size: CGSize = .zero
 }
 
 // MARK: - Card
@@ -72,11 +85,20 @@ private enum CardSpace {
 struct RunShareCard: View {
     let content: RunShareCardContent
     let format: RunShareFormat
+    /// The map for a card that has one. Without it the map's place is empty.
+    var map: RunShareMap?
+    /// Set to learn how large the map's place is.
+    var measure: RunShareMapMeasure?
+
+    private var hasMap: Bool {
+        if case .map = content.graphic { true } else { false }
+    }
 
     /// The distance stands alone, large, where there is room for it: in the
-    /// tall shape, and where no drawing takes the middle of the card.
+    /// tall shape, and where no drawing takes the middle of the card. A map
+    /// is given that room instead.
     private var distanceLeads: Bool {
-        format == .story || content.graphic == .none
+        (format == .story && !hasMap) || content.graphic == .none
     }
 
     var body: some View {
@@ -139,6 +161,10 @@ struct RunShareCard: View {
         case .route(let route):
             RunShareRouteDrawing(route: route)
                 .padding(.vertical, CardSpace.drawing)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        case .map:
+            RunShareMapPanel(map: map, measure: measure)
+                .padding(.vertical, CardSpace.map)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .splits(let paces):
             RunShareSplitBars(paces: paces)
@@ -248,10 +274,30 @@ private struct RunShareRouteDrawing: View {
             // Room for the marks, which sit on the line's ends.
             let frame = CGRect(origin: .zero, size: geometry.size)
                 .insetBy(dx: CardSpace.mark / 2, dy: CardSpace.mark / 2)
-            let points = route.points(in: frame)
-            if let first = points.first, let last = points.last {
+            RunShareRouteLine(points: route.points(in: frame))
+        }
+    }
+}
+
+/// The line itself, with a ring where it begins and a dot where it ends.
+private struct RunShareRouteLine: View {
+    let points: [CGPoint]
+    /// On a map the line gets a dark edge, so it stands off the streets.
+    var edged = false
+
+    private func stroke(_ width: CGFloat) -> StrokeStyle {
+        StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round)
+    }
+
+    var body: some View {
+        if let first = points.first, let last = points.last {
+            ZStack {
+                if edged {
+                    Path { $0.addLines(points) }
+                        .stroke(LB.bg.opacity(0.85), style: stroke(CardSpace.stroke + 3))
+                }
                 Path { $0.addLines(points) }
-                    .stroke(LB.accent, style: StrokeStyle(lineWidth: CardSpace.stroke, lineCap: .round, lineJoin: .round))
+                    .stroke(LB.accent, style: stroke(CardSpace.stroke))
                 Circle()
                     .fill(LB.bg)
                     .strokeBorder(LB.textPrimary, lineWidth: 2)
@@ -263,6 +309,47 @@ private struct RunShareRouteDrawing: View {
                     .frame(width: CardSpace.mark, height: CardSpace.mark)
                     .position(last)
             }
+        }
+    }
+}
+
+// MARK: - Map
+
+/// The route on a map: Apple's map of the area as a picture, the line drawn
+/// over it. The map is left whole to its corners, where Apple's mark and
+/// "Legal" are.
+private struct RunShareMapPanel: View {
+    let map: RunShareMap?
+    let measure: RunShareMapMeasure?
+
+    var body: some View {
+        GeometryReader { geometry in
+            let _ = measure?.size = geometry.size
+            ZStack {
+                LB.surfaceSunken
+                if let map, map.size.width > 0, map.size.height > 0 {
+                    // Apple's dark map is blue and green; most of that is
+                    // taken out, so it sits with the card's warm black and
+                    // leaves the colour to the route.
+                    Image(uiImage: map.image)
+                        .resizable()
+                        .saturation(0.3)
+                    // The map was fetched at this size, so this changes
+                    // nothing unless the two came apart by a rounding.
+                    let across = geometry.size.width / map.size.width
+                    let down = geometry.size.height / map.size.height
+                    RunShareRouteLine(
+                        points: map.line.map { CGPoint(x: $0.x * across, y: $0.y * down) },
+                        edged: true
+                    )
+                }
+            }
+            .frame(width: geometry.size.width, height: geometry.size.height)
+            .clipShape(RoundedRectangle(cornerRadius: LB.Radius.card, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: LB.Radius.card, style: .continuous)
+                    .strokeBorder(LB.lineStrong, lineWidth: 1)
+            )
         }
     }
 }
