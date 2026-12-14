@@ -285,7 +285,7 @@ struct WorkoutDetailView: View {
     }
 
     var body: some View {
-        ScrollView {
+        LBScrollPage {
             VStack(alignment: .leading, spacing: LB.Space.md) {
                 titleHeader
 

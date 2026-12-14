@@ -186,6 +186,29 @@ extension View {
     }
 }
 
+// MARK: - Page that scrolls up and down
+
+/// A scroll view for a screen that moves up and down, and only that.
+///
+/// The content is held to exactly the scroll view's width, and the page has
+/// no sideways bounce. Left to itself, content can come out one rounding
+/// error wider than the screen: a row of a title, a gap and a figure adds up
+/// to a hair more than the row was given when the two texts' widths don't sum
+/// cleanly. Nothing is visibly too wide, yet on iOS 27 such a page drifts
+/// left and right under a finger that isn't moving straight down. The iOS 26
+/// simulator shows the extra width when measured, and no drift.
+struct LBScrollPage<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        ScrollView {
+            content
+                .containerRelativeFrame(.horizontal)
+        }
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+    }
+}
+
 // MARK: - Navigation bar margins
 
 /// The navigation bar's own side margin is 20 on the larger phones, which
