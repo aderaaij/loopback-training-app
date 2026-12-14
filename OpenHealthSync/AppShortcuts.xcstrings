@@ -14,6 +14,16 @@
             ]
           }
         },
+        "es-ES" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Hacer hoy mi próxima carrera en ${applicationName}",
+              "Hacer hoy mi próxima carrera de ${applicationName}",
+              "Adelantar mi próxima carrera en ${applicationName}"
+            ]
+          }
+        },
         "nl" : {
           "stringSet" : {
             "state" : "translated",
@@ -46,6 +56,16 @@
               "How was my last run in ${applicationName}",
               "How was my last ${applicationName} run",
               "Last run in ${applicationName}"
+            ]
+          }
+        },
+        "es-ES" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Cómo fue mi última carrera en ${applicationName}",
+              "Cómo fue mi última carrera de ${applicationName}",
+              "Última carrera en ${applicationName}"
             ]
           }
         },
@@ -84,6 +104,16 @@
             ]
           }
         },
+        "es-ES" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Me siento ${status} en ${applicationName}",
+              "Seguimiento de enfermedad o lesión en ${applicationName}",
+              "Hacer el seguimiento en ${applicationName}"
+            ]
+          }
+        },
         "nl" : {
           "stringSet" : {
             "state" : "translated",
@@ -116,6 +146,16 @@
               "Log ${product} on my last run in ${applicationName}",
               "Log fuel on my last run in ${applicationName}",
               "Log fuel in ${applicationName}"
+            ]
+          }
+        },
+        "es-ES" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Registrar ${product} en mi última carrera en ${applicationName}",
+              "Registrar avituallamiento en mi última carrera en ${applicationName}",
+              "Registrar avituallamiento en ${applicationName}"
             ]
           }
         },
@@ -154,6 +194,16 @@
             ]
           }
         },
+        "es-ES" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Mover mi próxima carrera en ${applicationName}",
+              "Mover mi próxima carrera de ${applicationName}",
+              "Reprogramar mi próxima carrera en ${applicationName}"
+            ]
+          }
+        },
         "nl" : {
           "stringSet" : {
             "state" : "translated",
@@ -185,6 +235,15 @@
             "values" : [
               "Skip my next run in ${applicationName}",
               "Skip my next ${applicationName} run"
+            ]
+          }
+        },
+        "es-ES" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Omitir mi próxima carrera en ${applicationName}",
+              "Omitir mi próxima carrera de ${applicationName}"
             ]
           }
         },
@@ -221,6 +280,16 @@
             ]
           }
         },
+        "es-ES" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Cuál es mi próxima carrera en ${applicationName}",
+              "Cuál es mi próxima carrera de ${applicationName}",
+              "Próxima carrera en ${applicationName}"
+            ]
+          }
+        },
         "nl" : {
           "stringSet" : {
             "state" : "translated",
@@ -253,6 +322,16 @@
               "What's the fuel plan for my next run in ${applicationName}",
               "Next run fuel plan in ${applicationName}",
               "Fuel plan in ${applicationName}"
+            ]
+          }
+        },
+        "es-ES" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Cuál es el plan de avituallamiento de mi próxima carrera en ${applicationName}",
+              "Plan de avituallamiento de la próxima carrera en ${applicationName}",
+              "Plan de avituallamiento en ${applicationName}"
             ]
           }
         },
