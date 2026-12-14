@@ -28,6 +28,7 @@ Displays your active training plan with phase tracking, completion progress, and
 - Plan overview card with current phase, week progress, and completion rate
 - Tappable phase pills showing workouts per phase
 - Completed workouts show actual metrics (distance, duration, pace) alongside the plan
+- A finished running plan opens on a summary: what you ran in its weeks, its goals and what became of them, and weekly distance, longest run, VO2 max and resting heart rate at the start, at their best and at the end. The review your coach saves after looking back on the plan with you is kept there too (needs Loopback Server 0.1.44 or newer)
 
 ### Workout Scheduling & Tracking
 

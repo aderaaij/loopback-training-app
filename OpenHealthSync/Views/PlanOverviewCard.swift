@@ -20,19 +20,24 @@ struct PlanOverviewCard: View {
     /// one was tapped.
     @State private var selectedPhaseIndex: Int?
 
-    private var completedCount: Int {
-        let planWorkoutIds = Set(planWorkouts.map { $0.id })
-        let scheduledCompleted = scheduledWorkouts
-            .filter { $0.complete && planWorkoutIds.contains($0.plan.id) }.count
-        let serverCompleted = planWorkouts.filter { $0.status == "completed" }.count
-        return max(scheduledCompleted, serverCompleted)
-    }
-
-    private var totalCount: Int { planWorkouts.count }
-
-    private var completionFraction: Double {
-        guard totalCount > 0 else { return 0 }
-        return Double(completedCount) / Double(totalCount)
+    /// The plan's sessions, each with what became of it, in the order they
+    /// were planned for. A session is done when the server says so or the
+    /// watch has ticked it off, whichever knows first.
+    private var progress: PlanSessionProgress {
+        let calendar = Calendar.current
+        let onWatch = Dictionary(scheduledWorkouts.map { ($0.plan.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let lifecycle = plan.lifecycle
+        return PlanSessionProgress(
+            sessions: planWorkouts.map { workout in
+                let scheduled = onWatch[workout.id]
+                return PlanSessionProgress.Session(
+                    day: workout.scheduledDate ?? scheduled.flatMap { calendar.date(from: $0.date) },
+                    done: workout.status == "completed" || scheduled?.complete == true,
+                    skipped: workout.status == "skipped"
+                )
+            },
+            planIsOver: lifecycle == .completed || lifecycle == .archived
+        )
     }
 
     /// "Dec 8 — Jan 5", each end in the reader's own order ("8 dec"). Shown
@@ -45,12 +50,13 @@ struct PlanOverviewCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            header
+        let progress = progress
+        return VStack(alignment: .leading, spacing: 0) {
+            header(progress)
                 .padding(.bottom, LB.Space.lg)
 
-            if totalCount > 0 {
-                segmentedProgress
+            if progress.total > 0 {
+                segmentedProgress(progress.marks)
                     .padding(.bottom, LB.Space.lg)
             }
 
@@ -87,7 +93,7 @@ struct PlanOverviewCard: View {
 
     // MARK: - Header
 
-    private var header: some View {
+    private func header(_ progress: PlanSessionProgress) -> some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: LB.Space.xs) {
                 Text(plan.name)
@@ -105,65 +111,79 @@ struct PlanOverviewCard: View {
             Spacer()
             VStack(alignment: .trailing, spacing: LB.Space.xs) {
                 // Strength cycles have no queue workouts — a "0/0" reads broken.
-                if totalCount > 0 {
+                if progress.total > 0 {
                     HStack(spacing: 0) {
-                        Text(verbatim: "\(completedCount)").foregroundStyle(LB.accent)
-                        Text(verbatim: "/\(totalCount)").foregroundStyle(LB.textMuted)
+                        Text(verbatim: "\(progress.done)").foregroundStyle(LB.accent)
+                        Text(verbatim: "/\(progress.total)").foregroundStyle(LB.textMuted)
                     }
                     .font(.lbMono(.metric, .semibold))
                 }
-                if let currentWeek = plan.currentWeek, let totalWeeks = plan.totalWeeks {
-                    Text(
-                        "Week \(currentWeek + 1)/\(totalWeeks)",
-                        comment: "How far into a plan the athlete is: the current week, then how many weeks the plan has."
-                    )
-                    .textCase(.uppercase)
-                    .font(.lbMono(.caption))
-                    .tracking(0.5)
-                    .foregroundStyle(LB.textTertiary)
+                // A plan that is over or has not begun is not in any week: it
+                // shows how long it is.
+                Group {
+                    if let week = plan.runningWeek() {
+                        Text(
+                            "Week \(week.number)/\(week.of)",
+                            comment: "How far into a plan the athlete is: the current week, then how many weeks the plan has."
+                        )
+                    } else if let total = plan.totalWeeks {
+                        Text(
+                            "\(total) wk",
+                            comment: "A plan's length in weeks, abbreviated, as in 12 wk. On the status chip of an archived plan, and on the card of a plan that is over or has not begun."
+                        )
+                    }
                 }
+                .textCase(.uppercase)
+                .font(.lbMono(.caption))
+                .tracking(0.5)
+                .foregroundStyle(LB.textTertiary)
             }
         }
     }
 
     // MARK: - Segmented vital progress
 
-    /// One segment per run while they fit. Laid out inside the width on
-    /// offer: as a plain row, the gaps alone gave the bar a minimum width,
-    /// and a plan with enough runs made the card, and with it the whole
-    /// Training screen, wider than the display. Past that point the bar is
-    /// drawn in one piece.
-    private var segmentedProgress: some View {
+    /// One segment per session, in the order they were planned for, each in
+    /// the colour of what became of it: done, skipped, missed, up next or
+    /// still to come. Laid out inside the width on offer: as a plain row,
+    /// the gaps alone gave the bar a minimum width, and a plan with enough
+    /// runs made the card, and with it the whole Training screen, wider
+    /// than the display. Past that point the bar is drawn in one piece.
+    private func segmentedProgress(_ marks: [PlanSessionMark]) -> some View {
         GeometryReader { geo in
             let spacing: CGFloat = 4
-            let count = max(totalCount, 1)
+            let count = max(marks.count, 1)
             let segmentWidth = (geo.size.width - spacing * CGFloat(count - 1)) / CGFloat(count)
 
             if segmentWidth >= 3 {
                 HStack(spacing: spacing) {
-                    ForEach(0..<totalCount, id: \.self) { i in
-                        let isDone = i < completedCount
-                        let isCurrent = i == completedCount && completedCount < totalCount
+                    ForEach(Array(marks.enumerated()), id: \.offset) { _, mark in
                         RoundedRectangle(cornerRadius: LB.Radius.bar, style: .continuous)
-                            .fill(isDone ? LB.green : (isCurrent ? LB.accent : LB.trackEmpty))
+                            .fill(Self.color(for: mark))
                             .frame(width: segmentWidth)
-                            .shadow(color: isCurrent ? LB.accent.opacity(0.6) : .clear, radius: 5)
+                            .shadow(color: mark == .next ? LB.accent.opacity(0.6) : .clear, radius: 5)
                     }
                 }
             } else {
-                let done = geo.size.width * completionFraction
-                let marker = min(max(geo.size.width / CGFloat(count), 6), geo.size.width - done)
+                // Too many to tell apart: neighbours of one kind run together,
+                // and the one up next keeps a width that can be seen.
+                let slice = geo.size.width / CGFloat(count)
                 ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: LB.Radius.bar, style: .continuous)
-                        .fill(LB.trackEmpty)
-                    RoundedRectangle(cornerRadius: LB.Radius.bar, style: .continuous)
-                        .fill(LB.green)
-                        .frame(width: done)
-                    if completedCount < totalCount {
+                    HStack(spacing: 0) {
+                        ForEach(Array(Self.runs(of: marks).enumerated()), id: \.offset) { _, run in
+                            Rectangle()
+                                .fill(Self.color(for: run.mark == .next ? .upcoming : run.mark))
+                                .frame(width: slice * CGFloat(run.count))
+                        }
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: LB.Radius.bar, style: .continuous))
+
+                    if let next = marks.firstIndex(of: .next) {
+                        let marker = max(slice, 6)
                         RoundedRectangle(cornerRadius: LB.Radius.bar, style: .continuous)
                             .fill(LB.accent)
                             .frame(width: marker)
-                            .offset(x: done)
+                            .offset(x: min(slice * CGFloat(next), geo.size.width - marker))
                             .shadow(color: LB.accent.opacity(0.6), radius: 5)
                     }
                 }
@@ -172,11 +192,35 @@ struct PlanOverviewCard: View {
         .frame(height: 8)
     }
 
+    private static func color(for mark: PlanSessionMark) -> Color {
+        switch mark {
+        case .done: LB.green
+        case .skipped: LB.textMuted
+        case .missed: LB.amber
+        case .next: LB.accent
+        case .upcoming: LB.trackEmpty
+        }
+    }
+
+    /// Neighbouring marks of one kind, counted.
+    private static func runs(of marks: [PlanSessionMark]) -> [(mark: PlanSessionMark, count: Int)] {
+        var runs: [(mark: PlanSessionMark, count: Int)] = []
+        for mark in marks {
+            if let last = runs.last, last.mark == mark {
+                runs[runs.count - 1].count += 1
+            } else {
+                runs.append((mark, 1))
+            }
+        }
+        return runs
+    }
+
     // MARK: - Current phase row
 
     @ViewBuilder
     private var currentPhaseRow: some View {
-        if let phase = plan.currentPhase {
+        // Only a running plan is in one of its phases.
+        if plan.lifecycle == .current, let phase = plan.currentPhase {
             HStack(spacing: LB.Space.sm) {
                 Image(systemName: "figure.run")
                     .font(.system(size: 16, weight: .bold))
@@ -197,7 +241,8 @@ struct PlanOverviewCard: View {
 
     @ViewBuilder
     private func phasePills(_ phases: [PlanPhase]) -> some View {
-        let currentWeek = plan.currentWeek ?? -1
+        // Only a running plan is in one of its phases.
+        let currentWeek = plan.lifecycle == .current ? plan.currentWeek ?? -1 : -1
 
         FlowLayout(spacing: LB.Space.sm) {
             ForEach(Array(phases.enumerated()), id: \.offset) { index, phase in
@@ -277,7 +322,7 @@ struct PlanOverviewCard: View {
                 VStack(spacing: LB.Space.xs) {
                     ForEach(phaseWorkouts) { workout in
                         HStack(spacing: LB.Space.sm) {
-                            Image(systemName: workout.status == "completed" ? "checkmark.circle.fill" : "circle")
+                            Image(systemName: PlanWorkoutStatus.icon(for: workout.status))
                                 .font(.system(size: 12))
                                 .foregroundStyle(workout.status == "completed" ? LB.green : LB.textMuted)
                             Text(workout.title)

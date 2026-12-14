@@ -32,6 +32,21 @@ nonisolated struct WorkoutContext: Decodable, Sendable {
     /// How the workout differed from its session, and the athlete's answer.
     /// Nil when it matched; absent on servers that predate the check-in.
     let planDeviation: PlanDeviationRecord?
+    /// Read apart from the rest: an analysis that can't be made sense of
+    /// counts as none, and the plan card is not lost with it.
+    private let readableAnalysis: FailableDecodable<WorkoutAnalysis>?
+
+    /// The server keeps analyses and has none for this workout: it sent the
+    /// key, with null. False on a server that predates analyses, which sends
+    /// no key, and for an analysis that is there but can't be read.
+    let awaitsAnalysis: Bool
+
+    /// What the coach wrote about this workout. Nil when there is nothing
+    /// to read; absent on servers that predate it.
+    var analysis: WorkoutAnalysis? {
+        guard let analysis = readableAnalysis?.value, !analysis.isBlank else { return nil }
+        return analysis
+    }
 
     enum CodingKeys: String, CodingKey {
         case plan, feedback
@@ -40,22 +55,42 @@ nonisolated struct WorkoutContext: Decodable, Sendable {
         case planLinkManual = "plan_link_manual"
         case queueItem = "queue_item"
         case planDeviation = "plan_deviation"
+        case readableAnalysis = "analysis"
+    }
+
+    /// Written out for `awaitsAnalysis`: an optional reads an absent key and
+    /// a null alike, and those are two different servers.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        workoutId = try container.decode(String.self, forKey: .workoutId)
+        planWorkoutId = try container.decodeIfPresent(String.self, forKey: .planWorkoutId)
+        planLinkManual = try container.decodeIfPresent(Bool.self, forKey: .planLinkManual)
+        queueItem = try container.decodeIfPresent(WorkoutContextQueueItem.self, forKey: .queueItem)
+        plan = try container.decodeIfPresent(WorkoutContextPlan.self, forKey: .plan)
+        feedback = try container.decodeIfPresent(WorkoutContextFeedback.self, forKey: .feedback)
+        planDeviation = try container.decodeIfPresent(PlanDeviationRecord.self, forKey: .planDeviation)
+        readableAnalysis = try container.decodeIfPresent(FailableDecodable<WorkoutAnalysis>.self, forKey: .readableAnalysis)
+        awaitsAnalysis = try container.contains(.readableAnalysis) && container.decodeNil(forKey: .readableAnalysis)
     }
 }
 
 /// A workout and the planned session it counts for, as the workout list and
-/// the upload response carry it. Everything else in those rows is ignored.
+/// the upload response carry it, with whether the coach wrote an analysis
+/// of it. Everything else in those rows is ignored.
 nonisolated struct WorkoutPlanLink: Decodable, Sendable {
     let id: UUID
     let planWorkoutId: UUID?
     /// The athlete made or removed the link by hand, so it is not this
     /// phone's own match.
     let planLinkManual: Bool?
+    /// Absent on servers that predate analyses.
+    let hasAnalysis: Bool?
 
     enum CodingKeys: String, CodingKey {
         case id
         case planWorkoutId = "plan_workout_id"
         case planLinkManual = "plan_link_manual"
+        case hasAnalysis = "has_analysis"
     }
 }
 

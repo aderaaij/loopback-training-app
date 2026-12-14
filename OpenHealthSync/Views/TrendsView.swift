@@ -181,7 +181,7 @@ struct TrendsView: View {
             LBTileRow {
                 LBTrendTile(value: formatDistance(units.distanceValue(meters: totals.distance)), label: units.distanceUnit)
                 LBTrendTile(value: "\(totals.runs)",
-                            label: String(localized: "Runs", comment: "Label under a number, a noun: how many runs were done in a year."))
+                            label: String(localized: "Runs", comment: "Label under a number, a noun: how many runs were done in a year or in a plan."))
                 LBTrendTile(value: formatHours(totals.duration),
                             label: String(localized: "Time", comment: "A length of time, not a time of day: time spent running, or the time a distance takes."))
             }
