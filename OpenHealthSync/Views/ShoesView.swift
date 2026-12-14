@@ -520,3 +520,103 @@ struct WorkoutShoeSection: View {
         )
     }
 }
+
+// MARK: - Planned session section
+
+/// "Shoes" card on a run that is still to come: the pair the athlete means
+/// to wear. The run takes it when it syncs, so nobody has to remember
+/// afterwards. The parent loads it with `ShoeStore.plannedShoe(sessionId:)`
+/// and shows this only when that returns something.
+struct SessionShoeSection: View {
+    let sessionId: UUID
+    /// What the server had planned when the screen loaded.
+    let initial: PlannedShoe
+
+    @Environment(ShoeStore.self) private var store
+    @AppStorage(DisplayUnits.storageKey) private var units: DisplayUnits = .deviceDefault
+    @State private var selectedId: UUID?
+    @State private var didSeed = false
+    @State private var failed = false
+
+    var body: some View {
+        Group {
+            if !store.inUse.isEmpty {
+                LBDetailSection(title: "Shoes") {
+                    VStack(alignment: .leading, spacing: LB.Space.sm) {
+                        Menu {
+                            Picker("Shoes", selection: selection) {
+                                Text(Self.noPair).tag(UUID?.none)
+                                ForEach(choices) { shoe in
+                                    Text(shoe.name).tag(UUID?.some(shoe.id))
+                                }
+                            }
+                        } label: {
+                            HStack {
+                                Text(planned?.name ?? Self.noPair)
+                                    .font(.lbBody(.body, .semibold))
+                                    .foregroundStyle(LB.textPrimary)
+                                    .lineLimit(1)
+                                Spacer()
+                                Image(systemName: "chevron.up.chevron.down")
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundStyle(LB.textTertiary)
+                            }
+                        }
+
+                        if let planned {
+                            Text("\(Int(units.distanceValue(meters: planned.distance).rounded())) \(units.distanceUnit) on this pair",
+                                 comment: "How far a pair of shoes has gone: a number, then km or mi, as in 412 km on this pair.")
+                                .font(.lbMono(.caption))
+                                .foregroundStyle(LB.textTertiary)
+                        }
+                        Text(PlannedShoeChoice.outcome(planned: planned, shoes: store.shoes))
+                            .font(.lbBody(.secondary))
+                            .foregroundStyle(LB.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if failed {
+                            Text("Couldn't change the pair. Try again.")
+                                .font(.lbBody(.secondary))
+                                .foregroundStyle(LB.red)
+                        }
+                    }
+                }
+            }
+        }
+        .onAppear {
+            guard !didSeed else { return }
+            didSeed = true
+            selectedId = initial.shoeId
+        }
+    }
+
+    private var planned: Shoe? { store.shoe(id: selectedId) }
+
+    /// Same word as on a finished workout's card.
+    private static var noPair: String {
+        String(localized: "shoes.none", defaultValue: "None",
+               comment: "Choice in the list of shoes for a workout: no pair.")
+    }
+
+    /// Pairs in use: the server refuses a retired one.
+    private var choices: [Shoe] { store.inUse }
+
+    private var selection: Binding<UUID?> {
+        Binding(
+            get: { selectedId },
+            set: { newValue in
+                let previous = selectedId
+                guard newValue != previous else { return }
+                selectedId = newValue
+                failed = false
+                Task {
+                    do {
+                        try await store.plan(shoeId: newValue, forSession: sessionId)
+                    } catch {
+                        selectedId = previous
+                        failed = true
+                    }
+                }
+            }
+        )
+    }
+}

@@ -22,6 +22,9 @@ struct ScheduledWorkoutDetailView: View {
     /// The session's fuelling plan; nil hides the card.
     @State private var sessionFuel: SessionFuel?
     @Environment(FuelStore.self) private var fuelStore
+    /// The pair planned for the session; nil hides the card.
+    @State private var plannedShoe: PlannedShoe?
+    @Environment(ShoeStore.self) private var shoeStore
 
     var body: some View {
         ScrollView {
@@ -41,6 +44,10 @@ struct ScheduledWorkoutDetailView: View {
                     unavailableSection(text: "Workout details unavailable")
                 }
 
+                if let plannedShoe {
+                    SessionShoeSection(sessionId: scheduled.plan.id, initial: plannedShoe)
+                }
+
                 if let sessionFuel {
                     SessionFuelSection(sessionId: scheduled.plan.id, initial: sessionFuel)
                 }
@@ -56,6 +63,11 @@ struct ScheduledWorkoutDetailView: View {
             // doesn't know this session or predates fuelling.
             if DataConsent.current.contains(.nutrition) {
                 sessionFuel = await fuelStore.sessionFuel(sessionId: scheduled.plan.id)
+            }
+            // A pair is planned ahead of the run: once the session is done or
+            // its day has passed, the run's own screen has the pair.
+            if isUpcoming, isOnFoot {
+                plannedShoe = await shoeStore.plannedShoe(sessionId: scheduled.plan.id)
             }
         }
         .background(LB.bg)

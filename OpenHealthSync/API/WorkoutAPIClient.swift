@@ -756,6 +756,29 @@ actor WorkoutAPIClient {
         )
     }
 
+    /// The pair planned on a session still to be run. Nil on a 404: the
+    /// server doesn't know the session, or predates planned shoes (0.1.44
+    /// and older).
+    func fetchPlannedShoe(sessionId: UUID) async throws -> PlannedShoe? {
+        let (data, status) = try await perform(
+            "GET", "api/workouts/queue/\(sessionId.uuidString)/shoe",
+            accepting: [404]
+        )
+        if status == 404 { return nil }
+        return try Self.decoder.decode(PlannedShoe.self, from: data)
+    }
+
+    /// Plans a pair on a session; nil takes it off. The server refuses a
+    /// retired pair.
+    @discardableResult
+    func setPlannedShoe(sessionId: UUID, shoeId: UUID?) async throws -> PlannedShoe {
+        let value: Any = shoeId?.uuidString ?? NSNull()
+        return try await request(
+            "PUT", "api/workouts/queue/\(sessionId.uuidString)/shoe",
+            body: JSONSerialization.data(withJSONObject: ["shoeId": value])
+        )
+    }
+
     /// A missing target has to go out as an explicit null, which Codable's
     /// synthesized encoding would drop.
     private static func shoeBody(_ draft: ShoeDraft) throws -> Data {

@@ -5557,6 +5557,28 @@
         }
       }
     },
+    "No pair planned. Pick the one you mean to wear." : {
+      "comment" : "Under the choice of shoes for a planned run when none is chosen and there is no default pair.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen paar gepland. Kies het paar dat je wilt dragen."
+          }
+        }
+      }
+    },
+    "No pair planned. The run gets your default pair, %@." : {
+      "comment" : "Under the choice of shoes for a planned run when none is chosen. The placeholder is the name the athlete gave their default pair.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen paar gepland. De run krijgt je standaardpaar, %@."
+          }
+        }
+      }
+    },
     "No plan for this run yet. Ask your coach for one, or add what you mean to take." : {
       "localizations" : {
         "nl" : {
@@ -8930,6 +8952,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dit hoort bij de blessure die je al hebt gemeld."
+          }
+        }
+      }
+    },
+    "This pair goes on the run when it syncs." : {
+      "comment" : "Under the pair of shoes chosen for a planned run.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit paar komt op de run bij het synchroniseren."
           }
         }
       }

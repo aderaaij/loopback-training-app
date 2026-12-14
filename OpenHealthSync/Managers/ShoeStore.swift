@@ -116,6 +116,21 @@ final class ShoeStore {
         await load()
     }
 
+    /// The pair planned on a session; nil when there is nothing to plan
+    /// with or on: no pairs yet, the server doesn't know the session, or it
+    /// predates planned shoes.
+    func plannedShoe(sessionId: UUID) async -> PlannedShoe? {
+        if loadState != .loaded { await load() }
+        guard !inUse.isEmpty else { return nil }
+        return (try? await apiClient.fetchPlannedShoe(sessionId: sessionId)) ?? nil
+    }
+
+    /// Plans a pair on a session (nil takes it off). Mileage is untouched:
+    /// nothing has been run yet.
+    func plan(shoeId: UUID?, forSession sessionId: UUID) async throws {
+        try await apiClient.setPlannedShoe(sessionId: sessionId, shoeId: shoeId)
+    }
+
     /// The signed-in account changed: the list belongs to the previous one.
     func reset() {
         shoes = []
