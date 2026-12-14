@@ -7,9 +7,10 @@
 //  handed to the share sheet as an image. It is never put on screen as a
 //  view, so it has its own measures instead of the screen's.
 //
-//  Shapes and text only: no map, no material, nothing from UIKit. Everything
-//  on it is a fixed colour, so the phone's light or dark appearance changes
-//  nothing.
+//  Shapes and text, no map and no material. Everything on it is a fixed
+//  colour, so the phone's light or dark appearance changes nothing. The one
+//  picture on it is a photo of the athlete's own, where they chose one to go
+//  behind the figures.
 //
 
 import SwiftUI
@@ -65,6 +66,9 @@ private enum CardSpace {
     /// The route's line, and the marks at its two ends.
     static let stroke: CGFloat = 3.5
     static let mark: CGFloat = 11
+    /// The room for the route over a photo, where it is a small line above
+    /// the figures and the photo keeps the middle of the card.
+    static let routeOverPhoto = CGSize(width: 132, height: 96)
 }
 
 // MARK: - Card
@@ -72,11 +76,27 @@ private enum CardSpace {
 struct RunShareCard: View {
     let content: RunShareCardContent
     let format: RunShareFormat
+    /// A photo of the athlete's to draw the card over, in place of its black.
+    var photo: UIImage?
+
+    private var overPhoto: Bool { photo != nil }
+
+    /// The distance has the middle of the card to itself where nothing else
+    /// is drawn there. Over a photo the middle is the photo's.
+    private var distanceFillsMiddle: Bool {
+        content.graphic == .none && !overPhoto
+    }
 
     /// The distance stands alone, large, where there is room for it: in the
-    /// tall shape, and where no drawing takes the middle of the card.
+    /// tall shape, and where it has the middle of the card.
     private var distanceLeads: Bool {
-        format == .story || content.graphic == .none
+        format == .story || distanceFillsMiddle
+    }
+
+    /// The small print: the date, the capitals over a figure, a unit. Over
+    /// a photo the card's dim grey is lost, so it is a step brighter there.
+    private var quiet: Color {
+        overPhoto ? LB.textBright : LB.textTertiary
     }
 
     var body: some View {
@@ -84,15 +104,40 @@ struct RunShareCard: View {
             masthead
             title
                 .padding(.top, LB.Space.sm)
-            middle
+            if overPhoto {
+                routeOverPhoto
+            } else {
+                middle
+            }
             figures
         }
+        // A photo can be bright anywhere. The shade behind the words does
+        // most of the work, and this keeps their edges.
+        .shadow(color: .black.opacity(overPhoto ? 0.45 : 0), radius: 5)
         .padding(.horizontal, CardSpace.edge)
         .padding(.top, format == .story ? CardSpace.storyTop : CardSpace.edge)
         .padding(.bottom, format == .story ? CardSpace.storyBottom : CardSpace.edge)
         .frame(width: format.canvas.width, height: format.canvas.height, alignment: .topLeading)
-        .background(LB.bg)
+        .background { backdrop }
         .environment(\.colorScheme, .dark)
+    }
+
+    // MARK: Behind
+
+    /// The card's black, or the photo: filling the card, cut where it runs
+    /// over, and shaded where the words are.
+    @ViewBuilder
+    private var backdrop: some View {
+        if let photo {
+            Image(uiImage: photo)
+                .resizable()
+                .scaledToFill()
+                .frame(width: format.canvas.width, height: format.canvas.height)
+                .clipped()
+                .overlay(RunSharePhotoShade())
+        } else {
+            LB.bg
+        }
     }
 
     // MARK: Top
@@ -102,7 +147,7 @@ struct RunShareCard: View {
             Text(verbatim: content.dateLine)
                 .font(CardType.date.font)
                 .tracking(1)
-                .foregroundStyle(LB.textTertiary)
+                .foregroundStyle(quiet)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             Spacer(minLength: LB.Space.sm)
@@ -156,6 +201,23 @@ struct RunShareCard: View {
         }
     }
 
+    /// Over a photo the route is a small line above the figures, and the
+    /// rest of the middle is left to the photo.
+    private var routeOverPhoto: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Spacer(minLength: 0)
+            if case .route(let route) = content.graphic {
+                RunShareRouteDrawing(route: route, overPhoto: true)
+                    .frame(
+                        width: CardSpace.routeOverPhoto.width,
+                        height: format == .story ? CardSpace.routeOverPhoto.height : CardSpace.routeOverPhoto.height * 0.7
+                    )
+                    .padding(.bottom, LB.Space.lg)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+    }
+
     // MARK: Figures
 
     private func leadingDistance(_ type: CardType) -> some View {
@@ -167,7 +229,7 @@ struct RunShareCard: View {
             if let unit = content.distance.unit {
                 Text(verbatim: unit)
                     .font(CardType.heroUnit.font)
-                    .foregroundStyle(LB.textTertiary)
+                    .foregroundStyle(quiet)
             }
         }
         .lineLimit(1)
@@ -176,7 +238,7 @@ struct RunShareCard: View {
 
     private var figures: some View {
         VStack(alignment: .leading, spacing: LB.Space.md) {
-            if distanceLeads, content.graphic != .none {
+            if distanceLeads, !distanceFillsMiddle {
                 leadingDistance(.hero)
                     // The face's own line height leaves a gap under a
                     // number this large.
@@ -186,7 +248,7 @@ struct RunShareCard: View {
             row(distanceLeads ? content.headline : [content.distance] + content.headline, type: .figure)
 
             if !content.secondary.isEmpty {
-                Rectangle().fill(LB.lineStrong).frame(height: 1)
+                Rectangle().fill(overPhoto ? LB.textPrimary.opacity(0.3) : LB.lineStrong).frame(height: 1)
                 row(content.secondary, type: .minor)
             }
         }
@@ -212,7 +274,7 @@ struct RunShareCard: View {
                 .textCase(.uppercase)
                 .font(CardType.label.font)
                 .tracking(0.8)
-                .foregroundStyle(LB.textTertiary)
+                .foregroundStyle(quiet)
             HStack(alignment: .firstTextBaseline, spacing: LB.Space.xs) {
                 Text(verbatim: figure.value)
                     .font(type.font)
@@ -220,7 +282,7 @@ struct RunShareCard: View {
                 if let unit = figure.unit {
                     Text(verbatim: unit)
                         .font(CardType.unit.font)
-                        .foregroundStyle(LB.textTertiary)
+                        .foregroundStyle(quiet)
                 }
             }
         }
@@ -232,7 +294,30 @@ struct RunShareCard: View {
     /// Pace takes the accent, as it does on the run's own screen.
     private func valueColor(_ figure: RunShareFigure, type: CardType) -> Color {
         if figure.kind == .pace { return LB.accent }
-        return type == .minor ? LB.textBright : LB.textPrimary
+        return type == .minor && !overPhoto ? LB.textBright : LB.textPrimary
+    }
+}
+
+// MARK: - Photo
+
+/// The card's black laid over a photo where the words are: down from the top
+/// past the run's name, and from under the middle to the bottom. Between the
+/// two the photo is left as it is.
+private struct RunSharePhotoShade: View {
+    var body: some View {
+        LinearGradient(
+            stops: [
+                .init(color: LB.bg.opacity(0.78), location: 0),
+                .init(color: LB.bg.opacity(0.45), location: 0.16),
+                .init(color: LB.bg.opacity(0), location: 0.34),
+                .init(color: LB.bg.opacity(0), location: 0.40),
+                .init(color: LB.bg.opacity(0.55), location: 0.58),
+                .init(color: LB.bg.opacity(0.84), location: 0.78),
+                .init(color: LB.bg.opacity(0.92), location: 1),
+            ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
     }
 }
 
@@ -242,16 +327,27 @@ struct RunShareCard: View {
 /// drawn line begins and a dot where it ends.
 private struct RunShareRouteDrawing: View {
     let route: RunShareRoute
+    /// Small, in the bottom left of its room, and with a dark edge so it
+    /// holds on any photo.
+    var overPhoto = false
+
+    private func stroke(_ width: CGFloat) -> StrokeStyle {
+        StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round)
+    }
 
     var body: some View {
         GeometryReader { geometry in
             // Room for the marks, which sit on the line's ends.
             let frame = CGRect(origin: .zero, size: geometry.size)
                 .insetBy(dx: CardSpace.mark / 2, dy: CardSpace.mark / 2)
-            let points = route.points(in: frame)
+            let points = route.points(in: frame, anchor: overPhoto ? CGPoint(x: 0, y: 1) : CGPoint(x: 0.5, y: 0.5))
             if let first = points.first, let last = points.last {
+                if overPhoto {
+                    Path { $0.addLines(points) }
+                        .stroke(LB.bg.opacity(0.7), style: stroke(CardSpace.stroke + 2.5))
+                }
                 Path { $0.addLines(points) }
-                    .stroke(LB.accent, style: StrokeStyle(lineWidth: CardSpace.stroke, lineCap: .round, lineJoin: .round))
+                    .stroke(LB.accent, style: stroke(CardSpace.stroke))
                 Circle()
                     .fill(LB.bg)
                     .strokeBorder(LB.textPrimary, lineWidth: 2)
