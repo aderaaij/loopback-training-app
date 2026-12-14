@@ -161,6 +161,12 @@
             "value" : "Loopback adds the picture of a run to your photos when you choose Save Image while sharing it. It cannot see the photos you already have."
           }
         },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback añade la imagen de una carrera a tus fotos cuando eliges Guardar imagen al compartirla. No puede ver las fotos que ya tienes."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
