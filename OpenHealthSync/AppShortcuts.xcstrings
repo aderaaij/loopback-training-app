@@ -15,9 +15,13 @@
           }
         },
         "es-ES" : {
-          "stringUnit" : {
+          "stringSet" : {
             "state" : "translated",
-            "value" : "Hacer hoy mi próxima carrera en ${applicationName}"
+            "values" : [
+              "Hacer hoy mi próxima carrera en ${applicationName}",
+              "Hacer hoy mi próxima carrera de ${applicationName}",
+              "Adelantar mi próxima carrera en ${applicationName}"
+            ]
           }
         },
         "nl" : {
@@ -56,9 +60,13 @@
           }
         },
         "es-ES" : {
-          "stringUnit" : {
+          "stringSet" : {
             "state" : "translated",
-            "value" : "Cómo fue mi última carrera en ${applicationName}"
+            "values" : [
+              "Cómo fue mi última carrera en ${applicationName}",
+              "Cómo fue mi última carrera de ${applicationName}",
+              "Última carrera en ${applicationName}"
+            ]
           }
         },
         "nl" : {
@@ -97,9 +105,13 @@
           }
         },
         "es-ES" : {
-          "stringUnit" : {
+          "stringSet" : {
             "state" : "translated",
-            "value" : "Me siento ${status} en ${applicationName}"
+            "values" : [
+              "Me siento ${status} en ${applicationName}",
+              "Seguimiento de enfermedad o lesión en ${applicationName}",
+              "Hacer el seguimiento en ${applicationName}"
+            ]
           }
         },
         "nl" : {
@@ -138,9 +150,13 @@
           }
         },
         "es-ES" : {
-          "stringUnit" : {
+          "stringSet" : {
             "state" : "translated",
-            "value" : "Registrar ${product} en mi última carrera en ${applicationName}"
+            "values" : [
+              "Registrar ${product} en mi última carrera en ${applicationName}",
+              "Registrar avituallamiento en mi última carrera en ${applicationName}",
+              "Registrar avituallamiento en ${applicationName}"
+            ]
           }
         },
         "nl" : {
@@ -179,9 +195,13 @@
           }
         },
         "es-ES" : {
-          "stringUnit" : {
+          "stringSet" : {
             "state" : "translated",
-            "value" : "Mover mi próxima carrera en ${applicationName}"
+            "values" : [
+              "Mover mi próxima carrera en ${applicationName}",
+              "Mover mi próxima carrera de ${applicationName}",
+              "Reprogramar mi próxima carrera en ${applicationName}"
+            ]
           }
         },
         "nl" : {
@@ -219,9 +239,12 @@
           }
         },
         "es-ES" : {
-          "stringUnit" : {
+          "stringSet" : {
             "state" : "translated",
-            "value" : "Omitir mi próxima carrera en ${applicationName}"
+            "values" : [
+              "Omitir mi próxima carrera en ${applicationName}",
+              "Omitir mi próxima carrera de ${applicationName}"
+            ]
           }
         },
         "nl" : {
@@ -258,9 +281,13 @@
           }
         },
         "es-ES" : {
-          "stringUnit" : {
+          "stringSet" : {
             "state" : "translated",
-            "value" : "Cuál es mi próxima carrera en ${applicationName}"
+            "values" : [
+              "Cuál es mi próxima carrera en ${applicationName}",
+              "Cuál es mi próxima carrera de ${applicationName}",
+              "Próxima carrera en ${applicationName}"
+            ]
           }
         },
         "nl" : {
@@ -299,9 +326,13 @@
           }
         },
         "es-ES" : {
-          "stringUnit" : {
+          "stringSet" : {
             "state" : "translated",
-            "value" : "Cuál es el plan de avituallamiento de mi próxima carrera en ${applicationName}"
+            "values" : [
+              "Cuál es el plan de avituallamiento de mi próxima carrera en ${applicationName}",
+              "Plan de avituallamiento de la próxima carrera en ${applicationName}",
+              "Plan de avituallamiento en ${applicationName}"
+            ]
           }
         },
         "nl" : {
