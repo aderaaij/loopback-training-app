@@ -87,3 +87,38 @@ nonisolated struct WorkoutShoe: Decodable, Sendable {
         shoeId = try container.decodeIfPresent(UUID.self, forKey: .shoeId)
     }
 }
+
+/// The pair planned on a session that is still to be run (servers after
+/// 0.1.44). The run takes it when it syncs, already checked.
+nonisolated struct PlannedShoe: Decodable, Sendable, Equatable {
+    /// Nil when no pair is planned.
+    let shoeId: UUID?
+
+    private enum CodingKeys: String, CodingKey {
+        case shoeId = "plannedShoeId"
+    }
+}
+
+nonisolated enum PlannedShoeChoice {
+    /// The line under the choice of pair on a planned session: what the run
+    /// will get. With no pair planned that is the default pair, if there is
+    /// one in use.
+    static func outcome(planned: Shoe?, shoes: [Shoe]) -> String {
+        if planned != nil {
+            return String(
+                localized: "This pair goes on the run when it syncs.",
+                comment: "Under the pair of shoes chosen for a planned run."
+            )
+        }
+        if let fallback = shoes.first(where: { $0.isDefault && !$0.isRetired }) {
+            return String(
+                localized: "No pair planned. The run gets your default pair, \(fallback.name).",
+                comment: "Under the choice of shoes for a planned run when none is chosen. The placeholder is the name the athlete gave their default pair."
+            )
+        }
+        return String(
+            localized: "No pair planned. Pick the one you mean to wear.",
+            comment: "Under the choice of shoes for a planned run when none is chosen and there is no default pair."
+        )
+    }
+}

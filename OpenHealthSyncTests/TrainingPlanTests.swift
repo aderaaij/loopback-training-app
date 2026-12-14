@@ -127,6 +127,24 @@ private func makePlan(
         #expect(read.phases?.map(\.weeks) == [[0], [1, 2, 3]])
     }
 
+    /// `by_week` is in the plan's own numbering, from 1 unless its phases
+    /// name a week 0. The screen read every plan as counting from 0, so a
+    /// goal due by week 6 of a plan numbered from 1 showed "by week 7".
+    @Test func aGoalsDueWeekIsCountedFromOne() throws {
+        let fromOne = try #require(decodePlans(plansJSON).first?.metadata)
+        #expect(fromOne.goals?.map { fromOne.dueWeek(of: $0) } == [nil, 6])
+
+        let fromZero = try metadata(#"""
+        {"phases":[{"name":"Intro","weeks":[0]},{"name":"Build","weeks":[1,2,3]}],
+         "goals":[{"type":"weekly_volume","unit":"km","target":30,"by_week":3}]}
+        """#)
+        #expect(fromZero.goals?.map { fromZero.dueWeek(of: $0) } == [4])
+
+        // Without phases there is nothing to tell by: taken as written.
+        let noPhases = try metadata(#"{"goals":[{"type":"long_run","unit":"km","target":13,"by_week":5}]}"#)
+        #expect(noPhases.goals?.map { noPhases.dueWeek(of: $0) } == [5])
+    }
+
     @Test func phaseWeeksAreReadAsAListANumberOrARange() throws {
         let read = try metadata(#"{"phases":[{"name":"Base","weeks":"1-3"},{"name":"Down","weeks":4},{"name":"Later","weeks":"when ready"}]}"#)
         // A phase whose weeks can't be read is kept, without weeks.
@@ -241,6 +259,32 @@ private func makePlan(
         // Before the plan starts there is no week before the first.
         #expect(plan.week(on: day(2026, 10, 20, in: lisbon), calendar: lisbon) == 0)
         #expect(plan.totalWeeks(calendar: lisbon) == 8)
+    }
+
+    /// "Week 3/8" belongs to a plan that is running. One that is over is
+    /// not in any week: a plan that ended weeks ago kept counting.
+    @Test func onlyARunningPlanIsInAWeek() throws {
+        let lisbon = makeCalendar()
+        let running = try makePlan()
+        let first = running.runningWeek(on: day(2026, 11, 2, in: lisbon), calendar: lisbon)
+        #expect(first?.number == 1)
+        #expect(first?.of == 8)
+        #expect(running.runningWeek(on: day(2026, 12, 27, 12, in: lisbon), calendar: lisbon)?.number == 8)
+        // Past its last day and not wrapped up yet: still its last week.
+        let overdue = running.runningWeek(on: day(2027, 2, 1, in: lisbon), calendar: lisbon)
+        #expect(overdue?.number == 8)
+        #expect(overdue?.of == 8)
+
+        let later = day(2027, 2, 1, in: lisbon)
+        #expect(try makePlan(status: "completed").runningWeek(on: later, calendar: lisbon) == nil)
+        #expect(try makePlan(status: "archived").runningWeek(on: later, calendar: lisbon) == nil)
+        // A plan with a status of its own goes by its dates.
+        let paused = try makePlan(status: "paused")
+        #expect(paused.runningWeek(on: later, calendar: lisbon) == nil)
+        #expect(paused.runningWeek(on: day(2026, 10, 20, in: lisbon), calendar: lisbon) == nil)
+        #expect(paused.runningWeek(on: day(2026, 11, 10, in: lisbon), calendar: lisbon)?.number == 2)
+        // Without an end date there is no "of".
+        #expect(try makePlan(end: nil).runningWeek(on: day(2026, 11, 10, in: lisbon), calendar: lisbon) == nil)
     }
 
     @Test func thePhaseFollowsTheWeek() throws {
@@ -398,5 +442,87 @@ private func makePlan(
         let auckland = try #require(ScheduleDay.date(from: "2026-12-02", in: makeCalendar("Pacific/Auckland").timeZone))
         // Auckland is 13 hours ahead of Lisbon in December.
         #expect(lisbon.timeIntervalSince(auckland) == 13 * 3600)
+    }
+}
+
+// MARK: - The progress bar
+
+/// The bar on a plan's card: one mark per session, in the order they were
+/// planned for.
+@Suite struct PlanProgressBar {
+    private let lisbon = makeCalendar()
+
+    private func session(
+        _ month: Int, _ dayOfMonth: Int, done: Bool = false, skipped: Bool = false
+    ) -> PlanSessionProgress.Session {
+        .init(day: day(2026, month, dayOfMonth, 8, in: lisbon), done: done, skipped: skipped)
+    }
+
+    private func progress(
+        _ sessions: [PlanSessionProgress.Session], planIsOver: Bool = false, today: Date
+    ) -> PlanSessionProgress {
+        PlanSessionProgress(sessions: sessions, planIsOver: planIsOver, on: today, calendar: lisbon)
+    }
+
+    /// The bar counted: the done ones first, then every other session as
+    /// still to come. A skipped run sat at the end, whichever week it was in.
+    @Test func aSkippedSessionKeepsItsPlace() {
+        let bar = progress(
+            [session(11, 12, done: true), session(11, 5, done: true), session(11, 10, skipped: true),
+             session(11, 19), session(11, 17)],
+            today: day(2026, 11, 14, 12, in: lisbon)
+        )
+        #expect(bar.marks == [.done, .skipped, .done, .next, .upcoming])
+        #expect(bar.done == 2)
+        #expect(bar.total == 5)
+    }
+
+    /// Fourteen runs done and four skipped showed one segment as up next and
+    /// three as still to come, on a plan with nothing left to run.
+    @Test func aPlanWithNothingLeftToRunHasNothingUpNext() {
+        let sessions = (1...18).map { number in
+            session(11, number, done: number != 8 && number <= 15, skipped: number == 8 || number > 15)
+        }
+        let bar = progress(sessions, today: day(2026, 12, 12, 12, in: lisbon))
+        #expect(bar.done == 14)
+        #expect(bar.marks.filter { $0 == .skipped }.count == 4)
+        #expect(!bar.marks.contains(.next))
+        #expect(!bar.marks.contains(.upcoming))
+        // Each skipped one where it was: the eighth, and the last three.
+        #expect(bar.marks[6...8] == [.done, .skipped, .done])
+        #expect(bar.marks.suffix(4) == [.done, .skipped, .skipped, .skipped])
+    }
+
+    @Test func aSessionWhoseDayPassedWithoutAnAnswerIsMissed() {
+        let bar = progress(
+            [session(11, 5, done: true), session(11, 10), session(11, 14), session(11, 17)],
+            today: day(2026, 11, 14, 23, in: lisbon)
+        )
+        // Today's run is still to come until the day is over.
+        #expect(bar.marks == [.done, .missed, .next, .upcoming])
+    }
+
+    @Test func onAPlanThatIsOverNothingIsStillToCome() {
+        let bar = progress(
+            [session(11, 5, done: true), session(11, 10), session(11, 12, skipped: true), session(12, 20)],
+            planIsOver: true,
+            today: day(2026, 11, 14, 12, in: lisbon)
+        )
+        #expect(bar.marks == [.done, .skipped, .skipped, .skipped])
+    }
+
+    @Test func sessionsOfOneDayKeepTheirOrderAndUndatedOnesComeLast() {
+        let undated = PlanSessionProgress.Session(day: nil, done: false, skipped: false)
+        let bar = progress(
+            [undated, session(11, 5, skipped: true), session(11, 5, done: true), undated],
+            today: day(2026, 11, 14, 12, in: lisbon)
+        )
+        #expect(bar.marks == [.skipped, .done, .next, .upcoming])
+    }
+
+    @Test func aPlanWithoutSessionsHasNoBar() {
+        let bar = progress([], today: day(2026, 11, 14, 12, in: lisbon))
+        #expect(bar.total == 0)
+        #expect(bar.done == 0)
     }
 }
