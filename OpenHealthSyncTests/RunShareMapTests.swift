@@ -129,6 +129,17 @@ struct RunShareMapTests {
         #expect(indoors.graphic == RunShareGraphic.none)
     }
 
+    @Test func overAPhotoThereIsNoMap() throws {
+        // The photo has the middle of the card: the route is a small line
+        // on it, whatever the map switch was left at.
+        let card = RunShareCardContent(
+            run: run(route: try route()), showRoute: true, showMap: true, showHeartRate: false,
+            overPhoto: true, units: .metric
+        )
+        #expect(card.graphic == .route(try route()))
+        #expect(card.withoutMap == card)
+    }
+
     @Test func withoutItsMapACardIsTheCardWithTheLine() throws {
         let run = run(route: try route())
         let plain = RunShareCardContent(run: run, showRoute: true, showHeartRate: false, units: .metric)

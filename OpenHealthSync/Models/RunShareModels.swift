@@ -16,6 +16,10 @@
 //  It shows where the run was, so it is off until they do. The two ends of
 //  the route stay off the picture either way.
 //
+//  The card can be drawn over a photo of the athlete's own choosing (see
+//  RunSharePhoto). What the photo shows is theirs to judge. Nothing its file
+//  says about where and when it was taken reaches the picture.
+//
 
 import CoreGraphics
 import Foundation
@@ -156,15 +160,19 @@ nonisolated struct RunShareRoute: Sendable, Equatable {
         )
     }
 
-    /// The points placed in `rect`: as large as fits, centered, in proportion.
-    func points(in rect: CGRect) -> [CGPoint] {
+    /// The points placed in `rect`: as large as fits and in proportion.
+    ///
+    /// - Parameter anchor: Where in `rect` the drawing sits when it doesn't
+    ///   fill it, each way from 0 (left, top) to 1 (right, bottom). The
+    ///   middle by default.
+    func points(in rect: CGRect, anchor: CGPoint = CGPoint(x: 0.5, y: 0.5)) -> [CGPoint] {
         let scale = min(
             size.width > 0 ? rect.width / size.width : .infinity,
             size.height > 0 ? rect.height / size.height : .infinity
         )
         guard scale.isFinite else { return [] }
-        let left = rect.midX - size.width * scale / 2
-        let top = rect.midY - size.height * scale / 2
+        let left = rect.minX + (rect.width - size.width * scale) * anchor.x
+        let top = rect.minY + (rect.height - size.height * scale) * anchor.y
         return points.map { CGPoint(x: left + $0.x * scale, y: top + $0.y * scale) }
     }
 
@@ -375,6 +383,8 @@ struct RunShareCardContent: Equatable {
     /// At most three more, from what the run has.
     let secondary: [RunShareFigure]
     private(set) var graphic: RunShareGraphic
+    /// The card is drawn over a photo the athlete chose.
+    let overPhoto: Bool
     /// The name, the day and the figures in words.
     private let spokenFigures: [String]
 
@@ -391,6 +401,9 @@ struct RunShareCardContent: Equatable {
         case .none:
             break
         }
+        if overPhoto {
+            spoken.append(String(localized: "Over a photo you chose", comment: "Part of a spoken description of a picture of a run, after its figures: the figures are drawn over a photo from the reader's own library."))
+        }
         return spoken.joined(separator: ", ")
     }
 
@@ -403,9 +416,16 @@ struct RunShareCardContent: Equatable {
         return card
     }
 
-    /// - Parameter showMap: Put a map behind the route. Counts only where
-    ///   the route is shown.
-    init(run: RunShareRun, showRoute: Bool, showMap: Bool = false, showHeartRate: Bool, units: DisplayUnits) {
+    /// - Parameters:
+    ///   - showMap: Put a map behind the route. Counts only where the route
+    ///     is shown, and not over a photo, which has the middle of the card.
+    ///   - overPhoto: The card goes over a photo of the athlete's choosing.
+    ///     The photo is the picture then, so the map and the bars for the
+    ///     splits stay off it.
+    init(
+        run: RunShareRun, showRoute: Bool, showMap: Bool = false, showHeartRate: Bool,
+        overPhoto: Bool = false, units: DisplayUnits
+    ) {
         title = run.title
         date = run.date
         dateLine = run.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).year()).localizedUppercase
@@ -451,9 +471,10 @@ struct RunShareCardContent: Equatable {
         }
         secondary = more
 
+        self.overPhoto = overPhoto
         if showRoute, let route = run.route {
-            graphic = showMap ? .map(route) : .route(route)
-        } else if run.splitPaces.count > 1 {
+            graphic = showMap && !overPhoto ? .map(route) : .route(route)
+        } else if run.splitPaces.count > 1, !overPhoto {
             graphic = .splits(run.splitPaces)
         } else {
             graphic = .none

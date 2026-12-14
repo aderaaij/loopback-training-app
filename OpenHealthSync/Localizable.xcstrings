@@ -1243,6 +1243,17 @@
         }
       }
     },
+    "Add photo" : {
+      "comment" : "Button on the screen that shares a picture of a run: opens the photo library to pick a photo to go behind the run's figures.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto toevoegen"
+          }
+        }
+      }
+    },
     "Add the shoes you run in to see how far each pair has gone." : {
       "localizations" : {
         "nl" : {
@@ -1998,6 +2009,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verandering van plannen"
+          }
+        }
+      }
+    },
+    "Change photo" : {
+      "comment" : "Button on the screen that shares a picture of a run: opens the photo library to pick another photo in place of the one behind the run's figures.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere foto kiezen"
           }
         }
       }
@@ -6144,6 +6166,17 @@
         }
       }
     },
+    "Over a photo you chose" : {
+      "comment" : "Part of a spoken description of a picture of a run, after its figures: the figures are drawn over a photo from the reader's own library.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over een foto die je hebt gekozen"
+          }
+        }
+      }
+    },
     "Overlaps %@" : {
       "comment" : "Warning on a strength session. The placeholder names the run or runs planned for the same day.",
       "localizations" : {
@@ -6980,6 +7013,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remover todos os treinos agendados do Apple Watch?"
+          }
+        }
+      }
+    },
+    "Remove photo" : {
+      "comment" : "Button on the screen that shares a picture of a run: takes the photo behind the run's figures off again.",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto verwijderen"
           }
         }
       }
@@ -8719,6 +8763,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Isso não é um código do Loopback"
+          }
+        }
+      }
+    },
+    "That photo couldn't be loaded. Try another one." : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die foto kon niet worden geladen. Probeer een andere."
           }
         }
       }

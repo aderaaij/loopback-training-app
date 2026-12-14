@@ -11,9 +11,14 @@
 //  With the map switched on, the phone asks Apple Maps for the area of the
 //  run, as the run's own screen does; the sheet says so where it is chosen.
 //
+//  A photo to go behind the figures is picked in the system's own picker,
+//  which hands over that one photo and no access to the others. It is kept
+//  only as long as the sheet is open.
+//
 
 import CoreTransferable
 import ImageIO
+import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -46,10 +51,18 @@ struct RunShareSheet: View {
     /// doesn't ask Apple for it again.
     @State private var map: RunShareMap?
 
+    /// What the photo picker hands back: a claim on one photo, not the photo.
+    @State private var picked: PhotosPickerItem?
+    /// The photo behind the figures. Never stored: gone when the sheet is.
+    @State private var photo: RunSharePhoto?
+    @State private var photoLoading = false
+    @State private var photoFailed = false
+
     private var content: RunShareCardContent? {
         run.map {
             RunShareCardContent(
-                run: $0, showRoute: showRoute, showMap: showMap, showHeartRate: showHeartRate, units: units
+                run: $0, showRoute: showRoute, showMap: showMap, showHeartRate: showHeartRate,
+                overPhoto: photo != nil, units: units
             )
         }
     }
@@ -63,9 +76,10 @@ struct RunShareSheet: View {
     private struct Request: Equatable {
         let content: RunShareCardContent?
         let format: RunShareFormat
+        let photo: RunSharePhoto?
     }
 
-    private var request: Request { Request(content: content, format: format) }
+    private var request: Request { Request(content: content, format: format, photo: photo) }
 
     /// The picture on show, once it is the one the switches ask for. Only
     /// that one can be shared.
@@ -91,13 +105,21 @@ struct RunShareSheet: View {
                         Text("Format", comment: "Name of a choice between two shapes of a picture to share: tall for a story, or less tall for a post.")
                     }
                     .pickerStyle(.segmented)
+
+                    photoRows
+                } footer: {
+                    if photoFailed {
+                        Text("That photo couldn't be loaded. Try another one.")
+                    }
                 }
 
                 if run?.route != nil || run?.averageHeartRate != nil {
                     LBSection {
                         if run?.route != nil {
                             Toggle("Show route", isOn: $showRoute)
-                            if showRoute {
+                            // Over a photo the route is a small line, and
+                            // there is no room for a map.
+                            if showRoute, photo == nil {
                                 Toggle(isOn: $showMap) {
                                     Text("Show map", comment: "Switch on the screen that shares a picture of a run: puts a map behind the line of the route.")
                                 }
@@ -151,12 +173,72 @@ struct RunShareSheet: View {
         .task(id: request) {
             let request = request
             guard let content = request.content,
-                  let picture = await RunSharePicture.make(of: content, format: request.format, reusing: map)
+                  let picture = await RunSharePicture.make(
+                    of: content, format: request.format, photo: request.photo, reusing: map
+                  )
             else { return }
             // A switch flipped meanwhile has its own picture on the way.
             guard !Task.isCancelled else { return }
             if let fetched = picture.map { map = fetched }
             drawn = (request, picture)
+        }
+        .task(id: picked) {
+            guard let picked else { return }
+            photoFailed = false
+            photoLoading = true
+            // A photo kept in iCloud is fetched first, which can take a while.
+            let data = try? await picked.loadTransferable(type: Data.self)
+            var loaded: RunSharePhoto?
+            if let data {
+                loaded = await RunSharePhoto.loaded(from: data)
+            }
+            // Another photo picked meanwhile is being read in its own turn.
+            guard !Task.isCancelled else { return }
+            photoLoading = false
+            if let loaded {
+                photo = loaded
+            } else {
+                photoFailed = true
+            }
+        }
+    }
+
+    // MARK: Photo
+
+    /// A photo of your own behind the figures: pick one, pick another, or
+    /// take it off again. With the shape of the picture, since both are
+    /// about how it looks and not about what it tells.
+    @ViewBuilder
+    private var photoRows: some View {
+        Group {
+            PhotosPicker(selection: $picked, matching: .images) {
+                HStack(spacing: LB.Space.sm) {
+                    Label {
+                        if photo == nil {
+                            Text("Add photo", comment: "Button on the screen that shares a picture of a run: opens the photo library to pick a photo to go behind the run's figures.")
+                        } else {
+                            Text("Change photo", comment: "Button on the screen that shares a picture of a run: opens the photo library to pick another photo in place of the one behind the run's figures.")
+                        }
+                    } icon: {
+                        Image(systemName: "photo")
+                    }
+                    Spacer(minLength: 0)
+                    if photoLoading {
+                        ProgressView()
+                    }
+                }
+            }
+            .tint(LB.accent)
+
+            if photo != nil {
+                Button(role: .destructive) {
+                    picked = nil
+                    photo = nil
+                    photoFailed = false
+                } label: {
+                    Text("Remove photo", comment: "Button on the screen that shares a picture of a run: takes the photo behind the run's figures off again.")
+                }
+            }
         }
     }
 
@@ -278,11 +360,15 @@ nonisolated struct RunSharePicture: Transferable, Sendable {
     /// Draws the card off screen and encodes it. Drawing has to happen on
     /// the main actor; the encoding, which is the slow half, does not.
     ///
-    /// - Parameter kept: A map fetched earlier, used again if it is the one
-    ///   this card needs.
+    /// - Parameters:
+    ///   - photo: A photo to draw the card over. Only its pixels end up in
+    ///     the picture: the bitmap and the file are made here.
+    ///   - kept: A map fetched earlier, used again if it is the one this
+    ///     card needs.
     @MainActor
     static func make(
-        of content: RunShareCardContent, format: RunShareFormat, reusing kept: RunShareMap? = nil
+        of content: RunShareCardContent, format: RunShareFormat,
+        photo: RunSharePhoto? = nil, reusing kept: RunShareMap? = nil
     ) async -> RunSharePicture? {
         var content = content
         var map: RunShareMap?
@@ -301,7 +387,7 @@ nonisolated struct RunSharePicture: Transferable, Sendable {
             }
         }
 
-        guard let bitmap = draw(content, format: format, map: map),
+        guard let bitmap = draw(content, format: format, photo: photo?.image, map: map),
               let png = await encoded(bitmap)
         else { return nil }
         // The day of the run, as on the card.
@@ -322,8 +408,12 @@ nonisolated struct RunSharePicture: Transferable, Sendable {
     /// the colour space are what is written here, not what the screen of
     /// the phone at hand happens to have.
     @MainActor
-    private static func draw(_ content: RunShareCardContent, format: RunShareFormat, map: RunShareMap?) -> CGImage? {
-        let renderer = ImageRenderer(content: RunShareCard(content: content, format: format, map: map))
+    private static func draw(
+        _ content: RunShareCardContent, format: RunShareFormat, photo: UIImage?, map: RunShareMap?
+    ) -> CGImage? {
+        let renderer = ImageRenderer(
+            content: RunShareCard(content: content, format: format, photo: photo, map: map)
+        )
         renderer.proposedSize = ProposedViewSize(format.canvas)
         let scale = RunShareFormat.pixelsPerPoint
         var bitmap: CGImage?
