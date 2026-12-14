@@ -441,6 +441,15 @@ struct ScheduledWorkoutRow: View {
     let scheduled: ScheduledWorkoutPlan
     var isMissed: Bool = false
 
+    @Environment(WorkoutScheduleManager.self) private var scheduleManager
+
+    /// The run's plan, when it is not the one whose card heads the Training
+    /// tab. The next block is queued before the current one ends, and its
+    /// runs then sit under the old plan's card.
+    private var otherPlanName: String? {
+        scheduleManager.otherPlanName(forSession: scheduled.plan.id)
+    }
+
     var body: some View {
         HStack(spacing: LB.Space.md) {
             Image(systemName: isMissed ? "exclamationmark.triangle.fill" : "applewatch")
@@ -459,6 +468,12 @@ struct ScheduledWorkoutRow: View {
                     Text(dateString)
                         .font(.lbMono(.caption))
                         .foregroundStyle(LB.textTertiary)
+                }
+                if let otherPlanName {
+                    Text(otherPlanName)
+                        .font(.lbBody(.caption))
+                        .foregroundStyle(LB.textTertiary)
+                        .lineLimit(1)
                 }
             }
 
