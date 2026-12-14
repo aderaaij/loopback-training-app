@@ -66,6 +66,16 @@ import Testing
         #expect((required.major, required.minor) <= (known.major, known.minor))
     }
 
+    /// A screen that needs a newer server than most says so itself. None of
+    /// them may ask for more than the app as a whole does: that is how the
+    /// required version fell behind before, with Shoes at 0.1.19 and the app
+    /// still at 0.1.14.
+    @MainActor @Test func noFeatureNeedsMoreThanTheAppSaysItNeeds() {
+        #expect(ShoesView.requiredServerVersion <= required)
+        #expect(SetbacksView.requiredServerVersion <= required)
+        #expect(FuelProductsView.requiredServerVersion <= required)
+    }
+
     @Test func noVersionIsUnknownAndNeverWarns() {
         let verdict = ServerCompatibility.evaluate(nil)
         #expect(verdict == .unknown)

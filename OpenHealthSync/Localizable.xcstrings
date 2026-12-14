@@ -9170,19 +9170,19 @@
         }
       }
     },
-    "This server is running v%@. Nutrition sync and data-sharing controls need v%@ or newer — update the server, or those features will fail quietly." : {
+    "This server is running v%@. The app needs v%@ or newer for all of its features: update the server, or some will be missing or fail quietly." : {
       "comment" : "Both placeholders are version numbers, as in 0.1.14.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "This server is running v%1$@. Nutrition sync and data-sharing controls need v%2$@ or newer — update the server, or those features will fail quietly."
+            "value" : "This server is running v%1$@. The app needs v%2$@ or newer for all of its features: update the server, or some will be missing or fail quietly."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deze server draait v%1$@. Voor het synchroniseren van voeding en de instellingen voor gegevens delen is v%2$@ of nieuwer nodig: werk de server bij, anders werken die functies ongemerkt niet."
+            "value" : "Deze server draait v%1$@. De app heeft v%2$@ of nieuwer nodig voor alle functies: werk de server bij, anders ontbreken sommige functies of werken ze ongemerkt niet."
           }
         }
       }
