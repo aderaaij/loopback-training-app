@@ -45,6 +45,14 @@ nonisolated enum LoopbackIntentError: Error, CustomLocalizedStringResourceConver
     case noServingSize(String)
     /// The server didn't answer and the phone has no copy of this plan.
     case fuelPlanUnavailable
+    /// Health holds no run at all.
+    case noRunsInHealth
+    /// The latest run is older than the Analysis card still offers a message for.
+    case analysisRunTooOld
+    /// The coach has already written about the latest run.
+    case analysisAlreadyThere
+    /// The server holds the run but doesn't keep analyses (an older server).
+    case analysesNotKept
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
@@ -74,6 +82,14 @@ nonisolated enum LoopbackIntentError: Error, CustomLocalizedStringResourceConver
             "\(name) has no serving size saved, so its amount isn't known. Log it in Loopback."
         case .fuelPlanUnavailable:
             "Couldn't reach your server, and this plan isn't saved on your iPhone yet. Open Loopback once while you're connected."
+        case .noRunsInHealth:
+            "There are no runs in Health yet."
+        case .analysisRunTooOld:
+            "Your last run is more than two weeks old, so there's no message to copy for it."
+        case .analysisAlreadyThere:
+            "Your coach has already written an analysis of your last run."
+        case .analysesNotKept:
+            "Your server doesn't keep analyses. Update it to use this."
         }
     }
 }
