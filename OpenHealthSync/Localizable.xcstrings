@@ -1635,6 +1635,22 @@
         }
       }
     },
+    "AI coach" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenador de IA"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI coach"
+          }
+        }
+      }
+    },
     "API Token" : {
       "localizations" : {
         "es-ES" : {
@@ -3146,6 +3162,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fechar"
+          }
+        }
+      }
+    },
+    "Coach app link" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlace de la app del entrenador"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link naar de app van je coach"
           }
         }
       }
@@ -9039,6 +9071,23 @@
         }
       }
     },
+    "Nothing opened for that link, but the sentence is copied. Check the link under Settings → Training." : {
+      "comment" : "Under the Open coach button, when no app answered to the link the athlete typed in Settings.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se abrió nada con ese enlace, pero la frase está copiada. Revisa el enlace en Ajustes → Entrenamiento."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met die link ging er niets open, maar de zin is gekopieerd. Controleer de link onder Instellingen → Training."
+          }
+        }
+      }
+    },
     "Nothing was recorded within three weeks of this session." : {
       "localizations" : {
         "es-ES" : {
@@ -9260,6 +9309,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir Definições"
+          }
+        }
+      }
+    },
+    "Open coach" : {
+      "comment" : "Button: copies the sentence above and opens the assistant app the athlete chose in Settings.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir entrenador"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open coach"
+          }
+        }
+      }
+    },
+    "Optional. The link of the assistant app you ask your coach in, such as claude:// or chatgpt://. When it is set, the cards that give you a sentence to ask your coach also have an Open coach button, which copies the sentence and opens that app. Left empty, nothing changes." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional. El enlace de la app de asistente en la que le preguntas a tu entrenador, como claude:// o chatgpt://. Con el enlace puesto, las tarjetas que te dan una frase para preguntarle a tu entrenador también tienen un botón Abrir entrenador, que copia la frase y abre esa app. Si lo dejas vacío, no cambia nada."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optioneel. De link van de app waarin je je coach iets vraagt, zoals claude:// of chatgpt://. Als hij is ingevuld, hebben de kaarten met een zin voor je coach ook een knop Open coach, die de zin kopieert en die app opent. Laat je het leeg, dan verandert er niets."
           }
         }
       }
@@ -13203,6 +13285,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Isso não é um código do Loopback"
+          }
+        }
+      }
+    },
+    "That isn't a link yet. It starts with the app's name and ://, like claude:// or chatgpt://." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso aún no es un enlace. Empieza por el nombre de la app y ://, como claude:// o chatgpt://."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dat is nog geen link. Hij begint met de naam van de app en ://, zoals claude:// of chatgpt://."
           }
         }
       }
