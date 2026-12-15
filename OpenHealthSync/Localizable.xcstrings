@@ -3421,6 +3421,16 @@
         }
       }
     },
+    "Copy Last Run Message" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar mensaje de la última carrera"
+          }
+        }
+      }
+    },
     "Core" : {
       "comment" : "Kind of workout: core training.",
       "localizations" : {
@@ -5931,6 +5941,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aan de slag"
+          }
+        }
+      }
+    },
+    "Gives you the message that asks your AI coach to go through your latest run, for a shortcut to copy and send." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te da el mensaje que le pide a tu coach de IA que repase tu última carrera, para que un atajo lo copie y lo envíe."
           }
         }
       }
@@ -16122,6 +16142,16 @@
         }
       }
     },
+    "Your coach has already written an analysis of your last run." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu coach ya ha escrito un análisis de tu última carrera."
+          }
+        }
+      }
+    },
     "Your coach only sees this while you share Recovery data. You can turn that on under Settings → Sync." : {
       "localizations" : {
         "es-ES" : {
@@ -16266,6 +16296,16 @@
         }
       }
     },
+    "Your last run is more than two weeks old, so there's no message to copy for it." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu última carrera tiene más de dos semanas, así que no hay mensaje que copiar."
+          }
+        }
+      }
+    },
     "Your last run was %@: %@ in %@, at %@ per %@." : {
       "comment" : "Siri's answer about the latest run. In order: the day ('today', 'yesterday', 'on Thursday'), the distance ('8.42 km'), the time ('44:10'), the pace ('5:15') and the pace's unit ('km' or 'mi').",
       "localizations" : {
@@ -16368,6 +16408,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je server antwoordde niet, dus dit is het plan dat op je iPhone is bewaard."
+          }
+        }
+      }
+    },
+    "Your server doesn't keep analyses. Update it to use this." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu servidor no guarda análisis. Actualízalo para usar esto."
           }
         }
       }
