@@ -134,7 +134,7 @@ struct LogFuelIntent: AppIntent {
             return .result(dialog: "There are no runs in Health yet.")
         }
         // The log hangs on the run as the server has it.
-        guard workoutManager.hasSentWorkout(run.id) else { throw LoopbackIntentError.runNotOnServer }
+        try await workoutManager.requireOnServer(run)
 
         let saved: WorkoutFuel
         do {

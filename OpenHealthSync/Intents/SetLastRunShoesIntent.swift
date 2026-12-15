@@ -125,7 +125,7 @@ struct SetLastRunShoesIntent: AppIntent {
             return answer(String(localized: "There are no runs in Health yet."))
         }
         // The pair hangs on the run as the server has it.
-        guard workoutManager.hasSentWorkout(run.id) else { throw LoopbackIntentError.runNotOnServer }
+        try await workoutManager.requireOnServer(run)
 
         do {
             try await withTimeLimit(15) {
