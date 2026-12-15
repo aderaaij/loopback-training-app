@@ -60,9 +60,11 @@ struct WorkoutAnalysisAsk: View {
 ///
 /// Copy is the only button until the athlete names their assistant app in
 /// Settings; "Open coach" then joins it, copying the sentence and opening
-/// that app. Sharing the sentence to the assistant is not offered: a button for the share sheet was here too, and
-/// an assistant's app puts what is shared to it in a new chat, away from the
-/// one the athlete already has with their coach.
+/// that app, and saying so under the buttons when nothing answers to the
+/// link. Sharing the sentence to the assistant is not offered: a button for
+/// the share sheet was here too, and an assistant's app puts what is shared
+/// to it in a new chat, away from the one the athlete already has with their
+/// coach.
 struct CoachAskSection: View {
     let title: String
     /// What the coach can do here, ending where the sentence begins.
@@ -71,6 +73,9 @@ struct CoachAskSection: View {
     let sentence: String
 
     @State private var copied = false
+    /// Nothing answered to the link the athlete typed: said under the
+    /// buttons, since a button that does nothing looks broken.
+    @State private var linkDidNotOpen = false
     /// The assistant app the athlete asks in, when they have said which
     /// (Settings → Training). Empty by default, and then the card is as it
     /// always was.
@@ -111,7 +116,10 @@ struct CoachAskSection: View {
                     if let link = CoachAppLink.url(from: coachAppLink) {
                         Button {
                             copy()
-                            openURL(link)
+                            linkDidNotOpen = false
+                            openURL(link) { opened in
+                                linkDidNotOpen = !opened
+                            }
                         } label: {
                             actionLabel(systemImage: "arrow.up.forward.app") {
                                 Text("Open coach", comment: "Button: copies the sentence above and opens the assistant app the athlete chose in Settings.")
@@ -120,8 +128,19 @@ struct CoachAskSection: View {
                         .buttonStyle(.plain)
                     }
                 }
+
+                if linkDidNotOpen {
+                    Text(
+                        "Nothing opened for that link, but the sentence is copied. Check the link under Settings → Training.",
+                        comment: "Under the Open coach button, when no app answered to the link the athlete typed in Settings."
+                    )
+                        .font(.lbBody(.secondary))
+                        .foregroundStyle(LB.amber)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
+        .onChange(of: coachAppLink) { linkDidNotOpen = false }
     }
 
     private func actionLabel(systemImage: String, @ViewBuilder text: () -> some View) -> some View {
