@@ -9178,6 +9178,12 @@
             "state" : "translated",
             "value" : "Uno de los pares guardados en Zapatillas, en los ajustes de Loopback."
           }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een van de paren die onder Schoenen in de instellingen van Loopback zijn opgeslagen."
+          }
         }
       }
     },
@@ -10114,6 +10120,12 @@
             "state" : "translated",
             "value" : "Poner ${shoe} en la última carrera"
           }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet ${shoe} op de laatste run"
+          }
         }
       }
     },
@@ -10123,6 +10135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pone uno de tus pares de zapatillas en tu última carrera y lo da por comprobado."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet een van je paren schoenen op je laatste run en telt dat als gecontroleerd."
           }
         }
       }
@@ -11481,6 +11499,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poner zapatillas a la última carrera"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schoenen op laatste run zetten"
           }
         }
       }
@@ -14094,6 +14118,12 @@
             "state" : "translated",
             "value" : "Esas zapatillas ya no están en uso."
           }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die schoenen zijn niet meer in gebruik."
+          }
         }
       }
     },
@@ -15543,6 +15573,12 @@
             "state" : "translated",
             "value" : "¿Qué zapatillas llevabas?"
           }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welke schoenen droeg je?"
+          }
         }
       }
     },
@@ -16085,6 +16121,12 @@
             "state" : "translated",
             "value" : "Aún no tienes zapatillas guardadas. Añade un par en Zapatillas, en los ajustes de Loopback."
           }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt nog geen schoenen opgeslagen. Voeg een paar toe onder Schoenen in de instellingen van Loopback."
+          }
         }
       }
     },
@@ -16439,6 +16481,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu carrera %1$@ ahora está con %2$@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je run %1$@ heeft nu %2$@."
           }
         }
       }

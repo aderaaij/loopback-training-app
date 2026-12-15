@@ -131,6 +131,11 @@ struct SetLastRunShoesIntent: AppIntent {
             try await withTimeLimit(15) {
                 try await shoeStore.assign(shoeId: chosen.id, toWorkout: run.id)
             }
+        } catch WorkoutAPIError.serverError(404) {
+            // The pair was in the list the server gave a moment ago, so it is
+            // the run the server doesn't hold, whatever the phone remembers
+            // having sent.
+            throw LoopbackIntentError.runNotOnServer
         } catch {
             throw LoopbackIntentError.serverUnreachable
         }
