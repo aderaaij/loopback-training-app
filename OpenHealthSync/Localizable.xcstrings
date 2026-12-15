@@ -3906,6 +3906,16 @@
         }
       }
     },
+    "Count the last run for ${plannedSession}" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contar la última carrera para ${plannedSession}"
+          }
+        }
+      }
+    },
     "Counted up to today: the plan's end date is still ahead." : {
       "comment" : "Under the dates of a plan's summary, when the server says the plan is still running: its figures run up to today.",
       "localizations" : {
@@ -3919,6 +3929,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geteld tot en met vandaag: de einddatum van het schema ligt nog voor je."
+          }
+        }
+      }
+    },
+    "Counts your latest run for one of your planned sessions. Use it when Loopback couldn't tell which session the run was." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta tu última carrera para una de tus sesiones planificadas. Úsalo cuando Loopback no haya podido saber de qué sesión era."
           }
         }
       }
@@ -5261,6 +5281,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A cada milha"
+          }
+        }
+      }
+    },
+    "Every planned session already has a run, so there is nothing to count this one for." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las sesiones planificadas ya tienen una carrera, así que no hay nada para lo que contar esta."
           }
         }
       }
@@ -7081,6 +7111,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ is blijven staan."
+          }
+        }
+      }
+    },
+    "Link Last Run to Its Session" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vincular la última carrera a su sesión"
           }
         }
       }
@@ -9832,6 +9872,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geplande run"
+          }
+        }
+      }
+    },
+    "Planned Session" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesión planificada"
           }
         }
       }
@@ -13272,6 +13322,16 @@
         }
       }
     },
+    "That session already has a run, or is no longer planned." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa sesión ya tiene una carrera, o ya no está planificada."
+          }
+        }
+      }
+    },
     "That's a wrap" : {
       "localizations" : {
         "es-ES" : {
@@ -13430,6 +13490,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Het schema en de sessies"
+          }
+        }
+      }
+    },
+    "The planned session the run counts for. Leave empty to choose from the open sessions." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sesión planificada para la que cuenta la carrera. Déjalo vacío para elegir entre las sesiones abiertas."
           }
         }
       }
@@ -15486,6 +15556,16 @@
         }
       }
     },
+    "Which session did this run count for?" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Para qué sesión contaba esta carrera?"
+          }
+        }
+      }
+    },
     "Work" : {
       "comment" : "A step in an interval workout: the hard part, as opposed to the recovery.",
       "localizations" : {
@@ -16352,6 +16432,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "As próximas corridas do plano voltam a ser agendadas na sincronização seguinte. Para tirar corridas de vez, é preciso alterar o plano."
+          }
+        }
+      }
+    },
+    "Your run %@ already counts for %@." : {
+      "comment" : "Siri, when the latest run is already linked to a planned session. First placeholder: the day of the run, as 'today', 'yesterday' or 'on Thursday'. Second: the name of the session.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your run %1$@ already counts for %2$@."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu carrera %1$@ ya cuenta para %2$@."
+          }
+        }
+      }
+    },
+    "Your run %@ already counts for a planned session." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu carrera %@ ya cuenta para una sesión planificada."
+          }
+        }
+      }
+    },
+    "Your run %@ now counts for %@." : {
+      "comment" : "Siri, after counting the latest run for a planned session. First placeholder: the day of the run, as 'today', 'yesterday' or 'on Thursday'. Second: the name of the session.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your run %1$@ now counts for %2$@."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu carrera %1$@ ahora cuenta para %2$@."
           }
         }
       }
