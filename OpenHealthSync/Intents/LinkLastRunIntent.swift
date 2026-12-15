@@ -37,11 +37,13 @@ struct LinkableSessionEntity: AppEntity {
     }
 
     init(_ session: LinkableSession) {
-        id = session.id
-        name = session.title
         let day = session.date?.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
             ?? String(localized: "No date", comment: "Shown in place of a date for a planned session that has none.")
+        // The plain stored value first: `name` is a property wrapper, and
+        // setting it before every stored property has a value doesn't compile.
         detail = "\(day) · \(session.state.label)"
+        id = session.id
+        name = session.title
     }
 }
 
@@ -145,7 +147,7 @@ struct LinkLastRunIntent: AppIntent {
         }
 
         do {
-            try await withTimeLimit(15) {
+            _ = try await withTimeLimit(15) {
                 try await scheduleManager.setPlanLink(workoutId: run.id, sessionId: chosen.id)
             }
         } catch {
