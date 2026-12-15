@@ -1635,6 +1635,22 @@
         }
       }
     },
+    "AI coach" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenador de IA"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI coach"
+          }
+        }
+      }
+    },
     "API Token" : {
       "localizations" : {
         "es-ES" : {
@@ -3198,6 +3214,22 @@
         }
       }
     },
+    "Coach app link" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlace de la app del entrenador"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link naar de app van je coach"
+          }
+        }
+      }
+    },
     "Coach's review" : {
       "comment" : "Heading on a finished plan's screen: what the coach wrote about the whole plan after looking back on it with the athlete.",
       "localizations" : {
@@ -3481,6 +3513,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kopieer"
+          }
+        }
+      }
+    },
+    "Copy Last Run Message" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar mensaje de la última carrera"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bericht over laatste run kopiëren"
           }
         }
       }
@@ -3970,6 +4018,22 @@
         }
       }
     },
+    "Count the last run for ${plannedSession}" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contar la última carrera para ${plannedSession}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tel de laatste run mee voor ${plannedSession}"
+          }
+        }
+      }
+    },
     "Counted up to today: the plan's end date is still ahead." : {
       "comment" : "Under the dates of a plan's summary, when the server says the plan is still running: its figures run up to today.",
       "localizations" : {
@@ -3983,6 +4047,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geteld tot en met vandaag: de einddatum van het schema ligt nog voor je."
+          }
+        }
+      }
+    },
+    "Counts your latest run for one of your planned sessions. Use it when Loopback couldn't tell which session the run was." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta tu última carrera para una de tus sesiones planificadas. Úsalo cuando Loopback no haya podido saber de qué sesión era."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laat je laatste run meetellen voor een van je geplande sessies. Gebruik dit als Loopback niet kon bepalen bij welke sessie de run hoorde."
           }
         }
       }
@@ -5329,6 +5409,22 @@
         }
       }
     },
+    "Every planned session already has a run, so there is nothing to count this one for." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las sesiones planificadas ya tienen una carrera, así que no hay nada para lo que contar esta."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke geplande sessie heeft al een run, dus er is niets waarvoor deze kan meetellen."
+          }
+        }
+      }
+    },
     "Every planned session already has a workout." : {
       "localizations" : {
         "es-ES" : {
@@ -6011,6 +6107,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aan de slag"
+          }
+        }
+      }
+    },
+    "Gives you the message that asks your AI coach to go through your latest run, for a shortcut to copy and send." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te da el mensaje que le pide a tu entrenador de IA que repase tu última carrera, para que un atajo lo copie y lo envíe."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geeft je het bericht dat je AI coach vraagt je laatste run door te nemen, zodat een opdracht het kan kopiëren en versturen."
           }
         }
       }
@@ -7161,6 +7273,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ is blijven staan."
+          }
+        }
+      }
+    },
+    "Link Last Run to Its Session" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vincular la última carrera a su sesión"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laatste run aan zijn sessie koppelen"
           }
         }
       }
@@ -9185,6 +9313,23 @@
         }
       }
     },
+    "Nothing opened for that link, but the sentence is copied. Check the link under Settings → Training." : {
+      "comment" : "Under the Open coach button, when no app answered to the link the athlete typed in Settings.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se abrió nada con ese enlace, pero la frase está copiada. Revisa el enlace en Ajustes → Entrenamiento."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met die link ging er niets open, maar de zin is gekopieerd. Controleer de link onder Instellingen → Training."
+          }
+        }
+      }
+    },
     "Nothing planned" : {
       "localizations" : {
         "es-ES" : {
@@ -9333,6 +9478,22 @@
         }
       }
     },
+    "One of the pairs saved under Shoes in Loopback's settings." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uno de los pares guardados en Zapatillas, en los ajustes de Loopback."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een van de paren die onder Schoenen in de instellingen van Loopback zijn opgeslagen."
+          }
+        }
+      }
+    },
     "One of the products saved under Fuelling in Loopback's settings." : {
       "localizations" : {
         "es-ES" : {
@@ -9422,6 +9583,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir Definições"
+          }
+        }
+      }
+    },
+    "Open coach" : {
+      "comment" : "Button: copies the sentence above and opens the assistant app the athlete chose in Settings.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir entrenador"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open coach"
+          }
+        }
+      }
+    },
+    "Optional. The link of the assistant app you ask your coach in, such as claude:// or chatgpt://. When it is set, the cards that give you a sentence to ask your coach also have an Open coach button, which copies the sentence and opens that app. Left empty, nothing changes." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional. El enlace de la app de asistente en la que le preguntas a tu entrenador, como claude:// o chatgpt://. Con el enlace puesto, las tarjetas que te dan una frase para preguntarle a tu entrenador también tienen un botón Abrir entrenador, que copia la frase y abre esa app. Si lo dejas vacío, no cambia nada."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optioneel. De link van de app waarin je je coach iets vraagt, zoals claude:// of chatgpt://. Als hij is ingevuld, hebben de kaarten met een zin voor je coach ook een knop Open coach, die de zin kopieert en die app opent. Laat je het leeg, dan verandert er niets."
           }
         }
       }
@@ -9998,6 +10192,22 @@
         }
       }
     },
+    "Planned Session" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesión planificada"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geplande sessie"
+          }
+        }
+      }
+    },
     "Planned session" : {
       "comment" : "Stands in for the name of a planned workout when the server has none.",
       "localizations" : {
@@ -10255,6 +10465,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eiwit per kilo heeft een recent gewicht in Apple Health nodig."
+          }
+        }
+      }
+    },
+    "Put ${shoe} on the last run" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poner ${shoe} en la última carrera"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet ${shoe} op de laatste run"
+          }
+        }
+      }
+    },
+    "Puts one of your pairs of shoes on your latest run, and counts it as checked." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pone uno de tus pares de zapatillas en tu última carrera y lo da por comprobado."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet een van je paren schoenen op je laatste run en telt dat als gecontroleerd."
           }
         }
       }
@@ -11603,6 +11845,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sessies (%lld)"
+          }
+        }
+      }
+    },
+    "Set Last Run Shoes" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poner zapatillas a la última carrera"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schoenen op laatste run zetten"
           }
         }
       }
@@ -13369,6 +13627,22 @@
         }
       }
     },
+    "That isn't a link yet. It starts with the app's name and ://, like claude:// or chatgpt://." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso aún no es un enlace. Empieza por el nombre de la app y ://, como claude:// o chatgpt://."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dat is nog geen link. Hij begint met de naam van de app en ://, zoals claude:// of chatgpt://."
+          }
+        }
+      }
+    },
     "That photo couldn't be loaded. Try another one." : {
       "localizations" : {
         "es-ES" : {
@@ -13430,6 +13704,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die run heeft nu %@."
+          }
+        }
+      }
+    },
+    "That session already has a run, or is no longer planned." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa sesión ya tiene una carrera, o ya no está planificada."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die sessie heeft al een run, of staat niet meer gepland."
           }
         }
       }
@@ -13615,6 +13905,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Het schema en de sessies"
+          }
+        }
+      }
+    },
+    "The planned session the run counts for. Leave empty to choose from the open sessions." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sesión planificada para la que cuenta la carrera. Déjalo vacío para elegir entre las sesiones abiertas."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De geplande sessie waarvoor de run meetelt. Laat leeg om uit de open sessies te kiezen."
           }
         }
       }
@@ -14245,6 +14551,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hiermee worden alle trainingen opnieuw uitgelezen en naar de server gestuurd."
+          }
+        }
+      }
+    },
+    "Those shoes are no longer in use." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esas zapatillas ya no están en uso."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die schoenen zijn niet meer in gebruik."
           }
         }
       }
@@ -15688,6 +16010,38 @@
         }
       }
     },
+    "Which session did this run count for?" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Para qué sesión contaba esta carrera?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor welke sessie telde deze run mee?"
+          }
+        }
+      }
+    },
+    "Which shoes did you wear?" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué zapatillas llevabas?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welke schoenen droeg je?"
+          }
+        }
+      }
+    },
     "Work" : {
       "comment" : "A step in an interval workout: the hard part, as opposed to the recovery.",
       "localizations" : {
@@ -16236,6 +16590,22 @@
         }
       }
     },
+    "You have no shoes saved yet. Add a pair under Shoes in Loopback's settings." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no tienes zapatillas guardadas. Añade un par en Zapatillas, en los ajustes de Loopback."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt nog geen schoenen opgeslagen. Voeg een paar toe onder Schoenen in de instellingen van Loopback."
+          }
+        }
+      }
+    },
     "You look recovered. Do you feel it?" : {
       "localizations" : {
         "es-ES" : {
@@ -16336,6 +16706,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O treinador só consegue ver, e só consegue ter em conta, os dados partilhados aqui. Desligar um tipo de dados interrompe a sincronização e retira ao treinador as ferramentas correspondentes; o que já está no servidor fica lá até ser apagado."
+          }
+        }
+      }
+    },
+    "Your coach has already written an analysis of your last run." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenador ya ha escrito un análisis de tu última carrera."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je coach heeft al een analyse van je laatste run geschreven."
           }
         }
       }
@@ -16484,6 +16870,22 @@
         }
       }
     },
+    "Your last run is more than two weeks old, so there's no message to copy for it." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu última carrera tiene más de dos semanas, así que no hay mensaje que copiar."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je laatste run is meer dan twee weken oud, dus daarvoor is er geen bericht om te kopiëren."
+          }
+        }
+      }
+    },
     "Your last run was %@: %@ in %@, at %@ per %@." : {
       "comment" : "Siri's answer about the latest run. In order: the day ('today', 'yesterday', 'on Thursday'), the distance ('8.42 km'), the time ('44:10'), the pace ('5:15') and the pace's unit ('km' or 'mi').",
       "localizations" : {
@@ -16574,6 +16976,45 @@
         }
       }
     },
+    "Your run %@ already counts for %@." : {
+      "comment" : "Siri, when the latest run is already linked to a planned session. First placeholder: the day of the run, as 'today', 'yesterday' or 'on Thursday'. Second: the name of the session.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your run %1$@ already counts for %2$@."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu carrera %1$@ ya cuenta para %2$@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je run %1$@ telt al mee voor %2$@."
+          }
+        }
+      }
+    },
+    "Your run %@ already counts for a planned session." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu carrera %@ ya cuenta para una sesión planificada."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je run %@ telt al mee voor een geplande sessie."
+          }
+        }
+      }
+    },
     "Your run %@ already has its fuel logged, so nothing changed." : {
       "comment" : "Siri, when asked to confirm the fuel plan of the latest run and what was taken is already logged. The placeholder is the day of the run, as 'today', 'yesterday' or 'on Thursday'.",
       "localizations" : {
@@ -16591,6 +17032,52 @@
         }
       }
     },
+    "Your run %@ is now on %@." : {
+      "comment" : "Siri, after putting a pair of shoes on the latest run. First placeholder: the day of the run, as 'today', 'yesterday' or 'on Thursday'. Second: the name of the pair.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your run %1$@ is now on %2$@."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu carrera %1$@ ahora está con %2$@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je run %1$@ heeft nu %2$@."
+          }
+        }
+      }
+    },
+    "Your run %@ now counts for %@." : {
+      "comment" : "Siri, after counting the latest run for a planned session. First placeholder: the day of the run, as 'today', 'yesterday' or 'on Thursday'. Second: the name of the session.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your run %1$@ now counts for %2$@."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu carrera %1$@ ahora cuenta para %2$@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je run %1$@ telt nu mee voor %2$@."
+          }
+        }
+      }
+    },
     "Your server didn't answer, so this is the plan saved on your iPhone." : {
       "localizations" : {
         "es-ES" : {
@@ -16603,6 +17090,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je server antwoordde niet, dus dit is het plan dat op je iPhone is bewaard."
+          }
+        }
+      }
+    },
+    "Your server doesn't keep analyses. Update it to use this." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu servidor no guarda análisis. Actualízalo para usar esto."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je server bewaart geen analyses. Werk hem bij om dit te gebruiken."
           }
         }
       }

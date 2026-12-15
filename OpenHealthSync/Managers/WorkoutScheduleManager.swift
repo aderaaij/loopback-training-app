@@ -57,8 +57,9 @@ class WorkoutScheduleManager {
     /// workout a session was ticked off with.
     private var completionLog = WatchCompletionLog()
     /// Whether the server gave the links this launch. Cached ones are good
-    /// enough to draw with, but not to take a session off the watch.
-    private var didFetchSessionLinks = false
+    /// enough to draw with, but not to take a session off the watch, nor
+    /// for an action to say that every session already has a run.
+    private(set) var didFetchSessionLinks = false
     /// Planned session → the workout that counts for it, from the server.
     private(set) var sessionLinks: [UUID: UUID] = [:]
     /// Whether the links were asked for this launch, successfully or not.
