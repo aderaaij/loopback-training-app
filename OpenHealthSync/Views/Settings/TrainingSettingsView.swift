@@ -17,6 +17,7 @@ struct TrainingSettingsView: View {
     @AppStorage(DistanceAlert.storageKey) private var distanceAlert: DistanceAlert = .off
     @AppStorage(DistanceAlert.customValueKey) private var distanceAlertCustomValue = DistanceAlert.defaultCustomValue
     @AppStorage(RunCheckInStore.notifyKey) private var runCheckInNotifications = true
+    @AppStorage(CoachAppLink.storageKey) private var coachAppLink = ""
     @State private var showingCalendarAccessAlert = false
     /// The setting the watch's runs were last built for; nil until the
     /// screen has appeared, which is not a change.
@@ -85,6 +86,22 @@ struct TrainingSettingsView: View {
                 Text(verbatim: "Apple Watch")
             } footer: {
                 Text("Taps your wrist as you pass each distance, like the Workout app does on a plain run. Loopback does this by dividing the run into shorter steps, so your watch counts them (3 of 8) and shows each as its own interval afterwards. Works for steps set by distance, not by time, and not during warmup or cooldown.")
+            }
+
+            LBSection {
+                TextField("Coach app link", text: $coachAppLink, prompt: Text(verbatim: "claude://"))
+                    .keyboardType(.URL)
+                    .textContentType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+            } header: {
+                Text("AI coach")
+            } footer: {
+                if !coachAppLink.isEmpty, CoachAppLink.url(from: coachAppLink) == nil {
+                    Text("That isn't a link yet. It starts with the app's name and ://, like claude:// or chatgpt://.")
+                } else {
+                    Text("Optional. The link of the assistant app you ask your coach in, such as claude:// or chatgpt://. When it is set, the cards that give you a sentence to ask your coach also have an Open coach button, which copies the sentence and opens that app. Left empty, nothing changes.")
+                }
             }
 
             LBSection {
