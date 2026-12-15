@@ -62,7 +62,7 @@ struct FuelPlanIntent: AppIntent {
             ))
         }
 
-        let items = Self.items(plan)
+        let items = Self.items(plan.entries)
         let reading: String
         if let totals = Self.totals(plan.summary) {
             reading = String(
@@ -81,14 +81,15 @@ struct FuelPlanIntent: AppIntent {
     }
 
     /// "Gel at 5 km, Gel at 10 km and 500 ml of Drink". Placed items come
-    /// first in running order, then what has no place.
+    /// first in running order, then what has no place. Confirm Last Run's
+    /// Fuel Plan says a plan the same way.
     @MainActor
-    private static func items(_ plan: SessionFuel) -> String {
+    static func items(_ entries: [FuelEntry]) -> String {
         let units = DisplayUnits.current
-        let placed = plan.entries
+        let placed = entries
             .filter { $0.atDistance != nil }
             .sorted { ($0.atDistance ?? 0) < ($1.atDistance ?? 0) }
-        let unplaced = plan.entries.filter { $0.atDistance == nil }
+        let unplaced = entries.filter { $0.atDistance == nil }
 
         var items: [String] = placed.map { entry in
             // As the fuel card writes a position: "5 km", not "5.00 km".

@@ -98,6 +98,10 @@ Eight actions, available by voice, in Spotlight and in the Shortcuts app:
 - "Log fuel on my last run in Loopback", or with a saved product's name in place of "fuel": adds a gel, drink or other saved product to the latest run's fuelling log
 - "What's the fuel plan for my next run in Loopback": what to take on the next planned run and where, read from the copy on the phone when the server can't be reached
 
+More actions are in the Shortcuts app under Loopback, for shortcuts you build yourself. They have no phrase of their own:
+
+- **Confirm Last Run's Fuel Plan**: says what the fuel plan on your latest run was, asks whether you took it and logs it as taken on a yes; it returns the outcome, so a shortcut can ask more only when it went differently
+
 ## Requirements
 
 - iOS 26+
