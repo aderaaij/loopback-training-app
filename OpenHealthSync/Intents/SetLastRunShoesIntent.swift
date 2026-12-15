@@ -65,7 +65,7 @@ struct ShoeQuery: EntityStringQuery {
     /// takes no more runs. Empty while the server can't be reached.
     @MainActor
     private func pairs() async -> [ShoeEntity] {
-        _ = try? await withTimeLimit(5) { await shoeStore.loadIfNeeded() }
+        _ = try? await withTimeLimit(5) { await shoeStore.load() }
         return shoeStore.inUse.map(ShoeEntity.init)
     }
 }
@@ -95,7 +95,7 @@ struct SetLastRunShoesIntent: AppIntent {
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
         guard session.isAuthenticated else { throw LoopbackIntentError.notSignedIn }
 
-        _ = try? await withTimeLimit(8) { await shoeStore.loadIfNeeded() }
+        _ = try? await withTimeLimit(8) { await shoeStore.load() }
         guard shoeStore.loadState == .loaded else { throw LoopbackIntentError.serverUnreachable }
         guard !shoeStore.inUse.isEmpty else {
             return answer(String(localized: "You have no shoes saved yet. Add a pair under Shoes in Loopback's settings."))
