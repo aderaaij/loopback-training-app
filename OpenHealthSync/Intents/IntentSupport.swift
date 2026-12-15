@@ -40,6 +40,9 @@ nonisolated enum LoopbackIntentError: Error, CustomLocalizedStringResourceConver
     case runNotOnServer
     /// The session picked already has a run, or is gone.
     case sessionNotOpen
+    /// The server answered a link with "not found": it doesn't hold the run
+    /// or the session, or predates linking.
+    case linkRefused
     case productNotFound
     /// A drink saved without a serving size.
     case noServingSize(String)
@@ -68,6 +71,8 @@ nonisolated enum LoopbackIntentError: Error, CustomLocalizedStringResourceConver
             "Your last run hasn't reached your server yet. Open Loopback to sync it, then try again."
         case .sessionNotOpen:
             "That session already has a run, or is no longer planned."
+        case .linkRefused:
+            "Couldn't link these. The workout may not have synced yet, or your server needs an update."
         case .productNotFound:
             "That product is no longer saved."
         case .noServingSize(let name):

@@ -131,6 +131,10 @@ struct LinkLastRunIntent: AppIntent {
 
         let open = scheduleManager.linkableSessions(near: run.startDate)
         guard !open.isEmpty else {
+            // No session to offer is only an answer when the server gave the
+            // links just now. Without them the list is whatever the phone
+            // had kept, which on a first launch offline is nothing at all.
+            guard scheduleManager.didFetchSessionLinks else { throw LoopbackIntentError.serverUnreachable }
             return answer(String(localized: "Every planned session already has a run, so there is nothing to count this one for."))
         }
         let picked: LinkableSessionEntity
@@ -150,6 +154,11 @@ struct LinkLastRunIntent: AppIntent {
             _ = try await withTimeLimit(15) {
                 try await scheduleManager.setPlanLink(workoutId: run.id, sessionId: chosen.id)
             }
+        } catch WorkoutAPIError.serverError(let code) where code == 404 || code == 405 {
+            // The server answered and said no: it doesn't hold the run or the
+            // session, or is too old to link them. The run's own screen says
+            // the same (`linkFailureMessage`).
+            throw LoopbackIntentError.linkRefused
         } catch {
             throw LoopbackIntentError.serverUnreachable
         }
