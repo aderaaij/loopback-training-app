@@ -2189,6 +2189,16 @@
         }
       }
     },
+    "Already logged" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya registrado"
+          }
+        }
+      }
+    },
     "Already signed in" : {
       "localizations" : {
         "es-ES" : {
@@ -2367,6 +2377,16 @@
         }
       }
     },
+    "As planned" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Según lo planeado"
+          }
+        }
+      }
+    },
     "Ask when a run differs from the plan" : {
       "localizations" : {
         "es-ES" : {
@@ -2385,6 +2405,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Perguntar quando uma corrida difere do plano"
+          }
+        }
+      }
+    },
+    "Asks whether your latest run went as planned. If it did, your fuelling plan is logged as taken. Returns how it went, so a shortcut can act on it." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pregunta si tu última carrera fue según lo planeado. Si fue así, tu plan de nutrición se registra como tomado. Devuelve cómo fue, para que un atajo pueda actuar según el resultado."
           }
         }
       }
@@ -3228,6 +3258,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bevestig"
+          }
+        }
+      }
+    },
+    "Confirm Last Run's Plan" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmar el plan de la última carrera"
           }
         }
       }
@@ -4508,6 +4548,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wel gedaan, zonder de stappen op het horloge"
+          }
+        }
+      }
+    },
+    "Did you take your fuel plan on your run %@? %@" : {
+      "comment" : "Siri's question about the latest run. First placeholder: the day of the run, as 'today', 'yesterday' or 'on Thursday'. Second: the plan's totals, as '60 g carbs · 500 ml'.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Did you take your fuel plan on your run %1$@? %2$@"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Tomaste tu plan de nutrición en tu carrera %1$@? %2$@"
           }
         }
       }
@@ -7340,6 +7397,17 @@
         }
       }
     },
+    "Logged your fuel plan on your run %@." : {
+      "comment" : "Siri, after logging the fuel plan as taken. The placeholder is the day of the run, as 'today', 'yesterday' or 'on Thursday'.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "He registrado tu plan de nutrición en tu carrera %@."
+          }
+        }
+      }
+    },
     "Logging" : {
       "comment" : "Title over figures on how regularly the athlete writes down what they eat.",
       "localizations" : {
@@ -8710,6 +8778,16 @@
         }
       }
     },
+    "No, it was different" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No, fue distinto"
+          }
+        }
+      }
+    },
     "None" : {
       "comment" : "On a chip in onboarding, after a list of injuries: no injuries to train around.",
       "localizations" : {
@@ -8739,6 +8817,27 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geen van deze"
+          }
+        }
+      }
+    },
+    "Not as planned" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No según lo planeado"
+          }
+        }
+      }
+    },
+    "Not as planned, so nothing was logged. You can log what you took on the run in Loopback." : {
+      "comment" : "Siri, after the athlete said the latest run was not as planned.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No fue según lo planeado, así que no se ha registrado nada. Puedes registrar lo que tomaste en la carrera, en Loopback."
           }
         }
       }
@@ -9035,6 +9134,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Niets genoteerd."
+          }
+        }
+      }
+    },
+    "Nothing planned" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada planeado"
           }
         }
       }
@@ -9721,6 +9830,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schema"
+          }
+        }
+      }
+    },
+    "Plan Outcome" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resultado del plan"
           }
         }
       }
@@ -13701,6 +13820,17 @@
         }
       }
     },
+    "There was no fuel plan on your run %@." : {
+      "comment" : "Siri, when asked to confirm the plan of the latest run and its session had no fuelling plan, or the run counts for no session. The placeholder is the day of the run, as 'today', 'yesterday' or 'on Thursday'.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No había plan de nutrición en tu carrera %@."
+          }
+        }
+      }
+    },
     "There's no fuel plan on %@ %@." : {
       "comment" : "Siri's answer. First placeholder: the run's name. Second: when it is planned, as 'tomorrow at 08:00' or 'on Sunday'.",
       "localizations" : {
@@ -15750,6 +15880,16 @@
         }
       }
     },
+    "Yes, as planned" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sí, según lo planeado"
+          }
+        }
+      }
+    },
     "Yes, comfortably" : {
       "comment" : "An answer to “Can you currently run about 30 minutes without stopping?” in onboarding.",
       "localizations" : {
@@ -16352,6 +16492,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "As próximas corridas do plano voltam a ser agendadas na sincronização seguinte. Para tirar corridas de vez, é preciso alterar o plano."
+          }
+        }
+      }
+    },
+    "Your run %@ already has its fuel logged, so nothing changed." : {
+      "comment" : "Siri, when asked to confirm the plan of the latest run and what was taken is already logged. The placeholder is the day of the run, as 'today', 'yesterday' or 'on Thursday'.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu carrera %@ ya tiene su nutrición registrada, así que no ha cambiado nada."
           }
         }
       }
