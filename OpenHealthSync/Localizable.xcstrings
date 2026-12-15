@@ -9171,6 +9171,16 @@
         }
       }
     },
+    "One of the pairs saved under Shoes in Loopback's settings." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uno de los pares guardados en Zapatillas, en los ajustes de Loopback."
+          }
+        }
+      }
+    },
     "One of the products saved under Fuelling in Loopback's settings." : {
       "localizations" : {
         "es-ES" : {
@@ -10093,6 +10103,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eiwit per kilo heeft een recent gewicht in Apple Health nodig."
+          }
+        }
+      }
+    },
+    "Put ${shoe} on the last run" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poner ${shoe} en la última carrera"
+          }
+        }
+      }
+    },
+    "Puts one of your pairs of shoes on your latest run, and counts it as checked." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pone uno de tus pares de zapatillas en tu última carrera y lo da por comprobado."
           }
         }
       }
@@ -11441,6 +11471,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sessies (%lld)"
+          }
+        }
+      }
+    },
+    "Set Last Run Shoes" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poner zapatillas a la última carrera"
           }
         }
       }
@@ -14047,6 +14087,16 @@
         }
       }
     },
+    "Those shoes are no longer in use." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esas zapatillas ya no están en uso."
+          }
+        }
+      }
+    },
     "Threshold" : {
       "comment" : "Name of heart-rate zone 4, around the lactate threshold.",
       "localizations" : {
@@ -15486,6 +15536,16 @@
         }
       }
     },
+    "Which shoes did you wear?" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué zapatillas llevabas?"
+          }
+        }
+      }
+    },
     "Work" : {
       "comment" : "A step in an interval workout: the hard part, as opposed to the recovery.",
       "localizations" : {
@@ -16018,6 +16078,16 @@
         }
       }
     },
+    "You have no shoes saved yet. Add a pair under Shoes in Loopback's settings." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no tienes zapatillas guardadas. Añade un par en Zapatillas, en los ajustes de Loopback."
+          }
+        }
+      }
+    },
     "You look recovered. Do you feel it?" : {
       "localizations" : {
         "es-ES" : {
@@ -16352,6 +16422,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "As próximas corridas do plano voltam a ser agendadas na sincronização seguinte. Para tirar corridas de vez, é preciso alterar o plano."
+          }
+        }
+      }
+    },
+    "Your run %@ is now on %@." : {
+      "comment" : "Siri, after putting a pair of shoes on the latest run. First placeholder: the day of the run, as 'today', 'yesterday' or 'on Thursday'. Second: the name of the pair.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your run %1$@ is now on %2$@."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu carrera %1$@ ahora está con %2$@."
           }
         }
       }
