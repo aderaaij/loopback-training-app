@@ -37,10 +37,11 @@ struct CopyLastRunMessageIntent: AppIntent {
             throw LoopbackIntentError.healthUnreadable
         }
         guard let run else { throw LoopbackIntentError.noRunsInHealth }
-        guard workoutManager.hasSentWorkout(run.id) else { throw LoopbackIntentError.runNotOnServer }
         guard Date.now.timeIntervalSince(run.startDate) < AnalysisAsk.window else {
             throw LoopbackIntentError.analysisRunTooOld
         }
+        // The coach reads the run from the server.
+        try await workoutManager.requireOnServer(run)
 
         let context: WorkoutContext?
         do {

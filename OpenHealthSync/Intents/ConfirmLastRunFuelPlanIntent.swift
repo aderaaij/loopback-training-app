@@ -70,7 +70,7 @@ struct ConfirmLastRunFuelPlanIntent: AppIntent {
             return .result(value: .nothingPlanned, dialog: "There are no runs in Health yet.")
         }
         // The log hangs on the run as the server has it.
-        guard workoutManager.hasSentWorkout(run.id) else { throw LoopbackIntentError.runNotOnServer }
+        try await workoutManager.requireOnServer(run)
         let day = IntentPhrasing.whenPast(run.startDate)
 
         let fuel: WorkoutFuel

@@ -35,8 +35,8 @@ nonisolated enum LoopbackIntentError: Error, CustomLocalizedStringResourceConver
     case dayNotAvailable(String)
     /// Fuelling goes to the coach under Nutrition, which isn't shared.
     case fuellingNotShared
-    /// The run is in Health but hasn't been uploaded, so there is nothing
-    /// on the server to hang a log on.
+    /// The run is in Health but isn't on the server, and sending it from the
+    /// action didn't work either, so there is nothing to hang a log on.
     case runNotOnServer
     /// The pair is no longer in use, or was deleted.
     case shoeNotFound
@@ -134,6 +134,22 @@ func withTimeLimit<T: Sendable>(
         try await task.value
     } onCancel: {
         task.cancel()
+    }
+}
+
+// MARK: - The latest run, on the server
+
+extension WorkoutManager {
+    /// What an action that hangs something on the latest run starts with:
+    /// the server has to hold the run. It nearly always does, since the app
+    /// sends a run when Health reports it. An action run soon after the run
+    /// can come first, and then the run is sent from here, so a shortcut
+    /// doesn't stop to say "open Loopback first". Only when that fails is
+    /// the athlete told.
+    func requireOnServer(_ run: WorkoutSummary) async throws {
+        guard !hasSentWorkout(run.id) else { return }
+        let sent = try? await withTimeLimit(20) { await self.sendNow(run.id) }
+        guard sent == true else { throw LoopbackIntentError.runNotOnServer }
     }
 }
 

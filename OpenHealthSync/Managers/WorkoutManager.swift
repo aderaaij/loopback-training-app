@@ -9,6 +9,7 @@ import Foundation
 import Observation
 import HealthKit
 import WorkoutKit
+import os
 
 @MainActor
 @Observable
@@ -436,6 +437,47 @@ class WorkoutManager {
 
         // Process concurrently in batches
         await extractInBatches(pending + resend)
+    }
+
+    // MARK: - Send One Now
+
+    /// Sends one workout right away and says whether the server has it. For
+    /// an action, which can run before the pass above has got to the workout:
+    /// Health reports a run to the phone some time after the watch ends it,
+    /// and wakes the app for it when it sees fit.
+    ///
+    /// Only a workout that pass would send is sent here: one inside the
+    /// history window, and the copy the list keeps of a workout that is in
+    /// Health twice. A send that is already under way is waited for, not
+    /// doubled.
+    func sendNow(_ id: UUID) async -> Bool {
+        guard !hasSentWorkout(id) else { return true }
+        #if DEBUG
+        guard !DebugWorkoutSeeder.isHoldingUploads else { return false }
+        #endif
+        guard await apiClient.isConfigured else { return false }
+
+        // The list is also what the match with a planned session weighs the
+        // workout against, so it is read first, as the pass above does.
+        await fetchAllRecentWorkoutsAsync()
+        guard allWorkouts.contains(where: { $0.id == id }) else { return false }
+
+        if isBeingSent(id) {
+            AppLog.health.info("An action waits for a workout that is being sent")
+            while isBeingSent(id), !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(200))
+            }
+        } else {
+            AppLog.health.info("Sending a workout for an action")
+            await extractAndSend(workoutID: id)
+        }
+        let sent = hasSentWorkout(id)
+        AppLog.health.info("Workout for an action: \(sent ? "on the server" : "not sent", privacy: .public)")
+        return sent
+    }
+
+    private func isBeingSent(_ id: UUID) -> Bool {
+        extractionStatuses[id] == .extracting || extractionStatuses[id] == .sending
     }
 
     // MARK: - Late Figures

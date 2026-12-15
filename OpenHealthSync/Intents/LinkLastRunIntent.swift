@@ -120,8 +120,10 @@ struct LinkLastRunIntent: AppIntent {
         guard let run else {
             return answer(String(localized: "There are no runs in Health yet."))
         }
-        // The link is made on the run as the server has it.
-        guard workoutManager.hasSentWorkout(run.id) else { throw LoopbackIntentError.runNotOnServer }
+        // The link is made on the run as the server has it. A run sent from
+        // here is matched as the app matches any run it sends, so when one
+        // session fits it already counts for it by the next line.
+        try await workoutManager.requireOnServer(run)
 
         await scheduleManager.loadSessionsForLinking()
 
