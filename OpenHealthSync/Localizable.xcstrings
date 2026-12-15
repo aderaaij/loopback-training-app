@@ -1635,6 +1635,16 @@
         }
       }
     },
+    "AI coach" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach de IA"
+          }
+        }
+      }
+    },
     "API Token" : {
       "localizations" : {
         "es-ES" : {
@@ -3146,6 +3156,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fechar"
+          }
+        }
+      }
+    },
+    "Coach app link" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlace de la app del coach"
           }
         }
       }
@@ -9264,6 +9284,27 @@
         }
       }
     },
+    "Open coach" : {
+      "comment" : "Button: copies the sentence above and opens the assistant app the athlete chose in Settings.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir coach"
+          }
+        }
+      }
+    },
+    "Optional. The link of the assistant app you ask your coach in, such as claude:// or chatgpt://. When it is set, the cards that give you a sentence to ask your coach also have an Open coach button, which copies the sentence and opens that app. Left empty, nothing changes." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional. El enlace de la app de asistente en la que le preguntas a tu coach, como claude:// o chatgpt://. Con el enlace puesto, las tarjetas que te dan una frase para preguntarle a tu coach también tienen un botón Abrir coach, que copia la frase y abre esa app. Si lo dejas vacío, no cambia nada."
+          }
+        }
+      }
+    },
     "Other" : {
       "comment" : "A reason a run was missed or went differently than planned: none of the ones listed.\nThe last choice in a list: none of the above.",
       "localizations" : {
@@ -13203,6 +13244,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Isso não é um código do Loopback"
+          }
+        }
+      }
+    },
+    "That isn't a link yet. It starts with the app's name and ://, like claude:// or chatgpt://." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso aún no es un enlace. Empieza por el nombre de la app y ://, como claude:// o chatgpt://."
           }
         }
       }

@@ -58,7 +58,9 @@ struct WorkoutAnalysisAsk: View {
 /// whichever chat they use. The sentence, on the clipboard, is all that
 /// leaves the app.
 ///
-/// Copy is the only button. A button for the share sheet was here too, and
+/// Copy is the only button until the athlete names their assistant app in
+/// Settings; "Open coach" then joins it, copying the sentence and opening
+/// that app. Sharing the sentence to the assistant is not offered: a button for the share sheet was here too, and
 /// an assistant's app puts what is shared to it in a new chat, away from the
 /// one the athlete already has with their coach.
 struct CoachAskSection: View {
@@ -69,6 +71,11 @@ struct CoachAskSection: View {
     let sentence: String
 
     @State private var copied = false
+    /// The assistant app the athlete asks in, when they have said which
+    /// (Settings → Training). Empty by default, and then the card is as it
+    /// always was.
+    @AppStorage(CoachAppLink.storageKey) private var coachAppLink = ""
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         LBDetailSection(title: title) {
@@ -89,16 +96,30 @@ struct CoachAskSection: View {
                     .lbCard(fill: LB.surfaceSunken, radius: LB.Radius.inner)
                     .textSelection(.enabled)
 
-                Button(action: copy) {
-                    actionLabel(systemImage: copied ? "checkmark" : "doc.on.doc") {
-                        if copied {
-                            Text("Copied", comment: "On a button, for a moment after it copied a text to the clipboard.")
-                        } else {
-                            Text("Copy")
+                HStack(spacing: LB.Space.sm) {
+                    Button(action: copy) {
+                        actionLabel(systemImage: copied ? "checkmark" : "doc.on.doc") {
+                            if copied {
+                                Text("Copied", comment: "On a button, for a moment after it copied a text to the clipboard.")
+                            } else {
+                                Text("Copy")
+                            }
                         }
                     }
+                    .buttonStyle(.plain)
+
+                    if let link = CoachAppLink.url(from: coachAppLink) {
+                        Button {
+                            copy()
+                            openURL(link)
+                        } label: {
+                            actionLabel(systemImage: "arrow.up.forward.app") {
+                                Text("Open coach", comment: "Button: copies the sentence above and opens the assistant app the athlete chose in Settings.")
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
-                .buttonStyle(.plain)
             }
         }
     }
