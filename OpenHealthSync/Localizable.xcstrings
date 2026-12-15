@@ -3453,6 +3453,22 @@
         }
       }
     },
+    "Copy Last Run Message" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar mensaje de la última carrera"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bericht over laatste run kopiëren"
+          }
+        }
+      }
+    },
     "Core" : {
       "comment" : "Kind of workout: core training.",
       "localizations" : {
@@ -5963,6 +5979,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aan de slag"
+          }
+        }
+      }
+    },
+    "Gives you the message that asks your AI coach to go through your latest run, for a shortcut to copy and send." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te da el mensaje que le pide a tu entrenador de IA que repase tu última carrera, para que un atajo lo copie y lo envíe."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geeft je het bericht dat je AI coach vraagt je laatste run door te nemen, zodat een opdracht het kan kopiëren en versturen."
           }
         }
       }
@@ -16220,6 +16252,22 @@
         }
       }
     },
+    "Your coach has already written an analysis of your last run." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenador ya ha escrito un análisis de tu última carrera."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je coach heeft al een analyse van je laatste run geschreven."
+          }
+        }
+      }
+    },
     "Your coach only sees this while you share Recovery data. You can turn that on under Settings → Sync." : {
       "localizations" : {
         "es-ES" : {
@@ -16364,6 +16412,22 @@
         }
       }
     },
+    "Your last run is more than two weeks old, so there's no message to copy for it." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu última carrera tiene más de dos semanas, así que no hay mensaje que copiar."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je laatste run is meer dan twee weken oud, dus daarvoor is er geen bericht om te kopiëren."
+          }
+        }
+      }
+    },
     "Your last run was %@: %@ in %@, at %@ per %@." : {
       "comment" : "Siri's answer about the latest run. In order: the day ('today', 'yesterday', 'on Thursday'), the distance ('8.42 km'), the time ('44:10'), the pace ('5:15') and the pace's unit ('km' or 'mi').",
       "localizations" : {
@@ -16466,6 +16530,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je server antwoordde niet, dus dit is het plan dat op je iPhone is bewaard."
+          }
+        }
+      }
+    },
+    "Your server doesn't keep analyses. Update it to use this." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu servidor no guarda análisis. Actualízalo para usar esto."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je server bewaart geen analyses. Werk hem bij om dit te gebruiken."
           }
         }
       }

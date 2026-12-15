@@ -98,6 +98,10 @@ Eight actions, available by voice, in Spotlight and in the Shortcuts app:
 - "Log fuel on my last run in Loopback", or with a saved product's name in place of "fuel": adds a gel, drink or other saved product to the latest run's fuelling log
 - "What's the fuel plan for my next run in Loopback": what to take on the next planned run and where, read from the copy on the phone when the server can't be reached
 
+More actions are in the Shortcuts app under Loopback, for shortcuts you build yourself. They have no phrase of their own:
+
+- **Copy Last Run Message**: the sentence that asks your coach to go through your latest run, for a shortcut to copy and open your assistant with
+
 ## Requirements
 
 - iOS 26+
