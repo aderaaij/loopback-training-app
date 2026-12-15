@@ -16,6 +16,7 @@
 
 import AppIntents
 import Foundation
+import WorkoutKit
 
 // MARK: - A session, as Siri and Shortcuts see it
 
@@ -158,6 +159,7 @@ struct LinkLastRunIntent: AppIntent {
     }
 
     /// The run is already linked, by the app or by hand: nothing changes.
+    @MainActor
     private static func alreadyCounted(run: WorkoutSummary, sessionId: UUID, in manager: WorkoutScheduleManager) -> String {
         let name = manager.planWorkouts.first { $0.id == sessionId }?.title
             ?? manager.scheduledWorkouts.first { $0.plan.id == sessionId }?.plan.displayTitle
