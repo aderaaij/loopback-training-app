@@ -38,6 +38,8 @@ nonisolated enum LoopbackIntentError: Error, CustomLocalizedStringResourceConver
     /// The run is in Health but hasn't been uploaded, so there is nothing
     /// on the server to hang a log on.
     case runNotOnServer
+    /// The pair is no longer in use, or was deleted.
+    case shoeNotFound
     case productNotFound
     /// A drink saved without a serving size.
     case noServingSize(String)
@@ -72,6 +74,8 @@ nonisolated enum LoopbackIntentError: Error, CustomLocalizedStringResourceConver
             "Fuelling is logged under Nutrition, which you're not sharing. Switch it on in Loopback's settings first."
         case .runNotOnServer:
             "Your last run hasn't reached your server yet. Open Loopback to sync it, then try again."
+        case .shoeNotFound:
+            "Those shoes are no longer in use."
         case .productNotFound:
             "That product is no longer saved."
         case .noServingSize(let name):

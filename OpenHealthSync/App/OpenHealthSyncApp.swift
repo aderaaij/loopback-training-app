@@ -75,7 +75,8 @@ struct LoopbackApp: App {
         sm.notificationManager = nm
         _workoutManager = State(initialValue: wm)
         _scheduleManager = State(initialValue: sm)
-        _shoeStore = State(initialValue: ShoeStore(apiClient: client))
+        let shoes = ShoeStore(apiClient: client)
+        _shoeStore = State(initialValue: shoes)
         let setbacks = SetbackStore(apiClient: client)
         _setbackStore = State(initialValue: setbacks)
         let fuel = FuelStore(apiClient: client)
@@ -103,6 +104,7 @@ struct LoopbackApp: App {
         dependencies.add(dependency: store)
         dependencies.add(dependency: setbacks)
         dependencies.add(dependency: fuel)
+        dependencies.add(dependency: shoes)
     }
 
     var body: some Scene {
