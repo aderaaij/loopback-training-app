@@ -33,13 +33,15 @@ struct ShoeEntity: AppEntity {
     init(_ shoe: Shoe) {
         let units = DisplayUnits.current
         func whole(_ meters: Double) -> String { String(Int(units.distanceValue(meters: meters).rounded())) }
-        id = shoe.id
-        name = shoe.name
+        // The plain stored value first: `name` is a property wrapper, and
+        // setting it before every stored property has a value doesn't compile.
         if let target = shoe.targetDistance {
             detail = "\(whole(shoe.distance)) / \(whole(target)) \(units.distanceUnit)"
         } else {
             detail = "\(whole(shoe.distance)) \(units.distanceUnit)"
         }
+        id = shoe.id
+        name = shoe.name
     }
 }
 
