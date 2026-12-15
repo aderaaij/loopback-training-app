@@ -4,11 +4,12 @@
 //
 //  "Copy Last Run Message": the sentence the run's Analysis card offers, for
 //  the latest run, as a value a shortcut can pass on (Copy to Clipboard, then
-//  Open App on the assistant the athlete uses). It follows the card's own
-//  rule and wording (`AnalysisAsk`): a run, from the last 14 days, that the
-//  server holds and has no analysis for yet. When the latest run doesn't
-//  qualify the action stops and says why, so the shortcut never copies an
-//  explanation in place of the sentence.
+//  Open App on the assistant the athlete uses). Run on its own it shows the
+//  sentence, as the other answers do, so there is something to see and to
+//  copy by hand. It follows the card's own rule and wording (`AnalysisAsk`):
+//  a run, from the last 14 days, that the server holds and has no analysis
+//  for yet. When the latest run doesn't qualify the action stops and says
+//  why, so the shortcut never copies an explanation in place of the sentence.
 //
 
 import AppIntents
@@ -26,7 +27,7 @@ struct CopyLastRunMessageIntent: AppIntent {
     @Dependency private var workoutManager: WorkoutManager
 
     @MainActor
-    func perform() async throws -> some IntentResult & ReturnsValue<String> {
+    func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
         guard session.isAuthenticated else { throw LoopbackIntentError.notSignedIn }
 
         let run: WorkoutSummary?
@@ -62,6 +63,6 @@ struct CopyLastRunMessageIntent: AppIntent {
             throw LoopbackIntentError.analysesNotKept
         }
 
-        return .result(value: AnalysisAsk.sentence(started: run.startDate))
+        return answer(AnalysisAsk.sentence(started: run.startDate))
     }
 }

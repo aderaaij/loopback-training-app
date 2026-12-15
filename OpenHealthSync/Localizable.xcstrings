@@ -3428,6 +3428,12 @@
             "state" : "translated",
             "value" : "Copiar mensaje de la última carrera"
           }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bericht over laatste run kopiëren"
+          }
         }
       }
     },
@@ -5950,7 +5956,13 @@
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Te da el mensaje que le pide a tu coach de IA que repase tu última carrera, para que un atajo lo copie y lo envíe."
+            "value" : "Te da el mensaje que le pide a tu entrenador de IA que repase tu última carrera, para que un atajo lo copie y lo envíe."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geeft je het bericht dat je AI coach vraagt je laatste run door te nemen, zodat een opdracht het kan kopiëren en versturen."
           }
         }
       }
@@ -16147,7 +16159,13 @@
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu coach ya ha escrito un análisis de tu última carrera."
+            "value" : "Tu entrenador ya ha escrito un análisis de tu última carrera."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je coach heeft al een analyse van je laatste run geschreven."
           }
         }
       }
@@ -16303,6 +16321,12 @@
             "state" : "translated",
             "value" : "Tu última carrera tiene más de dos semanas, así que no hay mensaje que copiar."
           }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je laatste run is meer dan twee weken oud, dus daarvoor is er geen bericht om te kopiëren."
+          }
         }
       }
     },
@@ -16418,6 +16442,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu servidor no guarda análisis. Actualízalo para usar esto."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je server bewaart geen analyses. Werk hem bij om dit te gebruiken."
           }
         }
       }
