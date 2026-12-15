@@ -102,6 +102,7 @@ More actions are in the Shortcuts app under Loopback, for shortcuts you build yo
 
 - **Copy Last Run Message**: the sentence that asks your coach to go through your latest run, for a shortcut to copy and open your assistant with
 - **Set Last Run Shoes**: puts one of your pairs on your latest run, asking which one when the shortcut doesn't name it
+- **Link Last Run to Its Session**: counts your latest run for a planned session when the app couldn't tell which one it was, asking which when the shortcut doesn't name it
 
 ## Requirements
 
