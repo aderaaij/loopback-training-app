@@ -14,9 +14,10 @@ import UIKit
 // `LB.Space`, the `LB…Size` enums). Pick by role; a number typed in at a call
 // site is how fifteen radii and thirty-four font sizes got in last time.
 //
-// The widget extension and the watch app compile this file too. The watch
-// takes the colours, the spacing and the type; the parts that need an
-// iPhone's bars and the shared components are left out there.
+// The widget extension, the watch app and the watch app's widget extension
+// compile this file too. The watch takes the colours, the spacing and the
+// type; the parts that need an iPhone's bars and the shared components are
+// left out there.
 
 enum LB {
 
@@ -284,8 +285,8 @@ enum LBFonts {
     }
 }
 
-// The type scale: ten sizes across three families. Pick by role; a raw point
-// size no longer compiles, which is what keeps 13 from drifting to 14.
+// The type scale: eleven sizes across three families. Pick by role; a raw
+// point size no longer compiles, which is what keeps 13 from drifting to 14.
 
 /// Space Grotesk sizes.
 enum LBDisplaySize: CGFloat {
@@ -317,6 +318,9 @@ enum LBMonoSize: CGFloat {
     case value = 13
     /// Dates, metadata lines, axis labels.
     case caption = 11
+    /// The day and the unit inside the circle on a watch face, where a line
+    /// is three or four letters and nothing larger fits.
+    case micro = 8
 }
 
 extension Font {

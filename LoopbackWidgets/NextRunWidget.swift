@@ -6,6 +6,10 @@
 //  shoes planned for it. Small and medium on the Home Screen, and two sizes
 //  on the Lock Screen. A tap opens the run in the app.
 //
+//  When it is drawn is in `NextRunTimeline.swift`, and the one line above
+//  the Lock Screen's clock is in `NextRunInline.swift`: the Apple Watch's
+//  complication uses both.
+//
 
 import SwiftUI
 import WidgetKit
@@ -18,61 +22,6 @@ struct NextRunWidget: Widget {
         .configurationDisplayName("Next Run")
         .description("Your next planned run: its day, how long it is and the shoes you planned for it.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
-    }
-}
-
-// MARK: - Timeline
-
-nonisolated struct NextRunEntry: TimelineEntry {
-    let date: Date
-    let content: NextRunContent
-}
-
-nonisolated struct NextRunProvider: TimelineProvider {
-    func placeholder(in context: Context) -> NextRunEntry {
-        let now = Date()
-        return NextRunEntry(date: now, content: .example(at: now, calendar: .current))
-    }
-
-    func getSnapshot(in context: Context, completion: @escaping @Sendable (NextRunEntry) -> Void) {
-        let now = Date()
-        var content = NextRunContent(NextRunStore.read(), at: now, calendar: .current)
-        // In the widget gallery an example says more than "nothing planned".
-        if context.isPreview {
-            if case .run = content {} else { content = .example(at: now, calendar: .current) }
-        }
-        completion(NextRunEntry(date: now, content: content))
-    }
-
-    /// One entry for now and one for each midnight ahead, so the day's name
-    /// keeps up and a day that has passed makes way without the app running.
-    /// The app asks for a new timeline whenever the schedule changes, so
-    /// with nothing ahead there is nothing to come back for.
-    func getTimeline(in context: Context, completion: @escaping @Sendable (Timeline<NextRunEntry>) -> Void) {
-        let snapshot = NextRunStore.read()
-        let calendar = Calendar.current
-        let entries = NextRunContent.turningPoints(for: snapshot, from: Date(), calendar: calendar).map {
-            NextRunEntry(date: $0, content: NextRunContent(snapshot, at: $0, calendar: calendar))
-        }
-        completion(Timeline(entries: entries, policy: entries.count > 1 ? .atEnd : .never))
-    }
-}
-
-nonisolated extension NextRunContent {
-    /// A made-up run, for the widget gallery and for the moment before the
-    /// first real one has been read.
-    static func example(at now: Date, calendar: Calendar) -> NextRunContent {
-        let tomorrow = calendar.date(byAdding: .day, value: 1, to: now) ?? now
-        let metric = Locale.current.measurementSystem == .metric
-        return .run(
-            NextRunSnapshot.Run(
-                id: UUID(),
-                title: String(localized: "Long run"),
-                date: calendar.dateComponents([.year, .month, .day], from: tomorrow),
-                length: metric ? "18 km" : "11 mi"
-            ),
-            then: []
-        )
     }
 }
 
@@ -198,10 +147,8 @@ private struct NextRunMedium: View {
         }
     }
 
-    /// "Sun · 18 km": the day of a later run, and how long it is.
     private func summary(of run: NextRunSnapshot.Run) -> String {
-        let day = NextRunWording.shortDay(of: run, now: entry.date, calendar: calendar, locale: locale)
-        return [day, run.length].compactMap { $0 }.joined(separator: " · ")
+        NextRunWording.summary(of: run, now: entry.date, calendar: calendar, locale: locale)
     }
 }
 
@@ -311,30 +258,5 @@ private struct NextRunLockScreen: View {
         }
         .lineLimit(1)
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-/// One line above the clock.
-private struct NextRunInline: View {
-    let entry: NextRunEntry
-    @Environment(\.calendar) private var calendar
-    @Environment(\.locale) private var locale
-
-    var body: some View {
-        switch entry.content {
-        case .run(let run, _):
-            // iOS puts the date before it, so the line is short: the day in
-            // its short form leaves the run's name the room.
-            let day = NextRunWording.shortDay(of: run, now: entry.date, calendar: calendar, locale: locale)
-            Label {
-                Text(verbatim: "\(day) · \(run.title)")
-            } icon: {
-                Image(systemName: "figure.run")
-            }
-        case .nothingPlanned:
-            Label("No runs planned", systemImage: "figure.run")
-        case .unknown:
-            Label("Open Loopback", systemImage: "figure.run")
-        }
     }
 }

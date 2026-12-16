@@ -8,11 +8,11 @@
 //  app leaves this copy where both can reach it (`NextRunStore`) and the
 //  widget only reads it.
 //
-//  The watch app shows the same snapshot, handed over by the phone
-//  (`WatchPayload`).
+//  The watch app and its complication show the same snapshot, handed over
+//  by the phone (`WatchPayload`).
 //
-//  This file is compiled into the app, the widget extension and the watch
-//  app.
+//  This file is compiled into the app, the widget extension, the watch app
+//  and the watch app's widget extension.
 //
 
 import Foundation
@@ -38,8 +38,20 @@ nonisolated struct NextRunSnapshot: Codable, Equatable, Sendable {
         /// "18 km" or "45 min", written the way the app writes it. Nil for a
         /// session that mixes distances and times, whose total isn't known.
         let length: String?
+        /// The same length as a figure and its unit, for where the two are
+        /// drawn apart. Nil as well in a snapshot from a build that didn't
+        /// write it yet.
+        var figure: Figure?
         /// The name of the pair of shoes planned for it.
         var shoe: String?
+    }
+
+    /// A length in two parts: "18" and "km", "45" and "min", "1:15" and
+    /// "hr". The circle on a watch face draws the figure large and the unit
+    /// small beside it.
+    struct Figure: Codable, Equatable, Sendable {
+        let value: String
+        let unit: String
     }
 
     /// How many runs the app writes. The widget shows three at most; the
@@ -53,7 +65,7 @@ nonisolated struct NextRunSnapshot: Codable, Equatable, Sendable {
 nonisolated extension NextRunSnapshot.Run {
     init(
         id: UUID, title: String, date: DateComponents,
-        length: String? = nil, shoe: String? = nil
+        length: String? = nil, figure: NextRunSnapshot.Figure? = nil, shoe: String? = nil
     ) {
         // Midnight is how "no time" arrives from the server.
         let hasTime = (date.hour ?? 0) != 0 || (date.minute ?? 0) != 0
@@ -62,7 +74,7 @@ nonisolated extension NextRunSnapshot.Run {
             year: date.year ?? 1, month: date.month ?? 1, day: date.day ?? 1,
             hour: hasTime ? (date.hour ?? 0) : nil,
             minute: hasTime ? (date.minute ?? 0) : nil,
-            length: length, shoe: shoe
+            length: length, figure: figure, shoe: shoe
         )
     }
 
@@ -137,6 +149,42 @@ nonisolated enum NextRunContent: Equatable, Sendable {
         }
         return moments
     }
+
+    /// How much this is worth a place at the top of a Smart Stack, which
+    /// brings a widget up when what it shows matters most: on the day of a
+    /// run above all, less while one is ahead, and not at all with no run
+    /// to show.
+    func relevance(at now: Date, calendar: Calendar) -> Float {
+        guard case .run(let next, _) = self, let day = next.startOfDay(in: calendar) else { return 0 }
+        return day == calendar.startOfDay(for: now) ? 1 : 0.25
+    }
+
+    /// One of the seven days from today on.
+    enum DayAhead: Equatable, Sendable {
+        /// The day of the next run.
+        case nextRun
+        /// A day with a run after that one.
+        case run
+        /// A day with nothing planned.
+        case rest
+    }
+
+    /// The week ahead, today first: the ring around the circle on a watch
+    /// face, and the row under the three lines there, light up the days
+    /// with a run. The nearer the next one, the nearer it is to the start.
+    func weekAhead(at now: Date, calendar: Calendar) -> [DayAhead] {
+        guard case .run(let next, let then) = self else {
+            return Array(repeating: .rest, count: 7)
+        }
+        let today = calendar.startOfDay(for: now)
+        let nextDay = next.startOfDay(in: calendar)
+        let laterDays = Set(then.compactMap { $0.startOfDay(in: calendar) })
+        return (0..<7).map { offset in
+            guard let day = calendar.date(byAdding: .day, value: offset, to: today) else { return .rest }
+            if day == nextDay { return .nextRun }
+            return laterDays.contains(day) ? .run : .rest
+        }
+    }
 }
 
 // MARK: - Wording
@@ -180,6 +228,32 @@ nonisolated enum NextRunWording {
         default:
             return date.formatted(style(calendar, locale).day().month(.abbreviated))
         }
+    }
+
+    /// "Tue", "Wed", "Sun" or "13 Dec": the day where there is room for a
+    /// few letters only, in the circle on a watch face. Within a week the
+    /// weekday says which day it is, today and tomorrow too.
+    static func shortestDay(
+        of run: NextRunSnapshot.Run, now: Date, calendar: Calendar, locale: Locale
+    ) -> String {
+        guard let date = run.startOfDay(in: calendar) else { return "" }
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: date).day ?? 0
+        switch days {
+        case 0..<7:
+            return date.formatted(style(calendar, locale).weekday(.abbreviated))
+        default:
+            return date.formatted(style(calendar, locale).day().month(.abbreviated))
+        }
+    }
+
+    /// "Sun · 18 km": the day in its short form and how long the run is, or
+    /// the day alone. Beside the runs that come after the next one, and
+    /// along the corner of a watch face.
+    static func summary(
+        of run: NextRunSnapshot.Run, now: Date, calendar: Calendar, locale: Locale
+    ) -> String {
+        let day = shortDay(of: run, now: now, calendar: calendar, locale: locale)
+        return [day, run.length].compactMap { $0 }.joined(separator: " · ")
     }
 
     /// "07:30", or "7:30 AM" where the region writes it so. Nil for a run

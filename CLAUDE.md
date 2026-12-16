@@ -9,9 +9,9 @@ The server lives at [aderaaij/loopback-training-server](https://github.com/adera
 ## Build and test
 
 - CI builds with Xcode 27.2; the deployment target is iOS 26. Swift 5 language mode with `MainActor` as the default isolation: a type is on the main actor unless it says otherwise.
-- An app target, a widget extension (`LoopbackWidgets`), a watch app (`LoopbackWatch`) that the app carries inside it, and a test target. Workouts reach the Apple Watch through WorkoutKit, not through the watch app.
-- The folders are synchronized with the project, so a new file needs no change to `project.pbxproj`. The one exception: a file in the app's folder that the widget or the watch app needs too is added to that target's list in `project.pbxproj`, `Exceptions for "OpenHealthSync" folder in "LoopbackWidgets" target` or `… in "LoopbackWatch" target`.
-- Building the app builds the watch app too, for the watch simulator. That needs Xcode's watchOS SDK and no watch simulator.
+- An app target, a widget extension (`LoopbackWidgets`), a watch app (`LoopbackWatch`) that the app carries inside it, the watch app's own widget extension (`LoopbackWatchWidgets`) inside that, and a test target. Workouts reach the Apple Watch through WorkoutKit, not through the watch app.
+- The folders are synchronized with the project, so a new file needs no change to `project.pbxproj`. The one exception: a file that another target needs too is added to that target's list in `project.pbxproj`. For a file in the app's folder that is `Exceptions for "OpenHealthSync" folder in "LoopbackWidgets" target`, `… in "LoopbackWatch" target` or `… in "LoopbackWatchWidgets" target`; for a file of the iPhone widget that the complication shares it is `Exceptions for "LoopbackWidgets" folder in "LoopbackWatchWidgets" target`.
+- Building the app builds the watch app and its widget extension too, for the watch simulator. That needs Xcode's watchOS SDK and no watch simulator.
 - The only package is [Pulse](https://github.com/kean/Pulse), the network log under Settings → Advanced.
 
 ```bash
@@ -41,6 +41,7 @@ OpenHealthSync/
   PrivacyInfo.xcprivacy
 LoopbackWidgets/       the widget extension: the Next Run widget for the Home Screen and the Lock Screen
 LoopbackWatch/         the watch app: the next planned runs, as the phone handed them over
+LoopbackWatchWidgets/  the watch app's widget extension: the Next Run complication for the watch face and the Smart Stack
 OpenHealthSyncTests/   picked up by the test target without a project change
 AppStore/              store screenshots and the README's picture
 ```
@@ -88,7 +89,7 @@ English is the source. Dutch (`nl`) and Spanish (`es-ES`) are complete and stay 
 - The extension compiles a few of the app's files: `Theme.swift`, the fonts, `Localizable.xcstrings`, `NextRunSnapshot.swift` and `NextRunStore.swift`. Code in them is `nonisolated` where the widget's timeline needs it, and uses no type the extension doesn't have.
 - The widget's text is in the app's catalog. To update the catalog from the command line, hand `xcstringstool sync` the extension's `.stringsdata` files too.
 - A tap opens `loopbacktraining://open?item=run-<session id>`, the link the app's iOS Calendar events carry (`SessionLink`).
-- The App Group's name is in four places that have to agree: the three `.entitlements` files (app, widget extension, watch app) and `NextRunStore.appGroup`. The extension's and the watch app's version and build number equal the app's: a build bump changes `CURRENT_PROJECT_VERSION` on all three targets.
+- The App Group's name is in five places that have to agree: the four `.entitlements` files (app, widget extension, watch app, the watch app's widget extension) and `NextRunStore.appGroup`. The version and build number of the three other targets equal the app's: a build bump changes `CURRENT_PROJECT_VERSION` on all four.
 
 ### The watch app
 
@@ -99,6 +100,16 @@ English is the source. Dutch (`nl`) and Spanish (`es-ES`) are complete and stay 
 - Its text is in the app's catalog too: `xcstringstool sync` gets the watch app's `.stringsdata` as well.
 - Its bundle identifier starts with the app's, and its build settings name the app as its companion (`INFOPLIST_KEY_WKCompanionAppBundleIdentifier`).
 - Watch Connectivity only works between a real iPhone and its Apple Watch. A change to what is sent or how it is received is tried on that pair.
+
+### The complication
+
+- The complication is a widget of the watch app (`LoopbackWatchWidgets`), and like the iPhone's widget it draws from a file and from nothing else: the copy of the snapshot the watch app keeps in the App Group folder on the watch. The watch app asks for it to be drawn again when the phone hands over something new (`PhoneLink`).
+- Its timeline and its one line of text are the iPhone widget's: `NextRunTimeline.swift` and `NextRunInline.swift` in `LoopbackWidgets/` are compiled into both extensions, so a change there shows on the iPhone and on the watch. The circle, the corner and the three lines are the watch's own, in `LoopbackWatchWidgets/NextRunComplication.swift`.
+- Its mark is the week ahead, seven days from today on with the days that have a run lit (`NextRunContent.weekAhead`): a ring around the circle, a row under the three lines. The circle draws a run's length as a figure with a small unit, which the phone writes into the snapshot for it (`NextRunSnapshot.Figure`).
+- It is drawn in the app's colours and type where watchOS lets a complication keep its own, the Smart Stack and some faces. A tinted face keeps only how opaque a view is, so what must stand out there is `.widgetAccentable()`.
+- Its text is in the app's catalog too: `xcstringstool sync` gets its `.stringsdata` as well.
+- Its bundle identifier starts with the watch app's.
+- No watch simulator is installed where this was built: how a form looks on a watch face is checked on a watch.
 
 ### Siri and Shortcuts actions
 

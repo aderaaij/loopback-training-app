@@ -8,20 +8,22 @@
 //
 //  The watch app keeps a copy of its own in the same way, in the App Group
 //  folder on the watch: the phone hands it the snapshot (`WatchLink`), and
-//  that is the only place it goes.
+//  that is the only place it goes. The complication on the watch face reads
+//  that copy.
 //
-//  This file is compiled into the app, the widget extension and the watch
-//  app.
+//  This file is compiled into the app, the widget extension, the watch app
+//  and the watch app's widget extension.
 //
 
 import Foundation
 
 nonisolated enum NextRunStore {
-    /// The App Group the app, the widget extension and the watch app carry
-    /// in their entitlements.
+    /// The App Group the app, the watch app and their widget extensions
+    /// carry in their entitlements.
     static let appGroup = "group.dev.ardenlab.loopback"
     /// The widget's kind, which is what the app names when it asks iOS to
-    /// draw the widget again.
+    /// draw the widget again, and the watch app when it asks the same of
+    /// watchOS for the complication.
     static let widgetKind = "NextRun"
 
     /// Nil where the App Group isn't to be had: a build without the

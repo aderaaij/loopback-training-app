@@ -130,10 +130,8 @@ private struct LaterRunRow: View {
         }
     }
 
-    /// "Sun · 18 km": the day, and how long the run is.
     private var summary: String {
-        let day = NextRunWording.shortDay(of: run, now: now, calendar: calendar, locale: locale)
-        return [day, run.length].compactMap { $0 }.joined(separator: " · ")
+        NextRunWording.summary(of: run, now: now, calendar: calendar, locale: locale)
     }
 }
 
