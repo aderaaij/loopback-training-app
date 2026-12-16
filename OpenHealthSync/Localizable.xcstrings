@@ -8806,6 +8806,23 @@
         }
       }
     },
+    "No runs planned" : {
+      "comment" : "On the Next Run widget when the plan has no runs ahead. Short: it stands in a small widget.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin carreras planificadas"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen runs gepland"
+          }
+        }
+      }
+    },
     "No runs were recorded in the days of this plan." : {
       "comment" : "On a finished plan's screen, in place of its figures, when the athlete did not run at all while the plan lasted.",
       "localizations" : {
@@ -9549,6 +9566,23 @@
         }
       }
     },
+    "Open Loopback" : {
+      "comment" : "The Next Run widget in the line above the Lock Screen's clock, when it doesn't know the next run yet. An instruction to the reader, and very short.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Loopback"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Loopback"
+          }
+        }
+      }
+    },
     "Open Loopback once so it can read your planned runs." : {
       "localizations" : {
         "es-ES" : {
@@ -9561,6 +9595,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Loopback een keer, zodat het je geplande runs kan lezen."
+          }
+        }
+      }
+    },
+    "Open Loopback to see your next run." : {
+      "comment" : "On the Next Run widget when it doesn't know the next run yet: nobody is signed in, or the app hasn't read the plan. An instruction to the reader.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Loopback para ver tu próxima carrera."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Loopback om je volgende run te zien."
           }
         }
       }
@@ -16928,6 +16979,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je laatste run was %1$@: %2$@."
+          }
+        }
+      }
+    },
+    "Your next planned run: its day, how long it is and the shoes you planned for it." : {
+      "comment" : "Describes the Next Run widget where widgets are picked. 'How long' is its distance or its time.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu próxima carrera planificada: el día, lo larga que es y las zapatillas que planificaste para ella."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je volgende geplande run: de dag, hoe lang hij is en de schoenen die je ervoor hebt gepland."
           }
         }
       }

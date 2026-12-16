@@ -23,6 +23,9 @@ struct TrainingTabView: View {
     @State private var selectedDate: Date?
     @State private var feedbackWorkout: MissedWorkoutInfo?
     @State private var doingToday: MissedWorkoutInfo?
+    /// The run a link opened: a tap on the widget, or on the link of one of
+    /// the app's Calendar events.
+    @State private var linkedRun: LinkedRun?
     /// How many past workouts the Training tab lists before linking to
     /// the full history screen.
     private let pastWorkoutsLimit = 10
@@ -365,6 +368,14 @@ struct TrainingTabView: View {
             )
         }
         .doItToday($doingToday)
+        .navigationDestination(item: $linkedRun) { run in
+            ScheduledWorkoutDetailView(scheduled: run.scheduled)
+        }
+        // The link can arrive before the schedule has been read, when it is
+        // what launched the app, so each of the three is a moment to look.
+        .onChange(of: scheduleManager.requestedRunId, initial: true) { _, _ in openRequestedRun() }
+        .onChange(of: scheduleManager.didLoadScheduledWorkouts) { _, _ in openRequestedRun() }
+        .onChange(of: scheduleManager.scheduledWorkouts.map(\.plan.id)) { _, _ in openRequestedRun() }
         // Celebration sheet, covering both timeline and list modes. Presented
         // by a banner tap or the manager's post-sync auto-check; dismissing
         // without completing snoozes only the auto-present (the sheet handles
@@ -400,6 +411,19 @@ struct TrainingTabView: View {
         }
     }
 
+    /// Opens the screen of the run a link asked for. A run the schedule
+    /// doesn't hold (done and gone, or of another account) opens nothing:
+    /// the app is then simply on Training.
+    private func openRequestedRun() {
+        guard let id = scheduleManager.requestedRunId else { return }
+        if let scheduled = scheduleManager.scheduledWorkouts.first(where: { $0.plan.id == id }) {
+            scheduleManager.requestedRunId = nil
+            linkedRun = LinkedRun(scheduled: scheduled)
+        } else if scheduleManager.didLoadScheduledWorkouts {
+            scheduleManager.requestedRunId = nil
+        }
+    }
+
     private func existingFeedback(for scheduled: ScheduledWorkoutPlan) -> WorkoutFeedback? {
         guard let scheduledDate = Calendar.current.date(from: scheduled.date) else { return nil }
         return feedbackEntries.first { $0.covers(workoutId: scheduled.plan.id, scheduledOn: scheduledDate) && !$0.dismissed }
@@ -432,6 +456,21 @@ struct TrainingTabView: View {
         @unknown default:
             return String(localized: "Workout")
         }
+    }
+}
+
+// MARK: - A run opened from a link
+
+/// A planned run to push a screen for, told apart by its id.
+private struct LinkedRun: Hashable {
+    let scheduled: ScheduledWorkoutPlan
+
+    static func == (lhs: LinkedRun, rhs: LinkedRun) -> Bool {
+        lhs.scheduled.plan.id == rhs.scheduled.plan.id
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(scheduled.plan.id)
     }
 }
 

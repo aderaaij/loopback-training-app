@@ -533,6 +533,7 @@ struct SessionShoeSection: View {
     let initial: PlannedShoe
 
     @Environment(ShoeStore.self) private var store
+    @Environment(WorkoutScheduleManager.self) private var scheduleManager
     @AppStorage(DisplayUnits.storageKey) private var units: DisplayUnits = .deviceDefault
     @State private var selectedId: UUID?
     @State private var didSeed = false
@@ -611,6 +612,8 @@ struct SessionShoeSection: View {
                 Task {
                     do {
                         try await store.plan(shoeId: newValue, forSession: sessionId)
+                        // The agenda is where the widget reads the pair from.
+                        await scheduleManager.loadScheduleCalendar()
                     } catch {
                         selectedId = previous
                         failed = true

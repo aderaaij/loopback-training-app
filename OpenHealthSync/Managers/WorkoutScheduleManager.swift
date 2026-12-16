@@ -104,6 +104,12 @@ class WorkoutScheduleManager {
     weak var notificationManager: NotificationManager?
     /// Compares a run with its session when the link between them changes.
     weak var runCheckIns: RunCheckInStore?
+    /// Mirrors the next runs to the Home Screen widget.
+    weak var nextRunWidget: NextRunWidgetWriter?
+    /// The run a link asked for: a tap on the widget, or on the link of one
+    /// of the app's events in the iOS Calendar. The Training tab opens its
+    /// screen as soon as the schedule holds it.
+    var requestedRunId: UUID?
 
     /// Maps workout plan UUIDs to the DateComponents they were scheduled at.
     /// Needed by WorkoutScheduler.remove(_:at:) to identify which workout to remove.
@@ -171,6 +177,7 @@ class WorkoutScheduleManager {
         }
 
         didLoadScheduledWorkouts = true
+        nextRunWidget?.refresh()
         await syncCalendar()
     }
 
@@ -191,7 +198,7 @@ class WorkoutScheduleManager {
     /// Whether each half of the schedule has been read this launch. Until it
     /// has, an empty list means "not known yet", and syncing it would delete
     /// that half's events from the iOS Calendar only to add them back.
-    private var didLoadScheduledWorkouts = false
+    private(set) var didLoadScheduledWorkouts = false
     private var didLoadAgenda = false
 
     /// Mirrors the schedule into the iOS Calendar when the user has switched
@@ -330,6 +337,18 @@ class WorkoutScheduleManager {
             AppLog.sync.error("Failed to load workout plan links: \(String(describing: error), privacy: .public)")
         }
         didLoadSessionLinks = true
+    }
+
+    /// Reads the schedule again once Health has reported a workout and it
+    /// has been sent: that workout may have been the next planned run, and
+    /// the app may not be opened for days. What mirrors the schedule (the
+    /// widget, the iOS Calendar) then moves on by itself. The links are
+    /// worth a few seconds and no more: Health is waiting to hear that the
+    /// app is done.
+    func rereadAfterWorkoutSync() async {
+        let manager = self
+        _ = try? await withTimeLimit(5) { await manager.loadSessionLinks() }
+        await loadScheduledWorkouts()
     }
 
     /// Returns whether anything changed.
@@ -567,6 +586,8 @@ class WorkoutScheduleManager {
             // Best-effort: keep whatever agenda we already have.
             AppLog.sync.error("Failed to load schedule calendar: \(String(describing: error), privacy: .public)")
         }
+        // The agenda says which pair of shoes is planned for a run.
+        nextRunWidget?.refresh()
         await syncCalendar()
     }
 

@@ -9,8 +9,8 @@ The server lives at [aderaaij/loopback-training-server](https://github.com/adera
 ## Build and test
 
 - CI builds with Xcode 27.2; the deployment target is iOS 26. Swift 5 language mode with `MainActor` as the default isolation: a type is on the main actor unless it says otherwise.
-- One app target and one test target. There is no watch target: workouts reach the Apple Watch through WorkoutKit.
-- The folders are synchronized with the project, so a new file needs no change to `project.pbxproj`.
+- An app target, a widget extension (`LoopbackWidgets`) and a test target. There is no watch target: workouts reach the Apple Watch through WorkoutKit.
+- The folders are synchronized with the project, so a new file needs no change to `project.pbxproj`. The one exception: a file in the app's folder that the widget needs too is added to the list `Exceptions for "OpenHealthSync" folder in "LoopbackWidgets" target` in `project.pbxproj`.
 - The only package is [Pulse](https://github.com/kean/Pulse), the network log under Settings → Advanced.
 
 ```bash
@@ -38,6 +38,7 @@ OpenHealthSync/
   Debug/          seeds workouts into the simulator's Health, debug builds only
   Localizable.xcstrings, AppShortcuts.xcstrings, InfoPlist.xcstrings    the three string catalogs
   PrivacyInfo.xcprivacy
+LoopbackWidgets/       the widget extension: the Next Run widget for the Home Screen and the Lock Screen
 OpenHealthSyncTests/   picked up by the test target without a project change
 AppStore/              store screenshots and the README's picture
 ```
@@ -77,6 +78,15 @@ English is the source. Dutch (`nl`) and Spanish (`es-ES`) are complete and stay 
 - A new Health type is added to the permission request of its domain. Check that the purpose strings in `InfoPlist.xcstrings` still describe what is read and written.
 - A new kind of data that is sent gets a line in the README and on the privacy page of the site (`aderaaij/loopback.ardenlab.dev`, a separate pull request).
 - No real health or training data, account, token or server address in the repository: code, tests, seeds, screenshots, commit messages and pull requests use made-up values.
+
+### The widget
+
+- The widget draws from a file and from nothing else: the snapshot the app writes into the App Group folder (`Models/NextRunStore.swift`, written by `Managers/NextRunWidgetWriter.swift`). The extension makes no request, reads no Health data and holds no token. The snapshot is removed on sign-out.
+- The snapshot holds text as the widget shows it, a length already in the athlete's units, because the extension can't read the app's settings. A new thing on the widget is a new field in `Models/NextRunSnapshot.swift`, optional so that a snapshot from an older build still reads.
+- The extension compiles a few of the app's files: `Theme.swift`, the fonts, `Localizable.xcstrings`, `NextRunSnapshot.swift` and `NextRunStore.swift`. Code in them is `nonisolated` where the widget's timeline needs it, and uses no type the extension doesn't have.
+- The widget's text is in the app's catalog. To update the catalog from the command line, hand `xcstringstool sync` the extension's `.stringsdata` files too.
+- A tap opens `loopbacktraining://open?item=run-<session id>`, the link the app's iOS Calendar events carry (`SessionLink`).
+- The App Group's name is in three places that have to agree: both `.entitlements` files and `NextRunStore.appGroup`. The extension's version and build number equal the app's: a build bump changes `CURRENT_PROJECT_VERSION` on both targets.
 
 ### Siri and Shortcuts actions
 

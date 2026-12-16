@@ -81,6 +81,7 @@ Detects past-due incomplete workouts and collects structured feedback:
 - **Fuelling**: save the gels and drinks you use, log what you took on a run, and plan what to take on a long one
 - **Shoes**: see how far each pair has gone
 - **Calendar**: runs and strength sessions in one month view, and in iOS Calendar if you want them there
+- **Next Run widget**: your next planned run on the Home Screen or the Lock Screen, with its day, how long it is and the shoes you planned for it; a tap opens the run
 - **Trends**: mileage and missed sessions over time, plus nutrition if you share it
 - **Pace calculator**: work out pace, distance or finish time from the other two, with splits, in kilometres or miles
 - **Sharing by kind of data**: Training is required; Recovery, Body, Daily activity and Nutrition are each a switch, and what you share goes to your server and nowhere else
@@ -168,7 +169,7 @@ Build and run on a physical device. On first launch, connect the app to your ser
 
 ## Tests
 
-The `OpenHealthSyncTests` target holds unit tests for the logic that needs no phone: the server version check, the QR sign-in link, comparing a run with its planned session, reading plans and working out their weeks and phases, and building watch workouts from the server's queue. They use [Swift Testing](https://developer.apple.com/documentation/testing) and run in the simulator, without a server, a network or Health data.
+The `OpenHealthSyncTests` target holds unit tests for the logic that needs no phone: the server version check, the QR sign-in link, comparing a run with its planned session, reading plans and working out their weeks and phases, building watch workouts from the server's queue, and what the Next Run widget shows on which day. They use [Swift Testing](https://developer.apple.com/documentation/testing) and run in the simulator, without a server, a network or Health data.
 
 The shared `OpenHealthSync` scheme runs them:
 
@@ -192,6 +193,7 @@ Every pull request, and every push to `main`, gets the same check on GitHub Acti
 | `HealthMetricsSyncer` | Actor that queries HealthKit for daily health metrics and syncs them to Loopback Server |
 | `BackgroundSyncManager` | Registers HealthKit background delivery observers for automatic workout and metrics sync |
 | `MissedWorkoutDetector` | Detects past-due incomplete workouts and manages feedback collection |
+| `NextRunWidgetWriter` | Writes the next planned runs to the App Group folder that the `LoopbackWidgets` extension draws the Next Run widget from |
 
 ### Key Patterns
 

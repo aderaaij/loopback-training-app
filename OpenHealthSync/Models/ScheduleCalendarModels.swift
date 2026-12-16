@@ -39,6 +39,9 @@ nonisolated struct CalendarEntry: Codable, Sendable, Identifiable {
     /// of its session on the watch. Nil from a server that predates the
     /// field.
     let queueId: UUID?
+    /// Runs only: the pair of shoes planned for the run, if one is. Nil
+    /// from a server that predates planned shoes (0.1.45).
+    let plannedShoeId: UUID?
     let completed: Bool
     /// True on both entries when a run and a strength session share a date.
     let conflict: Bool

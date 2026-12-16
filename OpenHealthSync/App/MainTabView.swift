@@ -9,13 +9,18 @@ struct MainTabView: View {
     let onReconnect: (String, String) async throws -> Void
 
     @State private var showingSettings = false
+    @State private var selectedTab = AppTab.training
     @Environment(RunCheckInStore.self) private var runCheckIns
+
+    enum AppTab: Hashable {
+        case training, plans, trends
+    }
 
     var body: some View {
         @Bindable var runCheckIns = runCheckIns
 
-        TabView {
-            Tab("Training", systemImage: "figure.run") {
+        TabView(selection: $selectedTab) {
+            Tab("Training", systemImage: "figure.run", value: AppTab.training) {
                 NavigationStack {
                     TrainingTabView(
                         scheduleManager: scheduleManager,
@@ -35,14 +40,14 @@ struct MainTabView: View {
                 }
             }
 
-            Tab("Plans", systemImage: "calendar.badge.clock") {
+            Tab("Plans", systemImage: "calendar.badge.clock", value: AppTab.plans) {
                 NavigationStack {
                     PlansListView(scheduleManager: scheduleManager)
                         .lbNavigationBarMargins()
                 }
             }
 
-            Tab("Trends", systemImage: "chart.line.uptrend.xyaxis") {
+            Tab("Trends", systemImage: "chart.line.uptrend.xyaxis", value: AppTab.trends) {
                 NavigationStack {
                     TrendsView(
                         apiClient: workoutManager.apiClient,
@@ -54,6 +59,15 @@ struct MainTabView: View {
             }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
+        // A link to a run (the widget, a Calendar event) is answered on the
+        // Training tab, which pushes the run's screen; Settings would be in
+        // front of it. `initial`, because the link may be what launched the
+        // app.
+        .onChange(of: scheduleManager.requestedRunId, initial: true) { _, runId in
+            guard runId != nil else { return }
+            selectedTab = .training
+            showingSettings = false
+        }
         // A tap on the notification that asks why a run differed from its
         // session opens the question itself, whatever tab is showing.
         .sheet(item: $runCheckIns.presented) { checkIn in

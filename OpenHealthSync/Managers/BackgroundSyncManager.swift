@@ -55,6 +55,7 @@ class BackgroundSyncManager {
                     if isWorkout {
                         AppLog.health.info("New workout detected, extracting")
                         await self.workoutManager.extractNewWorkouts()
+                        await self.workoutManager.scheduleManager?.rereadAfterWorkoutSync()
                     } else {
                         AppLog.health.info("Health data updated (\(type.identifier, privacy: .public)), syncing metrics")
                         try? await self.healthMetricsSyncer.syncMetrics()
