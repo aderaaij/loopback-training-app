@@ -6,8 +6,9 @@
 //  app can't sign in to the server and can't read the schedule the phone
 //  made, so it shows what the phone app last handed it (`PhoneLink`).
 //
-//  The runs themselves are still started from the Workout app, where the
-//  phone app puts them.
+//  The Workout app records the runs: the phone app puts them on its list,
+//  and on the day of a run this app can open that session there, ready to
+//  start.
 //
 
 import SwiftUI

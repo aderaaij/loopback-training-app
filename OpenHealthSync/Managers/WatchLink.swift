@@ -3,9 +3,9 @@
 //  OpenHealthSync
 //
 //  Hands the Next Run snapshot to the watch app, so the watch can show the
-//  next runs with no token, no server and no Health data of its own. It goes
-//  from this phone to the Apple Watch paired with it, over Apple's Watch
-//  Connectivity, and nowhere else.
+//  next runs, and open one in the Workout app, with no token, no server and
+//  no Health data of its own. It goes from this phone to the Apple Watch
+//  paired with it, over Apple's Watch Connectivity, and nowhere else.
 //
 //  The watch keeps the last one it was given. The phone sends one each time
 //  the app starts, and after that when what the widget shows has changed,
@@ -56,6 +56,21 @@ final class WatchLink: NSObject, WCSessionDelegate {
             try session.updateApplicationContext(WatchPayload.context(for: snapshot, sentAt: Date()))
             lastSent = update
             AppLog.watch.info("Handed the watch \(snapshot.map { String($0.runs.count) } ?? "no", privacy: .public) runs")
+        } catch WCError.payloadTooLarge {
+            // The sessions themselves are most of it. Without them the
+            // watch still shows the runs and their steps, and has no Start
+            // button until a delivery that fits.
+            handOverWithoutWorkouts(snapshot, update, to: session)
+        } catch {
+            AppLog.watch.error("Couldn't hand the next runs to the watch: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    private func handOverWithoutWorkouts(_ snapshot: NextRunSnapshot?, _ update: WatchPayload.Update, to session: WCSession) {
+        do {
+            try session.updateApplicationContext(WatchPayload.context(for: snapshot?.withoutWorkouts, sentAt: Date()))
+            lastSent = update
+            AppLog.watch.info("Handed the watch \(snapshot.map { String($0.runs.count) } ?? "no", privacy: .public) runs, too large with their workouts")
         } catch {
             AppLog.watch.error("Couldn't hand the next runs to the watch: \(String(describing: error), privacy: .public)")
         }

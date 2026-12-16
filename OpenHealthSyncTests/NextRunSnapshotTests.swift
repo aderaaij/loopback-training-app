@@ -5,7 +5,8 @@
 //  The Next Run widget's side of things that needs no phone: which run it
 //  shows at a given moment, when it has to be drawn again, how it words a
 //  day, when it matters most, the week ahead that the watch's complication
-//  draws, how the app puts the snapshot together, and the link a tap opens.
+//  draws, how the app puts the snapshot together, a run's steps and the
+//  session itself for the watch app, and the link a tap opens.
 //
 
 import Foundation
@@ -305,6 +306,92 @@ struct NextRunSnapshotTests {
         let snapshot = try JSONDecoder().decode(NextRunSnapshot.self, from: Data(json.utf8))
         #expect(snapshot.runs.first?.length == "45 min")
         #expect(snapshot.runs.first?.figure == nil)
+    }
+
+    // MARK: - For the watch app: a run's steps and the session itself
+
+    private static let steps = [
+        NextRunSnapshot.Block(times: 1, steps: [.init(kind: .warmup, goal: "10 min")]),
+        NextRunSnapshot.Block(times: 4, steps: [
+            .init(kind: .work, goal: "400 m", target: "Pace: 4:10 – 4:25 /km"),
+            .init(kind: .recovery, goal: "1 min, 30 sec"),
+        ]),
+        NextRunSnapshot.Block(times: 1, steps: [.init(kind: .cooldown, goal: "10 min")]),
+    ]
+    /// Stands in for a session as WorkoutKit writes one down.
+    private static let workout = Data("a made-up session".utf8)
+
+    @Test func aRunIsTodayOnItsDayOnly() {
+        let tempo = Self.run("Tempo", day: 11, hour: 18, minute: 0)
+        #expect(!tempo.isToday(at: Self.moment(10, 23, 59), calendar: Self.calendar))
+        #expect(tempo.isToday(at: Self.moment(11, 0, 0), calendar: Self.calendar))
+        // After its time of day too: it is still to do.
+        #expect(tempo.isToday(at: Self.moment(11, 23, 59), calendar: Self.calendar))
+        #expect(!tempo.isToday(at: Self.moment(12, 0, 0), calendar: Self.calendar))
+    }
+
+    @Test func theStepsAndTheSessionAreWrittenWithTheRun() {
+        var session = Self.session("Intervals", day: 11)
+        session.steps = Self.steps
+        session.workout = Self.workout
+        let snapshot = NextRunSnapshot.make(
+            sessions: [session, Self.session("Easy run", day: 12)],
+            listedSessions: [], plannedShoes: [:], shoeNames: nil, previous: nil
+        )
+        #expect(snapshot.runs[0].steps == Self.steps)
+        #expect(snapshot.runs[0].workout == Self.workout)
+        #expect(snapshot.runs[1].steps == nil)
+        #expect(snapshot.runs[1].workout == nil)
+    }
+
+    @Test func theStepsAndTheSessionAreReadAsTheyWereWritten() throws {
+        var run = Self.run("Intervals", day: 11)
+        run.steps = Self.steps
+        run.workout = Self.workout
+        let snapshot = NextRunSnapshot(runs: [run])
+        let read = try JSONDecoder().decode(NextRunSnapshot.self, from: JSONEncoder().encode(snapshot))
+        #expect(read == snapshot)
+    }
+
+    @Test func aSnapshotWrittenBeforeTheStepsStillReads() throws {
+        let json = """
+        {"runs": [{"id": "0B1D6A52-3F1E-4C0A-9A53-5B1F1E0C7A11", "title": "Tempo",
+                   "year": 2026, "month": 3, "day": 11, "length": "45 min",
+                   "figure": {"value": "45", "unit": "min"}}]}
+        """
+        let snapshot = try JSONDecoder().decode(NextRunSnapshot.self, from: Data(json.utf8))
+        #expect(snapshot.runs.first?.figure?.value == "45")
+        #expect(snapshot.runs.first?.steps == nil)
+        #expect(snapshot.runs.first?.workout == nil)
+    }
+
+    @Test func aKindOfStepThisBuildDoesNotKnowIsDrawnAsWork() throws {
+        // A newer phone app may know more kinds than an older watch app.
+        let json = """
+        {"runs": [{"id": "0B1D6A52-3F1E-4C0A-9A53-5B1F1E0C7A11", "title": "Hills",
+                   "year": 2026, "month": 3, "day": 11,
+                   "steps": [{"times": 6, "steps": [{"kind": "uphill", "goal": "200 m"},
+                                                    {"kind": "recovery", "goal": "Open"}]}]}]}
+        """
+        let snapshot = try JSONDecoder().decode(NextRunSnapshot.self, from: Data(json.utf8))
+        let block = try #require(snapshot.runs.first?.steps?.first)
+        #expect(block.times == 6)
+        #expect(block.steps.map(\.kind) == [.work, .recovery])
+        #expect(block.steps.map(\.goal) == ["200 m", "Open"])
+    }
+
+    @Test func withoutTheSessionsTheRunsAndTheirStepsStay() {
+        var intervals = Self.run("Intervals", day: 11, length: "5 km")
+        intervals.steps = Self.steps
+        intervals.workout = Self.workout
+        var easy = Self.run("Easy run", day: 12, length: "45 min")
+        easy.workout = Self.workout
+        let slim = NextRunSnapshot(runs: [intervals, easy]).withoutWorkouts
+
+        #expect(slim.runs.map(\.workout) == [nil, nil])
+        #expect(slim.runs.map(\.title) == ["Intervals", "Easy run"])
+        #expect(slim.runs.map(\.length) == ["5 km", "45 min"])
+        #expect(slim.runs[0].steps == Self.steps)
     }
 
     @Test func aTimeOfDayIsWrittenWhenTheRunHasOne() {

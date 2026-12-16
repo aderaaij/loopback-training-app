@@ -35,6 +35,23 @@ struct WatchPayloadTests {
         #expect(WatchPayload.update(from: context) == .runs(snapshot))
     }
 
+    @Test func aRunsStepsAndItsSessionArriveToo() {
+        // What the watch app lists under the next run, and what its Start
+        // button hands the Workout app.
+        var snapshot = Self.snapshot
+        snapshot.runs[0].steps = [
+            NextRunSnapshot.Block(times: 1, steps: [.init(kind: .warmup, goal: "10 min")]),
+            NextRunSnapshot.Block(times: 3, steps: [
+                .init(kind: .work, goal: "2 km", target: "HR Zone 4"),
+                .init(kind: .recovery, goal: "2 min"),
+            ]),
+        ]
+        snapshot.runs[0].workout = Data([0x4A, 0x24, 0x00, 0xFF, 0x10])
+        let context = WatchPayload.context(for: snapshot, sentAt: Self.sent)
+        #expect(WatchPayload.update(from: context) == .runs(snapshot))
+        #expect(WatchPayload.update(from: context) != .runs(snapshot.withoutWorkouts))
+    }
+
     @Test func aSnapshotWithNoRunsIsStillASnapshot() {
         // "Nothing planned" is something the phone knows; it is not the same
         // as the phone having nothing to tell.
