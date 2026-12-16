@@ -9583,6 +9583,23 @@
         }
       }
     },
+    "Open Loopback on your iPhone to see your next run." : {
+      "comment" : "On the Apple Watch app, when the iPhone app hasn't handed it any runs yet: nobody is signed in there, or the app hasn't been opened since the watch app arrived.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Loopback en tu iPhone para ver tu próxima carrera."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Loopback op je iPhone om je volgende run te zien."
+          }
+        }
+      }
+    },
     "Open Loopback once so it can read your planned runs." : {
       "localizations" : {
         "es-ES" : {

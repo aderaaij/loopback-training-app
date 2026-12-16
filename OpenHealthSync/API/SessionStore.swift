@@ -362,9 +362,11 @@ final class SessionStore {
         // longer exists.
         ServerStatusMonitor.shared.reset()
 
-        // Nor should the Home Screen widget keep showing this account's runs.
+        // Nor should the Home Screen widget keep showing this account's runs,
+        // or the watch app.
         NextRunStore.clear()
         WidgetCenter.shared.reloadTimelines(ofKind: NextRunStore.widgetKind)
+        WatchLink.shared.send()
 
         Keychain.delete(Self.tokenKey)
         let defaults = UserDefaults.standard

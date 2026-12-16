@@ -4,16 +4,21 @@
 //
 //  Where the Next Run widget's snapshot is kept: one small file in the App
 //  Group folder, which the app and its widget extension share and nothing
-//  else can open. The app writes it, the widget reads it. It never leaves
-//  the phone.
+//  else can open. The app writes it, the widget reads it.
 //
-//  This file is compiled into the app and into the widget extension.
+//  The watch app keeps a copy of its own in the same way, in the App Group
+//  folder on the watch: the phone hands it the snapshot (`WatchLink`), and
+//  that is the only place it goes.
+//
+//  This file is compiled into the app, the widget extension and the watch
+//  app.
 //
 
 import Foundation
 
 nonisolated enum NextRunStore {
-    /// The App Group both targets carry in their entitlements.
+    /// The App Group the app, the widget extension and the watch app carry
+    /// in their entitlements.
     static let appGroup = "group.dev.ardenlab.loopback"
     /// The widget's kind, which is what the app names when it asks iOS to
     /// draw the widget again.

@@ -13,6 +13,10 @@ import UIKit
 // Corners, spacing and type sizes are small closed sets (`LB.Radius`,
 // `LB.Space`, the `LB…Size` enums). Pick by role; a number typed in at a call
 // site is how fifteen radii and thirty-four font sizes got in last time.
+//
+// The widget extension and the watch app compile this file too. The watch
+// takes the colours, the spacing and the type; the parts that need an
+// iPhone's bars and the shared components are left out there.
 
 enum LB {
 
@@ -107,6 +111,8 @@ enum LB {
     static let uiAccent = UIColor(accent)
     static let uiTertiary = UIColor(textTertiary)
 }
+
+#if !os(watchOS)
 
 // MARK: - Global UIKit appearance (warm-black nav + tab bars)
 
@@ -242,6 +248,8 @@ private struct LBNavigationBarMargins: UIViewControllerRepresentable {
     }
 }
 
+#endif
+
 // MARK: - Color from hex
 
 extension Color {
@@ -362,6 +370,8 @@ extension Font {
         return Font(font as CTFont)
     }
 }
+
+#if !os(watchOS)
 
 // MARK: - Card surface
 
@@ -598,3 +608,5 @@ struct LBSegmentToggle<T: Hashable>: View {
         .overlay(Capsule().strokeBorder(LB.line, lineWidth: 1))
     }
 }
+
+#endif

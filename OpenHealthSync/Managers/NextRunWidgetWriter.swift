@@ -5,7 +5,8 @@
 //  Keeps the Next Run widget's snapshot in step with the app: the next runs
 //  on the watch's schedule, and the pair of shoes planned for each. Called
 //  whenever one of those has been read again; it writes only when what the
-//  widget would show has changed, and then asks iOS to draw the widget anew.
+//  widget would show has changed, and then asks iOS to draw the widget anew
+//  and hands the new snapshot to the watch app (`WatchLink`).
 //
 //  Nothing is asked of the server for it. The runs come from the watch's
 //  schedule, the planned pairs from the agenda the app loads anyway.
@@ -62,6 +63,7 @@ final class NextRunWidgetWriter {
         guard snapshot != previous else { return }
         NextRunStore.write(snapshot)
         WidgetCenter.shared.reloadTimelines(ofKind: NextRunStore.widgetKind)
+        WatchLink.shared.send()
     }
 }
 
