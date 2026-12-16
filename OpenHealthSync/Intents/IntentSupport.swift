@@ -302,22 +302,12 @@ nonisolated enum IntentPhrasing {
     /// The phrase with a capital first letter, for where it stands on its
     /// own: "Today at 18:00" under a run's name.
     static func standalone(_ phrase: String) -> String {
-        phrase.prefix(1).localizedUppercase + phrase.dropFirst()
+        DayWording.standalone(phrase)
     }
 
-    private static var today: String {
-        String(
-            localized: "today",
-            comment: "Inside a sentence, lowercase, as in 'Your next run is Tempo, today.' and 'from Sunday to today'."
-        )
-    }
-
-    private static var tomorrow: String {
-        String(
-            localized: "tomorrow",
-            comment: "Inside a sentence, lowercase, as in 'Your next run is Tempo, tomorrow.' and 'from Sunday to tomorrow'."
-        )
-    }
+    // Kept with the widget's wording, which says the same two words.
+    private static var today: String { DayWording.today }
+    private static var tomorrow: String { DayWording.tomorrow }
 
     private static func on(_ dayName: String) -> String {
         String(

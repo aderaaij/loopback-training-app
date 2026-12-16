@@ -35,7 +35,7 @@ extension CalendarSyncItem {
     /// Length given to a run whose duration can't be known up front
     /// (distance or open goals).
     private static let defaultRunLength: TimeInterval = 60 * 60
-    nonisolated static let runKeyPrefix = "run-"
+    nonisolated static let runKeyPrefix = SessionLink.runKeyPrefix
     nonisolated static let strengthKeyPrefix = "strength-"
 
     /// Everything from today on: runs as scheduled on the watch, plus the
@@ -199,7 +199,7 @@ actor CalendarSync {
     static let enabledKey = "calendarSyncEnabled"
     private static let calendarIdKey = "calendarSyncCalendarID"
     private static let calendarTitle = "Loopback"
-    private static let urlScheme = "loopbacktraining"
+    private static let urlScheme = SessionLink.scheme
     /// Days before the earliest done session to search for existing entries.
     private static let movedSessionSlack = 60
 

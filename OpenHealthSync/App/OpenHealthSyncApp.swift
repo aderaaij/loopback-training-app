@@ -23,6 +23,7 @@ struct LoopbackApp: App {
     @State private var missedWorkoutDetector = MissedWorkoutDetector()
     @State private var notificationManager: NotificationManager
     @State private var backgroundSyncManager: BackgroundSyncManager
+    @State private var nextRunWidget: NextRunWidgetWriter
     @State private var session: SessionStore
     /// A QR-code link the system opened the app with while signed out, on
     /// its way to the sign-in screen.
@@ -96,6 +97,15 @@ struct LoopbackApp: App {
         let store = SessionStore(apiClient: client, workoutManager: wm)
         _session = State(initialValue: store)
 
+        // The Home Screen widget shows what the schedule manager and the
+        // shoe store know, so it is told when either has read anew.
+        let widget = NextRunWidgetWriter()
+        widget.scheduleManager = sm
+        widget.shoeStore = shoes
+        widget.isSignedIn = { [weak store] in store?.isAuthenticated ?? false }
+        sm.nextRunWidget = widget
+        _nextRunWidget = State(initialValue: widget)
+
         // Siri and Shortcuts actions (Intents/) run outside any view, so the
         // environment can't hand them these: they ask for them by type.
         let dependencies = AppDependencyManager.shared
@@ -120,6 +130,13 @@ struct LoopbackApp: App {
                 // would point the phone, and what it syncs, at whatever
                 // server the link names.
                 .onOpenURL { url in
+                    // A tap on the widget, or on the link of one of the
+                    // app's Calendar events: it names a run, and can do no
+                    // more than open that run's screen.
+                    if let runId = SessionLink.runId(from: url) {
+                        if session.isAuthenticated { scheduleManager.requestedRunId = runId }
+                        return
+                    }
                     guard let link = PairingLink(url: url) else { return }
                     if session.isAuthenticated {
                         showAlreadySignedIn = true
@@ -131,7 +148,10 @@ struct LoopbackApp: App {
                 // unlike the stores that reload they have to be dropped when
                 // the account goes: the next one to sign in didn't run them.
                 .onChange(of: session.isAuthenticated) { _, isAuthenticated in
-                    if !isAuthenticated { runCheckIns.reset() }
+                    if !isAuthenticated {
+                        runCheckIns.reset()
+                        scheduleManager.requestedRunId = nil
+                    }
                 }
                 .alert("Already signed in", isPresented: $showAlreadySignedIn) {
                     Button("OK", role: .cancel) {}
@@ -219,6 +239,11 @@ struct LoopbackApp: App {
             .onChange(of: fuelStore.products) { _, _ in
                 LoopbackShortcuts.updateAppShortcutParameters()
             }
+            // The widget names the pair planned for the next run, so it
+            // follows a pair that was renamed or has only now been loaded.
+            .onChange(of: shoeStore.shoes) { _, _ in
+                nextRunWidget.refresh()
+            }
             // Any /api call returning 401 signals a dead session → sign out.
             .onReceive(NotificationCenter.default.publisher(for: .trainingAPIUnauthorized)) { _ in
                 session.handleUnauthorized()
@@ -299,6 +324,8 @@ struct LoopbackApp: App {
             // The second case sends the server its own value back, which it
             // ignores; telling the two apart isn't worth the state.
             .onChange(of: unitsRaw) { _, raw in
+                // The widget writes distances in the same unit.
+                nextRunWidget.refresh()
                 guard session.isAuthenticated, let units = DisplayUnits(rawValue: raw) else { return }
                 Task { await UnitsSync.push(units, with: apiClient) }
             }
