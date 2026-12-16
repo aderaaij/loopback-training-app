@@ -24,6 +24,8 @@ nonisolated enum AppLog {
     static let health = Logger(subsystem: subsystem, category: "health")
     /// Local notifications.
     static let notifications = Logger(subsystem: subsystem, category: "notifications")
+    /// The watch app: what the phone handed it, and why it couldn't.
+    static let watch = Logger(subsystem: subsystem, category: "watch")
     /// View-layer events with no manager to own them.
     static let ui = Logger(subsystem: subsystem, category: "ui")
 }

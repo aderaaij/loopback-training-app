@@ -8,7 +8,11 @@
 //  app leaves this copy where both can reach it (`NextRunStore`) and the
 //  widget only reads it.
 //
-//  This file is compiled into the app and into the widget extension.
+//  The watch app shows the same snapshot, handed over by the phone
+//  (`WatchPayload`).
+//
+//  This file is compiled into the app, the widget extension and the watch
+//  app.
 //
 
 import Foundation

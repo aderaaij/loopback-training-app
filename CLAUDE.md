@@ -9,8 +9,9 @@ The server lives at [aderaaij/loopback-training-server](https://github.com/adera
 ## Build and test
 
 - CI builds with Xcode 27.2; the deployment target is iOS 26. Swift 5 language mode with `MainActor` as the default isolation: a type is on the main actor unless it says otherwise.
-- An app target, a widget extension (`LoopbackWidgets`) and a test target. There is no watch target: workouts reach the Apple Watch through WorkoutKit.
-- The folders are synchronized with the project, so a new file needs no change to `project.pbxproj`. The one exception: a file in the app's folder that the widget needs too is added to the list `Exceptions for "OpenHealthSync" folder in "LoopbackWidgets" target` in `project.pbxproj`.
+- An app target, a widget extension (`LoopbackWidgets`), a watch app (`LoopbackWatch`) that the app carries inside it, and a test target. Workouts reach the Apple Watch through WorkoutKit, not through the watch app.
+- The folders are synchronized with the project, so a new file needs no change to `project.pbxproj`. The one exception: a file in the app's folder that the widget or the watch app needs too is added to that target's list in `project.pbxproj`, `Exceptions for "OpenHealthSync" folder in "LoopbackWidgets" target` or `… in "LoopbackWatch" target`.
+- Building the app builds the watch app too, for the watch simulator. That needs Xcode's watchOS SDK and no watch simulator.
 - The only package is [Pulse](https://github.com/kean/Pulse), the network log under Settings → Advanced.
 
 ```bash
@@ -20,7 +21,7 @@ xcodebuild test -project OpenHealthSync.xcodeproj -scheme OpenHealthSync \
 
 The tests use Swift Testing and are hosted in the app, so the app starts first: use a simulator where no copy of the app is signed in to a server. A test hands in its own date, calendar, time zone and language instead of reading the machine's. `tests.yml` runs the same build and tests on every pull request, with no secrets, so a fork's pull request is checked too.
 
-The simulator has no Health data unless it is seeded (`Debug/DebugWorkoutSeeder.swift`), and no Apple Watch. A simulator run does not prove a change to reading Health, background sync or the watch schedule: the pull request says what was tried and where.
+The simulator has no Health data unless it is seeded (`Debug/DebugWorkoutSeeder.swift`), and no Apple Watch. A simulator run does not prove a change to reading Health, background sync, the watch schedule or what reaches the watch app: the pull request says what was tried and where.
 
 ## Layout
 
@@ -39,6 +40,7 @@ OpenHealthSync/
   Localizable.xcstrings, AppShortcuts.xcstrings, InfoPlist.xcstrings    the three string catalogs
   PrivacyInfo.xcprivacy
 LoopbackWidgets/       the widget extension: the Next Run widget for the Home Screen and the Lock Screen
+LoopbackWatch/         the watch app: the next planned runs, as the phone handed them over
 OpenHealthSyncTests/   picked up by the test target without a project change
 AppStore/              store screenshots and the README's picture
 ```
@@ -74,7 +76,7 @@ English is the source. Dutch (`nl`) and Spanish (`es-ES`) are complete and stay 
 ### Health data and privacy
 
 - What leaves the phone follows what the athlete chose to share, kept as domains in `Models/DataDomains.swift`. A new kind of health data belongs to a domain: while that domain is off, none of it is asked for, sent or shown.
-- The app sends data to the athlete's own server and nowhere else, and `PrivacyInfo.xcprivacy` declares that no data is collected. A package that reports analytics or crashes, or anything from Health or the athlete going to another host, would break that.
+- The app sends data to the athlete's own server and nowhere else, and `PrivacyInfo.xcprivacy` declares that no data is collected. A package that reports analytics or crashes, or anything from Health or the athlete going to another host, would break that. The one other place anything goes is the athlete's own paired Apple Watch: the Next Run snapshot, for the watch app.
 - A new Health type is added to the permission request of its domain. Check that the purpose strings in `InfoPlist.xcstrings` still describe what is read and written.
 - A new kind of data that is sent gets a line in the README and on the privacy page of the site (`aderaaij/loopback.ardenlab.dev`, a separate pull request).
 - No real health or training data, account, token or server address in the repository: code, tests, seeds, screenshots, commit messages and pull requests use made-up values.
@@ -86,7 +88,17 @@ English is the source. Dutch (`nl`) and Spanish (`es-ES`) are complete and stay 
 - The extension compiles a few of the app's files: `Theme.swift`, the fonts, `Localizable.xcstrings`, `NextRunSnapshot.swift` and `NextRunStore.swift`. Code in them is `nonisolated` where the widget's timeline needs it, and uses no type the extension doesn't have.
 - The widget's text is in the app's catalog. To update the catalog from the command line, hand `xcstringstool sync` the extension's `.stringsdata` files too.
 - A tap opens `loopbacktraining://open?item=run-<session id>`, the link the app's iOS Calendar events carry (`SessionLink`).
-- The App Group's name is in three places that have to agree: both `.entitlements` files and `NextRunStore.appGroup`. The extension's version and build number equal the app's: a build bump changes `CURRENT_PROJECT_VERSION` on both targets.
+- The App Group's name is in four places that have to agree: the three `.entitlements` files (app, widget extension, watch app) and `NextRunStore.appGroup`. The extension's and the watch app's version and build number equal the app's: a build bump changes `CURRENT_PROJECT_VERSION` on all three targets.
+
+### The watch app
+
+- The watch app shows what the phone handed it and nothing else: the Next Run snapshot, which `Managers/WatchLink.swift` sends as a Watch Connectivity application context whenever the widget's snapshot changes, and on sign-out. The watch app keeps it in the App Group folder on the watch (`LoopbackWatch/PhoneLink.swift`). It makes no request, reads no Health data, holds no token and sends nothing back.
+- It can't read the watch's schedule itself: in a watch app `WorkoutScheduler.scheduledWorkouts` holds nothing of what the phone app scheduled (tried on a watch, December 2026). So it doesn't ask for access to the Workout app either.
+- What travels is `Models/WatchPayload.swift`. The watch app can be an older build than the phone app, so a new thing to show is a new optional field in the snapshot, as for the widget.
+- It compiles the files the widget compiles, and `WatchPayload.swift`. `Theme.swift` leaves its iPhone-only parts and the shared components out on the watch (`#if !os(watchOS)`): the watch takes the colours, the spacing and the type.
+- Its text is in the app's catalog too: `xcstringstool sync` gets the watch app's `.stringsdata` as well.
+- Its bundle identifier starts with the app's, and its build settings name the app as its companion (`INFOPLIST_KEY_WKCompanionAppBundleIdentifier`).
+- Watch Connectivity only works between a real iPhone and its Apple Watch. A change to what is sent or how it is received is tried on that pair.
 
 ### Siri and Shortcuts actions
 

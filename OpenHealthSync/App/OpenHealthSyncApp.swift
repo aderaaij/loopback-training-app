@@ -105,6 +105,8 @@ struct LoopbackApp: App {
         widget.isSignedIn = { [weak store] in store?.isAuthenticated ?? false }
         sm.nextRunWidget = widget
         _nextRunWidget = State(initialValue: widget)
+        // The watch app is handed the same snapshot.
+        WatchLink.shared.start()
 
         // Siri and Shortcuts actions (Intents/) run outside any view, so the
         // environment can't hand them these: they ask for them by type.
