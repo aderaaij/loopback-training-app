@@ -92,7 +92,7 @@ English is the source. Dutch (`nl`) and Spanish (`es-ES`) are complete and stay 
 
 ### The watch app
 
-- The watch app shows what the phone handed it and nothing else: the Next Run snapshot, which `Managers/WatchLink.swift` sends as a Watch Connectivity application context whenever the widget's snapshot changes, and on sign-out. The watch app keeps it in the App Group folder on the watch (`LoopbackWatch/PhoneLink.swift`). It makes no request, reads no Health data, holds no token and sends nothing back.
+- The watch app shows what the phone handed it and nothing else: the Next Run snapshot, which `Managers/WatchLink.swift` sends as a Watch Connectivity application context each time the app starts, whenever the widget's snapshot changes, and on sign-out. The watch app keeps it in the App Group folder on the watch (`LoopbackWatch/PhoneLink.swift`). It makes no request, reads no Health data, holds no token and sends nothing back.
 - It can't read the watch's schedule itself: in a watch app `WorkoutScheduler.scheduledWorkouts` holds nothing of what the phone app scheduled (tried on a watch, December 2026). So it doesn't ask for access to the Workout app either.
 - What travels is `Models/WatchPayload.swift`. The watch app can be an older build than the phone app, so a new thing to show is a new optional field in the snapshot, as for the widget.
 - It compiles the files the widget compiles, and `WatchPayload.swift`. `Theme.swift` leaves its iPhone-only parts and the shared components out on the watch (`#if !os(watchOS)`): the watch takes the colours, the spacing and the type.
