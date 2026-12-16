@@ -9689,6 +9689,23 @@
         }
       }
     },
+    "Open in Workout" : {
+      "comment" : "Button in the Apple Watch app under the next run, on a day before the run's own: opens the run in the Workout app. Workout is Apple's app that records workouts on the watch. Short: it is one line on a watch.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir en Entrenamiento"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Work-out"
+          }
+        }
+      }
+    },
     "Opens in the Workout app" : {
       "comment" : "On the Apple Watch app, small, under the Start button of today's run: where the run goes when the button is tapped. Workout is Apple's app that records workouts on the watch.",
       "localizations" : {
@@ -11431,7 +11448,7 @@
       }
     },
     "Runs start in the Workout app." : {
-      "comment" : "On the Apple Watch app, under the next run on a day it can't be started from Loopback: where a run is started instead. Workout is Apple's app that records workouts on the watch.",
+      "comment" : "On the Apple Watch app, under the next run when it can't be opened from Loopback: where a run is started instead. Workout is Apple's app that records workouts on the watch.",
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {
@@ -14134,7 +14151,7 @@
       }
     },
     "The run didn't open. Start it from the Workout app." : {
-      "comment" : "On the Apple Watch app, under the Start button of today's run, after the run failed to open. Workout is Apple's app that records workouts on the watch.",
+      "comment" : "On the Apple Watch app, under the button that opens a run in the Workout app, after the run failed to open. Workout is Apple's app that records workouts on the watch.",
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {

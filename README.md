@@ -14,7 +14,7 @@ There is no AI built into Loopback and no Loopback subscription: the coach is th
 
 1. **The coach writes a plan.** An AI assistant connected to your server builds a training plan and queues workouts, using your history as context.
 2. **The app sends it to your watch.** Structured workouts with warm-up, intervals, cooldown and pace or heart-rate alerts are scheduled on Apple Watch.
-3. **You run.** The run is waiting in the Workout app on your Apple Watch: you start it there, and the watch records it as usual. On the day of a run, Loopback's watch app can open it there for you.
+3. **You run.** The run is waiting in the Workout app on your Apple Watch: you start it there, and the watch records it as usual. Loopback's watch app can open it there for you.
 4. **The run uploads to your server.** Route, splits, heart rate and running dynamics are sent in the background and matched to the planned workout.
 5. **Recovery data syncs daily.** Sleep, resting heart rate, HRV and anything else you chose to share, so the coach can take them into account.
 6. **The plan changes when you miss a session.** You say why, then move or skip it, and the coach adjusts the workouts that follow.
@@ -82,7 +82,7 @@ Detects past-due incomplete workouts and collects structured feedback:
 - **Shoes**: see how far each pair has gone
 - **Calendar**: runs and strength sessions in one month view, and in iOS Calendar if you want them there
 - **Next Run widget**: your next planned run on the Home Screen or the Lock Screen, with its day, how long it is and the shoes you planned for it; a tap opens the run
-- **Apple Watch app**: your next planned runs on your wrist, the first one with its day, how long it is, the shoes you planned for it and its steps. On the day of a run, Start opens it in the Workout app, which is where runs are started and recorded. The iPhone app hands the runs to the watch; the watch app has no sign-in of its own
+- **Apple Watch app**: your next planned runs on your wrist, the first one with its day, how long it is, the shoes you planned for it and its steps. A button opens that run in the Workout app, which is where runs are started and recorded. The iPhone app hands the runs to the watch; the watch app has no sign-in of its own
 - **Apple Watch complication**: your next run on the watch face and in the Smart Stack, with the week ahead drawn around it: seven days from today on, lit where a run is planned. As a circle, three lines, a corner or one line of text. A tap opens the watch app
 - **Trends**: mileage and missed sessions over time, plus nutrition if you share it
 - **Pace calculator**: work out pace, distance or finish time from the other two, with splits, in kilometres or miles
