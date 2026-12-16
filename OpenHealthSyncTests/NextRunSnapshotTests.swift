@@ -4,7 +4,8 @@
 //
 //  The Next Run widget's side of things that needs no phone: which run it
 //  shows at a given moment, when it has to be drawn again, how it words a
-//  day, how the app puts the snapshot together, and the link a tap opens.
+//  day, when it matters most, the week ahead that the watch's complication
+//  draws, how the app puts the snapshot together, and the link a tap opens.
 //
 
 import Foundation
@@ -30,12 +31,13 @@ struct NextRunSnapshotTests {
 
     private static func run(
         _ title: String, day: Int, hour: Int? = nil, minute: Int? = nil,
-        length: String? = nil, shoe: String? = nil, id: UUID = UUID()
+        length: String? = nil, figure: NextRunSnapshot.Figure? = nil,
+        shoe: String? = nil, id: UUID = UUID()
     ) -> NextRunSnapshot.Run {
         NextRunSnapshot.Run(
             id: id, title: title,
             date: DateComponents(year: 2026, month: 3, day: day, hour: hour, minute: minute),
-            length: length, shoe: shoe
+            length: length, figure: figure, shoe: shoe
         )
     }
 
@@ -165,6 +167,146 @@ struct NextRunSnapshotTests {
         #expect(tomorrow == DayWording.standalone(String(localized: "tomorrow")))
     }
 
+    @Test func theShortestDayIsAWeekdayForTodayAndTomorrowToo() {
+        let now = Self.moment(10)
+        func shortest(_ day: Int) -> String {
+            NextRunWording.shortestDay(
+                of: Self.run("Tempo", day: day), now: now, calendar: Self.calendar, locale: Self.british
+            )
+        }
+        #expect(shortest(10) == "Tue")
+        #expect(shortest(11) == "Wed")
+        #expect(shortest(15) == "Sun")
+        // A week on, the weekday alone would name the wrong day.
+        #expect(shortest(17) == "17 Mar")
+    }
+
+    @Test func aSummaryIsTheDayAndTheLength() {
+        let now = Self.moment(10)
+        let withLength = NextRunWording.summary(
+            of: Self.run("Long run", day: 15, length: "18 km"),
+            now: now, calendar: Self.calendar, locale: Self.british
+        )
+        let without = NextRunWording.summary(
+            of: Self.run("Fartlek", day: 15), now: now, calendar: Self.calendar, locale: Self.british
+        )
+        #expect(withLength == "Sun · 18 km")
+        #expect(without == "Sun")
+    }
+
+    // MARK: - A place in a Smart Stack
+
+    @Test func theDayOfARunMattersMost() {
+        let snapshot = NextRunSnapshot(runs: [Self.run("Tempo", day: 12)])
+        func relevance(on day: Int, _ hour: Int = 9) -> Float {
+            let now = Self.moment(day, hour)
+            return NextRunContent(snapshot, at: now, calendar: Self.calendar)
+                .relevance(at: now, calendar: Self.calendar)
+        }
+        #expect(relevance(on: 12) == 1)
+        #expect(relevance(on: 12, 23) == 1)
+        #expect(relevance(on: 11) < 1)
+        #expect(relevance(on: 11) > 0)
+    }
+
+    @Test func withNoRunToShowThereIsNothingToBringUp() {
+        let now = Self.moment(10)
+        let nothingPlanned = NextRunContent(NextRunSnapshot(runs: []), at: now, calendar: Self.calendar)
+        let unknown = NextRunContent(nil, at: now, calendar: Self.calendar)
+        #expect(nothingPlanned.relevance(at: now, calendar: Self.calendar) == 0)
+        #expect(unknown.relevance(at: now, calendar: Self.calendar) == 0)
+    }
+
+    // MARK: - The week ahead
+
+    @Test func theWeekAheadStartsTodayAndLightsTheDaysWithARun() {
+        let snapshot = NextRunSnapshot(runs: [
+            Self.run("Tempo", day: 11), Self.run("Easy run", day: 13), Self.run("Long run", day: 15),
+        ])
+        let now = Self.moment(10)
+        let week = NextRunContent(snapshot, at: now, calendar: Self.calendar)
+            .weekAhead(at: now, calendar: Self.calendar)
+        #expect(week == [.rest, .nextRun, .rest, .run, .rest, .run, .rest])
+    }
+
+    @Test func aRunTodayIsTheFirstLight() {
+        let snapshot = NextRunSnapshot(runs: [Self.run("Tempo", day: 10), Self.run("Long run", day: 15)])
+        let now = Self.moment(10, 22)
+        let week = NextRunContent(snapshot, at: now, calendar: Self.calendar)
+            .weekAhead(at: now, calendar: Self.calendar)
+        #expect(week.first == .nextRun)
+        #expect(week[5] == .run)
+    }
+
+    @Test func aRunMoreThanAWeekOffIsNotInTheWeekAhead() {
+        let snapshot = NextRunSnapshot(runs: [Self.run("Long run", day: 17)])
+        let now = Self.moment(10)
+        let week = NextRunContent(snapshot, at: now, calendar: Self.calendar)
+            .weekAhead(at: now, calendar: Self.calendar)
+        #expect(week == Array(repeating: .rest, count: 7))
+    }
+
+    @Test func twoRunsOnOneDayAreOneLight() {
+        let snapshot = NextRunSnapshot(runs: [Self.run("Easy run", day: 12), Self.run("Drills", day: 12)])
+        let now = Self.moment(10)
+        let week = NextRunContent(snapshot, at: now, calendar: Self.calendar)
+            .weekAhead(at: now, calendar: Self.calendar)
+        #expect(week == [.rest, .rest, .nextRun, .rest, .rest, .rest, .rest])
+    }
+
+    @Test func withNoRunToShowTheWeekAheadIsDark() {
+        let now = Self.moment(10)
+        let week = NextRunContent(nil, at: now, calendar: Self.calendar)
+            .weekAhead(at: now, calendar: Self.calendar)
+        #expect(week == Array(repeating: .rest, count: 7))
+    }
+
+    // MARK: - A length as a figure and its unit
+
+    @MainActor @Test func aDistanceIsItsNumberAndItsUnit() {
+        let long = PlannedAmount.distance(meters: 18_000)
+        #expect(long.figure(units: .metric, locale: Self.british) == .init(value: "18", unit: "km"))
+        #expect(long.figure(units: .imperial, locale: Self.british) == .init(value: "11.2", unit: "mi"))
+        let odd = PlannedAmount.distance(meters: 9_500)
+        #expect(odd.figure(units: .metric, locale: Self.british) == .init(value: "9.5", unit: "km"))
+        #expect(odd.figure(units: .metric, locale: Locale(identifier: "nl_NL")) == .init(value: "9,5", unit: "km"))
+    }
+
+    @MainActor @Test func aTimeUnderAnHourIsItsMinutes() {
+        let figure = PlannedAmount.time(seconds: 45 * 60).figure(units: .metric, locale: Self.british)
+        #expect(figure.value == "45")
+        #expect(figure.unit == "min")
+    }
+
+    @MainActor @Test func fromAnHourOnATimeIsWrittenWithAColon() {
+        let figure = PlannedAmount.time(seconds: 75 * 60).figure(units: .metric, locale: Self.british)
+        #expect(figure.value == "1:15")
+        #expect(!figure.unit.isEmpty)
+        #expect(figure.unit != "min")
+        // Seconds short of the hour are still the hour.
+        let nearly = PlannedAmount.time(seconds: 59 * 60 + 40).figure(units: .metric, locale: Self.british)
+        #expect(nearly.value == "1:00")
+    }
+
+    @Test func theFigureIsWrittenWithTheRun() {
+        var session = Self.session("Tempo", day: 11)
+        session.figure = NextRunSnapshot.Figure(value: "45", unit: "min")
+        let snapshot = NextRunSnapshot.make(
+            sessions: [session], listedSessions: [], plannedShoes: [:], shoeNames: nil, previous: nil
+        )
+        #expect(snapshot.runs.first?.figure == NextRunSnapshot.Figure(value: "45", unit: "min"))
+    }
+
+    @Test func aSnapshotWrittenBeforeTheFigureStillReads() throws {
+        let json = """
+        {"runs": [{"id": "0B1D6A52-3F1E-4C0A-9A53-5B1F1E0C7A11", "title": "Tempo",
+                   "year": 2026, "month": 3, "day": 11, "length": "45 min"}]}
+        """
+        let snapshot = try JSONDecoder().decode(NextRunSnapshot.self, from: Data(json.utf8))
+        #expect(snapshot.runs.first?.length == "45 min")
+        #expect(snapshot.runs.first?.figure == nil)
+    }
+
     @Test func aTimeOfDayIsWrittenWhenTheRunHasOne() {
         let timed = Self.run("Tempo", day: 11, hour: 7, minute: 30)
         #expect(NextRunWording.time(of: timed, calendar: Self.calendar, locale: Self.british) == "07:30")
@@ -259,7 +401,7 @@ struct NextRunSnapshotTests {
     @Test func theSnapshotSurvivesBeingWrittenAndRead() throws {
         let snapshot = NextRunSnapshot(runs: [
             Self.run("Tempo", day: 11, hour: 7, minute: 30, length: "45 min", shoe: "Race pair"),
-            Self.run("Long run", day: 15, length: "18 km"),
+            Self.run("Long run", day: 15, length: "18 km", figure: .init(value: "18", unit: "km")),
         ])
         let data = try JSONEncoder().encode(snapshot)
         #expect(try JSONDecoder().decode(NextRunSnapshot.self, from: data) == snapshot)

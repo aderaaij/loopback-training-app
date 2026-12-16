@@ -11,6 +11,7 @@
 		B273F6542F64AA0000D86611 /* PulseUI in Frameworks */ = {isa = PBXBuildFile; productRef = B273F6532F64AA0000D86611 /* PulseUI */; };
 		B2C3A1022FB6000000D86611 /* LoopbackWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B2C3A1012FB6000000D86611 /* LoopbackWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		B2D4B2022FB7000000D86611 /* LoopbackWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = B2D4B2012FB7000000D86611 /* LoopbackWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B2E5C3022FB8000000D86611 /* LoopbackWatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B2E5C3012FB8000000D86611 /* LoopbackWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -34,6 +35,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = B2D4B2092FB7000000D86611;
 			remoteInfo = LoopbackWatch;
+		};
+		B2E5C3042FB8000000D86611 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B273F62F2F64920300D86611 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B2E5C3092FB8000000D86611;
+			remoteInfo = LoopbackWatchWidgets;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -60,6 +68,17 @@
 			name = "Embed Watch Content";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B2E5C3032FB8000000D86611 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B2E5C3022FB8000000D86611 /* LoopbackWatchWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
@@ -67,6 +86,7 @@
 		B27E57012FA9000000D86611 /* OpenHealthSyncTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OpenHealthSyncTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B2C3A1012FB6000000D86611 /* LoopbackWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LoopbackWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		B2D4B2012FB7000000D86611 /* LoopbackWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LoopbackWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B2E5C3012FB8000000D86611 /* LoopbackWatchWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LoopbackWatchWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -113,6 +133,35 @@
 			);
 			target = B2D4B2092FB7000000D86611 /* LoopbackWatch */;
 		};
+		B2E5C3072FB8000000D86611 /* Exceptions for "LoopbackWatchWidgets" folder in "LoopbackWatchWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = B2E5C3092FB8000000D86611 /* LoopbackWatchWidgets */;
+		};
+		B2E5C3082FB8000000D86611 /* Exceptions for "OpenHealthSync" folder in "LoopbackWatchWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				DesignSystem/Theme.swift,
+				"Fonts/HankenGrotesk-Medium.ttf",
+				"Fonts/HankenGrotesk-Regular.ttf",
+				"Fonts/JetBrainsMono-Medium.ttf",
+				"Fonts/SpaceGrotesk-SemiBold.ttf",
+				Localizable.xcstrings,
+				Models/NextRunSnapshot.swift,
+				Models/NextRunStore.swift,
+			);
+			target = B2E5C3092FB8000000D86611 /* LoopbackWatchWidgets */;
+		};
+		B2E5C3102FB8000000D86611 /* Exceptions for "LoopbackWidgets" folder in "LoopbackWatchWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				NextRunInline.swift,
+				NextRunTimeline.swift,
+			);
+			target = B2E5C3092FB8000000D86611 /* LoopbackWatchWidgets */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -122,6 +171,7 @@
 				B273F64A2F64986200D86611 /* Exceptions for "OpenHealthSync" folder in "OpenHealthSync" target */,
 				B2C3A1082FB6000000D86611 /* Exceptions for "OpenHealthSync" folder in "LoopbackWidgets" target */,
 				B2D4B2082FB7000000D86611 /* Exceptions for "OpenHealthSync" folder in "LoopbackWatch" target */,
+				B2E5C3082FB8000000D86611 /* Exceptions for "OpenHealthSync" folder in "LoopbackWatchWidgets" target */,
 			);
 			path = OpenHealthSync;
 			sourceTree = "<group>";
@@ -135,6 +185,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				B2C3A1072FB6000000D86611 /* Exceptions for "LoopbackWidgets" folder in "LoopbackWidgets" target */,
+				B2E5C3102FB8000000D86611 /* Exceptions for "LoopbackWidgets" folder in "LoopbackWatchWidgets" target */,
 			);
 			path = LoopbackWidgets;
 			sourceTree = "<group>";
@@ -142,6 +193,14 @@
 		B2D4B2062FB7000000D86611 /* LoopbackWatch */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = LoopbackWatch;
+			sourceTree = "<group>";
+		};
+		B2E5C3062FB8000000D86611 /* LoopbackWatchWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				B2E5C3072FB8000000D86611 /* Exceptions for "LoopbackWatchWidgets" folder in "LoopbackWatchWidgets" target */,
+			);
+			path = LoopbackWatchWidgets;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -177,6 +236,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B2E5C30B2FB8000000D86611 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -187,6 +253,7 @@
 				B27E57022FA9000000D86611 /* OpenHealthSyncTests */,
 				B2C3A1062FB6000000D86611 /* LoopbackWidgets */,
 				B2D4B2062FB7000000D86611 /* LoopbackWatch */,
+				B2E5C3062FB8000000D86611 /* LoopbackWatchWidgets */,
 				B273F6382F64920300D86611 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -198,6 +265,7 @@
 				B27E57012FA9000000D86611 /* OpenHealthSyncTests.xctest */,
 				B2C3A1012FB6000000D86611 /* LoopbackWidgets.appex */,
 				B2D4B2012FB7000000D86611 /* LoopbackWatch.app */,
+				B2E5C3012FB8000000D86611 /* LoopbackWatchWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -285,10 +353,12 @@
 				B2D4B20A2FB7000000D86611 /* Sources */,
 				B2D4B20B2FB7000000D86611 /* Frameworks */,
 				B2D4B20C2FB7000000D86611 /* Resources */,
+				B2E5C3032FB8000000D86611 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				B2E5C3052FB8000000D86611 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				B2D4B2062FB7000000D86611 /* LoopbackWatch */,
@@ -299,6 +369,28 @@
 			productName = LoopbackWatch;
 			productReference = B2D4B2012FB7000000D86611 /* LoopbackWatch.app */;
 			productType = "com.apple.product-type.application";
+		};
+		B2E5C3092FB8000000D86611 /* LoopbackWatchWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B2E5C30F2FB8000000D86611 /* Build configuration list for PBXNativeTarget "LoopbackWatchWidgets" */;
+			buildPhases = (
+				B2E5C30A2FB8000000D86611 /* Sources */,
+				B2E5C30B2FB8000000D86611 /* Frameworks */,
+				B2E5C30C2FB8000000D86611 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B2E5C3062FB8000000D86611 /* LoopbackWatchWidgets */,
+			);
+			name = LoopbackWatchWidgets;
+			packageProductDependencies = (
+			);
+			productName = LoopbackWatchWidgets;
+			productReference = B2E5C3012FB8000000D86611 /* LoopbackWatchWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -321,6 +413,9 @@
 						CreatedOnToolsVersion = 27.2;
 					};
 					B2D4B2092FB7000000D86611 = {
+						CreatedOnToolsVersion = 27.3;
+					};
+					B2E5C3092FB8000000D86611 = {
 						CreatedOnToolsVersion = 27.3;
 					};
 				};
@@ -349,6 +444,7 @@
 				B27E57032FA9000000D86611 /* OpenHealthSyncTests */,
 				B2C3A1092FB6000000D86611 /* LoopbackWidgets */,
 				B2D4B2092FB7000000D86611 /* LoopbackWatch */,
+				B2E5C3092FB8000000D86611 /* LoopbackWatchWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -376,6 +472,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		B2D4B20C2FB7000000D86611 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B2E5C30C2FB8000000D86611 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -413,6 +516,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B2E5C30A2FB8000000D86611 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -430,6 +540,11 @@
 			isa = PBXTargetDependency;
 			target = B2D4B2092FB7000000D86611 /* LoopbackWatch */;
 			targetProxy = B2D4B2042FB7000000D86611 /* PBXContainerItemProxy */;
+		};
+		B2E5C3052FB8000000D86611 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B2E5C3092FB8000000D86611 /* LoopbackWatchWidgets */;
+			targetProxy = B2E5C3042FB8000000D86611 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -793,6 +908,70 @@
 			};
 			name = Release;
 		};
+		B2E5C30D2FB8000000D86611 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = LoopbackWatchWidgets/LoopbackWatchWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 34;
+				DEVELOPMENT_TEAM = NS76532L76;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = LoopbackWatchWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Loopback;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.ardenlab.loopback.watchkitapp.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
+		B2E5C30E2FB8000000D86611 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = LoopbackWatchWidgets/LoopbackWatchWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 34;
+				DEVELOPMENT_TEAM = NS76532L76;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = LoopbackWatchWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Loopback;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.ardenlab.loopback.watchkitapp.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -837,6 +1016,15 @@
 			buildConfigurations = (
 				B2D4B20D2FB7000000D86611 /* Debug */,
 				B2D4B20E2FB7000000D86611 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B2E5C30F2FB8000000D86611 /* Build configuration list for PBXNativeTarget "LoopbackWatchWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B2E5C30D2FB8000000D86611 /* Debug */,
+				B2E5C30E2FB8000000D86611 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

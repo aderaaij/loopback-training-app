@@ -3,13 +3,14 @@
 //  LoopbackWatch
 //
 //  Receives the Next Run snapshot from the phone app and keeps it in the App
-//  Group folder on the watch (`NextRunStore`). It only listens: the watch
-//  app sends nothing back.
+//  Group folder on the watch (`NextRunStore`), where the complication reads
+//  it too. It only listens: the watch app sends nothing back.
 //
 
 import Foundation
 import os
 import WatchConnectivity
+import WidgetKit
 
 final class PhoneLink: NSObject, WCSessionDelegate {
     static let shared = PhoneLink()
@@ -72,6 +73,8 @@ final class PhoneLink: NSObject, WCSessionDelegate {
             NextRunStore.clear()
             Self.log.info("The phone has no runs to hand over")
         }
+        // The complication on the watch face draws from the same file.
+        WidgetCenter.shared.reloadTimelines(ofKind: NextRunStore.widgetKind)
         Task { @MainActor in NextRuns.shared.reload() }
     }
 }

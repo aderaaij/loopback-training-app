@@ -33,11 +33,13 @@ final class NextRunWidgetWriter {
 
         let units = DisplayUnits.current
         let sessions = scheduleManager.upcomingWorkouts.map { scheduled in
-            NextRunSnapshot.Session(
+            let amount = scheduled.plan.workout.plannedAmount
+            return NextRunSnapshot.Session(
                 id: scheduled.plan.id,
                 title: scheduled.plan.displayTitle,
                 date: scheduled.date,
-                length: scheduled.plan.workout.plannedLength(units: units)
+                length: amount?.length(units: units),
+                figure: amount?.figure(units: units, locale: .current)
             )
         }
 
@@ -77,6 +79,7 @@ nonisolated extension NextRunSnapshot {
         let title: String
         let date: DateComponents
         let length: String?
+        var figure: Figure?
     }
 
     /// - Parameters:
@@ -115,7 +118,7 @@ nonisolated extension NextRunSnapshot {
             }
             runs.append(Run(
                 id: session.id, title: session.title, date: session.date,
-                length: session.length, shoe: shoe
+                length: session.length, figure: session.figure, shoe: shoe
             ))
             if runs.count == limit { break }
         }
@@ -125,31 +128,81 @@ nonisolated extension NextRunSnapshot {
 
 // MARK: - A session's length
 
+/// How long a session is planned to be, before it is put into words.
+nonisolated enum PlannedAmount: Equatable, Sendable {
+    case distance(meters: Double)
+    case time(seconds: TimeInterval)
+}
+
+extension PlannedAmount {
+    /// "18 km" or "45 min", "1 hr, 15 min": as the session's own screen
+    /// writes it.
+    func length(units: DisplayUnits) -> String? {
+        switch self {
+        case .distance(let meters):
+            return IntentPhrasing.plannedDistance(meters: meters, units: units)
+        case .time(let seconds):
+            let formatter = DateComponentsFormatter()
+            formatter.allowedUnits = [.hour, .minute]
+            formatter.unitsStyle = .short
+            formatter.zeroFormattingBehavior = .dropAll
+            return formatter.string(from: seconds)
+        }
+    }
+
+    /// "18" and "km", "45" and "min", "1:15" and "hr": the same length as a
+    /// figure and its unit. From an hour on a time is written with a colon,
+    /// which stays a figure where "1 hr, 15 min" is a phrase.
+    func figure(units: DisplayUnits, locale: Locale) -> NextRunSnapshot.Figure {
+        switch self {
+        case .distance(let meters):
+            let value = units.distanceValue(meters: meters).formatted(
+                .number
+                    .precision(.fractionLength(0...1))
+                    .rounded(rule: .toNearestOrAwayFromZero)
+                    .grouping(.never)
+                    .locale(locale)
+            )
+            return NextRunSnapshot.Figure(value: value, unit: units.distanceUnit)
+        case .time(let seconds):
+            let unitNames = MeasurementFormatter()
+            unitNames.locale = locale
+            unitNames.unitStyle = .short
+            let minutes = Int((seconds / 60).rounded())
+            guard minutes >= 60 else {
+                return NextRunSnapshot.Figure(
+                    value: minutes.formatted(.number.locale(locale)),
+                    unit: unitNames.string(from: UnitDuration.minutes)
+                )
+            }
+            return NextRunSnapshot.Figure(
+                value: Duration.seconds(minutes * 60).formatted(.time(pattern: .hourMinute).locale(locale)),
+                unit: unitNames.string(from: UnitDuration.hours)
+            )
+        }
+    }
+}
+
 extension WorkoutPlan.Workout {
-    /// "18 km" for a session written as distances throughout, "45 min" for
-    /// one written as times. Nil for a session that mixes the two, or has an
-    /// open step: its total can't be known beforehand.
-    func plannedLength(units: DisplayUnits) -> String? {
+    /// The distance of a session written as distances throughout, the time
+    /// of one written as times. Nil for a session that mixes the two, or has
+    /// an open step: its total can't be known beforehand.
+    var plannedAmount: PlannedAmount? {
         switch self {
         case .custom:
-            if let meters = totalDistance {
-                return IntentPhrasing.plannedDistance(meters: meters, units: units)
-            }
-            return totalTime.flatMap(Self.plannedTime)
+            if let meters = totalDistance { return .distance(meters: meters) }
+            return totalTime.map { .time(seconds: $0) }
         case .goal(let workout):
             switch workout.goal {
             case .distance(let value, let unit):
-                let meters = Measurement(value: value, unit: unit).converted(to: .meters).value
-                return IntentPhrasing.plannedDistance(meters: meters, units: units)
+                return .distance(meters: Measurement(value: value, unit: unit).converted(to: .meters).value)
             case .time(let value, let unit):
-                return Self.plannedTime(Measurement(value: value, unit: unit).converted(to: .seconds).value)
+                return .time(seconds: Measurement(value: value, unit: unit).converted(to: .seconds).value)
             default:
                 return nil
             }
         case .pacer(let workout):
-            return IntentPhrasing.plannedDistance(
-                meters: workout.distance.converted(to: .meters).value, units: units
-            )
+            return .distance(meters: workout.distance.converted(to: .meters).value)
         default:
             return nil
         }
@@ -165,15 +218,5 @@ extension WorkoutPlan.Workout {
             total += Measurement(value: value, unit: unit).converted(to: .seconds).value * Double(times)
         }
         return total > 0 ? total : nil
-    }
-
-    /// "45 min", "1 hr, 15 min": a planned time, as the session's own screen
-    /// writes one.
-    private static func plannedTime(_ seconds: TimeInterval) -> String? {
-        let formatter = DateComponentsFormatter()
-        formatter.allowedUnits = [.hour, .minute]
-        formatter.unitsStyle = .short
-        formatter.zeroFormattingBehavior = .dropAll
-        return formatter.string(from: seconds)
     }
 }

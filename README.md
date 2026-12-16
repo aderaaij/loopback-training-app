@@ -83,6 +83,7 @@ Detects past-due incomplete workouts and collects structured feedback:
 - **Calendar**: runs and strength sessions in one month view, and in iOS Calendar if you want them there
 - **Next Run widget**: your next planned run on the Home Screen or the Lock Screen, with its day, how long it is and the shoes you planned for it; a tap opens the run
 - **Apple Watch app**: your next planned runs on your wrist, the first one with its day, how long it is and the shoes you planned for it. The iPhone app hands them to the watch; the watch app has no sign-in of its own
+- **Apple Watch complication**: your next run on the watch face and in the Smart Stack, with the week ahead drawn around it: seven days from today on, lit where a run is planned. As a circle, three lines, a corner or one line of text. A tap opens the watch app
 - **Trends**: mileage and missed sessions over time, plus nutrition if you share it
 - **Pace calculator**: work out pace, distance or finish time from the other two, with splits, in kilometres or miles
 - **Sharing by kind of data**: Training is required; Recovery, Body, Daily activity and Nutrition are each a switch, and what you share goes to your server and nowhere else
@@ -195,7 +196,7 @@ Every pull request, and every push to `main`, gets the same check on GitHub Acti
 | `BackgroundSyncManager` | Registers HealthKit background delivery observers for automatic workout and metrics sync |
 | `MissedWorkoutDetector` | Detects past-due incomplete workouts and manages feedback collection |
 | `NextRunWidgetWriter` | Writes the next planned runs to the App Group folder that the `LoopbackWidgets` extension draws the Next Run widget from |
-| `WatchLink` | Hands the same snapshot to the `LoopbackWatch` app on the paired Apple Watch, over Watch Connectivity |
+| `WatchLink` | Hands the same snapshot to the `LoopbackWatch` app on the paired Apple Watch, over Watch Connectivity. Its complication (`LoopbackWatchWidgets`) draws from the copy the watch app keeps |
 
 ### Key Patterns
 

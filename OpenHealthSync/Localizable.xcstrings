@@ -9583,6 +9583,23 @@
         }
       }
     },
+    "Open Loopback on your iPhone" : {
+      "comment" : "On the Apple Watch complication, under the heading 'Next Run', before the iPhone has handed over any runs. Two short lines at most.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Loopback en tu iPhone"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Loopback op je iPhone"
+          }
+        }
+      }
+    },
     "Open Loopback on your iPhone to see your next run." : {
       "comment" : "On the Apple Watch app, when the iPhone app hasn't handed it any runs yet: nobody is signed in there, or the app hasn't been opened since the watch app arrived.",
       "localizations" : {
