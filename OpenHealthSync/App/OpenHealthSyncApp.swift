@@ -264,6 +264,7 @@ struct LoopbackApp: App {
                 guard session.isAuthenticated else { return }
 
                 await UnitsSync.reconcile(with: apiClient)
+                await StrengthAppSync.reconcile(with: apiClient)
                 await shoeStore.load()
                 await setbackStore.load()
                 // Has Siri read the saved fuel products once per launch; the
@@ -291,6 +292,7 @@ struct LoopbackApp: App {
                     Task {
                         guard session.isAuthenticated else { return }
                         await UnitsSync.reconcile(with: apiClient)
+                        await StrengthAppSync.reconcile(with: apiClient)
                     }
                     Task { await shoeStore.load() }
                     Task { await setbackStore.load() }

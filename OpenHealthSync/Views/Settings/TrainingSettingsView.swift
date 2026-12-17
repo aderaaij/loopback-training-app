@@ -3,8 +3,8 @@
 //  OpenHealthSync
 //
 //  Training preferences: preferred run time, week start, the iOS Calendar
-//  mirror, the check-in after a run, distance alerts on the watch and
-//  display units.
+//  mirror, the check-in after a run, distance alerts on the watch, the coach
+//  app link, the strength app and display units.
 //
 
 import SwiftUI
@@ -18,11 +18,13 @@ struct TrainingSettingsView: View {
     @AppStorage(DistanceAlert.customValueKey) private var distanceAlertCustomValue = DistanceAlert.defaultCustomValue
     @AppStorage(RunCheckInStore.notifyKey) private var runCheckInNotifications = true
     @AppStorage(CoachAppLink.storageKey) private var coachAppLink = ""
+    @AppStorage(StrengthApp.storageKey) private var strengthAppRaw = ""
     @State private var showingCalendarAccessAlert = false
     /// The setting the watch's runs were last built for; nil until the
     /// screen has appeared, which is not a change.
     @State private var appliedDistanceAlertSetting: String?
     @Environment(WorkoutScheduleManager.self) private var scheduleManager
+    @Environment(WorkoutManager.self) private var workoutManager
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -105,6 +107,19 @@ struct TrainingSettingsView: View {
             }
 
             LBSection {
+                Picker("Strength app", selection: strengthAppBinding) {
+                    Text(StrengthApp.noneLabel).tag(StrengthApp?.none)
+                    ForEach(StrengthApp.allCases) { app in
+                        Text(verbatim: app.name).tag(StrengthApp?.some(app))
+                    }
+                }
+            } header: {
+                Text("Strength training")
+            } footer: {
+                Text("Your coach is told which app you log strength training in. When that app is connected to your assistant as well, your coach can go through a strength session with you, set by set.")
+            }
+
+            LBSection {
                 Picker("Distance and pace", selection: $units) {
                     ForEach(DisplayUnits.allCases) { option in
                         Text(option.label).tag(option)
@@ -158,6 +173,20 @@ struct TrainingSettingsView: View {
         guard let applied = appliedDistanceAlertSetting, applied != distanceAlertSetting else { return }
         appliedDistanceAlertSetting = distanceAlertSetting
         await scheduleManager.reapplyDistanceAlerts()
+    }
+
+    /// Sent from here, on the athlete's own change, and not on every change
+    /// of the stored value as the units are: adopting the account's choice
+    /// must not send it back, since an app that only a newer build knows
+    /// reads as none.
+    private var strengthAppBinding: Binding<StrengthApp?> {
+        Binding(
+            get: { StrengthApp(rawValue: strengthAppRaw) },
+            set: { choice in
+                strengthAppRaw = choice?.rawValue ?? ""
+                Task { await StrengthAppSync.push(choice, with: workoutManager.apiClient) }
+            }
+        )
     }
 
     /// On only while iOS still grants access: if that was revoked in iOS

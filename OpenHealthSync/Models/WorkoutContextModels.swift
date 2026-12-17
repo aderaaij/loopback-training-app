@@ -35,6 +35,8 @@ nonisolated struct WorkoutContext: Decodable, Sendable {
     /// Read apart from the rest: an analysis that can't be made sense of
     /// counts as none, and the plan card is not lost with it.
     private let readableAnalysis: FailableDecodable<WorkoutAnalysis>?
+    /// Read apart for the same reason.
+    private let readableStrengthAppWorkout: FailableDecodable<StrengthAppWorkout>?
 
     /// The server keeps analyses and has none for this workout: it sent the
     /// key, with null. False on a server that predates analyses, which sends
@@ -48,6 +50,15 @@ nonisolated struct WorkoutContext: Decodable, Sendable {
         return analysis
     }
 
+    /// This workout came from the strength app the athlete chose, as the
+    /// server tells: it keeps the choice and knows each app's workouts. Nil
+    /// for any other workout, while no app is chosen, and on servers before
+    /// 0.1.50.
+    var strengthAppWorkout: StrengthAppWorkout? { readableStrengthAppWorkout?.value }
+
+    /// The strength app this workout came from, when this build knows it.
+    var strengthApp: StrengthApp? { strengthAppWorkout?.knownApp }
+
     enum CodingKeys: String, CodingKey {
         case plan, feedback
         case workoutId = "workout_id"
@@ -56,6 +67,7 @@ nonisolated struct WorkoutContext: Decodable, Sendable {
         case queueItem = "queue_item"
         case planDeviation = "plan_deviation"
         case readableAnalysis = "analysis"
+        case readableStrengthAppWorkout = "strength_app_workout"
     }
 
     /// Written out for `awaitsAnalysis`: an optional reads an absent key and
@@ -71,6 +83,27 @@ nonisolated struct WorkoutContext: Decodable, Sendable {
         planDeviation = try container.decodeIfPresent(PlanDeviationRecord.self, forKey: .planDeviation)
         readableAnalysis = try container.decodeIfPresent(FailableDecodable<WorkoutAnalysis>.self, forKey: .readableAnalysis)
         awaitsAnalysis = try container.contains(.readableAnalysis) && container.decodeNil(forKey: .readableAnalysis)
+        readableStrengthAppWorkout = try container.decodeIfPresent(
+            FailableDecodable<StrengthAppWorkout>.self,
+            forKey: .readableStrengthAppWorkout
+        )
+    }
+}
+
+/// A workout that came from the athlete's strength app, with that app's own
+/// id and title for it when the server has them.
+nonisolated struct StrengthAppWorkout: Decodable, Sendable, Equatable {
+    /// The app's wire value, as in `StrengthApp`.
+    let app: String
+    let workoutId: String?
+    let title: String?
+
+    /// The app, when this build knows it.
+    var knownApp: StrengthApp? { StrengthApp(rawValue: app) }
+
+    enum CodingKeys: String, CodingKey {
+        case app, title
+        case workoutId = "workout_id"
     }
 }
 

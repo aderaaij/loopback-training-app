@@ -80,6 +80,7 @@ Detects past-due incomplete workouts and collects structured feedback:
 - **Illness and injury**: log a setback, check in each day, and get a prompt when you look recovered
 - **Fuelling**: save the gels and drinks you use, log what you took on a run, and plan what to take on a long one
 - **Shoes**: see how far each pair has gone
+- **Strength app**: say in Settings that you log strength training in Hevy, and your coach is told. With Hevy connected to your assistant as well, a recent strength session from Hevy offers a sentence that asks your coach to go through it with you, set by set, and keep its analysis on the workout (needs Loopback Server 0.1.50 or newer)
 - **Calendar**: runs and strength sessions in one month view, and in iOS Calendar if you want them there
 - **Next Run widget**: your next planned run on the Home Screen or the Lock Screen, with its day, how long it is and the shoes you planned for it; a tap opens the run
 - **Apple Watch app**: your next planned runs on your wrist, the first one with its day, how long it is, the shoes you planned for it and its steps. A button opens that run in the Workout app, which is where runs are started and recorded. The iPhone app hands the runs to the watch; the watch app has no sign-in of its own
