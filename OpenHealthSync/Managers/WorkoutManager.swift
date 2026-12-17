@@ -260,13 +260,18 @@ class WorkoutManager {
     /// Matches a HealthKit workout to a prescribed plan_workout (= workout_queue row)
     /// so `/api/workouts` is posted with a populated `plan_workout_id` FK.
     ///
-    /// Three steps, the first that answers wins:
+    /// Four steps, the first that answers wins:
     ///
     /// 1. A session the server already counts this workout for is kept. A
     ///    re-send carries the match again, and the server writes whatever it
     ///    carries, so re-deriving it could drop or swap a link once the
     ///    schedule has moved on. An automatic match never replaces a link.
-    /// 2. The session the watch ticked off with this workout, when it was
+    /// 2. The session the workout was run as, by the plan WorkoutKit kept
+    ///    with it (Models/RecordedSession.swift). The only step that finds a
+    ///    run opened from the watch app's button on another day than planned.
+    ///    `workoutsRunAsASessionSinceSent` picks up a workout that went out
+    ///    before this step existed, or before its plan could be read.
+    /// 3. The session the watch ticked off with this workout, when it was
     ///    started from the watch's schedule. That says which session it was
     ///    whatever day it was planned for, so it comes before the planned
     ///    time: a run done a day early often lands in another run's slot.
@@ -275,7 +280,7 @@ class WorkoutManager {
     ///    has, this step has nothing to say and the next one decides.
     ///    `workoutsTickedOffSinceSent` picks the workout up again when the
     ///    tick arrives after it went out unmatched.
-    /// 3. The planned time, for a run recorded any other way. Matches against
+    /// 4. The planned time, for a run recorded any other way. Matches against
     ///    `scheduleManager.planWorkouts` (API objects): same activity type +
     ///    scheduled within ±6h of the HK start date. Exactly one match
     ///    returns that id; zero or multiple return nil (freestyle /
@@ -287,6 +292,12 @@ class WorkoutManager {
         await scheduleManager.ensureSessionLinks()
         if let kept = scheduleManager.sessionCounted(for: workout.uuid) {
             return kept
+        }
+
+        if let session = await sessionRunAs(workout, scheduleManager) {
+            AppLog.sync.info("Workout \(workout.uuid, privacy: .public) was run as session \(session, privacy: .public)")
+            scheduleManager.noteWorkoutOffered(forSession: session)
+            return session
         }
 
         let activityKey = Self.activityTypeName(workout.workoutActivityType)
@@ -338,6 +349,61 @@ class WorkoutManager {
         // Exactly-one-match rule: ambiguity → leave null so the server doesn't get a wrong FK.
         guard candidates.count == 1 else { return nil }
         return candidates[0].0
+    }
+
+    // MARK: - Sessions Run From Their Plan
+
+    /// The session `workout` was run as, read from the plan WorkoutKit kept
+    /// with it. Nil for a workout run without a plan, or from one that isn't
+    /// one of our sessions.
+    private func sessionRunAs(_ workout: HKWorkout, _ scheduleManager: WorkoutScheduleManager) async -> UUID? {
+        let plan: WorkoutPlan?
+        do {
+            plan = try await workout.workoutPlan
+        } catch {
+            // A workout run without a plan throws (WorkoutKit.ImportError 3
+            // on iOS 27) rather than answering nil, so this is the usual case.
+            AppLog.sync.debug("No plan to read on workout \(workout.uuid, privacy: .public): \(String(describing: error), privacy: .public)")
+            return nil
+        }
+        return RecordedSession.session(
+            ranAs: plan?.id,
+            workout: workout.uuid,
+            isSession: scheduleManager.isSession,
+            countedWorkout: scheduleManager.linkedWorkoutId(forSession:)
+        )
+    }
+
+    private let foundRunAsSessionKey = "workoutsFoundRunAsSession"
+
+    /// Workouts that went out counting for no session although they were
+    /// run as one: sent before the plan they were run from was read for the
+    /// match. Sending each once more lets `findPlanWorkoutId` link it.
+    private func workoutsRunAsASessionSinceSent() async -> Set<UUID> {
+        guard let scheduleManager else { return [] }
+        await scheduleManager.ensureSessionLinks()
+
+        var found = Set(UserDefaults.standard.stringArray(forKey: foundRunAsSessionKey) ?? [])
+        let ids = RecordedSession.worthAskingAgain(
+            allWorkouts,
+            sent: sentWorkoutIDs(),
+            counted: scheduleManager.countedWorkoutIds,
+            found: found,
+            now: Date()
+        )
+        var late: Set<UUID> = []
+        for id in ids {
+            guard let workout = await fetchHKWorkout(id: id),
+                  await sessionRunAs(workout, scheduleManager) != nil
+            else { continue }
+            found.insert(id.uuidString)
+            late.insert(id)
+        }
+        if !late.isEmpty {
+            UserDefaults.standard.set(Array(found), forKey: foundRunAsSessionKey)
+            AppLog.sync.info("Sending \(late.count, privacy: .public) workout(s) again: run as a session, sent without it")
+        }
+        return late
     }
 
     // MARK: - Sessions Ticked Off on the Watch
@@ -425,11 +491,13 @@ class WorkoutManager {
         }
 
         // Plus the ones sent before their late figures could have arrived,
-        // or before the watch's tick for their session had.
+        // before the watch's tick for their session had, or without the
+        // session they were run as.
         let due = workoutsDueForResend()
         let tickedLate = await workoutsTickedOffSinceSent()
+        let ranAs = await workoutsRunAsASessionSinceSent()
         let resend = allWorkouts.filter { summary in
-            (due.contains(summary.id.uuidString) || tickedLate.contains(summary.id)) &&
+            (due.contains(summary.id.uuidString) || tickedLate.contains(summary.id) || ranAs.contains(summary.id)) &&
             !pending.contains { $0.id == summary.id } &&
             extractionStatuses[summary.id] != .extracting &&
             extractionStatuses[summary.id] != .sending
@@ -514,6 +582,7 @@ class WorkoutManager {
         // Clear sent tracking so every workout is treated as new
         UserDefaults.standard.removeObject(forKey: sentKey)
         UserDefaults.standard.removeObject(forKey: awaitingLateFiguresKey)
+        UserDefaults.standard.removeObject(forKey: foundRunAsSessionKey)
         extractionStatuses.removeAll()
 
         // Re-fetch the list, then extract & send each one

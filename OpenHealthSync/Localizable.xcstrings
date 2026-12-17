@@ -9690,7 +9690,7 @@
       }
     },
     "Open in Workout" : {
-      "comment" : "Button in the Apple Watch app under the next run, on a day before the run's own: opens the run in the Workout app. Workout is Apple's app that records workouts on the watch. Short: it is one line on a watch.",
+      "comment" : "Button in the Apple Watch app under the next run: opens the run in the Workout app, which shows it and asks for Start. Workout is Apple's app that records workouts on the watch. Short: it is one line on a watch.",
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {
@@ -9702,23 +9702,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open in Work-out"
-          }
-        }
-      }
-    },
-    "Opens in the Workout app" : {
-      "comment" : "On the Apple Watch app, small, under the Start button of today's run: where the run goes when the button is tapped. Workout is Apple's app that records workouts on the watch.",
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se abre en la app Entrenamiento"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opent in de Work-out-app"
           }
         }
       }
@@ -18384,30 +18367,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gemist"
-          }
-        }
-      }
-    },
-    "watch.start" : {
-      "comment" : "Button in the Apple Watch app under today's run: opens the run in the Workout app, ready to start.",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Start"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Iniciar"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start"
           }
         }
       }

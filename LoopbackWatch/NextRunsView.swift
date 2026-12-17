@@ -125,10 +125,11 @@ private struct NextRunHero: View {
 
 /// Where the run is started: a button that opens the session in the Workout
 /// app, with its steps and alerts, where the athlete starts it and the watch
-/// records it. On the day of the run it is the screen's main button, Start.
-/// On a day before it is a quieter one that says where it leads, for a run
-/// done ahead of its day. A run the phone handed over without the session
-/// itself has the line that says where runs start.
+/// records it. It says where it leads, not Start: the Workout app shows the
+/// run and asks for Start itself. On the day of the run it is the screen's
+/// main button, on a day before it a quieter one, for a run done ahead of
+/// its day. A run the phone handed over without the session itself has the
+/// line that says where runs start.
 private struct RunStart: View {
     let run: NextRunSnapshot.Run
     let isToday: Bool
@@ -146,17 +147,7 @@ private struct RunStart: View {
                     Button {
                         Task { await open(workout) }
                     } label: {
-                        Label {
-                            Text(String(
-                                localized: "watch.start",
-                                defaultValue: "Start",
-                                comment: "Button in the Apple Watch app under today's run: opens the run in the Workout app, ready to start."
-                            ))
-                        } icon: {
-                            Image(systemName: "play.fill")
-                        }
-                        .font(.lbBody(.body, .semibold))
-                        .frame(maxWidth: .infinity)
+                        label
                     }
                     .buttonStyle(.borderedProminent)
                     .disabled(isOpening)
@@ -164,12 +155,7 @@ private struct RunStart: View {
                     Button {
                         Task { await open(workout) }
                     } label: {
-                        Text(
-                            "Open in Workout",
-                            comment: "Button in the Apple Watch app under the next run, on a day before the run's own: opens the run in the Workout app. Workout is Apple's app that records workouts on the watch. Short: it is one line on a watch."
-                        )
-                        .font(.lbBody(.body, .semibold))
-                        .frame(maxWidth: .infinity)
+                        label
                     }
                     .buttonStyle(.bordered)
                     .disabled(isOpening)
@@ -182,13 +168,6 @@ private struct RunStart: View {
                     )
                     .font(.lbBody(.caption))
                     .foregroundStyle(LB.amber)
-                } else if isToday {
-                    Text(
-                        "Opens in the Workout app",
-                        comment: "On the Apple Watch app, small, under the Start button of today's run: where the run goes when the button is tapped. Workout is Apple's app that records workouts on the watch."
-                    )
-                    .font(.lbBody(.caption))
-                    .foregroundStyle(LB.textTertiary)
                 }
             }
         } else {
@@ -199,6 +178,15 @@ private struct RunStart: View {
             .font(.lbBody(.secondary))
             .foregroundStyle(LB.textTertiary)
         }
+    }
+
+    private var label: some View {
+        Text(
+            "Open in Workout",
+            comment: "Button in the Apple Watch app under the next run: opens the run in the Workout app, which shows it and asks for Start. Workout is Apple's app that records workouts on the watch. Short: it is one line on a watch."
+        )
+        .font(.lbBody(.body, .semibold))
+        .frame(maxWidth: .infinity)
     }
 
     private func open(_ workout: Data) async {
