@@ -19,8 +19,8 @@ import os
 // MARK: - Card (workout screen)
 
 /// "Analysis" card on a workout's detail screen. The parent shows it only
-/// when the workout has one; `WorkoutAnalysisAsk` is what a recent run shows
-/// until then.
+/// when the workout has one; `WorkoutAnalysisAsk` is what a recent run, or a
+/// strength session from the athlete's strength app, shows until then.
 struct WorkoutAnalysisSection: View {
     let analysis: WorkoutAnalysis
     /// Deletes the analysis on the server and takes this card away. Throws
@@ -32,20 +32,34 @@ struct WorkoutAnalysisSection: View {
     }
 }
 
-/// In the Analysis card's place on a recent run that has none: says the
-/// coach can write one and gives the sentence that asks for it.
-/// `AnalysisAsk` decides when.
+/// In the Analysis card's place on a recent run, or a strength session from
+/// the athlete's strength app, that has none: says the coach can write one
+/// and gives the sentence that asks for it. `AnalysisAsk` decides when.
 struct WorkoutAnalysisAsk: View {
     let started: Date
+    /// The strength app the workout came from; nil for a run.
+    var strengthApp: StrengthApp?
 
     var body: some View {
         CoachAskSection(
             title: CoachTextWording.analysis.title,
-            lead: String(
-                localized: "Your coach can go through this run with you and keep its analysis here. Ask in your own words, or start with this:",
-                comment: "On a recent run that has no analysis from the coach yet. A sentence to copy follows."
-            ),
-            sentence: AnalysisAsk.sentence(started: started)
+            lead: lead,
+            sentence: AnalysisAsk.sentence(started: started, strengthApp: strengthApp)
+        )
+    }
+
+    /// The coach reads a strength session's sets in the app itself, so the
+    /// athlete is told that it has to be connected.
+    private var lead: String {
+        if let strengthApp {
+            return String(
+                localized: "With \(strengthApp.name) connected to your assistant, your coach can go through this strength session with you, set by set, and keep its analysis here. Ask in your own words, or start with this:",
+                comment: "On a recent strength workout from the athlete's strength app that has no analysis from the coach yet. The placeholder is the app's name, such as Hevy; the assistant is the AI app the athlete talks to their coach in. A sentence to copy follows."
+            )
+        }
+        return String(
+            localized: "Your coach can go through this run with you and keep its analysis here. Ask in your own words, or start with this:",
+            comment: "On a recent run that has no analysis from the coach yet. A sentence to copy follows."
         )
     }
 }

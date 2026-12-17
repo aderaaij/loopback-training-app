@@ -1033,6 +1033,23 @@ actor WorkoutAPIClient {
         try await perform("PUT", "api/me/units", body: Self.encoder.encode(UnitsPayload(units: units.rawValue)))
     }
 
+    // MARK: - Strength App
+
+    /// The strength app stored on the athlete's account, and whether anybody
+    /// chose one. The coach reads the same value.
+    ///
+    /// Throws on a server that predates the endpoint, as `fetchUnits` does;
+    /// callers treat that as "keep the local choice".
+    func fetchStrengthApp() async throws -> StrengthAppPayload {
+        let (data, _) = try await perform("GET", "api/me/strength-app")
+        return try Self.decoder.decode(StrengthAppPayload.self, from: data)
+    }
+
+    /// Nil sends the choice of no app.
+    func sendStrengthApp(_ app: StrengthApp?) async throws {
+        try await perform("PUT", "api/me/strength-app", body: Self.encoder.encode(StrengthAppPayload(app)))
+    }
+
     // MARK: - Health Metrics
 
     func sendHealthMetrics(_ payload: HealthMetricsBulkPayload) async throws {

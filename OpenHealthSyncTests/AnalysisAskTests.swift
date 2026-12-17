@@ -2,10 +2,11 @@
 //  AnalysisAskTests.swift
 //  OpenHealthSyncTests
 //
-//  When a run's screen offers the sentence that asks the coach for an
-//  analysis (Models/WorkoutAnalysisModels.swift), and how the workout's
-//  context tells a server that has none for this run from a server that
-//  does not keep analyses at all (Models/WorkoutContextModels.swift).
+//  When a run's screen, or that of a strength session from the athlete's
+//  strength app, offers the sentence that asks the coach for an analysis
+//  (Models/WorkoutAnalysisModels.swift), and how the workout's context tells
+//  a server that has none for this run from a server that does not keep
+//  analyses at all (Models/WorkoutContextModels.swift).
 //
 
 import Foundation
@@ -87,5 +88,57 @@ struct AnalysisAskTests {
         let said = AnalysisAsk.sentence(started: started)
         #expect(said.contains(started.formatted(.dateTime.weekday(.wide).day().month(.wide))))
         #expect(said.contains(started.formatted(date: .omitted, time: .shortened)))
+        #expect(!said.contains(StrengthApp.hevy.name))
+    }
+
+    // MARK: Strength sessions from the athlete's strength app
+
+    @Test("offered on a recent strength session from the chosen app")
+    func offeredFromStrengthApp() {
+        #expect(AnalysisAsk.isOffered(activityType: "traditionalStrength", strengthApp: .hevy, started: now - 2 * 60 * 60, awaitsAnalysis: true, now: now))
+        #expect(AnalysisAsk.isOffered(activityType: "traditionalStrength", strengthApp: .hevy, started: now - 13 * day, awaitsAnalysis: true, now: now))
+    }
+
+    @Test("not on a strength workout from no chosen app, an old one, or without the server's word")
+    func notOfferedForStrength() {
+        #expect(!AnalysisAsk.isOffered(activityType: "traditionalStrength", started: now - day, awaitsAnalysis: true, now: now))
+        #expect(!AnalysisAsk.isOffered(activityType: "traditionalStrength", strengthApp: nil, started: now - day, awaitsAnalysis: true, now: now))
+        #expect(!AnalysisAsk.isOffered(activityType: "traditionalStrength", strengthApp: .hevy, started: now - 15 * day, awaitsAnalysis: true, now: now))
+        #expect(!AnalysisAsk.isOffered(activityType: "traditionalStrength", strengthApp: .hevy, started: now - day, awaitsAnalysis: false, now: now))
+    }
+
+    @Test("a run is offered as it was, whatever the strength app")
+    func runUnchanged() {
+        #expect(AnalysisAsk.isOffered(activityType: "running", strengthApp: nil, started: now - day, awaitsAnalysis: true, now: now))
+        #expect(!AnalysisAsk.isOffered(activityType: "running", strengthApp: nil, started: now - 15 * day, awaitsAnalysis: true, now: now))
+        #expect(!AnalysisAsk.isOffered(activityType: "running", strengthApp: nil, started: now - day, awaitsAnalysis: false, now: now))
+    }
+
+    @Test("the workout's context decides: a session from the chosen app is offered, one without the field is not")
+    func offeredByContext() throws {
+        let base = #""workout_id":"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2","plan_workout_id":null,"plan_link_manual":false,"queue_item":null,"plan":null,"feedback":null,"plan_deviation":null,"analysis":null"#
+        let fromApp = try JSONDecoder().decode(WorkoutContext.self, from: Data(#"{\#(base),"strength_app_workout":{"app":"hevy","workout_id":null,"title":null}}"#.utf8))
+        let without = try JSONDecoder().decode(WorkoutContext.self, from: Data(#"{\#(base)}"#.utf8))
+        let notFromApp = try JSONDecoder().decode(WorkoutContext.self, from: Data(#"{\#(base),"strength_app_workout":null}"#.utf8))
+
+        for (read, offered) in [(fromApp, true), (without, false), (notFromApp, false)] {
+            #expect(AnalysisAsk.isOffered(
+                activityType: "traditionalStrength",
+                strengthApp: read.strengthApp,
+                started: now - day,
+                awaitsAnalysis: read.awaitsAnalysis,
+                now: now
+            ) == offered)
+        }
+    }
+
+    @Test("the strength sentence names the session by its day, start time and app")
+    func strengthSentence() {
+        let started = now - day
+        let said = AnalysisAsk.sentence(started: started, strengthApp: .hevy)
+        #expect(said.contains(started.formatted(.dateTime.weekday(.wide).day().month(.wide))))
+        #expect(said.contains(started.formatted(date: .omitted, time: .shortened)))
+        #expect(said.contains("Hevy"))
+        #expect(said != AnalysisAsk.sentence(started: started))
     }
 }

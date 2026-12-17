@@ -7650,6 +7650,29 @@
         }
       }
     },
+    "Look up my strength session of %@ at %@ in %@, go through it with me and save your analysis of it." : {
+      "comment" : "A sentence the athlete copies and sends to their AI coach, to ask for an analysis of one strength workout whose sets, reps and weights are in a strength app the assistant can read. The first placeholder is the session's day (\"Tuesday 15 December\"), the second its start time (\"18:30\"), the third the app's name (\"Hevy\"). Written as the athlete speaking to the coach.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Look up my strength session of %1$@ at %2$@ in %3$@, go through it with me and save your analysis of it."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca en %3$@ mi sesión de fuerza del %1$@ a las %2$@, repásala conmigo y guarda tu análisis."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoek mijn krachttraining van %1$@ om %2$@ op in %3$@, neem die met me door en bewaar je analyse ervan."
+          }
+        }
+      }
+    },
     "Loopback needs the camera to read the QR code. Allow it in Settings, or go back and sign in with your username and password." : {
       "localizations" : {
         "es-ES" : {
@@ -13136,6 +13159,38 @@
         }
       }
     },
+    "Strength app" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App de fuerza"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App voor krachttraining"
+          }
+        }
+      }
+    },
+    "Strength training" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento de fuerza"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krachttraining"
+          }
+        }
+      }
+    },
     "Summary" : {
       "comment" : "Title of the screen that looks back on a finished plan: its figures, goals and the coach's review.",
       "localizations" : {
@@ -16178,6 +16233,23 @@
         }
       }
     },
+    "With %@ connected to your assistant, your coach can go through this strength session with you, set by set, and keep its analysis here. Ask in your own words, or start with this:" : {
+      "comment" : "On a recent strength workout from the athlete's strength app that has no analysis from the coach yet. The placeholder is the app's name, such as Hevy; the assistant is the AI app the athlete talks to their coach in. A sentence to copy follows.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con %@ conectado a tu asistente, tu entrenador puede repasar esta sesión de fuerza contigo, serie a serie, y guardar aquí su análisis. Pídelo con tus palabras, o empieza con esto:"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als %@ aan je assistent gekoppeld is, kan je coach deze krachttraining set voor set met je doornemen en zijn analyse hier bewaren. Vraag het in je eigen woorden, of begin hiermee:"
+          }
+        }
+      }
+    },
     "Work" : {
       "comment" : "A step in an interval workout: the hard part, as opposed to the recovery.",
       "localizations" : {
@@ -16858,6 +16930,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je coach heeft al een analyse van je laatste run geschreven."
+          }
+        }
+      }
+    },
+    "Your coach is told which app you log strength training in. When that app is connected to your assistant as well, your coach can go through a strength session with you, set by set." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenador sabrá en qué app registras tu entrenamiento de fuerza. Si esa app también está conectada a tu asistente, tu entrenador puede repasar contigo una sesión de fuerza, serie a serie."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je coach hoort in welke app je je krachttraining logt. Is die app ook aan je assistent gekoppeld, dan kan je coach een krachttraining set voor set met je doornemen."
           }
         }
       }
@@ -18234,6 +18322,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Herstel"
+          }
+        }
+      }
+    },
+    "strengthApp.none" : {
+      "comment" : "Choice of strength app in Settings: the athlete logs strength training in none of the apps listed.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "None"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen"
           }
         }
       }

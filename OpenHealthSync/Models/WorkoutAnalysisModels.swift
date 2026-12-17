@@ -52,18 +52,36 @@ nonisolated enum AnalysisAsk {
     /// not ask for one each time it is opened.
     static let window: TimeInterval = 14 * 24 * 60 * 60
 
-    /// Runs only, since the coach is a running coach, and only when the
-    /// server holds the workout, keeps analyses and has none for it
+    /// Runs, since the coach is a running coach, and workouts from the
+    /// strength app the athlete chose (`strengthApp`, from the workout's
+    /// context), whose sets the coach can read in that app. Either only when
+    /// the server holds the workout, keeps analyses and has none for it
     /// (`WorkoutContext.awaitsAnalysis`).
-    static func isOffered(activityType: String, started: Date, awaitsAnalysis: Bool, now: Date = .now) -> Bool {
-        awaitsAnalysis && activityType == "running" && now.timeIntervalSince(started) < window
+    static func isOffered(
+        activityType: String,
+        strengthApp: StrengthApp? = nil,
+        started: Date,
+        awaitsAnalysis: Bool,
+        now: Date = .now
+    ) -> Bool {
+        awaitsAnalysis
+            && (activityType == "running" || strengthApp != nil)
+            && now.timeIntervalSince(started) < window
     }
 
-    /// Names the run by its day and start time, which is how the athlete
-    /// would say it and enough for the coach to find it among their runs.
-    static func sentence(started: Date) -> String {
+    /// Names the workout by its day and start time, which is how the athlete
+    /// would say it and enough for the coach to find it among their workouts.
+    /// A workout from the athlete's strength app is asked about as a strength
+    /// session, in that app, where its sets are.
+    static func sentence(started: Date, strengthApp: StrengthApp? = nil) -> String {
         let day = started.formatted(.dateTime.weekday(.wide).day().month(.wide))
         let time = started.formatted(date: .omitted, time: .shortened)
+        if let strengthApp {
+            return String(
+                localized: "Look up my strength session of \(day) at \(time) in \(strengthApp.name), go through it with me and save your analysis of it.",
+                comment: "A sentence the athlete copies and sends to their AI coach, to ask for an analysis of one strength workout whose sets, reps and weights are in a strength app the assistant can read. The first placeholder is the session's day (\"Tuesday 15 December\"), the second its start time (\"18:30\"), the third the app's name (\"Hevy\"). Written as the athlete speaking to the coach."
+            )
+        }
         return String(
             localized: "Go through my run of \(day) at \(time) with me and save your analysis of it.",
             comment: "A sentence the athlete copies and sends to their AI coach, to ask for an analysis of one run. The first placeholder is the run's day (\"Sunday 13 December\"), the second its start time (\"07:42\"). Written as the athlete speaking to the coach."

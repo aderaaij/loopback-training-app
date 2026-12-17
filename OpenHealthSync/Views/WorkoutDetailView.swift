@@ -271,10 +271,12 @@ struct WorkoutDetailView: View {
     }
 
     /// A recent run the coach has not written about gets the sentence that
-    /// asks for it, where the analysis will be.
+    /// asks for it, where the analysis will be, and so does a strength
+    /// session from the athlete's strength app.
     private var offersAnalysisAsk: Bool {
         analysis == nil && AnalysisAsk.isOffered(
             activityType: summary.activityType,
+            strengthApp: context?.strengthApp,
             started: summary.startDate,
             awaitsAnalysis: context?.awaitsAnalysis == true
         )
@@ -303,7 +305,7 @@ struct WorkoutDetailView: View {
                     if let analysis {
                         WorkoutAnalysisSection(analysis: analysis, delete: deleteAnalysis)
                     } else if offersAnalysisAsk {
-                        WorkoutAnalysisAsk(started: summary.startDate)
+                        WorkoutAnalysisAsk(started: summary.startDate, strengthApp: context?.strengthApp)
                     }
 
                     if let d = detailed {
