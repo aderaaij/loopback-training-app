@@ -9689,6 +9689,23 @@
         }
       }
     },
+    "Open in Workout" : {
+      "comment" : "Button in the Apple Watch app under the next run: opens the run in the Workout app, which shows it and asks for Start. Workout is Apple's app that records workouts on the watch. Short: it is one line on a watch.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir en Entrenamiento"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Work-out"
+          }
+        }
+      }
+    },
     "Optional. The link of the assistant app you ask your coach in, such as claude:// or chatgpt://. When it is set, the cards that give you a sentence to ask your coach also have an Open coach button, which copies the sentence and opens that app. Left empty, nothing changes." : {
       "localizations" : {
         "es-ES" : {
@@ -11409,6 +11426,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Runs per week"
+          }
+        }
+      }
+    },
+    "Runs start in the Workout app." : {
+      "comment" : "On the Apple Watch app, under the next run when it can't be opened from Loopback: where a run is started instead. Workout is Apple's app that records workouts on the watch.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las carreras se inician en la app Entrenamiento."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs start je in de Work-out-app."
           }
         }
       }
@@ -14095,6 +14129,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De route op een kaart"
+          }
+        }
+      }
+    },
+    "The run didn't open. Start it from the Workout app." : {
+      "comment" : "On the Apple Watch app, under the button that opens a run in the Workout app, after the run failed to open. Workout is Apple's app that records workouts on the watch.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La carrera no se ha abierto. Iníciala desde la app Entrenamiento."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De run ging niet open. Start hem vanuit de Work-out-app."
           }
         }
       }

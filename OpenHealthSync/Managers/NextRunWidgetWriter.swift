@@ -3,7 +3,8 @@
 //  OpenHealthSync
 //
 //  Keeps the Next Run widget's snapshot in step with the app: the next runs
-//  on the watch's schedule, and the pair of shoes planned for each. Called
+//  on the watch's schedule, with their steps and the pair of shoes planned
+//  for each, and each session itself for the watch app to start. Called
 //  whenever one of those has been read again; it writes only when what the
 //  widget would show has changed, and then asks iOS to draw the widget anew
 //  and hands the new snapshot to the watch app (`WatchLink`).
@@ -39,7 +40,12 @@ final class NextRunWidgetWriter {
                 title: scheduled.plan.displayTitle,
                 date: scheduled.date,
                 length: amount?.length(units: units),
-                figure: amount?.figure(units: units, locale: .current)
+                figure: amount?.figure(units: units, locale: .current),
+                steps: scheduled.plan.workout.snapshotSteps(units: units),
+                // For the watch app's Start button. An equal session is
+                // written as the same bytes every time, so the snapshot
+                // still only changes when what it holds does.
+                workout: try? scheduled.plan.dataRepresentation
             )
         }
 
@@ -80,6 +86,8 @@ nonisolated extension NextRunSnapshot {
         let date: DateComponents
         let length: String?
         var figure: Figure?
+        var steps: [Block]?
+        var workout: Data?
     }
 
     /// - Parameters:
@@ -118,7 +126,8 @@ nonisolated extension NextRunSnapshot {
             }
             runs.append(Run(
                 id: session.id, title: session.title, date: session.date,
-                length: session.length, figure: session.figure, shoe: shoe
+                length: session.length, figure: session.figure, shoe: shoe,
+                steps: session.steps, workout: session.workout
             ))
             if runs.count == limit { break }
         }

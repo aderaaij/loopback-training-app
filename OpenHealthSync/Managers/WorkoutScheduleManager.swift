@@ -443,6 +443,18 @@ class WorkoutScheduleManager {
         }
     }
 
+    /// Whether this is one of our sessions: on the watch's schedule, taken
+    /// off it after a workout counted for it, scheduled by this phone, or in
+    /// the plan or the calendar the server sent. A plan another app put on
+    /// the watch is none of these.
+    func isSession(_ id: UUID) -> Bool {
+        deviceScheduledWorkouts.contains { $0.plan.id == id }
+            || retired.sessions[id] != nil
+            || scheduledDateMap[id] != nil
+            || planWorkouts.contains { $0.id == id }
+            || calendarEntries.contains { $0.queueId == id }
+    }
+
     /// The session the server already counts this workout for, if any.
     func sessionCounted(for workoutId: UUID) -> UUID? {
         sessionLinks.first { $0.value == workoutId }?.key

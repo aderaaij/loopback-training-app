@@ -479,107 +479,30 @@ struct ScheduledWorkoutDetailView: View {
 
     // MARK: - Formatting Helpers
 
-    private func formatGoal(_ goal: WorkoutGoal) -> String {
-        switch goal {
-        case .open:
-            return String(
-                localized: "goal.open",
-                defaultValue: "Open",
-                comment: "A workout step with no set distance or time: it lasts until the athlete moves on."
-            )
-        case .distance(let value, let unit):
-            let measurement = Measurement(value: value, unit: unit)
-            return formatMeasurement(measurement)
-        case .time(let value, let unit):
-            return formatDuration(Measurement(value: value, unit: unit))
-        case .energy(let value, let unit):
-            let measurement = Measurement(value: value, unit: unit)
-            return formatMeasurement(measurement)
-        case .poolSwimDistanceWithTime(let distance, let time):
-            return String(
-                localized: "\(formatMeasurement(distance)) in \(formatDuration(time))",
-                comment: "A pool swim goal: the first placeholder is a distance, the second the time to swim it in."
-            )
-        @unknown default:
-            return String(localized: "Unknown", comment: "A workout goal of a kind this version of the app doesn't know.")
-        }
+    /// The words are `StepWording`'s, which the Next Run snapshot writes a
+    /// session's steps with too, for the watch app.
+    private var wording: StepWording {
+        StepWording(units: units, isOnFoot: isOnFoot)
     }
 
-    /// Durations arrive from WorkoutKit in seconds; render them in the largest
-    /// sensible units ("20 min", "1 hr, 15 min") instead of "1,200 sec".
+    private func formatGoal(_ goal: WorkoutGoal) -> String {
+        wording.goal(goal)
+    }
+
     private func formatDuration(_ measurement: Measurement<UnitDuration>) -> String {
-        let seconds = measurement.converted(to: .seconds).value
-        return formatSeconds(seconds).isEmpty ? formatMeasurement(measurement) : formatSeconds(seconds)
+        wording.duration(measurement)
     }
 
     private func formatSeconds(_ seconds: TimeInterval) -> String {
-        let formatter = DateComponentsFormatter()
-        formatter.allowedUnits = seconds >= 3600 ? [.hour, .minute] : [.minute, .second]
-        formatter.unitsStyle = .short
-        formatter.zeroFormattingBehavior = .dropAll
-        return formatter.string(from: seconds) ?? ""
+        wording.seconds(seconds)
     }
 
     private func formatMeasurement<T: Dimension>(_ measurement: Measurement<T>) -> String {
-        // Distances authored in km or miles follow the unit preference;
-        // everything else is shown as written.
-        if let length = measurement as? Measurement<UnitLength> {
-            let preferred = units.preferred(length)
-            if preferred.unit != length.unit { return formatMeasurement(preferred) }
-        }
-        let formatter = MeasurementFormatter()
-        formatter.unitOptions = .providedUnit
-        // The formatter keeps its own locale, the reader's, so the decimal
-        // mark follows the region like every other figure in the app
-        // ("0,62 mi" beside "3,96 mi" on a Dutch phone).
-        // Distances get two decimals, like completed runs: at one, a mile
-        // figure is too coarse (1200 m would read 0.7 mi, not 0.75).
-        formatter.numberFormatter.maximumFractionDigits = measurement is Measurement<UnitLength> ? 2 : 1
-        return formatter.string(from: measurement)
+        wording.measurement(measurement)
     }
 
     private func formatAlert(_ alert: any WorkoutAlert) -> String {
-        if let speedAlert = alert as? SpeedRangeAlert {
-            // The watch stores the target as a speed, and m/s means nothing
-            // to anyone. On foot it reads as a pace; otherwise as km/h or mph.
-            let lower = speedAlert.target.lowerBound.converted(to: .metersPerSecond).value
-            let upper = speedAlert.target.upperBound.converted(to: .metersPerSecond).value
-            return isOnFoot
-                ? String(localized: "Pace: \(units.paceRange(metersPerSecond: lower, upper))")
-                : String(localized: "Speed: \(units.speedRange(metersPerSecond: lower, upper))")
-        } else if let hrAlert = alert as? HeartRateRangeAlert {
-            let lower = hrAlert.target.lowerBound
-            let upper = hrAlert.target.upperBound
-            return String(
-                localized: "HR: \(formatMeasurement(lower)) – \(formatMeasurement(upper))",
-                comment: "A heart rate target on a workout step. HR is short for heart rate; the placeholders are the lowest and highest rate."
-            )
-        } else if let hrZone = alert as? HeartRateZoneAlert {
-            return String(
-                localized: "HR Zone \(hrZone.zone)",
-                comment: "A heart rate zone target on a workout step. HR is short for heart rate; the placeholder is the zone's number."
-            )
-        } else if let cadenceAlert = alert as? CadenceRangeAlert {
-            let lower = cadenceAlert.target.lowerBound
-            let upper = cadenceAlert.target.upperBound
-            return String(
-                localized: "Cadence: \(formatMeasurement(lower)) – \(formatMeasurement(upper))",
-                comment: "A cadence target on a workout step: the placeholders are the lowest and highest steps per minute."
-            )
-        } else if let powerAlert = alert as? PowerRangeAlert {
-            let lower = powerAlert.target.lowerBound
-            let upper = powerAlert.target.upperBound
-            return String(
-                localized: "Power: \(formatMeasurement(lower)) – \(formatMeasurement(upper))",
-                comment: "A power target on a workout step: the placeholders are the lowest and highest power, in watts."
-            )
-        } else if let powerZone = alert as? PowerZoneAlert {
-            return String(
-                localized: "Power Zone \(powerZone.zone)",
-                comment: "A power zone target on a workout step; the placeholder is the zone's number."
-            )
-        }
-        return String(localized: "Alert active", comment: "A workout step has a target of a kind the app can't describe.")
+        wording.alert(alert)
     }
 
     private func alertIconName(_ alert: any WorkoutAlert) -> String {
@@ -611,7 +534,7 @@ struct ScheduledWorkoutDetailView: View {
         case .pacer(let pacer): activity = pacer.activity
         default: return true
         }
-        return [.running, .walking, .hiking].contains(activity)
+        return StepWording.isOnFoot(activity)
     }
 
     private var workoutName: String {

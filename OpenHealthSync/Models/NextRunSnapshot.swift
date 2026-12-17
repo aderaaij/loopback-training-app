@@ -9,7 +9,9 @@
 //  widget only reads it.
 //
 //  The watch app and its complication show the same snapshot, handed over
-//  by the phone (`WatchPayload`).
+//  by the phone (`WatchPayload`). For the watch app it also carries each
+//  session itself, so a run can be started from the watch app: it opens in
+//  the Workout app, which records it.
 //
 //  This file is compiled into the app, the widget extension, the watch app
 //  and the watch app's widget extension.
@@ -44,6 +46,46 @@ nonisolated struct NextRunSnapshot: Codable, Equatable, Sendable {
         var figure: Figure?
         /// The name of the pair of shoes planned for it.
         var shoe: String?
+        /// The session's parts in the order they are run: a warm-up, the
+        /// sets of steps, a cooldown. Nil for a session with nothing to
+        /// list, and in a snapshot from a build that didn't write them yet.
+        var steps: [Block]?
+        /// The session itself, as WorkoutKit writes one down
+        /// (`WorkoutPlan.dataRepresentation`): what the watch app hands the
+        /// Workout app when the run is started from it. The widgets have no
+        /// use for it.
+        var workout: Data?
+    }
+
+    /// One part of a session: its steps, and how many times they are run
+    /// in a row. A warm-up or a cooldown is one step, run once.
+    struct Block: Codable, Equatable, Sendable {
+        let times: Int
+        let steps: [Step]
+    }
+
+    /// One step of a session, with its goal and its target in words as the
+    /// session's own screen writes them, in the athlete's units. Its name
+    /// ("Warmup", "Work") is not here: whoever shows the step has the words
+    /// for the four kinds.
+    struct Step: Codable, Equatable, Sendable {
+        enum Kind: String, Codable, Sendable {
+            case warmup, work, recovery, cooldown
+
+            /// A kind this build doesn't know is drawn as work, so that a
+            /// snapshot from a newer build still reads.
+            init(from decoder: Decoder) throws {
+                let name = try decoder.singleValueContainer().decode(String.self)
+                self = Kind(rawValue: name) ?? .work
+            }
+        }
+
+        let kind: Kind
+        /// "10 min", "400 m", or "Open" for a step that lasts until the
+        /// athlete moves on.
+        let goal: String
+        /// "Pace: 4:05–4:20 /km" or "HR Zone 2". Nil for a step without one.
+        var target: String?
     }
 
     /// A length in two parts: "18" and "km", "45" and "min", "1:15" and
@@ -60,12 +102,23 @@ nonisolated struct NextRunSnapshot: Codable, Equatable, Sendable {
 
     /// Soonest first.
     var runs: [Run]
+
+    /// The same runs without the sessions themselves, which are most of a
+    /// snapshot's size: what the watch is handed when the whole of it is
+    /// more than one delivery takes. It then shows the runs and their
+    /// steps, and can't start one.
+    var withoutWorkouts: NextRunSnapshot {
+        var slim = self
+        for index in slim.runs.indices { slim.runs[index].workout = nil }
+        return slim
+    }
 }
 
 nonisolated extension NextRunSnapshot.Run {
     init(
         id: UUID, title: String, date: DateComponents,
-        length: String? = nil, figure: NextRunSnapshot.Figure? = nil, shoe: String? = nil
+        length: String? = nil, figure: NextRunSnapshot.Figure? = nil, shoe: String? = nil,
+        steps: [NextRunSnapshot.Block]? = nil, workout: Data? = nil
     ) {
         // Midnight is how "no time" arrives from the server.
         let hasTime = (date.hour ?? 0) != 0 || (date.minute ?? 0) != 0
@@ -74,13 +127,19 @@ nonisolated extension NextRunSnapshot.Run {
             year: date.year ?? 1, month: date.month ?? 1, day: date.day ?? 1,
             hour: hasTime ? (date.hour ?? 0) : nil,
             minute: hasTime ? (date.minute ?? 0) : nil,
-            length: length, figure: figure, shoe: shoe
+            length: length, figure: figure, shoe: shoe,
+            steps: steps, workout: workout
         )
     }
 
     /// Midnight at the start of the run's day.
     func startOfDay(in calendar: Calendar) -> Date? {
         calendar.date(from: DateComponents(year: year, month: month, day: day))
+    }
+
+    /// Whether it is planned for the day `now` falls in.
+    func isToday(at now: Date, calendar: Calendar) -> Bool {
+        startOfDay(in: calendar) == calendar.startOfDay(for: now)
     }
 
     /// The moment it is planned at; nil for a run without a time of day.
@@ -155,8 +214,8 @@ nonisolated enum NextRunContent: Equatable, Sendable {
     /// run above all, less while one is ahead, and not at all with no run
     /// to show.
     func relevance(at now: Date, calendar: Calendar) -> Float {
-        guard case .run(let next, _) = self, let day = next.startOfDay(in: calendar) else { return 0 }
-        return day == calendar.startOfDay(for: now) ? 1 : 0.25
+        guard case .run(let next, _) = self, next.startOfDay(in: calendar) != nil else { return 0 }
+        return next.isToday(at: now, calendar: calendar) ? 1 : 0.25
     }
 
     /// One of the seven days from today on.
