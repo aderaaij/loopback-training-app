@@ -24,6 +24,11 @@ class WorkoutManager {
     weak var scheduleManager: WorkoutScheduleManager?
     /// Compares a run with its session once the run is on the server.
     weak var runCheckIns: RunCheckInStore?
+    /// Reminds the athlete to ask the coach about a fresh run.
+    weak var analysisNudger: AnalysisNudger?
+    /// The workout a notification asked to open: the reminder to ask for a
+    /// run's analysis. The Training tab pushes its screen.
+    var requestedWorkoutId: UUID?
 
     private let healthStore = HKHealthStore()
     private let sentKey = "sentWorkoutUUIDs"
@@ -246,6 +251,8 @@ class WorkoutManager {
             // one our own match found it by.
             let onWatchAs = stored?.planLinkManual == true ? nil : planId
             await runCheckIns?.review(workout, sessionId: countedFor, onWatchAs: onWatchAs)
+            // A fresh run the coach hasn't written about: a reminder to ask.
+            await analysisNudger?.consider(workout)
 
             markAsSent(workoutID)
             noteLateFigures(for: workout)
@@ -550,6 +557,21 @@ class WorkoutManager {
 
     // MARK: - Late Figures
 
+    /// The athlete is about to ask the coach about a workout that may still
+    /// lack its late figures: it goes again now, with whatever the watch has
+    /// handed over since, rather than only at the quarter hour. It stays
+    /// remembered, so it still goes then too.
+    func sendAgainForLateFigures(_ id: UUID) async {
+        let awaiting = UserDefaults.standard.dictionary(forKey: awaitingLateFiguresKey) as? [String: Double] ?? [:]
+        guard awaiting[id.uuidString] != nil, !isBeingSent(id) else { return }
+        #if DEBUG
+        guard !DebugWorkoutSeeder.isHoldingUploads else { return }
+        #endif
+        guard await apiClient.isConfigured else { return }
+        AppLog.health.info("Sending a workout again for its late figures before the coach is asked")
+        await extractAndSend(workoutID: id)
+    }
+
     /// After a successful send: remember the workout if it ended too recently
     /// for everything to be in Health, forget it otherwise.
     private func noteLateFigures(for workout: HKWorkout) {
@@ -793,6 +815,19 @@ class WorkoutManager {
 
     // MARK: - Helpers
 
+    /// One workout as the lists show it, read from Health by id.
+    func summary(ofWorkout id: UUID) async -> WorkoutSummary? {
+        guard let workout = await fetchHKWorkout(id: id) else { return nil }
+        return WorkoutSummary(
+            id: workout.uuid,
+            activityType: Self.activityTypeName(workout.workoutActivityType),
+            activityName: Self.activityDisplayName(workout.workoutActivityType),
+            startDate: workout.startDate,
+            duration: workout.duration,
+            distance: workout.totalDistance?.doubleValue(for: .meter())
+        )
+    }
+
     func fetchHKWorkout(id: UUID) async -> HKWorkout? {
         await withCheckedContinuation { continuation in
             let predicate = HKQuery.predicateForObject(with: id)
@@ -821,7 +856,7 @@ class WorkoutManager {
         activityMap[type]?.0 ?? "other(\(type.rawValue))"
     }
 
-    nonisolated private static func activityDisplayName(_ type: HKWorkoutActivityType) -> String {
+    nonisolated static func activityDisplayName(_ type: HKWorkoutActivityType) -> String {
         // Returns a human-readable name for the UI
         activityMap[type]?.1 ?? String(
             localized: "Workout (\(String(type.rawValue)))",

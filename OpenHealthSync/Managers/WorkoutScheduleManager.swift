@@ -370,7 +370,10 @@ class WorkoutScheduleManager {
 
     private func setAnalysedWorkouts(from links: [WorkoutPlanLink]) {
         let ids = Set(links.filter { $0.hasAnalysis == true }.map(\.id))
-        if ids != analysedWorkoutIds { analysedWorkoutIds = ids }
+        guard ids != analysedWorkoutIds else { return }
+        // A reminder to ask for an analysis the coach has written since.
+        notificationManager?.clearAnalysisNudges(workoutIds: ids.subtracting(analysedWorkoutIds))
+        analysedWorkoutIds = ids
     }
 
     /// The workout's own screen found an analysis the list didn't know of
@@ -379,6 +382,7 @@ class WorkoutScheduleManager {
         guard analysedWorkoutIds.contains(id) != exists else { return }
         if exists {
             analysedWorkoutIds.insert(id)
+            notificationManager?.clearAnalysisNudges(workoutIds: [id])
         } else {
             analysedWorkoutIds.remove(id)
         }

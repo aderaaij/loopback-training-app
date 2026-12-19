@@ -3,8 +3,9 @@
 //  OpenHealthSync
 //
 //  Training preferences: preferred run time, week start, the iOS Calendar
-//  mirror, the check-in after a run, distance alerts on the watch, the coach
-//  app link, the strength app and display units.
+//  mirror, the check-in after a run, the reminder to ask for its analysis,
+//  distance alerts on the watch, the coach app link, the strength app and
+//  display units.
 //
 
 import SwiftUI
@@ -17,6 +18,7 @@ struct TrainingSettingsView: View {
     @AppStorage(DistanceAlert.storageKey) private var distanceAlert: DistanceAlert = .off
     @AppStorage(DistanceAlert.customValueKey) private var distanceAlertCustomValue = DistanceAlert.defaultCustomValue
     @AppStorage(RunCheckInStore.notifyKey) private var runCheckInNotifications = true
+    @AppStorage(AnalysisNudge.notifyKey) private var analysisNudges = true
     @AppStorage(CoachAppLink.storageKey) private var coachAppLink = ""
     @AppStorage(StrengthApp.storageKey) private var strengthAppRaw = ""
     @State private var showingCalendarAccessAlert = false
@@ -64,6 +66,12 @@ struct TrainingSettingsView: View {
                 Text("After a run")
             } footer: {
                 Text("When a run comes out shorter or longer than its planned session, or isn't run the way it was planned, Loopback sends a notification asking why and passes your answer to your coach. Switched off, the question still waits on the Training tab.")
+            }
+
+            LBSection {
+                Toggle("Remind me to ask for an analysis", isOn: $analysisNudges)
+            } footer: {
+                Text("Shortly after a run, a notification opens it with the message to send your coach, so you can go through it while it's fresh. Strength sessions from your strength app get one too. Not sent once your coach has written an analysis of it.")
             }
 
             LBSection {

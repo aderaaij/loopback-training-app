@@ -20,6 +20,7 @@ struct LoopbackApp: App {
     @State private var setbackStore: SetbackStore
     @State private var fuelStore: FuelStore
     @State private var runCheckIns: RunCheckInStore
+    @State private var analysisNudger: AnalysisNudger
     @State private var missedWorkoutDetector = MissedWorkoutDetector()
     @State private var notificationManager: NotificationManager
     @State private var backgroundSyncManager: BackgroundSyncManager
@@ -89,6 +90,10 @@ struct LoopbackApp: App {
         wm.runCheckIns = checkIns
         sm.runCheckIns = checkIns
         _runCheckIns = State(initialValue: checkIns)
+        let nudger = AnalysisNudger(apiClient: client)
+        nudger.notificationManager = nm
+        wm.analysisNudger = nudger
+        _analysisNudger = State(initialValue: nudger)
         _notificationManager = State(initialValue: nm)
         _backgroundSyncManager = State(initialValue: BackgroundSyncManager(
             workoutManager: wm,
@@ -152,7 +157,9 @@ struct LoopbackApp: App {
                 .onChange(of: session.isAuthenticated) { _, isAuthenticated in
                     if !isAuthenticated {
                         runCheckIns.reset()
+                        analysisNudger.reset()
                         scheduleManager.requestedRunId = nil
+                        workoutManager.requestedWorkoutId = nil
                     }
                 }
                 .alert("Already signed in", isPresented: $showAlreadySignedIn) {
@@ -223,6 +230,14 @@ struct LoopbackApp: App {
                 // when it was what launched the app.
                 let store = runCheckIns
                 appDelegate.openRunCheckIn = { store.open(workoutId: $0) }
+                // A tap on the reminder to ask the coach about a run opens
+                // the run, which goes to the server again first if its late
+                // figures may still be missing there.
+                let workouts = workoutManager
+                appDelegate.openWorkout = { workoutId in
+                    workouts.requestedWorkoutId = workoutId
+                    Task { await workouts.sendAgainForLateFigures(workoutId) }
+                }
             }
             .onChange(of: workoutHistory) { _, _ in
                 // A longer window brings older workouts into view: list
