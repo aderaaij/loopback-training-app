@@ -60,6 +60,7 @@ class NotificationManager {
     private let missedWorkoutRequestPrefix = "missed-workout-"
     private let planCelebrationRequestPrefix = "plan-celebration-"
     private let runCheckInRequestPrefix = "run-checkin-"
+    private let analysisNudgeRequestPrefix = "analysis-nudge-"
     private static let notifiedPlansKey = "celebrationNotifiedPlanIds"
 
     // MARK: - Permission
@@ -197,6 +198,8 @@ class NotificationManager {
             comment: "Notification about a run that differed from its plan. The placeholder says how, without a full stop, as '5.20 km of 8.00 km planned' or 'Most of the paced steps were slower than their target'."
         )
         content.sound = .default
+        // Stacked with the reminder to ask for the same run's analysis.
+        content.threadIdentifier = checkIn.workoutId.uuidString
         content.userInfo = [RunCheckInStore.notificationWorkoutKey: checkIn.workoutId.uuidString]
 
         let request = UNNotificationRequest(
@@ -219,6 +222,59 @@ class NotificationManager {
         center.removeDeliveredNotifications(
             withIdentifiers: ["\(runCheckInRequestPrefix)\(workoutId.uuidString)"]
         )
+    }
+
+    /// Reminds the athlete to go through a fresh workout with their coach,
+    /// at `date`, or right away once that has passed. Sent from a background
+    /// sync, so it reads the notification settings itself. One per workout:
+    /// a second would replace the first. False when nothing was set.
+    func sendAnalysisNudge(workoutId: UUID, title: String, at date: Date) async -> Bool {
+        let settings = await center.notificationSettings()
+        guard settings.authorizationStatus == .authorized else { return false }
+
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = AnalysisNudge.body
+        content.sound = .default
+        // Stacked with the check-in for the same run, when there is one.
+        content.threadIdentifier = workoutId.uuidString
+        content.userInfo = [AnalysisNudge.notificationWorkoutKey: workoutId.uuidString]
+
+        let wait = date.timeIntervalSinceNow
+        let request = UNNotificationRequest(
+            identifier: "\(analysisNudgeRequestPrefix)\(workoutId.uuidString)",
+            content: content,
+            trigger: wait >= 1 ? UNTimeIntervalNotificationTrigger(timeInterval: wait, repeats: false) : nil
+        )
+        do {
+            try await center.add(request)
+            AppLog.notifications.info("Analysis reminder set for \(workoutId, privacy: .public), due in \(Int(max(0, wait)), privacy: .public) s")
+            return true
+        } catch {
+            AppLog.notifications.error("Failed to set analysis reminder: \(String(describing: error), privacy: .public)")
+            return false
+        }
+    }
+
+    /// The coach wrote about these workouts: a reminder still to come is
+    /// dropped, and one that came is cleared from Notification Center.
+    func clearAnalysisNudges(workoutIds: some Sequence<UUID>) {
+        let identifiers = workoutIds.map { "\(analysisNudgeRequestPrefix)\($0.uuidString)" }
+        guard !identifiers.isEmpty else { return }
+        center.removePendingNotificationRequests(withIdentifiers: identifiers)
+        center.removeDeliveredNotifications(withIdentifiers: identifiers)
+    }
+
+    /// Every reminder to ask for an analysis, waiting or shown.
+    func clearAllAnalysisNudges() async {
+        let pending = await center.pendingNotificationRequests()
+            .map(\.identifier)
+            .filter { $0.hasPrefix(analysisNudgeRequestPrefix) }
+        let delivered = await center.deliveredNotifications()
+            .map(\.request.identifier)
+            .filter { $0.hasPrefix(analysisNudgeRequestPrefix) }
+        if !pending.isEmpty { center.removePendingNotificationRequests(withIdentifiers: pending) }
+        if !delivered.isEmpty { center.removeDeliveredNotifications(withIdentifiers: delivered) }
     }
 
     /// Cancel all pending missed workout notifications.

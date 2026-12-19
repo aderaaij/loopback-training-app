@@ -68,6 +68,13 @@ struct MainTabView: View {
             selectedTab = .training
             showingSettings = false
         }
+        // So is a workout a notification opens: the reminder to ask the
+        // coach about a run.
+        .onChange(of: workoutManager.requestedWorkoutId, initial: true) { _, workoutId in
+            guard workoutId != nil else { return }
+            selectedTab = .training
+            showingSettings = false
+        }
         // A tap on the notification that asks why a run differed from its
         // session opens the question itself, whatever tab is showing.
         .sheet(item: $runCheckIns.presented) { checkIn in

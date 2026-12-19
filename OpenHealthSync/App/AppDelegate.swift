@@ -14,6 +14,17 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     }
     private var waitingRunCheckIn: UUID?
 
+    /// Opens a workout's screen, for the reminder to ask the coach about it.
+    /// Waits in `waitingWorkout` like the check-in.
+    var openWorkout: ((UUID) -> Void)? {
+        didSet {
+            guard let openWorkout, let workoutId = waitingWorkout else { return }
+            waitingWorkout = nil
+            openWorkout(workoutId)
+        }
+    }
+    private var waitingWorkout: UUID?
+
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
@@ -31,12 +42,20 @@ class AppDelegate: NSObject, UIApplicationDelegate {
             waitingRunCheckIn = workoutId
         }
     }
+
+    private func workoutTapped(_ workoutId: UUID) {
+        if let openWorkout {
+            openWorkout(workoutId)
+        } else {
+            waitingWorkout = workoutId
+        }
+    }
 }
 
 extension AppDelegate: UNUserNotificationCenterDelegate {
-    /// A notification was tapped. Only the run check-in leads anywhere in
-    /// particular; the others just open the app, as they did before there
-    /// was a delegate.
+    /// A notification was tapped. The run check-in opens its question and
+    /// the reminder to ask for an analysis opens its run; the others just
+    /// open the app, as they did before there was a delegate.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse,
@@ -46,6 +65,9 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
         if let raw = userInfo[RunCheckInStore.notificationWorkoutKey] as? String,
            let workoutId = UUID(uuidString: raw) {
             Task { @MainActor in self.runCheckInTapped(workoutId) }
+        } else if let raw = userInfo[AnalysisNudge.notificationWorkoutKey] as? String,
+                  let workoutId = UUID(uuidString: raw) {
+            Task { @MainActor in self.workoutTapped(workoutId) }
         }
         completionHandler()
     }

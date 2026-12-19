@@ -26,6 +26,9 @@ struct TrainingTabView: View {
     /// The run a link opened: a tap on the widget, or on the link of one of
     /// the app's Calendar events.
     @State private var linkedRun: LinkedRun?
+    /// The workout a notification opened: the reminder to ask the coach
+    /// about a run.
+    @State private var linkedWorkout: LinkedWorkout?
     /// How many past workouts the Training tab lists before linking to
     /// the full history screen.
     private let pastWorkoutsLimit = 10
@@ -371,6 +374,22 @@ struct TrainingTabView: View {
         .navigationDestination(item: $linkedRun) { run in
             ScheduledWorkoutDetailView(scheduled: run.scheduled)
         }
+        .navigationDestination(item: $linkedWorkout) { linked in
+            WorkoutDetailView(summary: linked.summary, workoutManager: workoutManager)
+        }
+        // Read from Health by id, so it needs no list loaded first, as on a
+        // launch by the tap.
+        .onChange(of: workoutManager.requestedWorkoutId, initial: true) { _, workoutId in
+            guard let workoutId else { return }
+            Task {
+                let summary = await workoutManager.summary(ofWorkout: workoutId)
+                // Cleared only now, once the tab bar has seen it too. A
+                // newer tap that came in meanwhile wins.
+                guard workoutManager.requestedWorkoutId == workoutId else { return }
+                workoutManager.requestedWorkoutId = nil
+                if let summary { linkedWorkout = LinkedWorkout(summary: summary) }
+            }
+        }
         // The link can arrive before the schedule has been read, when it is
         // what launched the app, so each of the three is a moment to look.
         .onChange(of: scheduleManager.requestedRunId, initial: true) { _, _ in openRequestedRun() }
@@ -471,6 +490,19 @@ private struct LinkedRun: Hashable {
 
     func hash(into hasher: inout Hasher) {
         hasher.combine(scheduled.plan.id)
+    }
+}
+
+/// A recorded workout to push a screen for, told apart by its id.
+private struct LinkedWorkout: Hashable {
+    let summary: WorkoutSummary
+
+    static func == (lhs: LinkedWorkout, rhs: LinkedWorkout) -> Bool {
+        lhs.summary.id == rhs.summary.id
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(summary.id)
     }
 }
 

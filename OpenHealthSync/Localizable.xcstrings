@@ -11028,6 +11028,22 @@
         }
       }
     },
+    "Remind me to ask for an analysis" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordarme pedir un análisis"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herinner me eraan om een analyse te vragen"
+          }
+        }
+      }
+    },
     "Remove" : {
       "localizations" : {
         "es-ES" : {
@@ -12175,6 +12191,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Korter dan gepland"
+          }
+        }
+      }
+    },
+    "Shortly after a run, a notification opens it with the message to send your coach, so you can go through it while it's fresh. Strength sessions from your strength app get one too. Not sent once your coach has written an analysis of it." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poco después de una carrera, una notificación la abre con el mensaje para tu entrenador, para que la repases con él mientras aún la tienes fresca. Las sesiones de fuerza de tu app de fuerza también reciben una. No se envía si tu entrenador ya ha escrito un análisis."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kort na een run opent een melding hem met het bericht voor je coach, zodat je hem kunt doornemen nu hij nog vers is. Krachttrainingen uit je app voor krachttraining krijgen er ook een. Er komt geen melding als je coach er al een analyse van heeft geschreven."
           }
         }
       }
@@ -15467,6 +15499,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Even inchecken?"
+          }
+        }
+      }
+    },
+    "Want to go through it with your coach while it's fresh?" : {
+      "comment" : "Notification shortly after a run or strength session reached the server. The title above names the workout, as 'Easy Run · 8.21 km'. A tap opens the workout with the message that asks the AI coach for an analysis.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quieres repasarla con tu entrenador ahora que la tienes fresca?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zin om hem met je coach door te nemen nu hij nog vers is?"
           }
         }
       }
