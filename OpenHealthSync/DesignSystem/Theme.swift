@@ -285,11 +285,13 @@ enum LBFonts {
     }
 }
 
-// The type scale: eleven sizes across three families. Pick by role; a raw
+// The type scale: twelve sizes across three families. Pick by role; a raw
 // point size no longer compiles, which is what keeps 13 from drifting to 14.
 
 /// Space Grotesk sizes.
 enum LBDisplaySize: CGFloat {
+    /// The count on the Race Countdown widget, a number with room to itself.
+    case display = 52
     /// Screen titles.
     case largeTitle = 34
     /// The heading of a detail screen.

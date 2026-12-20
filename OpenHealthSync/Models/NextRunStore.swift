@@ -25,6 +25,9 @@ nonisolated enum NextRunStore {
     /// draw the widget again, and the watch app when it asks the same of
     /// watchOS for the complication.
     static let widgetKind = "NextRun"
+    /// The Race Countdown widget's kind. It draws from the same snapshot, so
+    /// the app asks iOS to draw it again whenever it writes one.
+    static let raceWidgetKind = "RaceCountdown"
 
     /// Nil where the App Group isn't to be had: a build without the
     /// entitlement, which then simply has a widget with nothing to show.

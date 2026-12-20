@@ -96,12 +96,31 @@ nonisolated struct NextRunSnapshot: Codable, Equatable, Sendable {
         let unit: String
     }
 
+    /// The race the athlete's plan builds to: the next one ahead, named as the
+    /// plan names it. A day on the calendar, as for a run. The Race Countdown
+    /// widget draws it.
+    struct Race: Codable, Equatable, Sendable {
+        let name: String
+        let year: Int
+        let month: Int
+        let day: Int
+    }
+
     /// How many runs the app writes. The widget shows three at most; the
     /// rest are for the days it goes without the app being opened.
     static let limit = 7
 
     /// Soonest first.
     var runs: [Run]
+
+    /// Nil while no plan names a race still ahead, and in a snapshot from a
+    /// build that didn't write one yet.
+    var race: Race?
+
+    /// The races on the way to it, soonest first and still ahead: what the
+    /// medium Race Countdown widget lists beside the count. Nil when there
+    /// are none, and in a snapshot from a build that didn't write them.
+    var tuneUps: [Race]?
 
     /// The same runs without the sessions themselves, which are most of a
     /// snapshot's size: what the watch is handed when the whole of it is
@@ -147,6 +166,97 @@ nonisolated extension NextRunSnapshot.Run {
         guard let hour, let minute else { return nil }
         return calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute))
     }
+}
+
+nonisolated extension NextRunSnapshot.Race {
+    /// Midnight at the start of the race's day.
+    func startOfDay(in calendar: Calendar) -> Date? {
+        calendar.date(from: DateComponents(year: year, month: month, day: day))
+    }
+
+    /// How many days from the day `now` falls in to the race's day: 0 on the
+    /// day itself, negative after it.
+    func daysLeft(at now: Date, calendar: Calendar) -> Int? {
+        guard let date = startOfDay(in: calendar) else { return nil }
+        return calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: date).day
+    }
+}
+
+/// A race beside the main one, with the days to it.
+nonisolated struct RaceCountdownLater: Equatable, Sendable, Identifiable {
+    let race: NextRunSnapshot.Race
+    let days: Int
+
+    var id: String { "\(race.year)-\(race.month)-\(race.day)" }
+}
+
+// MARK: - What the Race Countdown widget shows
+
+/// What the Race Countdown widget shows at one moment.
+nonisolated enum RaceCountdown: Equatable, Sendable {
+    /// The race is some days away, a day or more.
+    case ahead(NextRunSnapshot.Race, days: Int)
+    /// The race is today.
+    case today(NextRunSnapshot.Race)
+    /// The app looked, and no plan names a race still ahead.
+    case noRace
+    /// The app hasn't written anything yet (not signed in, or not opened
+    /// since the widget arrived).
+    case unknown
+
+    /// - Parameter snapshot: nil when there is none to read.
+    init(_ snapshot: NextRunSnapshot?, at now: Date, calendar: Calendar) {
+        guard let snapshot else {
+            self = .unknown
+            return
+        }
+        // A race whose day has gone by is no longer one to count down to.
+        guard let race = snapshot.race,
+              let days = race.daysLeft(at: now, calendar: calendar), days >= 0 else {
+            self = .noRace
+            return
+        }
+        self = days == 0 ? .today(race) : .ahead(race, days: days)
+    }
+
+    /// The races on the way that are still ahead, today's included, soonest
+    /// first, as many as the medium widget has room for. Nothing when there
+    /// is no race to count down to: they are the way to one.
+    static func later(
+        in snapshot: NextRunSnapshot?, at now: Date, calendar: Calendar
+    ) -> [RaceCountdownLater] {
+        guard let snapshot, case .ahead = RaceCountdown(snapshot, at: now, calendar: calendar)
+        else { return [] }
+        let found: [RaceCountdownLater] = (snapshot.tuneUps ?? []).compactMap { race in
+            guard let days = race.daysLeft(at: now, calendar: calendar), days >= 0 else { return nil }
+            return RaceCountdownLater(race: race, days: days)
+        }
+        return Array(found.sorted { $0.days < $1.days }.prefix(maxLater))
+    }
+
+    /// How many other races the medium widget lists.
+    static let maxLater = 2
+
+    /// The moments at which the widget has to be drawn again: now, and the
+    /// midnights up to the one after the race's day, where the count turns
+    /// over. Capped, so a race months away doesn't make months of entries;
+    /// the widget asks for a new timeline when the last one has been shown.
+    static func turningPoints(
+        for snapshot: NextRunSnapshot?, from now: Date, calendar: Calendar
+    ) -> [Date] {
+        var moments = [now]
+        guard let last = snapshot?.race?.startOfDay(in: calendar) else { return moments }
+        var midnight = calendar.startOfDay(for: now)
+        while midnight <= last, moments.count <= maxEntries {
+            guard let next = calendar.date(byAdding: .day, value: 1, to: midnight) else { break }
+            moments.append(next)
+            midnight = next
+        }
+        return moments
+    }
+
+    /// How many midnights ahead the timeline holds.
+    private static let maxEntries = 8
 }
 
 // MARK: - What the widget shows

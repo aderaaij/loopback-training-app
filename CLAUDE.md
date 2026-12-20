@@ -39,7 +39,7 @@ OpenHealthSync/
   Debug/          seeds workouts into the simulator's Health, debug builds only
   Localizable.xcstrings, AppShortcuts.xcstrings, InfoPlist.xcstrings    the three string catalogs
   PrivacyInfo.xcprivacy
-LoopbackWidgets/       the widget extension: the Next Run widget for the Home Screen and the Lock Screen
+LoopbackWidgets/       the widget extension: the Next Run and Race Countdown widgets for the Home Screen and the Lock Screen
 LoopbackWatch/         the watch app: the next planned runs, as the phone handed them over
 LoopbackWatchWidgets/  the watch app's widget extension: the Next Run complication for the watch face and the Smart Stack
 OpenHealthSyncTests/   picked up by the test target without a project change
@@ -89,6 +89,7 @@ English is the source. Dutch (`nl`) and Spanish (`es-ES`) are complete and stay 
 - The extension compiles a few of the app's files: `Theme.swift`, the fonts, `Localizable.xcstrings`, `NextRunSnapshot.swift` and `NextRunStore.swift`. Code in them is `nonisolated` where the widget's timeline needs it, and uses no type the extension doesn't have.
 - The widget's text is in the app's catalog. To update the catalog from the command line, hand `xcstringstool sync` the extension's `.stringsdata` files too.
 - A tap opens `loopbacktraining://open?item=run-<session id>`, the link the app's iOS Calendar events carry (`SessionLink`).
+- The Race Countdown widget draws from the same snapshot: its `race` field is the soonest race ahead among the running plans (`NextRunSnapshot.Race.next(among:)`, written by `NextRunWidgetWriter`). The coach writes the date into free-form plan metadata, so `PlanRace.found(in:)` looks for it where it has been seen (a goal of the list, `goals` as an object, next to the goals, `race_date` or `raceDate`), as the server's `extract_race_date` does; a race of `goals` takes its name from `race`. The medium widget also lists the next two races on the way, the `tuneUps` field of the snapshot, read from `goals.tune_up_races` by `PlanRace.tuneUps(in:)` (`date` and `name` each). Until the plans have been read this launch the race written before stays (`didLoadActivePlans`). It has no tap target of its own: a tap opens the app.
 - The App Group's name is in five places that have to agree: the four `.entitlements` files (app, widget extension, watch app, the watch app's widget extension) and `NextRunStore.appGroup`. The version and build number of the three other targets equal the app's: a build bump changes `CURRENT_PROJECT_VERSION` on all four.
 
 ### The watch app

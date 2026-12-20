@@ -20,5 +20,6 @@ struct LoopbackWidgets: WidgetBundle {
 
     var body: some Widget {
         NextRunWidget()
+        RaceCountdownWidget()
     }
 }

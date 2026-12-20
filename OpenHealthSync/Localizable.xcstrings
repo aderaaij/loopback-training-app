@@ -8774,6 +8774,23 @@
         }
       }
     },
+    "No race planned" : {
+      "comment" : "On the Race Countdown widget when no plan has a race ahead. Short: it stands in a small widget.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin carrera planificada"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen wedstrijd gepland"
+          }
+        }
+      }
+    },
     "No race — just staying consistent" : {
       "localizations" : {
         "es-ES" : {
@@ -9669,6 +9686,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Loopback om je volgende run te zien."
+          }
+        }
+      }
+    },
+    "Open Loopback to see your race." : {
+      "comment" : "On the Race Countdown widget when it doesn't know the race yet: nobody is signed in, or the app hasn't read the plan. An instruction to the reader.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Loopback para ver tu carrera."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Loopback om je wedstrijd te zien."
           }
         }
       }
@@ -10639,6 +10673,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In de wachtrij"
+          }
+        }
+      }
+    },
+    "Race Countdown" : {
+      "comment" : "The Race Countdown widget's name where widgets are picked, and over its lines on the Lock Screen when there is no race to count down to.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta atrás de la carrera"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aftellen naar de wedstrijd"
+          }
+        }
+      }
+    },
+    "Race day" : {
+      "comment" : "On the Race Countdown widget on the day of the race itself, where it would otherwise count days. Short: it stands in a small widget.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día de la carrera"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wedstrijddag"
           }
         }
       }
@@ -13962,6 +14030,23 @@
         }
       }
     },
+    "The days left until the race in your plan." : {
+      "comment" : "Describes the Race Countdown widget where widgets are picked.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los días que faltan para la carrera de tu plan."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De dagen die nog resten tot de wedstrijd in je plan."
+          }
+        }
+      }
+    },
     "The fallback URL redirects to %@, and your sign-in doesn't travel with a redirect. Change it under Settings → Sync." : {
       "localizations" : {
         "es-ES" : {
@@ -14873,6 +14958,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moe / weinig energie"
+          }
+        }
+      }
+    },
+    "Today!" : {
+      "comment" : "On the Race Countdown widget, in place of the number of days, on the day of the race itself. Short: it is set large.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today!"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Hoy!"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vandaag!"
           }
         }
       }
@@ -17262,6 +17370,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "As próximas corridas do plano voltam a ser agendadas na sincronização seguinte. Para tirar corridas de vez, é preciso alterar o plano."
+          }
+        }
+      }
+    },
+    "Your race" : {
+      "comment" : "The name of the made-up race the Race Countdown widget shows where widgets are picked. Short, like a race's name.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu carrera"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jouw wedstrijd"
           }
         }
       }
