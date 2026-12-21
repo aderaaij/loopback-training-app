@@ -60,23 +60,14 @@ final class NextRunWidgetWriter {
             names = Dictionary(shoeStore.shoes.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
         }
 
-        // The race the plan builds to: the soonest one ahead among the
-        // running plans, as the coach wrote it into the plan's metadata.
-        let race = NextRunSnapshot.Race.next(
-            among: scheduleManager.activePlans
-                .filter { !$0.isStrength }
-                .map { (name: $0.name, races: $0.metadata?.races ?? []) },
-            at: Date(),
-            calendar: .current
-        )
-        // The races on the way to it, for the medium widget.
-        let tuneUps = NextRunSnapshot.Race.ahead(
-            among: scheduleManager.activePlans
-                .filter { !$0.isStrength }
-                .map { (name: $0.name, races: $0.metadata?.tuneUpRaces ?? []) },
-            at: Date(),
-            calendar: .current
-        ).filter { $0 != race }
+        // The race the plan builds to, and the races on the way to it for the
+        // medium widget, as the server lists them on the running plans.
+        let plans = scheduleManager.activePlans
+            .filter { !$0.isStrength }
+            .map { (name: $0.name, races: $0.races) }
+        let now = Date()
+        let race = NextRunSnapshot.Race.next(among: plans, at: now, calendar: .current)
+        let tuneUps = NextRunSnapshot.Race.onTheWay(among: plans, to: race, at: now, calendar: .current)
 
         let previous = NextRunStore.read()
         let snapshot = NextRunSnapshot.make(
@@ -172,19 +163,33 @@ nonisolated extension NextRunSnapshot {
 // MARK: - The race to count down to
 
 nonisolated extension NextRunSnapshot.Race {
-    /// The race that comes next among the ones the plans name, today's
-    /// included: the day of a race is still the day to count down to. A plan
-    /// that doesn't name its race is counted down to under the plan's own
-    /// name. Nil when no plan has one ahead.
+    /// The race to count down to: the soonest race a plan builds to (its "A"
+    /// race) still ahead, today's included, for the day of a race is still
+    /// the day to count down to. A race that doesn't name itself goes by its
+    /// plan's name. Nil when no plan has one ahead.
     static func next(
         among plans: [(name: String, races: [PlanRace])], at now: Date, calendar: Calendar
     ) -> NextRunSnapshot.Race? {
-        ahead(among: plans, at: now, calendar: calendar).first
+        let main = plans.map { (name: $0.name, races: $0.races.filter(\.isMain)) }
+        return ahead(among: main, at: now, calendar: calendar).first
+    }
+
+    /// The races on the way to that one (the "B" races), still ahead and no
+    /// later than its day, soonest first. None without a race to count down
+    /// to: they are the way to one.
+    static func onTheWay(
+        among plans: [(name: String, races: [PlanRace])], to race: NextRunSnapshot.Race?,
+        at now: Date, calendar: Calendar
+    ) -> [NextRunSnapshot.Race] {
+        guard let last = race?.startOfDay(in: calendar) else { return [] }
+        let onTheWay = plans.map { (name: $0.name, races: $0.races.filter { !$0.isMain }) }
+        return ahead(among: onTheWay, at: now, calendar: calendar)
+            .filter { $0 != race && ($0.startOfDay(in: calendar) ?? .distantFuture) <= last }
     }
 
     /// Every race still ahead, today's included, soonest first and each
     /// once. A race that doesn't name itself takes its plan's name.
-    static func ahead(
+    private static func ahead(
         among plans: [(name: String, races: [PlanRace])], at now: Date, calendar: Calendar
     ) -> [NextRunSnapshot.Race] {
         let today = calendar.startOfDay(for: now)

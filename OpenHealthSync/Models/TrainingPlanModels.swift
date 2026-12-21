@@ -64,14 +64,20 @@ nonisolated struct TrainingPlan: Codable, Sendable, Identifiable {
     /// The coach saved a review of this plan. Optional for the same reason,
     /// and absent from a server that predates plan reviews.
     private let reviewed: Bool?
+    /// The races the plan names, soonest first, as the server lists them.
+    /// Absent from a server older than 0.1.51. Use `races`.
+    private let raceList: PlanRaces?
 
     var isFinishable: Bool { finishable ?? false }
+
+    var races: [PlanRace] { raceList?.list ?? [] }
 
     var hasReview: Bool { reviewed ?? false }
 
     enum CodingKeys: String, CodingKey {
         case id, name, status, description, metadata, progress, finishable
         case reviewed = "has_review"
+        case raceList = "races"
         case activityType = "activity_type"
         case startDate = "start_date"
         case endDate = "end_date"
@@ -252,11 +258,6 @@ nonisolated struct TrainingPlanMetadata: Codable, Sendable {
     /// Weekly cadence for strength cycles. Nested camelCase even though the
     /// surrounding plan read is snake_case — the server stores it verbatim.
     let schedule: PlanSchedule?
-    /// The races the plan builds to, soonest first, wherever the coach wrote
-    /// the date (see `PlanRace`). Empty for a plan without one.
-    let races: [PlanRace]
-    /// The races on the way to it (`goals.tune_up_races`), soonest first.
-    let tuneUpRaces: [PlanRace]
 
     enum CodingKeys: String, CodingKey {
         case goals, guardrails, phases, background, schedule
@@ -279,8 +280,6 @@ nonisolated struct TrainingPlanMetadata: Codable, Sendable {
         weeksFromZero = written?.flatMap(\.weeks).min().map { $0 < 1 } ?? false
         phases = Self.zeroBased(written)
         schedule = try? c.decodeIfPresent(PlanSchedule.self, forKey: .schedule)
-        races = PlanRace.found(in: decoder)
-        tuneUpRaces = PlanRace.tuneUps(in: decoder)
         athleteContext = try? c.decodeIfPresent(AthleteContext.self, forKey: .athleteContext)
         // Athlete context also arrives as plain prose; keep it as background
         // rather than lose it.
@@ -576,20 +575,23 @@ extension FailableDecodable: Sendable where Wrapped: Sendable {}
 
 // MARK: - Races
 
-/// A race a plan builds to: the day it is on, and its name when the coach
-/// gave one. A day on the calendar, not a moment: the coach writes
-/// `2026-12-27`, and that is the day in whichever zone the athlete is in.
-nonisolated struct PlanRace: Equatable, Sendable {
+/// A race a plan names, as the server lists it on a plan read (`races`,
+/// Loopback Server 0.1.51 and newer). The server reads it from wherever the
+/// coach wrote it in the plan's free-form metadata, so the app doesn't. A day
+/// on the calendar, not a moment: the coach writes `2027-02-07`, and that is
+/// the day in whichever zone the athlete is in.
+nonisolated struct PlanRace: Codable, Equatable, Sendable {
     let year: Int
     let month: Int
     let day: Int
     let name: String?
+    /// The race the plan builds to (priority "A"), not one on the way to it
+    /// ("B").
+    let isMain: Bool
 
-    /// Reads a day the way the server does (`extract_race_date`): the first
-    /// ten characters, `yyyy-MM-dd`, so a full timestamp that starts with the
-    /// day is read too. Nil for anything else, and for a day that isn't one
+    /// Nil for anything but a `yyyy-MM-dd` day, and for a day that isn't one
     /// (`2026-02-30`).
-    init?(isoDate text: String, name: String? = nil) {
+    init?(isoDate text: String, name: String? = nil, isMain: Bool = true) {
         let parts = text.trimmingCharacters(in: .whitespaces)
             .prefix(10)
             .split(separator: "-", omittingEmptySubsequences: false)
@@ -608,105 +610,44 @@ nonisolated struct PlanRace: Equatable, Sendable {
         self.month = month
         self.day = day
         self.name = (trimmed?.isEmpty ?? true) ? nil : trimmed
+        self.isMain = isMain
     }
 
-    /// The races in a plan's metadata, soonest first and each once.
-    ///
-    /// The metadata is free-form and the coach writes it, so the date is
-    /// looked for where it has been seen: next to the goals (`race_date`),
-    /// in `goals` when that is an object (`goals.race_date`, which is where
-    /// the coach is told to put it), and in a goal of the list (`{"type":
-    /// "race", "race_date": …}`), where there can be more than one. Both
-    /// spellings of the key are read, as the server reads them. A place that
-    /// isn't there, or holds something else, costs only itself.
-    static func found(in decoder: Decoder) -> [PlanRace] {
-        var races: [PlanRace] = []
-        if let race = Entry(from: decoder).race { races.append(race) }
-        if let container = try? decoder.container(keyedBy: GoalsKey.self) {
-            if let entry = try? container.decode(Entry.self, forKey: .goals), let race = entry.race {
-                races.append(race)
-            }
-            if let entries = try? container.decode([Entry].self, forKey: .goals) {
-                races += entries.compactMap(\.race)
-            }
+    private enum CodingKeys: String, CodingKey {
+        case name, date, priority
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let text = try c.decode(String.self, forKey: .date)
+        let name = try? c.decodeIfPresent(String.self, forKey: .name)
+        let priority = try? c.decodeIfPresent(String.self, forKey: .priority)
+        guard let race = PlanRace(isoDate: text, name: name, isMain: priority == "A") else {
+            throw DecodingError.dataCorruptedError(forKey: .date, in: c, debugDescription: "Not a day: \(text)")
         }
-
-        return ordered(races)
+        self = race
     }
 
-    /// The races the coach lists as the ones on the way
-    /// (`goals.tune_up_races`, each with a `date` and a `name`), soonest
-    /// first and each once. Empty when there is no such list.
-    static func tuneUps(in decoder: Decoder) -> [PlanRace] {
-        guard let container = try? decoder.container(keyedBy: GoalsKey.self),
-              let goals = try? container.nestedContainer(keyedBy: TuneUpKey.self, forKey: .goals),
-              let items = try? goals.decode([TuneUp].self, forKey: .tuneUpRaces)
-        else { return [] }
-        return ordered(items.compactMap(\.race))
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encodeIfPresent(name, forKey: .name)
+        try c.encode(String(format: "%04d-%02d-%02d", year, month, day), forKey: .date)
+        try c.encode(isMain ? "A" : "B", forKey: .priority)
+    }
+}
+
+/// The races of a plan read. A race that can't be read is left out rather
+/// than losing the whole plan with it.
+nonisolated struct PlanRaces: Codable, Sendable {
+    let list: [PlanRace]
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        list = ((try? container.decode([FailableDecodable<PlanRace>].self)) ?? []).compactMap(\.value)
     }
 
-    private static func ordered(_ races: [PlanRace]) -> [PlanRace] {
-        var seen: [PlanRace] = []
-        for race in races.sorted(by: { ($0.year, $0.month, $0.day) < ($1.year, $1.month, $1.day) })
-        where !seen.contains(race) {
-            seen.append(race)
-        }
-        return seen
-    }
-
-    private enum GoalsKey: String, CodingKey {
-        case goals
-    }
-
-    private enum TuneUpKey: String, CodingKey {
-        case tuneUpRaces = "tune_up_races"
-    }
-
-    /// One entry of `tune_up_races`. Like `Entry`, reading it never fails.
-    private nonisolated struct TuneUp: Decodable {
-        let race: PlanRace?
-
-        private enum Keys: String, CodingKey {
-            case date
-            case raceDate = "race_date"
-            case name
-        }
-
-        init(from decoder: Decoder) {
-            guard let c = try? decoder.container(keyedBy: Keys.self) else {
-                race = nil
-                return
-            }
-            let text = (try? c.decodeIfPresent(String.self, forKey: .date))
-                ?? (try? c.decodeIfPresent(String.self, forKey: .raceDate))
-            let name = try? c.decodeIfPresent(String.self, forKey: .name)
-            race = text.flatMap { PlanRace(isoDate: $0, name: name) }
-        }
-    }
-
-    /// One place a race can be written. Reading it never fails: what isn't a
-    /// date, or isn't an object at all, is a place with no race in it.
-    private nonisolated struct Entry: Decodable {
-        let race: PlanRace?
-
-        private enum Keys: String, CodingKey {
-            case raceDate = "race_date"
-            case raceDateCamel = "raceDate"
-            case name
-            case race
-        }
-
-        init(from decoder: Decoder) {
-            guard let c = try? decoder.container(keyedBy: Keys.self) else {
-                race = nil
-                return
-            }
-            let text = (try? c.decodeIfPresent(String.self, forKey: .raceDate))
-                ?? (try? c.decodeIfPresent(String.self, forKey: .raceDateCamel))
-            // The coach names the race of `goals` `race`, a goal of a list `name`.
-            let name = (try? c.decodeIfPresent(String.self, forKey: .name))
-                ?? (try? c.decodeIfPresent(String.self, forKey: .race))
-            race = text.flatMap { PlanRace(isoDate: $0, name: name) }
-        }
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(list)
     }
 }

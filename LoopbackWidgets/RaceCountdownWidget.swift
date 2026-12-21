@@ -86,10 +86,15 @@ nonisolated enum RaceCountdownWording {
         return date.formatted(style.weekday(.abbreviated).day().month(.abbreviated))
     }
 
-    /// "27 days", "1 day": the count as the catalog words it, with the
-    /// number.
-    static func days(_ days: Int) -> String {
-        String(localized: "\(days) days")
+    /// "27 days", "Tomorrow" or "Race day": the time left, as the catalog
+    /// words it. "Tomorrow" is the Next Run widget's word for the day after
+    /// today.
+    static func left(_ days: Int) -> String {
+        switch days {
+        case ..<1: String(localized: "Race day")
+        case 1: DayWording.standalone(DayWording.tomorrow)
+        default: String(localized: "\(days) days")
+        }
     }
 }
 
@@ -168,7 +173,6 @@ private struct RaceCountdownMedium: View {
                         VStack(alignment: .leading, spacing: LB.Space.xxs) {
                             Text(verbatim: summary(of: later))
                                 .font(.lbMono(.caption))
-                                .textCase(.uppercase)
                                 .foregroundStyle(ink.secondary)
                                 .minimumScaleFactor(0.8)
                             Text(verbatim: later.race.name)
@@ -187,7 +191,7 @@ private struct RaceCountdownMedium: View {
     /// "Sun 7 Feb · 49 days".
     private func summary(of later: RaceCountdownLater) -> String {
         let date = RaceCountdownWording.date(of: later.race, calendar: calendar, locale: locale)
-        return "\(date) · \(RaceCountdownWording.days(later.days))"
+        return "\(date) · \(RaceCountdownWording.left(later.days))"
     }
 }
 
@@ -204,19 +208,16 @@ private struct RaceCountdownBlock: View {
     var body: some View {
         let ink = NextRunInk(mode)
         switch content {
-        case .ahead(let race, let days):
+        case .ahead(let race, let days) where days > 1:
             block(race, ink: ink) {
                 Text(count(days, ink: ink))
                     .font(.lbMono(.value, .medium))
                     .foregroundStyle(ink.bright)
             }
+        case .ahead(let race, let days):
+            block(race, ink: ink) { word(RaceCountdownWording.left(days), ink: ink) }
         case .today(let race):
-            block(race, ink: ink) {
-                Text("Today!")
-                    .font(.lbDisplay(.display, .semibold))
-                    .foregroundStyle(ink.accent)
-                    .minimumScaleFactor(0.5)
-            }
+            block(race, ink: ink) { word(RaceCountdownWording.left(0), ink: ink) }
         case .noRace:
             note("No race planned", ink: ink)
         case .unknown:
@@ -226,14 +227,25 @@ private struct RaceCountdownBlock: View {
 
     /// "119 days" with the number in the display face, large and in the
     /// accent colour, and the rest small beside it. The wording is the
-    /// catalog's, so "1 day" and each language's plurals come right.
+    /// catalog's, so each language's plurals come right.
     private func count(_ days: Int, ink: NextRunInk) -> AttributedString {
-        var text = AttributedString(RaceCountdownWording.days(days))
+        var text = AttributedString(RaceCountdownWording.left(days))
         if let number = text.range(of: String(days)) {
             text[number].font = .lbDisplay(.display, .semibold)
             text[number].foregroundColor = ink.accent
         }
         return text
+    }
+
+    /// "Tomorrow" or "Race day" where the count stands, in the display face
+    /// and the accent colour, a size down from the number. Two lines where
+    /// one is too narrow, as for "Día de la carrera" in a small widget.
+    private func word(_ text: String, ink: NextRunInk) -> some View {
+        Text(verbatim: text)
+            .font(.lbDisplay(.largeTitle, .semibold))
+            .foregroundStyle(ink.accent)
+            .lineLimit(2)
+            .minimumScaleFactor(0.5)
     }
 
     private func block<Count: View>(
@@ -278,8 +290,9 @@ private struct RaceCountdownBlock: View {
 
 // MARK: Lock Screen
 
-/// The days as a number inside a circle, with a chequered flag over it. The
-/// words are for VoiceOver: a circle has no room for them.
+/// The days as a number inside a circle, with a chequered flag over it, and
+/// "Race day" on the day itself. The rest of the words are for VoiceOver: a
+/// circle has no room for them.
 private struct RaceCountdownCircle: View {
     let entry: RaceCountdownEntry
 
@@ -296,8 +309,11 @@ private struct RaceCountdownCircle: View {
                         .font(.title2.weight(.semibold))
                         .minimumScaleFactor(0.6)
                 case .today:
-                    Image(systemName: "checkmark")
-                        .font(.title3.weight(.semibold))
+                    Text(verbatim: RaceCountdownWording.left(0))
+                        .font(.caption2.weight(.semibold))
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
                 case .noRace, .unknown:
                     Text(verbatim: "–")
                         .font(.title2.weight(.semibold))
@@ -311,9 +327,9 @@ private struct RaceCountdownCircle: View {
     private var label: Text {
         switch entry.content {
         case .ahead(let race, let days):
-            Text(verbatim: "\(race.name), \(RaceCountdownWording.days(days))")
+            Text(verbatim: "\(race.name), \(RaceCountdownWording.left(days))")
         case .today(let race):
-            Text(verbatim: "\(race.name), \(String(localized: "Race day"))")
+            Text(verbatim: "\(race.name), \(RaceCountdownWording.left(0))")
         case .noRace:
             Text("No race planned")
         case .unknown:
@@ -333,39 +349,44 @@ private struct RaceCountdownLockScreen: View {
         VStack(alignment: .leading, spacing: 0) {
             switch entry.content {
             case .ahead(let race, let days):
-                Text(verbatim: race.name)
-                    .font(.headline)
-                    .widgetAccentable()
-                Text("\(days) days")
-                Text(verbatim: RaceCountdownWording.date(of: race, calendar: calendar, locale: locale))
+                heading(Text(verbatim: race.name))
+                line(Text(verbatim: RaceCountdownWording.left(days)))
+                line(Text(verbatim: RaceCountdownWording.date(of: race, calendar: calendar, locale: locale)))
                     .foregroundStyle(.secondary)
             case .today(let race):
-                Text(verbatim: race.name)
-                    .font(.headline)
-                    .widgetAccentable()
-                Text("Race day")
-                Text(verbatim: RaceCountdownWording.date(of: race, calendar: calendar, locale: locale))
+                heading(Text(verbatim: race.name))
+                line(Text(verbatim: RaceCountdownWording.left(0)))
+                line(Text(verbatim: RaceCountdownWording.date(of: race, calendar: calendar, locale: locale)))
                     .foregroundStyle(.secondary)
             case .noRace:
-                Text("Race Countdown")
-                    .font(.headline)
-                    .widgetAccentable()
-                Text("No race planned")
+                heading(Text("Race Countdown"))
+                line(Text("No race planned"))
             case .unknown:
-                Text("Race Countdown")
-                    .font(.headline)
-                    .widgetAccentable()
+                heading(Text("Race Countdown"))
+                // Two lines, and no line limit from the stack around it to
+                // cut it after the first.
                 Text("Open Loopback to see your race.")
                     .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .lineLimit(1)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func heading(_ text: Text) -> some View {
+        text
+            .font(.headline)
+            .widgetAccentable()
+            .lineLimit(1)
+    }
+
+    private func line(_ text: Text) -> some View {
+        text.lineLimit(1)
     }
 }
 
-/// One line above the clock. The system puts the date before it, so the line
-/// is short.
+/// One line above the clock. The system puts the date before it and cuts
+/// what doesn't fit at the end, so the count comes first and the name after.
 private struct RaceCountdownInline: View {
     let entry: RaceCountdownEntry
 
@@ -373,13 +394,13 @@ private struct RaceCountdownInline: View {
         switch entry.content {
         case .ahead(let race, let days):
             Label {
-                Text(verbatim: "\(race.name) · \(RaceCountdownWording.days(days))")
+                Text(verbatim: "\(RaceCountdownWording.left(days)) · \(race.name)")
             } icon: {
                 Image(systemName: "flag.checkered")
             }
         case .today(let race):
             Label {
-                Text(verbatim: "\(race.name) · \(String(localized: "Race day"))")
+                Text(verbatim: "\(RaceCountdownWording.left(0)) · \(race.name)")
             } icon: {
                 Image(systemName: "flag.checkered")
             }

@@ -2,10 +2,10 @@
 //  RaceCountdownTests.swift
 //  OpenHealthSyncTests
 //
-//  The Race Countdown widget's side of things that needs no phone: where a
-//  plan's race date is read from, which race the widget counts down to, what
-//  it shows on a given day, when it has to be drawn again, and how the race
-//  travels in the snapshot.
+//  The Race Countdown widget's side of things that needs no phone: reading
+//  the races the server lists on a plan, which race the widget counts down
+//  to, what it shows on a given day, when it has to be drawn again, and how
+//  the race travels in the snapshot.
 //
 
 import Foundation
@@ -32,55 +32,61 @@ struct RaceCountdownTests {
         NextRunSnapshot.Race(name: name, year: 2026, month: month, day: day)
     }
 
-    private func metadata(_ json: String) throws -> TrainingPlanMetadata {
-        try JSONDecoder().decode(TrainingPlanMetadata.self, from: Data(json.utf8))
+    /// A plan read with these fields beside the ones every plan has.
+    private func plan(_ fields: String = "") throws -> TrainingPlan {
+        let json = """
+        {"id":"7d8e4c1a-0b2f-4e5d-9a6c-3f1e2d4b5a69","name":"Road to the autumn 10K",
+         "activity_type":"running","status":"active","start_date":"2026-11-02"\(fields.isEmpty ? "" : ",")\(fields)}
+        """
+        return try JSONDecoder().decode(TrainingPlan.self, from: Data(json.utf8))
     }
 
-    private func day(_ text: String, name: String? = nil) throws -> PlanRace {
-        try #require(PlanRace(isoDate: text, name: name))
+    private func day(_ text: String, name: String? = nil, main: Bool = true) throws -> PlanRace {
+        try #require(PlanRace(isoDate: text, name: name, isMain: main))
     }
 
-    // MARK: - Reading the date
+    // MARK: - Reading the races
 
-    @Test func readsARaceInAGoalOfTheList() throws {
-        let plan = try metadata("""
-        {"goals":[{"type":"race","distance":"10k","race_date":"2026-12-27","target_time":"0:55:00"},
-                  {"type":"weekly_volume","unit":"km","target":31,"by_week":6}]}
+    @Test func readsTheRacesThePlanReadLists() throws {
+        let read = try plan("""
+        "races":[{"name":"Riverside 10K","date":"2027-01-10","priority":"B"},
+                 {"name":"Harbour Half","date":"2027-02-07","priority":"A"},
+                 {"name":null,"date":"2027-01-24","priority":"B"}]
         """)
-        #expect(plan.races == [try day("2026-12-27")])
-        #expect(plan.goals?.count == 2)
+        #expect(read.races == [
+            try day("2027-01-10", name: "Riverside 10K", main: false),
+            try day("2027-02-07", name: "Harbour Half"),
+            try day("2027-01-24", main: false),
+        ])
     }
 
-    @Test func readsTheDateWhereTheCoachIsToldToPutIt() throws {
-        let plan = try metadata(#"{"goals":{"race_date":"2026-12-27","target":"under 55 min"}}"#)
-        #expect(plan.races == [try day("2026-12-27")])
+    @Test func aServerThatListsNoRacesMeansNone() throws {
+        // Older than 0.1.51, or nothing listed.
+        #expect(try plan().races.isEmpty)
+        #expect(try plan(#""races":null"#).races.isEmpty)
+        #expect(try plan(#""races":[]"#).races.isEmpty)
     }
 
-    @Test func readsADateNextToTheGoalsAndEitherSpellingOfTheKey() throws {
-        let snake = try metadata(#"{"race_date":"2026-12-27","goals":[]}"#)
-        let camel = try metadata(#"{"raceDate":"2026-12-27"}"#)
-        #expect(snake.races == [try day("2026-12-27")])
-        #expect(camel.races == [try day("2026-12-27")])
-    }
-
-    @Test func keepsTheNameTheCoachGave() throws {
-        let plan = try metadata(#"{"goals":[{"type":"race","name":" Lisbon Half ","race_date":"2027-03-14"}]}"#)
-        #expect(plan.races == [try day("2027-03-14", name: "Lisbon Half")])
-        #expect(plan.races.first?.name == "Lisbon Half")
-    }
-
-    @Test func severalRacesComeSoonestFirstAndEachOnce() throws {
-        let plan = try metadata("""
-        {"race_date":"2027-03-14",
-         "goals":[{"type":"race","race_date":"2026-12-27"},
-                  {"type":"race","race_date":"2027-03-14"},
-                  {"type":"race","race_date":"2026-12-27"}]}
+    @Test func aRaceThatCannotBeReadIsLeftOutAndThePlanStays() throws {
+        let read = try plan("""
+        "races":[{"name":"No day","date":"soon","priority":"A"}, "text",
+                 {"name":"Harbour Half","date":"2027-02-07","priority":"A"}]
         """)
-        #expect(plan.races == [try day("2026-12-27"), try day("2027-03-14")])
+        #expect(read.races == [try day("2027-02-07", name: "Harbour Half")])
+        #expect(try plan(#""races":"a race in February""#).races.isEmpty)
+    }
+
+    @Test func onlyAnARaceIsTheOneThePlanBuildsTo() throws {
+        let read = try plan(#""races":[{"date":"2027-02-07","priority":"B"},{"date":"2027-02-14"}]"#)
+        #expect(read.races.map(\.isMain) == [false, false])
+    }
+
+    @Test func aBlankNameIsNoName() throws {
+        #expect(try day("2027-02-07", name: "  ").name == nil)
+        #expect(try day("2027-02-07", name: " Harbour Half ").name == "Harbour Half")
     }
 
     @Test func aFullTimestampIsReadByItsFirstTenCharacters() throws {
-        // As the server reads it.
         #expect(try day("2026-12-27T08:00:00Z") == day("2026-12-27"))
     }
 
@@ -90,30 +96,18 @@ struct RaceCountdownTests {
         }
     }
 
-    @Test func aPlanWithNothingThatReadsAsARaceHasNone() throws {
-        let plans = [
-            #"{"goals":[{"type":"weekly_volume","target":30}]}"#,
-            #"{"goals":[{"type":"weekly_volume","target":30}, "text", 5],"race_date":"soon"}"#,
-            #"{"goals":"a race in December"}"#,
-            #"{"race_date":20261227}"#,
-            #"{}"#,
-        ]
-        for json in plans {
-            #expect(try metadata(json).races.isEmpty, "\(json)")
-        }
-        // A goal that isn't one doesn't take the others with it.
-        let mixed = try metadata(#"{"goals":[{"type":"weekly_volume","target":30}, "text", 5]}"#)
-        #expect(mixed.goals?.count == 1)
-    }
-
     // MARK: - Which race
 
-    @Test func theSoonestRaceAheadAmongThePlansIsTheOne() throws {
+    @Test func theSoonestARaceAheadAmongThePlansIsTheOne() throws {
         let plans: [(name: String, races: [PlanRace])] = [
             (name: "Spring block", races: [try day("2027-04-18")]),
-            (name: "Autumn block", races: [try day("2026-12-01"), try day("2026-12-27", name: "Autumn 10K")]),
+            (name: "Autumn block", races: [
+                try day("2026-12-01"), try day("2026-12-20", name: "Riverside 5K", main: false),
+                try day("2026-12-27", name: "Autumn 10K"),
+            ]),
         ]
         let next = NextRunSnapshot.Race.next(among: plans, at: Self.moment(10), calendar: Self.calendar)
+        // Not the sooner B race on the way.
         #expect(next == Self.race("Autumn 10K", day: 27))
     }
 
@@ -129,10 +123,30 @@ struct RaceCountdownTests {
         #expect(NextRunSnapshot.Race.next(among: plans, at: Self.moment(28, 0, 1), calendar: Self.calendar) == nil)
     }
 
-    @Test func noPlansOrNoRacesMeanNoRace() {
+    @Test func noPlansNoRacesOrOnlyRacesOnTheWayMeanNoRace() throws {
         #expect(NextRunSnapshot.Race.next(among: [], at: Self.moment(10), calendar: Self.calendar) == nil)
         let bare: [(name: String, races: [PlanRace])] = [(name: "Plan", races: [])]
         #expect(NextRunSnapshot.Race.next(among: bare, at: Self.moment(10), calendar: Self.calendar) == nil)
+        let onlyB: [(name: String, races: [PlanRace])] = [(name: "Plan", races: [try day("2026-12-27", main: false)])]
+        #expect(NextRunSnapshot.Race.next(among: onlyB, at: Self.moment(10), calendar: Self.calendar) == nil)
+    }
+
+    @Test func theRacesOnTheWayAreTheBRacesStillAheadUpToTheARace() throws {
+        let plans: [(name: String, races: [PlanRace])] = [(name: "Plan", races: [
+            try day("2026-12-24", name: "Half", main: false), try day("2026-12-01", name: "Gone", main: false),
+            try day("2026-12-31", name: "Marathon"),
+            try day("2026-12-22", name: "25K", main: false), try day("2026-12-22", name: "25K", main: false),
+            try day("2027-01-17", name: "After", main: false),
+        ])]
+        let race = NextRunSnapshot.Race.next(among: plans, at: Self.moment(20), calendar: Self.calendar)
+        let onTheWay = NextRunSnapshot.Race.onTheWay(among: plans, to: race, at: Self.moment(20), calendar: Self.calendar)
+        #expect(race?.name == "Marathon")
+        #expect(onTheWay.map(\.name) == ["25K", "Half"])
+    }
+
+    @Test func withoutARaceToCountDownToThereIsNothingOnTheWay() throws {
+        let plans: [(name: String, races: [PlanRace])] = [(name: "Plan", races: [try day("2026-12-22", main: false)])]
+        #expect(NextRunSnapshot.Race.onTheWay(among: plans, to: nil, at: Self.moment(20), calendar: Self.calendar).isEmpty)
     }
 
     // MARK: - What shows
@@ -221,39 +235,7 @@ struct RaceCountdownTests {
         #expect(made(race: other, known: true).race == other)
     }
 
-    // MARK: - The name and the races on the way
-
-    @Test func theRaceOfGoalsAsAnObjectGivesItsName() throws {
-        let plan = try metadata(#"{"goals":{"race":"Zaragoza Marathon","race_date":"2027-04-18"}}"#)
-        #expect(plan.races == [try day("2027-04-18", name: "Zaragoza Marathon")])
-    }
-
-    @Test func readsTheRacesOnTheWayByTheirDate() throws {
-        let plan = try metadata("""
-        {"goals":{"race":"Zaragoza Marathon","race_date":"2027-04-18",
-                  "tune_up_races":[{"date":"2027-03-14","name":"Zaragoza Half"},
-                                   {"date":"2027-02-07","name":"Ebro 25K","approach":"long run"},
-                                   {"name":"No day"}, "not an object"]}}
-        """)
-        #expect(plan.tuneUpRaces == [try day("2027-02-07", name: "Ebro 25K"), try day("2027-03-14", name: "Zaragoza Half")])
-        // They are not the race the plan builds to.
-        #expect(plan.races == [try day("2027-04-18", name: "Zaragoza Marathon")])
-    }
-
-    @Test func aPlanWithoutAListOfRacesOnTheWayHasNone() throws {
-        #expect(try metadata(#"{"goals":{"race_date":"2027-04-18"}}"#).tuneUpRaces.isEmpty)
-        #expect(try metadata(#"{"goals":[{"type":"race","race_date":"2027-04-18"}]}"#).tuneUpRaces.isEmpty)
-        #expect(try metadata(#"{"goals":{"tune_up_races":"soon"}}"#).tuneUpRaces.isEmpty)
-    }
-
-    @Test func theRacesAheadComeSoonestFirstAndLeaveOutThoseGone() {
-        let plans = [(name: "Plan", races: [
-            try! day("2027-03-14", name: "Half"), try! day("2026-12-01", name: "Gone"),
-            try! day("2027-02-07", name: "25K"), try! day("2027-02-07", name: "25K"),
-        ])]
-        let ahead = NextRunSnapshot.Race.ahead(among: plans, at: Self.moment(20), calendar: Self.calendar)
-        #expect(ahead.map(\.name) == ["25K", "Half"])
-    }
+    // MARK: - The races on the way
 
     @Test func theCountListsTheNextTwoRacesOnTheWayWithTheirDays() {
         let snapshot = NextRunSnapshot(runs: [], race: Self.race("Marathon", month: 12, day: 31), tuneUps: [

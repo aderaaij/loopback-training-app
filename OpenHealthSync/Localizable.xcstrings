@@ -14962,29 +14962,6 @@
         }
       }
     },
-    "Today!" : {
-      "comment" : "On the Race Countdown widget, in place of the number of days, on the day of the race itself. Short: it is set large.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Today!"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¡Hoy!"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vandaag!"
-          }
-        }
-      }
-    },
     "Too busy" : {
       "localizations" : {
         "es-ES" : {
