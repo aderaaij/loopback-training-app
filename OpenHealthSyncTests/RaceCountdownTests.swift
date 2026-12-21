@@ -99,9 +99,9 @@ struct RaceCountdownTests {
     // MARK: - Which race
 
     @Test func theSoonestARaceAheadAmongThePlansIsTheOne() throws {
-        let plans: [(name: String, races: [PlanRace])] = [
-            (name: "Spring block", races: [try day("2027-04-18")]),
-            (name: "Autumn block", races: [
+        let plans: [NextRunSnapshot.RacePlan] = [
+            .init(name: "Spring block", races: [try day("2027-04-18")]),
+            .init(name: "Autumn block", races: [
                 try day("2026-12-01"), try day("2026-12-20", name: "Riverside 5K", main: false),
                 try day("2026-12-27", name: "Autumn 10K"),
             ]),
@@ -112,27 +112,27 @@ struct RaceCountdownTests {
     }
 
     @Test func aRaceWithoutANameGoesByThePlansName() throws {
-        let plans: [(name: String, races: [PlanRace])] = [(name: "Road to the autumn 10K", races: [try day("2026-12-27")])]
+        let plans: [NextRunSnapshot.RacePlan] = [.init(name: "Road to the autumn 10K", races: [try day("2026-12-27")])]
         let next = NextRunSnapshot.Race.next(among: plans, at: Self.moment(10), calendar: Self.calendar)
         #expect(next?.name == "Road to the autumn 10K")
     }
 
     @Test func theDayOfTheRaceIsStillTheRaceAndTheDayAfterIsNot() throws {
-        let plans: [(name: String, races: [PlanRace])] = [(name: "Plan", races: [try day("2026-12-27")])]
+        let plans: [NextRunSnapshot.RacePlan] = [.init(name: "Plan", races: [try day("2026-12-27")])]
         #expect(NextRunSnapshot.Race.next(among: plans, at: Self.moment(27, 23, 59), calendar: Self.calendar) != nil)
         #expect(NextRunSnapshot.Race.next(among: plans, at: Self.moment(28, 0, 1), calendar: Self.calendar) == nil)
     }
 
     @Test func noPlansNoRacesOrOnlyRacesOnTheWayMeanNoRace() throws {
         #expect(NextRunSnapshot.Race.next(among: [], at: Self.moment(10), calendar: Self.calendar) == nil)
-        let bare: [(name: String, races: [PlanRace])] = [(name: "Plan", races: [])]
+        let bare: [NextRunSnapshot.RacePlan] = [.init(name: "Plan", races: [])]
         #expect(NextRunSnapshot.Race.next(among: bare, at: Self.moment(10), calendar: Self.calendar) == nil)
-        let onlyB: [(name: String, races: [PlanRace])] = [(name: "Plan", races: [try day("2026-12-27", main: false)])]
+        let onlyB: [NextRunSnapshot.RacePlan] = [.init(name: "Plan", races: [try day("2026-12-27", main: false)])]
         #expect(NextRunSnapshot.Race.next(among: onlyB, at: Self.moment(10), calendar: Self.calendar) == nil)
     }
 
     @Test func theRacesOnTheWayAreTheBRacesStillAheadUpToTheARace() throws {
-        let plans: [(name: String, races: [PlanRace])] = [(name: "Plan", races: [
+        let plans: [NextRunSnapshot.RacePlan] = [.init(name: "Plan", races: [
             try day("2026-12-24", name: "Half", main: false), try day("2026-12-01", name: "Gone", main: false),
             try day("2026-12-31", name: "Marathon"),
             try day("2026-12-22", name: "25K", main: false), try day("2026-12-22", name: "25K", main: false),
@@ -145,7 +145,7 @@ struct RaceCountdownTests {
     }
 
     @Test func withoutARaceToCountDownToThereIsNothingOnTheWay() throws {
-        let plans: [(name: String, races: [PlanRace])] = [(name: "Plan", races: [try day("2026-12-22", main: false)])]
+        let plans: [NextRunSnapshot.RacePlan] = [.init(name: "Plan", races: [try day("2026-12-22", main: false)])]
         #expect(NextRunSnapshot.Race.onTheWay(among: plans, to: nil, at: Self.moment(20), calendar: Self.calendar).isEmpty)
     }
 
@@ -277,5 +277,114 @@ struct RaceCountdownTests {
         }
         #expect(made([], known: false).tuneUps == tuneUps)
         #expect(made([], known: true).tuneUps == nil)
+    }
+
+    // MARK: - What the race aims for, and beside the count
+
+    @Test func readsWhatTheRaceAimsFor() throws {
+        let read = try plan("""
+        "races":[{"name":"Harbour Half","date":"2027-02-07","priority":"A",
+                  "distance":21097.5,"target_time":6900,"target_pace":327.1},
+                 {"name":"Riverside 10K","date":"2027-01-10","priority":"B",
+                  "distance":null,"target_time":"fast","target_pace":-3}]
+        """)
+        #expect(read.races.count == 2)
+        #expect(read.races.first?.distance == 21097.5)
+        #expect(read.races.first?.targetTime == 6900)
+        #expect(read.races.first?.targetPace == 327.1)
+        // Null, unreadable or nothing at all is no aim, and the race stays.
+        #expect(read.races.last?.distance == nil)
+        #expect(read.races.last?.targetTime == nil)
+        #expect(read.races.last?.targetPace == nil)
+    }
+
+    @Test func theRaceCarriesItsGoalAndPaceInTheAthletesUnits() throws {
+        let half = try #require(PlanRace(isoDate: "2026-12-27", name: "Harbour Half", targetTime: 6900, targetPace: 327.1))
+        let plans = [NextRunSnapshot.RacePlan(name: "Plan", races: [half])]
+        let metric = NextRunSnapshot.Race.next(among: plans, at: Self.moment(10), calendar: Self.calendar, units: .metric)
+        #expect(metric?.goal == "1:55:00")
+        #expect(metric?.pace == "5:27 /km")
+        let imperial = NextRunSnapshot.Race.next(among: plans, at: Self.moment(10), calendar: Self.calendar, units: .imperial)
+        #expect(imperial?.pace == "8:46 /mi")
+        // A race that says nothing of it carries nothing.
+        let bare = NextRunSnapshot.Race.next(
+            among: [.init(name: "Plan", races: [try day("2026-12-27")])], at: Self.moment(10), calendar: Self.calendar
+        )
+        #expect(bare?.goal == nil)
+        #expect(bare?.pace == nil)
+    }
+
+    @Test func theRaceCarriesItsPlansWeeks() throws {
+        let read = try plan(#""end_date":"2027-01-17","races":[{"name":"Harbour Half","date":"2027-01-17","priority":"A"}]"#)
+        let racing = NextRunSnapshot.RacePlan(read, calendar: Self.calendar)
+        let weeks = NextRunSnapshot.PlanWeeks(year: 2026, month: 11, day: 2, count: 11)
+        #expect(racing.weeks == weeks)
+        #expect(NextRunSnapshot.Race.next(among: [racing], at: Self.moment(10), calendar: Self.calendar)?.plan == weeks)
+        // A plan without an end date has weeks without a count.
+        #expect(NextRunSnapshot.RacePlan(try plan(), calendar: Self.calendar).weeks?.count == nil)
+    }
+
+    @Test func thePlansWeekCountsSevenDaysFromItsStart() throws {
+        let weeks = NextRunSnapshot.PlanWeeks(year: 2026, month: 12, day: 14, count: 5)
+        #expect(weeks.week(at: Self.moment(13, 23, 59), calendar: Self.calendar) == nil)
+        #expect(weeks.week(at: Self.moment(14, 0, 5), calendar: Self.calendar) == 1)
+        #expect(weeks.week(at: Self.moment(20, 23, 59), calendar: Self.calendar) == 1)
+        #expect(weeks.week(at: Self.moment(21, 0, 5), calendar: Self.calendar) == 2)
+        // Past its last week a plan stays in its last; without an end it goes on.
+        let february = try #require(Self.calendar.date(from: DateComponents(year: 2027, month: 2, day: 1, hour: 9)))
+        #expect(weeks.week(at: february, calendar: Self.calendar) == 5)
+        let open = NextRunSnapshot.PlanWeeks(year: 2026, month: 12, day: 14, count: nil)
+        #expect(open.week(at: february, calendar: Self.calendar) == 8)
+    }
+
+    @Test func theGoalCardHasTheWeekOnlyOnceThePlanHasBegun() {
+        var race = Self.race()
+        race.plan = NextRunSnapshot.PlanWeeks(year: 2026, month: 12, day: 14, count: 5)
+        #expect(RaceGoalCard(race: race, at: Self.moment(10), calendar: Self.calendar).isEmpty)
+        let card = RaceGoalCard(race: race, at: Self.moment(21), calendar: Self.calendar)
+        #expect(card.week != nil)
+        #expect(card.goal == nil)
+        #expect(card.pace == nil)
+    }
+
+    @Test func automaticShowsTheRacesOnTheWayAndOtherwiseTheGoal() {
+        let later = [RaceCountdownLater(race: Self.race("Riverside 5K", day: 20), days: 3)]
+        let card = RaceGoalCard(goal: "1:55:00", pace: nil, week: nil)
+        let empty = RaceGoalCard(goal: nil, pace: nil, week: nil)
+        #expect(RaceCountdownBeside.pick(.automatic, later: later, card: card) == .racesOnTheWay(later))
+        #expect(RaceCountdownBeside.pick(.automatic, later: [], card: card) == .goal(card))
+        #expect(RaceCountdownBeside.pick(.automatic, later: [], card: empty) == .nothing)
+        #expect(RaceCountdownBeside.pick(.automatic, later: [], card: nil) == .nothing)
+    }
+
+    @Test func aChoiceShowsWhatWasChosenOrNothing() {
+        let later = [RaceCountdownLater(race: Self.race("Riverside 5K", day: 20), days: 3)]
+        let card = RaceGoalCard(goal: nil, pace: "5:27 /km", week: nil)
+        let empty = RaceGoalCard(goal: nil, pace: nil, week: nil)
+        #expect(RaceCountdownBeside.pick(.racesOnTheWay, later: later, card: card) == .racesOnTheWay(later))
+        #expect(RaceCountdownBeside.pick(.racesOnTheWay, later: [], card: card) == .nothing)
+        #expect(RaceCountdownBeside.pick(.raceGoal, later: later, card: card) == .goal(card))
+        #expect(RaceCountdownBeside.pick(.raceGoal, later: later, card: empty) == .nothing)
+    }
+
+    @Test func besideTheCountFollowsTheSnapshotDayByDay() {
+        var race = Self.race()
+        race.goal = "50:00"
+        let snapshot = NextRunSnapshot(runs: [], race: race)
+        let goal = RaceGoalCard(goal: "50:00", pace: nil, week: nil)
+        #expect(RaceCountdownBeside(.automatic, snapshot: snapshot, at: Self.moment(10), calendar: Self.calendar) == .goal(goal))
+        #expect(RaceCountdownBeside(.automatic, snapshot: snapshot, at: Self.moment(27), calendar: Self.calendar) == .goal(goal))
+        // After the race there is no race, and nothing beside it.
+        #expect(RaceCountdownBeside(.automatic, snapshot: snapshot, at: Self.moment(28), calendar: Self.calendar) == .nothing)
+        #expect(RaceCountdownBeside(.raceGoal, snapshot: nil, at: Self.moment(10), calendar: Self.calendar) == .nothing)
+    }
+
+    @Test func aRaceFromAnOlderBuildStillReads() throws {
+        let json = #"{"name":"Harbour Half","year":2027,"month":2,"day":7}"#
+        let race = try JSONDecoder().decode(NextRunSnapshot.Race.self, from: Data(json.utf8))
+        #expect(race == NextRunSnapshot.Race(name: "Harbour Half", year: 2027, month: 2, day: 7))
+        #expect(race.goal == nil)
+        #expect(race.pace == nil)
+        #expect(race.plan == nil)
     }
 }

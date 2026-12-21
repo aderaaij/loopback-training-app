@@ -99,22 +99,24 @@ nonisolated enum ServerCompatibility: Sendable, Equatable {
     /// 0.1.10, per-domain data consent in 0.1.12, the watch-schedule restore
     /// in 0.1.14, and on through the run check-in in 0.1.38, the coach's
     /// analysis in 0.1.43, the planned pair of shoes in 0.1.45, the strength
-    /// app in 0.1.50 and a plan's races in 0.1.51), so a major.minor
+    /// app in 0.1.50 and a plan's races in 0.1.51, with what each aims for in
+    /// 0.1.52), so a major.minor
     /// comparison can't tell a server that has them from one that answers
     /// 404/405 — and a 405 reads to the athlete as "the app is broken", not
     /// "the server is behind".
     ///
     /// Raise this in the same change that makes the app need a newer server,
     /// whether for an endpoint or for what the server does with an upload:
-    /// 0.1.51 is the first that lists a plan's races on a plan read
-    /// (`races`, each an "A" race the plan builds to or a "B" race on the
-    /// way), which the Race Countdown widget counts down to. It stood at
+    /// 0.1.52 is the first that says what a plan's races aim for (a goal
+    /// time and pace on each of `races`, which 0.1.51 began listing, each an
+    /// "A" race the plan builds to or a "B" race on the way), which the Race
+    /// Countdown widget counts down to and shows beside the count. It stood at
     /// 0.1.14 for three months while the app moved on, and an App Store
     /// update installs itself on phones whose servers have not been updated.
-    static let requiredServerVersion = ServerVersion(0, 1, 51)
+    static let requiredServerVersion = ServerVersion(0, 1, 52)
     /// Newest server line this build was written against. A server minor above
     /// this only earns the soft "app is behind" note.
-    static let latestKnownServerVersion = ServerVersion(0, 1, 51)
+    static let latestKnownServerVersion = ServerVersion(0, 1, 52)
 
     static func evaluate(_ version: ServerVersion?) -> ServerCompatibility {
         guard let version else { return .unknown }

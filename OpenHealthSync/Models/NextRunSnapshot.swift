@@ -104,6 +104,25 @@ nonisolated struct NextRunSnapshot: Codable, Equatable, Sendable {
         let year: Int
         let month: Int
         let day: Int
+        /// The finish time it aims for, as the widget shows it ("1:55:00").
+        /// Nil when the plan doesn't say, and in a snapshot from a build that
+        /// didn't write it.
+        var goal: String? = nil
+        /// The pace it aims for, in the athlete's units ("5:27 /km"), which
+        /// the widget can't read for itself.
+        var pace: String? = nil
+        /// The weeks of the plan that builds to it, for "Week 6/22".
+        var plan: PlanWeeks? = nil
+    }
+
+    /// A plan's weeks: the day it starts, and how many weeks it has (nil for
+    /// a plan without an end date). Its weeks are seven days from the start,
+    /// as the plan's own week numbers are.
+    struct PlanWeeks: Codable, Equatable, Sendable {
+        let year: Int
+        let month: Int
+        let day: Int
+        let count: Int?
     }
 
     /// How many runs the app writes. The widget shows three at most; the
@@ -179,6 +198,95 @@ nonisolated extension NextRunSnapshot.Race {
     func daysLeft(at now: Date, calendar: Calendar) -> Int? {
         guard let date = startOfDay(in: calendar) else { return nil }
         return calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: date).day
+    }
+
+    /// The same race, whatever else two plans say about it.
+    func isSameRace(as other: NextRunSnapshot.Race) -> Bool {
+        name == other.name && year == other.year && month == other.month && day == other.day
+    }
+}
+
+nonisolated extension NextRunSnapshot.PlanWeeks {
+    /// The plan's week that `now` falls in, counted from 1. Nil before the
+    /// plan starts. Past its last week it stays in its last, as the plan card
+    /// does.
+    func week(at now: Date, calendar: Calendar) -> Int? {
+        guard let start = calendar.date(from: DateComponents(year: year, month: month, day: day)),
+              let days = calendar.dateComponents([.day], from: start, to: calendar.startOfDay(for: now)).day,
+              days >= 0 else { return nil }
+        let week = days / 7 + 1
+        return count.map { min(week, max($0, 1)) } ?? week
+    }
+}
+
+// MARK: - Beside the count
+
+/// What the medium Race Countdown widget can show beside the count about the
+/// race itself: the finish time and the pace it aims for, and the week of the
+/// plan that builds to it. Each is nil when there is nothing to show.
+nonisolated struct RaceGoalCard: Equatable, Sendable {
+    let goal: String?
+    let pace: String?
+    /// "Week 6/22", or "Week 6" for a plan without an end date.
+    let week: String?
+
+    init(goal: String?, pace: String?, week: String?) {
+        self.goal = goal
+        self.pace = pace
+        self.week = week
+    }
+
+    init(race: NextRunSnapshot.Race, at now: Date, calendar: Calendar) {
+        var week: String?
+        if let plan = race.plan, let number = plan.week(at: now, calendar: calendar) {
+            week = plan.count.map { String(localized: "Week \(number)/\($0)") } ?? String(localized: "Week \(number)")
+        }
+        self.init(goal: race.goal, pace: race.pace, week: week)
+    }
+
+    var isEmpty: Bool { goal == nil && pace == nil && week == nil }
+}
+
+/// What the athlete chose, in Edit Widget, for the medium widget to show
+/// beside the count.
+nonisolated enum RaceCountdownChoice: String, Sendable, CaseIterable {
+    /// The races on the way when there are any, the race's goal when not.
+    case automatic
+    case racesOnTheWay
+    case raceGoal
+}
+
+/// What the medium widget shows beside the count at one moment.
+nonisolated enum RaceCountdownBeside: Equatable, Sendable {
+    case racesOnTheWay([RaceCountdownLater])
+    case goal(RaceGoalCard)
+    /// The half stays empty: nothing of what was chosen is there.
+    case nothing
+
+    /// - Parameters:
+    ///   - later: the races on the way still ahead (`RaceCountdown.later`).
+    ///   - card: the race's goal, nil when there is no race to count down to.
+    static func pick(
+        _ choice: RaceCountdownChoice, later: [RaceCountdownLater], card: RaceGoalCard?
+    ) -> RaceCountdownBeside {
+        let races: RaceCountdownBeside = later.isEmpty ? .nothing : .racesOnTheWay(later)
+        var goal = RaceCountdownBeside.nothing
+        if let card, !card.isEmpty { goal = .goal(card) }
+        switch choice {
+        case .racesOnTheWay: return races
+        case .raceGoal: return goal
+        case .automatic: return races == .nothing ? goal : races
+        }
+    }
+
+    /// What to show beside the count in `snapshot` at `now`.
+    init(_ choice: RaceCountdownChoice, snapshot: NextRunSnapshot?, at now: Date, calendar: Calendar) {
+        let card: RaceGoalCard?
+        switch RaceCountdown(snapshot, at: now, calendar: calendar) {
+        case .ahead(let race, _), .today(let race): card = RaceGoalCard(race: race, at: now, calendar: calendar)
+        case .noRace, .unknown: card = nil
+        }
+        self = Self.pick(choice, later: RaceCountdown.later(in: snapshot, at: now, calendar: calendar), card: card)
     }
 }
 

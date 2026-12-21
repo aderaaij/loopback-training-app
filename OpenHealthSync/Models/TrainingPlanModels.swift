@@ -588,10 +588,20 @@ nonisolated struct PlanRace: Codable, Equatable, Sendable {
     /// The race the plan builds to (priority "A"), not one on the way to it
     /// ("B").
     let isMain: Bool
+    /// What the race aims for, when the coach wrote it (Loopback Server
+    /// 0.1.52 and newer): the distance in metres, the finish time in
+    /// seconds, the pace in seconds per km (the coach's, or the server's
+    /// from the time and the distance).
+    var distance: Double? = nil
+    var targetTime: Double? = nil
+    var targetPace: Double? = nil
 
     /// Nil for anything but a `yyyy-MM-dd` day, and for a day that isn't one
     /// (`2026-02-30`).
-    init?(isoDate text: String, name: String? = nil, isMain: Bool = true) {
+    init?(
+        isoDate text: String, name: String? = nil, isMain: Bool = true,
+        distance: Double? = nil, targetTime: Double? = nil, targetPace: Double? = nil
+    ) {
         let parts = text.trimmingCharacters(in: .whitespaces)
             .prefix(10)
             .split(separator: "-", omittingEmptySubsequences: false)
@@ -611,10 +621,16 @@ nonisolated struct PlanRace: Codable, Equatable, Sendable {
         self.day = day
         self.name = (trimmed?.isEmpty ?? true) ? nil : trimmed
         self.isMain = isMain
+        // Only what can be shown: nothing, nought or less is no aim.
+        self.distance = distance.flatMap { $0 > 0 && $0.isFinite ? $0 : nil }
+        self.targetTime = targetTime.flatMap { $0 > 0 && $0.isFinite ? $0 : nil }
+        self.targetPace = targetPace.flatMap { $0 > 0 && $0.isFinite ? $0 : nil }
     }
 
     private enum CodingKeys: String, CodingKey {
-        case name, date, priority
+        case name, date, priority, distance
+        case targetTime = "target_time"
+        case targetPace = "target_pace"
     }
 
     init(from decoder: Decoder) throws {
@@ -622,7 +638,12 @@ nonisolated struct PlanRace: Codable, Equatable, Sendable {
         let text = try c.decode(String.self, forKey: .date)
         let name = try? c.decodeIfPresent(String.self, forKey: .name)
         let priority = try? c.decodeIfPresent(String.self, forKey: .priority)
-        guard let race = PlanRace(isoDate: text, name: name, isMain: priority == "A") else {
+        guard let race = PlanRace(
+            isoDate: text, name: name, isMain: priority == "A",
+            distance: try? c.decodeIfPresent(Double.self, forKey: .distance),
+            targetTime: try? c.decodeIfPresent(Double.self, forKey: .targetTime),
+            targetPace: try? c.decodeIfPresent(Double.self, forKey: .targetPace)
+        ) else {
             throw DecodingError.dataCorruptedError(forKey: .date, in: c, debugDescription: "Not a day: \(text)")
         }
         self = race
@@ -633,6 +654,9 @@ nonisolated struct PlanRace: Codable, Equatable, Sendable {
         try c.encodeIfPresent(name, forKey: .name)
         try c.encode(String(format: "%04d-%02d-%02d", year, month, day), forKey: .date)
         try c.encode(isMain ? "A" : "B", forKey: .priority)
+        try c.encodeIfPresent(distance, forKey: .distance)
+        try c.encodeIfPresent(targetTime, forKey: .targetTime)
+        try c.encodeIfPresent(targetPace, forKey: .targetPace)
     }
 }
 

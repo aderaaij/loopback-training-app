@@ -64,10 +64,10 @@ final class NextRunWidgetWriter {
         // medium widget, as the server lists them on the running plans.
         let plans = scheduleManager.activePlans
             .filter { !$0.isStrength }
-            .map { (name: $0.name, races: $0.races) }
+            .map { NextRunSnapshot.RacePlan($0, calendar: .current) }
         let now = Date()
-        let race = NextRunSnapshot.Race.next(among: plans, at: now, calendar: .current)
-        let tuneUps = NextRunSnapshot.Race.onTheWay(among: plans, to: race, at: now, calendar: .current)
+        let race = NextRunSnapshot.Race.next(among: plans, at: now, calendar: .current, units: units)
+        let tuneUps = NextRunSnapshot.Race.onTheWay(among: plans, to: race, at: now, calendar: .current, units: units)
 
         let previous = NextRunStore.read()
         let snapshot = NextRunSnapshot.make(
@@ -162,45 +162,76 @@ nonisolated extension NextRunSnapshot {
 
 // MARK: - The race to count down to
 
+nonisolated extension NextRunSnapshot {
+    /// A running plan as the race widget needs it: its name, its races, and
+    /// its weeks.
+    struct RacePlan {
+        let name: String
+        let races: [PlanRace]
+        var weeks: PlanWeeks? = nil
+    }
+}
+
+nonisolated extension NextRunSnapshot.RacePlan {
+    init(_ plan: TrainingPlan, calendar: Calendar) {
+        var weeks: NextRunSnapshot.PlanWeeks?
+        if let start = plan.start(in: calendar) {
+            let day = calendar.dateComponents([.year, .month, .day], from: start)
+            if let year = day.year, let month = day.month, let date = day.day {
+                weeks = NextRunSnapshot.PlanWeeks(
+                    year: year, month: month, day: date, count: plan.totalWeeks(calendar: calendar)
+                )
+            }
+        }
+        self.init(name: plan.name, races: plan.races, weeks: weeks)
+    }
+}
+
 nonisolated extension NextRunSnapshot.Race {
     /// The race to count down to: the soonest race a plan builds to (its "A"
     /// race) still ahead, today's included, for the day of a race is still
     /// the day to count down to. A race that doesn't name itself goes by its
-    /// plan's name. Nil when no plan has one ahead.
+    /// plan's name. Nil when no plan has one ahead. It carries what the race
+    /// aims for, the time and the pace in the athlete's units, and its
+    /// plan's weeks.
     static func next(
-        among plans: [(name: String, races: [PlanRace])], at now: Date, calendar: Calendar
+        among plans: [NextRunSnapshot.RacePlan], at now: Date, calendar: Calendar,
+        units: DisplayUnits = .metric
     ) -> NextRunSnapshot.Race? {
-        let main = plans.map { (name: $0.name, races: $0.races.filter(\.isMain)) }
-        return ahead(among: main, at: now, calendar: calendar).first
+        let main = plans.map { NextRunSnapshot.RacePlan(name: $0.name, races: $0.races.filter(\.isMain), weeks: $0.weeks) }
+        return ahead(among: main, at: now, calendar: calendar, units: units).first
     }
 
     /// The races on the way to that one (the "B" races), still ahead and no
     /// later than its day, soonest first. None without a race to count down
     /// to: they are the way to one.
     static func onTheWay(
-        among plans: [(name: String, races: [PlanRace])], to race: NextRunSnapshot.Race?,
-        at now: Date, calendar: Calendar
+        among plans: [NextRunSnapshot.RacePlan], to race: NextRunSnapshot.Race?,
+        at now: Date, calendar: Calendar, units: DisplayUnits = .metric
     ) -> [NextRunSnapshot.Race] {
-        guard let last = race?.startOfDay(in: calendar) else { return [] }
-        let onTheWay = plans.map { (name: $0.name, races: $0.races.filter { !$0.isMain }) }
-        return ahead(among: onTheWay, at: now, calendar: calendar)
-            .filter { $0 != race && ($0.startOfDay(in: calendar) ?? .distantFuture) <= last }
+        guard let race, let last = race.startOfDay(in: calendar) else { return [] }
+        let onTheWay = plans.map { NextRunSnapshot.RacePlan(name: $0.name, races: $0.races.filter { !$0.isMain }, weeks: $0.weeks) }
+        return ahead(among: onTheWay, at: now, calendar: calendar, units: units)
+            .filter { !$0.isSameRace(as: race) && ($0.startOfDay(in: calendar) ?? .distantFuture) <= last }
     }
 
     /// Every race still ahead, today's included, soonest first and each
     /// once. A race that doesn't name itself takes its plan's name.
     private static func ahead(
-        among plans: [(name: String, races: [PlanRace])], at now: Date, calendar: Calendar
+        among plans: [NextRunSnapshot.RacePlan], at now: Date, calendar: Calendar, units: DisplayUnits
     ) -> [NextRunSnapshot.Race] {
         let today = calendar.startOfDay(for: now)
         var found: [(date: Date, race: NextRunSnapshot.Race)] = []
         for plan in plans {
             for race in plan.races {
                 let candidate = NextRunSnapshot.Race(
-                    name: race.name ?? plan.name, year: race.year, month: race.month, day: race.day
+                    name: race.name ?? plan.name, year: race.year, month: race.month, day: race.day,
+                    goal: race.targetTime.map { DurationText.stopwatch($0) },
+                    pace: race.targetPace.map { "\(units.paceNumber(secondsPerKm: $0)) \(units.paceUnit)" },
+                    plan: plan.weeks
                 )
                 guard let date = candidate.startOfDay(in: calendar), date >= today,
-                      !found.contains(where: { $0.race == candidate }) else { continue }
+                      !found.contains(where: { $0.race.isSameRace(as: candidate) }) else { continue }
                 found.append((date, candidate))
             }
         }

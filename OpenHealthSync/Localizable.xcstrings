@@ -2485,6 +2485,22 @@
         }
       }
     },
+    "Automatic" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch"
+          }
+        }
+      }
+    },
     "Avg HR" : {
       "comment" : "Label over a workout's average heart rate, kept short.",
       "localizations" : {
@@ -2566,6 +2582,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Basketbal"
+          }
+        }
+      }
+    },
+    "Beside the count" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Junto a la cuenta atrás"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naast het aftellen"
           }
         }
       }
@@ -3170,6 +3202,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zoeken naar trainingen…"
+          }
+        }
+      }
+    },
+    "Choose what the medium widget shows beside the count." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige qué muestra el widget mediano junto a la cuenta atrás."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies wat de middelgrote widget naast het aftellen laat zien."
           }
         }
       }
@@ -6162,6 +6210,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Doel"
+          }
+        }
+      }
+    },
+    "Goal time, pace and the plan's week" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo objetivo, ritmo y la semana del plan"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doeltijd, tempo en de week van het schema"
           }
         }
       }
@@ -10711,6 +10775,38 @@
         }
       }
     },
+    "Race goal" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objetivo de la carrera"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wedstrijddoel"
+          }
+        }
+      }
+    },
+    "Races on the way" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carreras previas"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wedstrijden onderweg"
+          }
+        }
+      }
+    },
     "Racing on a specific date?" : {
       "localizations" : {
         "es-ES" : {
@@ -14234,6 +14330,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O caminho mais rápido. No dashboard do servidor, num computador, abre Definições e escolhe Ligar a app do iPhone. Ou inicia sessão abaixo."
+          }
+        }
+      }
+    },
+    "The races on the way, or the race goal when there are none" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las carreras previas, o el objetivo de la carrera si no hay ninguna"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De wedstrijden onderweg, of het wedstrijddoel als die er niet zijn"
           }
         }
       }

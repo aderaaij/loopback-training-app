@@ -4,59 +4,104 @@
 //
 //  The days left until the race the plan builds to, read from the same
 //  snapshot as the Next Run widget (`NextRunSnapshot.race`). Small and
-//  medium on the Home Screen (the medium lists the races on the way beside
-//  the count), and a circle, a rectangle and a line on the Lock Screen. The
-//  count turns over at every midnight without the app running.
+//  medium on the Home Screen, and a circle, a rectangle and a line on the
+//  Lock Screen. Beside the count the medium shows the races on the way or
+//  the race's goal (its time, its pace and the plan's week), as chosen in
+//  Edit Widget (`RaceCountdownConfiguration`). The count turns over at
+//  every midnight without the app running.
 //
 
+import AppIntents
 import SwiftUI
 import WidgetKit
+
+// MARK: - Edit Widget
+
+/// What the medium widget shows beside the count. Edit Widget offers it on
+/// the medium size only; the others have no room beside the count.
+nonisolated struct RaceCountdownConfiguration: WidgetConfigurationIntent {
+    static let title: LocalizedStringResource = "Race Countdown"
+    static let description = IntentDescription("Choose what the medium widget shows beside the count.")
+
+    @Parameter(title: "Beside the count", default: .automatic)
+    var beside: RaceCountdownBesideOption
+
+    static var parameterSummary: some ParameterSummary {
+        When(widgetFamily: .equalTo, .systemMedium) {
+            Summary { \.$beside }
+        } otherwise: {
+            Summary {}
+        }
+    }
+
+    init() {}
+}
+
+nonisolated enum RaceCountdownBesideOption: String, AppEnum {
+    case automatic
+    case racesOnTheWay
+    case raceGoal
+
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Beside the count")
+    static let caseDisplayRepresentations: [RaceCountdownBesideOption: DisplayRepresentation] = [
+        .automatic: DisplayRepresentation(
+            title: "Automatic", subtitle: "The races on the way, or the race goal when there are none"
+        ),
+        .racesOnTheWay: "Races on the way",
+        .raceGoal: DisplayRepresentation(title: "Race goal", subtitle: "Goal time, pace and the plan's week"),
+    ]
+
+    var choice: RaceCountdownChoice { RaceCountdownChoice(rawValue: rawValue) ?? .automatic }
+}
 
 // MARK: - Timeline
 
 nonisolated struct RaceCountdownEntry: TimelineEntry {
     let date: Date
     let content: RaceCountdown
-    /// The races on the way, for the medium widget.
-    var later: [RaceCountdownLater] = []
+    /// What the medium widget shows beside the count.
+    var beside: RaceCountdownBeside = .nothing
 }
 
-nonisolated struct RaceCountdownProvider: TimelineProvider {
+nonisolated struct RaceCountdownProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> RaceCountdownEntry {
         let now = Date()
-        return RaceCountdownEntry(date: now, content: .example(at: now, calendar: .current))
+        return RaceCountdownEntry(date: now, content: .example(at: now, calendar: .current), beside: .example)
     }
 
-    func getSnapshot(in context: Context, completion: @escaping @Sendable (RaceCountdownEntry) -> Void) {
+    func snapshot(for configuration: RaceCountdownConfiguration, in context: Context) async -> RaceCountdownEntry {
         let now = Date()
         let snapshot = NextRunStore.read()
-        var content = RaceCountdown(snapshot, at: now, calendar: .current)
+        let content = RaceCountdown(snapshot, at: now, calendar: .current)
         // In the widget gallery an example says more than "no race planned".
         if context.isPreview {
             switch content {
             case .ahead, .today: break
-            default: content = .example(at: now, calendar: .current)
+            default:
+                return RaceCountdownEntry(date: now, content: .example(at: now, calendar: .current), beside: .example)
             }
         }
-        completion(RaceCountdownEntry(
-            date: now, content: content, later: RaceCountdown.later(in: snapshot, at: now, calendar: .current)
-        ))
+        return RaceCountdownEntry(
+            date: now, content: content,
+            beside: RaceCountdownBeside(configuration.beside.choice, snapshot: snapshot, at: now, calendar: .current)
+        )
     }
 
     /// One entry for now and one for each midnight ahead, so the count keeps
     /// up without the app. With no race ahead there is nothing to come back
     /// for: the app asks for a new timeline when it writes a snapshot.
-    func getTimeline(in context: Context, completion: @escaping @Sendable (Timeline<RaceCountdownEntry>) -> Void) {
+    func timeline(for configuration: RaceCountdownConfiguration, in context: Context) async -> Timeline<RaceCountdownEntry> {
         let snapshot = NextRunStore.read()
         let calendar = Calendar.current
+        let choice = configuration.beside.choice
         let entries = RaceCountdown.turningPoints(for: snapshot, from: Date(), calendar: calendar).map {
             RaceCountdownEntry(
                 date: $0,
                 content: RaceCountdown(snapshot, at: $0, calendar: calendar),
-                later: RaceCountdown.later(in: snapshot, at: $0, calendar: calendar)
+                beside: RaceCountdownBeside(choice, snapshot: snapshot, at: $0, calendar: calendar)
             )
         }
-        completion(Timeline(entries: entries, policy: entries.count > 1 ? .atEnd : .never))
+        return Timeline(entries: entries, policy: entries.count > 1 ? .atEnd : .never)
     }
 }
 
@@ -73,6 +118,17 @@ nonisolated extension RaceCountdown {
             ),
             days: days
         )
+    }
+}
+
+nonisolated extension RaceCountdownBeside {
+    /// A made-up goal, for the widget gallery, in the units of the phone's
+    /// region.
+    static var example: RaceCountdownBeside {
+        let metric = Locale.current.measurementSystem == .metric
+        return .goal(RaceGoalCard(
+            goal: "1:55:00", pace: metric ? "5:27 /km" : "8:46 /mi", week: String(localized: "Week \(6)/\(12)")
+        ))
     }
 }
 
@@ -102,7 +158,9 @@ nonisolated enum RaceCountdownWording {
 
 struct RaceCountdownWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: NextRunStore.raceWidgetKind, provider: RaceCountdownProvider()) { entry in
+        AppIntentConfiguration(
+            kind: NextRunStore.raceWidgetKind, intent: RaceCountdownConfiguration.self, provider: RaceCountdownProvider()
+        ) { entry in
             RaceCountdownWidgetView(entry: entry)
         }
         .configurationDisplayName("Race Countdown")
@@ -151,9 +209,9 @@ private struct RaceCountdownSmall: View {
 
 // MARK: Medium
 
-/// The count on the left and, when the plan lists races on the way to it,
-/// the next two on the right, as the Next Run widget lists the runs after
-/// the next.
+/// The count on the left and, on the right, the next two races on the way
+/// (as the Next Run widget lists the runs after the next) or the race's goal,
+/// as chosen in Edit Widget.
 private struct RaceCountdownMedium: View {
     let entry: RaceCountdownEntry
     @Environment(\.widgetRenderingMode) private var mode
@@ -164,12 +222,13 @@ private struct RaceCountdownMedium: View {
         let ink = NextRunInk(mode)
         HStack(alignment: .top, spacing: LB.Space.lg) {
             RaceCountdownBlock(content: entry.content)
-            if !entry.later.isEmpty {
-                Rectangle()
-                    .fill(ink.line)
-                    .frame(width: 1)
+            switch entry.beside {
+            case .nothing:
+                EmptyView()
+            case .racesOnTheWay(let later):
+                divider(ink)
                 VStack(alignment: .leading, spacing: LB.Space.md) {
-                    ForEach(entry.later) { later in
+                    ForEach(later) { later in
                         VStack(alignment: .leading, spacing: LB.Space.xxs) {
                             Text(verbatim: summary(of: later))
                                 .font(.lbMono(.caption))
@@ -184,8 +243,38 @@ private struct RaceCountdownMedium: View {
                     Spacer(minLength: 0)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+            case .goal(let card):
+                divider(ink)
+                VStack(alignment: .leading, spacing: LB.Space.sm) {
+                    if let goal = card.goal { row("Goal", goal, ink: ink) }
+                    if let pace = card.pace { row("Pace", pace, ink: ink) }
+                    if let week = card.week { row("Plan", week, ink: ink) }
+                    Spacer(minLength: 0)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+    }
+
+    private func divider(_ ink: NextRunInk) -> some View {
+        Rectangle()
+            .fill(ink.line)
+            .frame(width: 1)
+    }
+
+    /// "Goal" small above "1:55:00".
+    private func row(_ label: LocalizedStringKey, _ value: String, ink: NextRunInk) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(label)
+                .font(.lbMono(.caption))
+                .foregroundStyle(ink.secondary)
+            Text(verbatim: value)
+                .font(.lbDisplay(.headline, .semibold))
+                .foregroundStyle(ink.bright)
+                .widgetAccentable()
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
     }
 
     /// "Sun 7 Feb · 49 days".
