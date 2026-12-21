@@ -64,14 +64,20 @@ nonisolated struct TrainingPlan: Codable, Sendable, Identifiable {
     /// The coach saved a review of this plan. Optional for the same reason,
     /// and absent from a server that predates plan reviews.
     private let reviewed: Bool?
+    /// The races the plan names, soonest first, as the server lists them.
+    /// Absent from a server older than 0.1.51. Use `races`.
+    private let raceList: PlanRaces?
 
     var isFinishable: Bool { finishable ?? false }
+
+    var races: [PlanRace] { raceList?.list ?? [] }
 
     var hasReview: Bool { reviewed ?? false }
 
     enum CodingKeys: String, CodingKey {
         case id, name, status, description, metadata, progress, finishable
         case reviewed = "has_review"
+        case raceList = "races"
         case activityType = "activity_type"
         case startDate = "start_date"
         case endDate = "end_date"
@@ -566,3 +572,106 @@ nonisolated struct FailableDecodable<Wrapped: Decodable>: Decodable {
 }
 
 extension FailableDecodable: Sendable where Wrapped: Sendable {}
+
+// MARK: - Races
+
+/// A race a plan names, as the server lists it on a plan read (`races`,
+/// Loopback Server 0.1.51 and newer). The server reads it from wherever the
+/// coach wrote it in the plan's free-form metadata, so the app doesn't. A day
+/// on the calendar, not a moment: the coach writes `2027-02-07`, and that is
+/// the day in whichever zone the athlete is in.
+nonisolated struct PlanRace: Codable, Equatable, Sendable {
+    let year: Int
+    let month: Int
+    let day: Int
+    let name: String?
+    /// The race the plan builds to (priority "A"), not one on the way to it
+    /// ("B").
+    let isMain: Bool
+    /// What the race aims for, when the coach wrote it (Loopback Server
+    /// 0.1.52 and newer): the distance in metres, the finish time in
+    /// seconds, the pace in seconds per km (the coach's, or the server's
+    /// from the time and the distance).
+    var distance: Double? = nil
+    var targetTime: Double? = nil
+    var targetPace: Double? = nil
+
+    /// Nil for anything but a `yyyy-MM-dd` day, and for a day that isn't one
+    /// (`2026-02-30`).
+    init?(
+        isoDate text: String, name: String? = nil, isMain: Bool = true,
+        distance: Double? = nil, targetTime: Double? = nil, targetPace: Double? = nil
+    ) {
+        let parts = text.trimmingCharacters(in: .whitespaces)
+            .prefix(10)
+            .split(separator: "-", omittingEmptySubsequences: false)
+        guard parts.count == 3, parts[0].count == 4, parts[1].count == 2, parts[2].count == 2,
+              let year = Int(parts[0]), let month = Int(parts[1]), let day = Int(parts[2])
+        else { return nil }
+
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        guard let date = calendar.date(from: DateComponents(year: year, month: month, day: day)) else { return nil }
+        let back = calendar.dateComponents([.year, .month, .day], from: date)
+        guard back.year == year, back.month == month, back.day == day else { return nil }
+
+        let trimmed = name?.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.year = year
+        self.month = month
+        self.day = day
+        self.name = (trimmed?.isEmpty ?? true) ? nil : trimmed
+        self.isMain = isMain
+        // Only what can be shown: nothing, nought or less is no aim.
+        self.distance = distance.flatMap { $0 > 0 && $0.isFinite ? $0 : nil }
+        self.targetTime = targetTime.flatMap { $0 > 0 && $0.isFinite ? $0 : nil }
+        self.targetPace = targetPace.flatMap { $0 > 0 && $0.isFinite ? $0 : nil }
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case name, date, priority, distance
+        case targetTime = "target_time"
+        case targetPace = "target_pace"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let text = try c.decode(String.self, forKey: .date)
+        let name = try? c.decodeIfPresent(String.self, forKey: .name)
+        let priority = try? c.decodeIfPresent(String.self, forKey: .priority)
+        guard let race = PlanRace(
+            isoDate: text, name: name, isMain: priority == "A",
+            distance: try? c.decodeIfPresent(Double.self, forKey: .distance),
+            targetTime: try? c.decodeIfPresent(Double.self, forKey: .targetTime),
+            targetPace: try? c.decodeIfPresent(Double.self, forKey: .targetPace)
+        ) else {
+            throw DecodingError.dataCorruptedError(forKey: .date, in: c, debugDescription: "Not a day: \(text)")
+        }
+        self = race
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encodeIfPresent(name, forKey: .name)
+        try c.encode(String(format: "%04d-%02d-%02d", year, month, day), forKey: .date)
+        try c.encode(isMain ? "A" : "B", forKey: .priority)
+        try c.encodeIfPresent(distance, forKey: .distance)
+        try c.encodeIfPresent(targetTime, forKey: .targetTime)
+        try c.encodeIfPresent(targetPace, forKey: .targetPace)
+    }
+}
+
+/// The races of a plan read. A race that can't be read is left out rather
+/// than losing the whole plan with it.
+nonisolated struct PlanRaces: Codable, Sendable {
+    let list: [PlanRace]
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        list = ((try? container.decode([FailableDecodable<PlanRace>].self)) ?? []).compactMap(\.value)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(list)
+    }
+}

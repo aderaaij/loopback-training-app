@@ -88,6 +88,9 @@ class WorkoutScheduleManager {
     /// must scan all of them: the coach creates follow-up blocks as `active`
     /// before they start, so a wrapped plan and its successor coexist.
     private(set) var activePlans: [TrainingPlan] = []
+    /// Whether the plans have been read this launch, from the cache or the
+    /// server. Until they have, an empty list means "not known yet".
+    private(set) var didLoadActivePlans = false
 
     /// Plans whose auto-presented celebration was dismissed this session.
     /// The banner keeps showing (the server's `finishable` flag persists until
@@ -256,6 +259,7 @@ class WorkoutScheduleManager {
 
     private func applyActivePlans(_ plans: [TrainingPlan]) {
         activePlans = plans
+        didLoadActivePlans = true
         activePlan = plans.first { !$0.isStrength }
         activeStrengthPlan = plans.first { $0.isStrength }
     }

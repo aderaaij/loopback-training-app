@@ -63,7 +63,7 @@ struct NextRunWidgetView: View {
 /// The widget's colours. In full colour they are the app's. Tinted, clear
 /// and on the Lock Screen iOS draws every view in one colour and keeps only
 /// how opaque it is, so there the steps are the system's own.
-private struct NextRunInk {
+struct NextRunInk {
     let primary: Color
     let bright: Color
     let secondary: Color

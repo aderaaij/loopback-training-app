@@ -60,17 +60,30 @@ final class NextRunWidgetWriter {
             names = Dictionary(shoeStore.shoes.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
         }
 
+        // The race the plan builds to, and the races on the way to it for the
+        // medium widget, as the server lists them on the running plans.
+        let plans = scheduleManager.activePlans
+            .filter { !$0.isStrength }
+            .map { NextRunSnapshot.RacePlan($0, calendar: .current) }
+        let now = Date()
+        let race = NextRunSnapshot.Race.next(among: plans, at: now, calendar: .current, units: units)
+        let tuneUps = NextRunSnapshot.Race.onTheWay(among: plans, to: race, at: now, calendar: .current, units: units)
+
         let previous = NextRunStore.read()
         let snapshot = NextRunSnapshot.make(
             sessions: sessions,
             listedSessions: listed,
             plannedShoes: planned,
             shoeNames: names,
+            race: race,
+            tuneUps: tuneUps,
+            raceKnown: scheduleManager.didLoadActivePlans,
             previous: previous
         )
         guard snapshot != previous else { return }
         NextRunStore.write(snapshot)
         WidgetCenter.shared.reloadTimelines(ofKind: NextRunStore.widgetKind)
+        WidgetCenter.shared.reloadTimelines(ofKind: NextRunStore.raceWidgetKind)
         WatchLink.shared.send()
     }
 }
@@ -97,14 +110,22 @@ nonisolated extension NextRunSnapshot {
     ///     doesn't know the session) the pair isn't known either way.
     ///   - plannedShoes: session → the pair planned for it.
     ///   - shoeNames: pair → its name; nil while the pairs aren't loaded.
+    ///   - race: the race the plans build to, the soonest one still ahead.
+    ///   - tuneUps: the races on the way to it, soonest first.
+    ///   - raceKnown: whether the plans have been read this launch. Until
+    ///     they have, no race in `race` means "not known yet", not "none".
     ///   - previous: what the widget has now. Where the pair can't be told
     ///     yet, the one written before stays, so a launch without a
-    ///     connection doesn't take the shoes off the widget.
+    ///     connection doesn't take the shoes off the widget. The race stays
+    ///     the same way until the plans have been read.
     static func make(
         sessions: [Session],
         listedSessions: Set<UUID>,
         plannedShoes: [UUID: UUID],
         shoeNames: [UUID: String]?,
+        race: Race? = nil,
+        tuneUps: [Race] = [],
+        raceKnown: Bool = true,
         previous: NextRunSnapshot?
     ) -> NextRunSnapshot {
         var before: [UUID: String] = [:]
@@ -131,7 +152,90 @@ nonisolated extension NextRunSnapshot {
             ))
             if runs.count == limit { break }
         }
-        return NextRunSnapshot(runs: runs)
+        return NextRunSnapshot(
+            runs: runs,
+            race: raceKnown ? race : previous?.race,
+            tuneUps: raceKnown ? (tuneUps.isEmpty ? nil : tuneUps) : previous?.tuneUps
+        )
+    }
+}
+
+// MARK: - The race to count down to
+
+nonisolated extension NextRunSnapshot {
+    /// A running plan as the race widget needs it: its name, its races, and
+    /// its weeks.
+    struct RacePlan {
+        let name: String
+        let races: [PlanRace]
+        var weeks: PlanWeeks? = nil
+    }
+}
+
+nonisolated extension NextRunSnapshot.RacePlan {
+    init(_ plan: TrainingPlan, calendar: Calendar) {
+        var weeks: NextRunSnapshot.PlanWeeks?
+        if let start = plan.start(in: calendar) {
+            let day = calendar.dateComponents([.year, .month, .day], from: start)
+            if let year = day.year, let month = day.month, let date = day.day {
+                weeks = NextRunSnapshot.PlanWeeks(
+                    year: year, month: month, day: date, count: plan.totalWeeks(calendar: calendar)
+                )
+            }
+        }
+        self.init(name: plan.name, races: plan.races, weeks: weeks)
+    }
+}
+
+nonisolated extension NextRunSnapshot.Race {
+    /// The race to count down to: the soonest race a plan builds to (its "A"
+    /// race) still ahead, today's included, for the day of a race is still
+    /// the day to count down to. A race that doesn't name itself goes by its
+    /// plan's name. Nil when no plan has one ahead. It carries what the race
+    /// aims for, the time and the pace in the athlete's units, and its
+    /// plan's weeks.
+    static func next(
+        among plans: [NextRunSnapshot.RacePlan], at now: Date, calendar: Calendar,
+        units: DisplayUnits = .metric
+    ) -> NextRunSnapshot.Race? {
+        let main = plans.map { NextRunSnapshot.RacePlan(name: $0.name, races: $0.races.filter(\.isMain), weeks: $0.weeks) }
+        return ahead(among: main, at: now, calendar: calendar, units: units).first
+    }
+
+    /// The races on the way to that one (the "B" races), still ahead and no
+    /// later than its day, soonest first. None without a race to count down
+    /// to: they are the way to one.
+    static func onTheWay(
+        among plans: [NextRunSnapshot.RacePlan], to race: NextRunSnapshot.Race?,
+        at now: Date, calendar: Calendar, units: DisplayUnits = .metric
+    ) -> [NextRunSnapshot.Race] {
+        guard let race, let last = race.startOfDay(in: calendar) else { return [] }
+        let onTheWay = plans.map { NextRunSnapshot.RacePlan(name: $0.name, races: $0.races.filter { !$0.isMain }, weeks: $0.weeks) }
+        return ahead(among: onTheWay, at: now, calendar: calendar, units: units)
+            .filter { !$0.isSameRace(as: race) && ($0.startOfDay(in: calendar) ?? .distantFuture) <= last }
+    }
+
+    /// Every race still ahead, today's included, soonest first and each
+    /// once. A race that doesn't name itself takes its plan's name.
+    private static func ahead(
+        among plans: [NextRunSnapshot.RacePlan], at now: Date, calendar: Calendar, units: DisplayUnits
+    ) -> [NextRunSnapshot.Race] {
+        let today = calendar.startOfDay(for: now)
+        var found: [(date: Date, race: NextRunSnapshot.Race)] = []
+        for plan in plans {
+            for race in plan.races {
+                let candidate = NextRunSnapshot.Race(
+                    name: race.name ?? plan.name, year: race.year, month: race.month, day: race.day,
+                    goal: race.targetTime.map { DurationText.stopwatch($0) },
+                    pace: race.targetPace.map { "\(units.paceNumber(secondsPerKm: $0)) \(units.paceUnit)" },
+                    plan: plan.weeks
+                )
+                guard let date = candidate.startOfDay(in: calendar), date >= today,
+                      !found.contains(where: { $0.race.isSameRace(as: candidate) }) else { continue }
+                found.append((date, candidate))
+            }
+        }
+        return found.sorted { $0.date < $1.date }.map(\.race)
     }
 }
 
