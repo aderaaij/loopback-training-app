@@ -24740,6 +24740,28 @@
         }
       }
     },
+    "Your server didn't answer, so Loopback can't tell whether this was saved. You'll see it here after the next sync." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu servidor no respondió, así que Loopback no sabe si esto se ha guardado. Lo verás aquí después de la próxima sincronización."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je server antwoordde niet, dus Loopback weet niet of dit is opgeslagen. Na de volgende synchronisatie zie je het hier."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor não respondeu, por isso o Loopback não sabe se isto ficou guardado. Vais vê-lo aqui depois da próxima sincronização."
+          }
+        }
+      }
+    },
     "Your server didn't answer, so this is the plan saved on your iPhone." : {
       "localizations" : {
         "es-ES" : {

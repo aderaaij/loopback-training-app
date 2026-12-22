@@ -13,9 +13,12 @@ import os
 
 final class FeedbackSyncService {
     private let apiClient: WorkoutAPIClient
+    /// A check-in can give its session another day on the server.
+    private let turns: SessionTurns
 
-    init(apiClient: WorkoutAPIClient) {
+    init(apiClient: WorkoutAPIClient, turns: SessionTurns) {
         self.apiClient = apiClient
+        self.turns = turns
     }
 
     /// Fire-and-forget upload of feedback to the training API.
@@ -23,7 +26,7 @@ final class FeedbackSyncService {
     func syncFeedback(_ payload: WorkoutFeedbackPayload, feedbackId: UUID, modelContext: ModelContext) {
         Task {
             do {
-                try await apiClient.submitFeedback(payload)
+                try await turns.run(payload.workoutId) { try await apiClient.submitFeedback(payload) }
                 markFeedbackSynced(id: feedbackId, modelContext: modelContext)
             } catch {
                 AppLog.sync.error("Feedback sync failed (will retry on next sync): \(error.localizedDescription, privacy: .public)")
@@ -47,7 +50,7 @@ final class FeedbackSyncService {
         var waiting: Set<UUID> = []
         for feedback in unsent where !waiting.contains(feedback.workoutId) {
             do {
-                try await apiClient.submitFeedback(feedback.payload)
+                try await turns.run(feedback.workoutId) { try await apiClient.submitFeedback(feedback.payload) }
                 // Another account signed in meanwhile: these are deleted,
                 // and the ones left are not for its coach.
                 guard !SyncPositions.passIsOver else { return }

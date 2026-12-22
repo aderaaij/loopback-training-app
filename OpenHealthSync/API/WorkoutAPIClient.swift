@@ -1059,16 +1059,45 @@ actor WorkoutAPIClient {
     /// Sets where a session is run and leaves the rest of it alone. Its row
     /// is only changed here: nothing waits for the phone afterwards, and its
     /// status stays as it is. An empty change answers with the row, which is
-    /// how it is read first. Returns the session as it is now; throws, with
-    /// nothing changed, when it is done, skipped or can't be read.
-    func setSessionLocation(id: UUID, to location: String) async throws -> QueuedWorkoutComposition {
+    /// how it is read first.
+    ///
+    /// The session goes back whole, so a change the coach makes on the
+    /// server between the read and the write is lost, and the server has no
+    /// way to refuse the write. That time is kept short: a read that took
+    /// longer than `freshFor` is done again, and the write goes once, to the
+    /// address that was read, and not again to the other one later.
+    ///
+    /// Returns the session as it is now. Throws `SessionLocationUnclear`
+    /// when the server may or may not have saved it; with any other error
+    /// nothing has changed.
+    func setSessionLocation(
+        id: UUID, to location: String, freshFor: Duration = .seconds(2)
+    ) async throws -> QueuedWorkoutComposition {
         let path = "api/queue/\(id.uuidString)"
-        let row: QueueRow = try await request("PATCH", path, body: Data("{}".utf8))
+        func read() async throws -> (row: QueueRow, base: URL) {
+            let answer = try await performReachingBase("PATCH", path, body: Data("{}".utf8))
+            return (try Self.decoder.decode(QueueRow.self, from: answer.data), answer.baseURL)
+        }
+
+        let clock = ContinuousClock()
+        var started = clock.now
+        var (row, base) = try await read()
+        for _ in 0..<2 where clock.now - started > freshFor {
+            started = clock.now
+            (row, base) = try await read()
+        }
         guard row.isStillToDo, let change = row.change(location: location) else {
             throw WorkoutAPIError.serverError(409)
         }
         let session = try change.composition(id: id)
-        try await perform("PATCH", path, body: JSONEncoder().encode(change))
+        guard !row.isLocated(location) else { return session }
+        do {
+            try await perform("PATCH", path, body: JSONEncoder().encode(change), timeout: 15, on: base)
+        } catch let error where !(error is CancellationError) {
+            // It may have been carried out with only the answer missing.
+            guard let now = try? await read() else { throw SessionLocationUnclear() }
+            guard now.row.isLocated(location) else { throw error }
+        }
         return session
     }
 
