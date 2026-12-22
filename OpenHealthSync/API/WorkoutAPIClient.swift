@@ -65,7 +65,9 @@ actor WorkoutAPIClient {
         return "Loopback-iOS/\(version)"
     }()
 
-    var isConfigured: Bool { true }
+    /// Whether there is a session to send with. Without one nothing goes out:
+    /// Health keeps waking the app after a sign-out.
+    var isConfigured: Bool { !apiKey.isEmpty }
 
     // The API speaks ISO-8601 dates in both directions; every endpoint goes
     // through these shared coders so no method can drift to a different
@@ -93,6 +95,14 @@ actor WorkoutAPIClient {
         self.baseURL = baseURL
         self.alternativeURL = alternativeURL
         self.apiKey = apiKey
+    }
+
+    /// The session ended: forgets the token and what the server answered with
+    /// it. A request still under way belongs to that session, so its answer
+    /// is dropped when it comes in (`performReachingBase`).
+    func endSession() {
+        apiKey = ""
+        clearCache()
     }
 
     // MARK: - Request Engine
@@ -137,6 +147,11 @@ actor WorkoutAPIClient {
     /// A 401 that comes back from another address than the one asked is not
     /// a dead session either: it throws `.redirected` and leaves the session
     /// alone, whatever `signalsUnauthorized` says.
+    ///
+    /// A signed-in request belongs to the token it went out with. When that
+    /// is no longer the one in use by the time the answer is here, the
+    /// request counts as cancelled: its data is another account's, and its
+    /// 401 must not end the session that came after.
     @discardableResult
     private func performReachingBase(
         _ method: String,
@@ -149,6 +164,9 @@ actor WorkoutAPIClient {
         on overrideURL: URL? = nil,
         authenticated: Bool = true
     ) async throws -> (data: Data, status: Int, baseURL: URL) {
+        let sentKey = apiKey
+        if authenticated, sentKey.isEmpty { throw WorkoutAPIError.notConfigured }
+
         func makeRequest(on base: URL) -> URLRequest {
             var url = base.appendingPathComponent(path)
             if !query.isEmpty {
@@ -160,7 +178,7 @@ actor WorkoutAPIClient {
             request.httpMethod = method
             request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
             if authenticated {
-                request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
+                request.setValue("Bearer \(sentKey)", forHTTPHeaderField: "Authorization")
             }
             if let body {
                 request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -206,9 +224,11 @@ actor WorkoutAPIClient {
                 AppLog.sync.info("Failover succeeded; preferring \(fallback.absoluteString, privacy: .public) until the network path changes")
             }
         } catch {
+            if authenticated, sentKey != apiKey { throw CancellationError() }
             Self.reportStatus(.connectionError)
             throw error
         }
+        if authenticated, sentKey != apiKey { throw CancellationError() }
 
         guard var http = response as? HTTPURLResponse else {
             Self.reportStatus(.connectionError)
@@ -236,6 +256,7 @@ actor WorkoutAPIClient {
                     Self.reportStatus(.connectionError)
                     throw error
                 }
+                if sentKey != apiKey { throw CancellationError() }
                 guard let retried = response as? HTTPURLResponse else {
                     Self.reportStatus(.connectionError)
                     throw WorkoutAPIError.invalidResponse

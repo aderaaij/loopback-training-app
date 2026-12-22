@@ -257,6 +257,11 @@ class WorkoutManager {
             markAsSent(workoutID)
             noteLateFigures(for: workout)
             extractionStatuses[workoutID] = .sent(Date())
+        } catch WorkoutAPIError.serverError(409) {
+            // The server has this workout under another account of its own,
+            // and will say so every time: not one to send again on each pass.
+            markAsSent(workoutID)
+            extractionStatuses[workoutID] = .failed(WorkoutAPIError.serverError(409).localizedDescription)
         } catch {
             extractionStatuses[workoutID] = .failed(error.localizedDescription)
         }
@@ -598,14 +603,19 @@ class WorkoutManager {
         return Set(awaiting.filter { now - $0.value >= Self.lateFiguresSettleTime }.keys)
     }
 
-    // MARK: - Re-sync All
-
-    func resyncAll() async {
-        // Clear sent tracking so every workout is treated as new
+    /// Clears the sent tracking, so every workout is treated as new. Also
+    /// for another server, which has none of them.
+    func forgetSent() {
         UserDefaults.standard.removeObject(forKey: sentKey)
         UserDefaults.standard.removeObject(forKey: awaitingLateFiguresKey)
         UserDefaults.standard.removeObject(forKey: foundRunAsSessionKey)
         extractionStatuses.removeAll()
+    }
+
+    // MARK: - Re-sync All
+
+    func resyncAll() async {
+        forgetSent()
 
         // Re-fetch the list, then extract & send each one
         await fetchRecentWorkoutsAsync()

@@ -1031,6 +1031,43 @@ class WorkoutScheduleManager {
         await loadScheduledWorkouts()
     }
 
+    // MARK: - Another Account
+
+    /// The session ended: what was read of its plans, agenda and links goes,
+    /// so the next account doesn't open on them. What the phone keeps for the
+    /// account stays, in case it signs in again.
+    func reset() {
+        scheduledWorkouts = []
+        deviceScheduledWorkouts = []
+        didLoadScheduledWorkouts = false
+        sessionLinks = [:]
+        didFetchSessionLinks = false
+        didLoadSessionLinks = false
+        analysedWorkoutIds = []
+        activePlan = nil
+        activeStrengthPlan = nil
+        activePlans = []
+        didLoadActivePlans = false
+        planWorkouts = []
+        isLoadingPlan = true
+        allPlans = []
+        calendarEntries = []
+        didLoadAgenda = false
+        didRestoreFromCache = false
+        celebrationPlan = nil
+        celebrationSnoozedIds = []
+        requestedRunId = nil
+        refreshState = .idle
+    }
+
+    /// Another account signed in: the sessions on the watch are the previous
+    /// one's. They come off, and with them their events ahead in the iOS
+    /// Calendar. The new account's own come with its first sync.
+    func forgetAccount() async {
+        reset()
+        await removeAll()
+    }
+
     // MARK: - Remove Single Workout
 
     func removeWorkout(id: UUID) async -> Bool {

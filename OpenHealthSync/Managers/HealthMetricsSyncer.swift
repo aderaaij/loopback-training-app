@@ -149,9 +149,24 @@ actor HealthMetricsSyncer {
         try? healthStore.dateOfBirthComponents()
     }
 
+    // MARK: - Another server
+
+    /// Another server has none of what was uploaded, so the next sync starts
+    /// over, the twelve months of history included.
+    func forgetUploads() {
+        for key in [
+            lastSyncKey, sleepAnchorKey, sleepStatusKey, backfillDoneKey, basalBackfillKey, wristTemperatureBackfillKey,
+        ] {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+    }
+
     // MARK: - Sync
 
     func syncMetrics() async throws {
+        // Health wakes the app after a sign-out too.
+        guard await apiClient.isConfigured else { return }
+
         let domains = DataConsent.current
 
         // Training-only athletes never reach HealthKit here: their workouts

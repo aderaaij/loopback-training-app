@@ -9,6 +9,7 @@
 
 import Foundation
 import SwiftData
+import os
 
 // MARK: - Enums
 
@@ -137,6 +138,19 @@ final class WorkoutFeedback {
 }
 
 extension WorkoutFeedback {
+    /// Drops every check-in on this phone. For another account signing in:
+    /// one that hadn't been sent yet would go to that account's coach.
+    @MainActor
+    static func deleteAll() {
+        do {
+            let context = ModelContext(try ModelContainer(for: WorkoutFeedback.self))
+            try context.delete(model: WorkoutFeedback.self)
+            try context.save()
+        } catch {
+            AppLog.sync.error("Couldn't drop the previous account's check-ins: \(String(describing: error), privacy: .public)")
+        }
+    }
+
     /// Whether this check-in settles the run scheduled on `date`. A move
     /// re-dates the run, so its check-in only covers the day it left: a moved
     /// run that's missed on its new day needs a check-in of its own.

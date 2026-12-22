@@ -104,6 +104,24 @@ struct LoopbackApp: App {
         ))
         let store = SessionStore(apiClient: client, workoutManager: wm)
         _session = State(initialValue: store)
+        // Signed in to another account than the one before.
+        store.onAccountChange = { change in
+            await sm.forgetAccount()
+            shoes.reset()
+            setbacks.reset()
+            fuel.reset()
+            checkIns.reset()
+            nm.clearAll()
+            WorkoutFeedback.deleteAll()
+            // The nudge to ask for a first plan is about the goal the
+            // previous account gave.
+            UserDefaults.standard.removeObject(forKey: "onboardingSeededGoal")
+            UserDefaults.standard.removeObject(forKey: "onboardingNudgeDismissed")
+            if change == .otherServer {
+                wm.forgetSent()
+                await syncer.forgetUploads()
+            }
+        }
 
         // The Home Screen widget shows what the schedule manager and the
         // shoe store know, so it is told when either has read anew.
@@ -161,10 +179,17 @@ struct LoopbackApp: App {
                 .onChange(of: session.isAuthenticated) { _, isAuthenticated in
                     if !isAuthenticated {
                         runCheckIns.reset()
-                        analysisNudger.reset()
-                        scheduleManager.requestedRunId = nil
+                        notificationManager.clearAll()
                         workoutManager.requestedWorkoutId = nil
                     }
+                    // At both ends: a sync cut off by the sign-out can still
+                    // have left its failure behind.
+                    scheduleManager.reset()
+                    missedWorkoutDetector.missedWorkouts = []
+                }
+                .onChange(of: scenePhase, initial: true) { _, phase in
+                    guard phase == .active else { return }
+                    Task { await session.restoreAfterUnlock() }
                 }
                 .alert("Already signed in", isPresented: $showAlreadySignedIn) {
                     Button("OK", role: .cancel) {}
@@ -282,6 +307,7 @@ struct LoopbackApp: App {
                 // permission prompts never fire on the way to the login screen.
                 guard session.isAuthenticated else { return }
 
+                await session.rememberAccountId()
                 await UnitsSync.reconcile(with: apiClient)
                 await StrengthAppSync.reconcile(with: apiClient)
                 await shoeStore.load()

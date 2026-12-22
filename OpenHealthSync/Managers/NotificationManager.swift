@@ -265,16 +265,11 @@ class NotificationManager {
         center.removeDeliveredNotifications(withIdentifiers: identifiers)
     }
 
-    /// Every reminder to ask for an analysis, waiting or shown.
-    func clearAllAnalysisNudges() async {
-        let pending = await center.pendingNotificationRequests()
-            .map(\.identifier)
-            .filter { $0.hasPrefix(analysisNudgeRequestPrefix) }
-        let delivered = await center.deliveredNotifications()
-            .map(\.request.identifier)
-            .filter { $0.hasPrefix(analysisNudgeRequestPrefix) }
-        if !pending.isEmpty { center.removePendingNotificationRequests(withIdentifiers: pending) }
-        if !delivered.isEmpty { center.removeDeliveredNotifications(withIdentifiers: delivered) }
+    /// The account went: every notification, waiting or shown, was about its
+    /// runs and plans.
+    func clearAll() {
+        center.removeAllPendingNotificationRequests()
+        center.removeAllDeliveredNotifications()
     }
 
     /// Cancel all pending missed workout notifications.
