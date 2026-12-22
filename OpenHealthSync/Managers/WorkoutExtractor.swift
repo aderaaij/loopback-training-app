@@ -100,7 +100,7 @@ actor WorkoutExtractor {
             }
         }
 
-        let activityType = activityTypeName(workout.workoutActivityType)
+        let activityType = WorkoutManager.activityTypeName(workout.workoutActivityType)
 
         return DetailedWorkout(
             id: workout.uuid,
@@ -109,7 +109,11 @@ actor WorkoutExtractor {
             startDate: workout.startDate,
             endDate: workout.endDate,
             duration: workout.duration,
-            totalDistance: workout.statistics(for: HKQuantityType(.distanceWalkingRunning))?.sumQuantity()?.doubleValue(for: .meter()),
+            // Health keeps the distance of a ride and a swim apart from that
+            // of a run. The total covers a kind of distance the app may not
+            // read by itself, and is what the workout lists show.
+            totalDistance: (workout.statistics(for: RecordedRun.distanceType(for: workout.workoutActivityType))?.sumQuantity()
+                ?? workout.totalDistance)?.doubleValue(for: .meter()),
             totalEnergyBurned: workout.statistics(for: HKQuantityType(.activeEnergyBurned))?.sumQuantity()?.doubleValue(for: .kilocalorie()),
             source: workout.sourceRevision.source.bundleIdentifier,
             sourceName: workout.sourceRevision.source.name,
@@ -295,27 +299,42 @@ actor WorkoutExtractor {
         let routeType = HKSeriesType.workoutRoute()
         let samples = try await fetchSamples(for: workout, type: routeType)
 
-        guard let route = samples.first as? HKWorkoutRoute else {
-            return []
+        // Oldest first. A workout can have its route in more than one piece.
+        var pieces: [[RoutePoint]] = []
+        for case let route as HKWorkoutRoute in samples {
+            let descriptor = HKWorkoutRouteQueryDescriptor(route)
+            var points: [RoutePoint] = []
+
+            for try await location in descriptor.results(for: healthStore) {
+                points.append(RoutePoint(
+                    timestamp: location.timestamp,
+                    latitude: location.coordinate.latitude,
+                    longitude: location.coordinate.longitude,
+                    altitude: location.altitude,
+                    speed: location.speed,
+                    course: location.course,
+                    horizontalAccuracy: location.horizontalAccuracy,
+                    verticalAccuracy: location.verticalAccuracy
+                ))
+            }
+            pieces.append(points)
         }
 
-        let descriptor = HKWorkoutRouteQueryDescriptor(route)
-        var points: [RoutePoint] = []
+        return Self.joined(pieces)
+    }
 
-        for try await location in descriptor.results(for: healthStore) {
-            points.append(RoutePoint(
-                timestamp: location.timestamp,
-                latitude: location.coordinate.latitude,
-                longitude: location.coordinate.longitude,
-                altitude: location.altitude,
-                speed: location.speed,
-                course: location.course,
-                horizontalAccuracy: location.horizontalAccuracy,
-                verticalAccuracy: location.verticalAccuracy
-            ))
+    /// One line out of the pieces of a route, oldest first. Two pieces that
+    /// cover the same minutes would have the line jump back and forth and
+    /// count that stretch twice, so a later piece only adds what comes after
+    /// the ones before it.
+    static func joined(_ pieces: [[RoutePoint]]) -> [RoutePoint] {
+        pieces.reduce(into: []) { route, piece in
+            guard let end = route.last?.timestamp else {
+                route = piece
+                return
+            }
+            route.append(contentsOf: piece.drop { $0.timestamp <= end })
         }
-
-        return points
     }
 
     // MARK: - Cadence (steps/min from stepCount)
@@ -615,14 +634,14 @@ actor WorkoutExtractor {
         return activities.compactMap { activity in
             guard let endDate = activity.endDate else { return nil }
 
-            let distance = activity.statistics(for: HKQuantityType(.distanceWalkingRunning))?
+            let distance = activity.statistics(for: RecordedRun.distanceType(for: activity.workoutConfiguration.activityType))?
                 .sumQuantity()?.doubleValue(for: .meter())
             let energy = activity.statistics(for: HKQuantityType(.activeEnergyBurned))?
                 .sumQuantity()?.doubleValue(for: .kilocalorie())
             let avgHR = activity.statistics(for: HKQuantityType(.heartRate))?
                 .averageQuantity()?.doubleValue(for: bpm)
 
-            let activityType = activityTypeName(activity.workoutConfiguration.activityType)
+            let activityType = WorkoutManager.activityTypeName(activity.workoutConfiguration.activityType)
 
             // Extract events scoped to this activity
             let activityEvents: [WorkoutEventData]? = activity.workoutEvents.isEmpty ? nil :
@@ -734,49 +753,6 @@ actor WorkoutExtractor {
                 }
             }
             self.healthStore.execute(query)
-        }
-    }
-
-    private func activityTypeName(_ type: HKWorkoutActivityType) -> String {
-        switch type {
-        case .running: return "running"
-        case .walking: return "walking"
-        case .cycling: return "cycling"
-        case .hiking: return "hiking"
-        case .swimming: return "swimming"
-        case .crossTraining: return "crossTraining"
-        case .functionalStrengthTraining: return "functionalStrength"
-        case .traditionalStrengthTraining: return "traditionalStrength"
-        case .yoga: return "yoga"
-        case .pilates: return "pilates"
-        case .elliptical: return "elliptical"
-        case .rowing: return "rowing"
-        case .stairClimbing: return "stairClimbing"
-        case .highIntensityIntervalTraining: return "hiit"
-        case .coreTraining: return "coreTraining"
-        case .flexibility: return "flexibility"
-        case .cooldown: return "cooldown"
-        case .mixedCardio: return "mixedCardio"
-        case .cardioDance: return "cardioDance"
-        case .mindAndBody: return "mindAndBody"
-        case .play: return "play"
-        case .other: return "other"
-        case .socialDance: return "socialDance"
-        case .fitnessGaming: return "fitnessGaming"
-        case .downhillSkiing: return "downhillSkiing"
-        case .crossCountrySkiing: return "crossCountrySkiing"
-        case .snowboarding: return "snowboarding"
-        case .surfingSports: return "surfing"
-        case .tennis: return "tennis"
-        case .soccer: return "soccer"
-        case .basketball: return "basketball"
-        case .boxing: return "boxing"
-        case .kickboxing: return "kickboxing"
-        case .martialArts: return "martialArts"
-        case .climbing: return "climbing"
-        case .jumpRope: return "jumpRope"
-        case .golf: return "golf"
-        default: return "other(\(type.rawValue))"
         }
     }
 }
