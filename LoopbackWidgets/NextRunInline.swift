@@ -19,14 +19,14 @@ struct NextRunInline: View {
 
     var body: some View {
         switch entry.content {
-        case .run(let run, _):
+        case .next(let session, _):
             // The system puts the date before it, so the line is short: the
-            // day in its short form leaves the run's name the room.
-            let day = NextRunWording.shortDay(of: run, now: entry.date, calendar: calendar, locale: locale)
+            // day in its short form leaves the session's name the room.
+            let day = NextRunWording.shortDay(of: session, now: entry.date, calendar: calendar, locale: locale)
             Label {
-                Text(verbatim: "\(day) · \(run.title)")
+                Text(verbatim: "\(day) · \(session.title)")
             } icon: {
-                Image(systemName: "figure.run")
+                Image(systemName: session.symbol)
             }
         case .nothingPlanned:
             Label("No runs planned", systemImage: "figure.run")

@@ -34,7 +34,7 @@ struct NextRunComplication: Widget {
             NextRunComplicationView(entry: entry)
         }
         .configurationDisplayName("Next Run")
-        .description("Your next planned run: its day, how long it is and the shoes you planned for it.")
+        .description("Your next planned run: its day, how long it is and the shoes you planned for it. Planned strength sessions show too.")
         .supportedFamilies([.accessoryRectangular, .accessoryCircular, .accessoryCorner, .accessoryInline])
     }
 }

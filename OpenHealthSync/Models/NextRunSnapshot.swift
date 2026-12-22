@@ -57,6 +57,16 @@ nonisolated struct NextRunSnapshot: Codable, Equatable, Sendable {
         var workout: Data?
     }
 
+    /// One planned strength session. The plan gives it a day and a name, and
+    /// no time or length. It is no session of the watch's: there is nothing
+    /// to open in the Workout app, and no screen of its own to link to.
+    struct Strength: Codable, Equatable, Sendable {
+        let title: String
+        let year: Int
+        let month: Int
+        let day: Int
+    }
+
     /// One part of a session: its steps, and how many times they are run
     /// in a row. A warm-up or a cooldown is one step, run once.
     struct Block: Codable, Equatable, Sendable {
@@ -141,6 +151,12 @@ nonisolated struct NextRunSnapshot: Codable, Equatable, Sendable {
     /// are none, and in a snapshot from a build that didn't write them.
     var tuneUps: [Race]?
 
+    /// The strength sessions still to do, soonest first. Apart from the runs,
+    /// so a watch app of an older build, which would take one for a run,
+    /// doesn't see them. Nil when there are none, and in a snapshot from a
+    /// build that didn't write them.
+    var strength: [Strength]?
+
     /// The same runs without the sessions themselves, which are most of a
     /// snapshot's size: what the watch is handed when the whole of it is
     /// more than one delivery takes. It then shows the runs and their
@@ -170,7 +186,25 @@ nonisolated extension NextRunSnapshot.Run {
         )
     }
 
-    /// Midnight at the start of the run's day.
+}
+
+// MARK: - A session on its day
+
+/// What a run and a strength session have in common for whoever writes down
+/// when it is: a day on the calendar, a time of day if it has one, and a word
+/// or two to go with the day.
+nonisolated protocol PlannedOnADay {
+    var year: Int { get }
+    var month: Int { get }
+    var day: Int { get }
+    var hour: Int? { get }
+    var minute: Int? { get }
+    /// What stands beside the day: how long a run is, or that it is strength.
+    var detail: String? { get }
+}
+
+nonisolated extension PlannedOnADay {
+    /// Midnight at the start of its day.
     func startOfDay(in calendar: Calendar) -> Date? {
         calendar.date(from: DateComponents(year: year, month: month, day: day))
     }
@@ -180,11 +214,72 @@ nonisolated extension NextRunSnapshot.Run {
         startOfDay(in: calendar) == calendar.startOfDay(for: now)
     }
 
-    /// The moment it is planned at; nil for a run without a time of day.
+    /// The moment it is planned at; nil for one without a time of day.
     func time(in calendar: Calendar) -> Date? {
         guard let hour, let minute else { return nil }
         return calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute))
     }
+}
+
+nonisolated extension NextRunSnapshot.Run: PlannedOnADay {
+    var detail: String? { length }
+}
+
+nonisolated extension NextRunSnapshot.Strength: PlannedOnADay {
+    var hour: Int? { nil }
+    var minute: Int? { nil }
+    var detail: String? {
+        String(localized: "Strength", comment: "Name of an activity: strength training.")
+    }
+}
+
+/// A planned session of either kind, as the widget lists them.
+nonisolated enum UpcomingSession: Equatable, Sendable, Identifiable {
+    case run(NextRunSnapshot.Run)
+    case strength(NextRunSnapshot.Strength)
+
+    var id: String {
+        switch self {
+        case .run(let run): "run-\(run.id.uuidString)"
+        case .strength(let session): "strength-\(session.year)-\(session.month)-\(session.day)-\(session.title)"
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .run(let run): run.title
+        case .strength(let session): session.title
+        }
+    }
+
+    /// The run it is; nil for a strength session.
+    var run: NextRunSnapshot.Run? {
+        if case .run(let run) = self { run } else { nil }
+    }
+
+    /// The symbol that stands for its kind.
+    var symbol: String {
+        switch self {
+        case .run: "figure.run"
+        case .strength: "dumbbell.fill"
+        }
+    }
+
+    private var planned: any PlannedOnADay {
+        switch self {
+        case .run(let run): run
+        case .strength(let session): session
+        }
+    }
+}
+
+nonisolated extension UpcomingSession: PlannedOnADay {
+    var year: Int { planned.year }
+    var month: Int { planned.month }
+    var day: Int { planned.day }
+    var hour: Int? { planned.hour }
+    var minute: Int? { planned.minute }
+    var detail: String? { planned.detail }
 }
 
 nonisolated extension NextRunSnapshot.Race {
@@ -371,12 +466,14 @@ nonisolated enum RaceCountdown: Equatable, Sendable {
 
 /// What the widget shows at one moment.
 nonisolated enum NextRunContent: Equatable, Sendable {
-    /// The next run, and the ones after it.
-    case run(NextRunSnapshot.Run, then: [NextRunSnapshot.Run])
+    /// The next session, and the ones after it. On a day with both, the run
+    /// comes before the strength session: it has a time and starts on the
+    /// watch.
+    case next(UpcomingSession, then: [UpcomingSession])
     /// The app looked, and nothing was planned.
     case nothingPlanned
     /// The app hasn't written anything (not signed in, or not opened since
-    /// the widget arrived), or every run it knew of is behind us. Either
+    /// the widget arrived), or every session it knew of is behind us. Either
     /// way, what comes next isn't known until it has looked again.
     case unknown
 
@@ -386,35 +483,49 @@ nonisolated enum NextRunContent: Equatable, Sendable {
             self = .unknown
             return
         }
-        guard !snapshot.runs.isEmpty else {
+        let sessions = snapshot.runs.map(UpcomingSession.run) + (snapshot.strength ?? []).map(UpcomingSession.strength)
+        guard !sessions.isEmpty else {
             self = .nothingPlanned
             return
         }
-        // A run stays the next one for the whole of its day: the app drops
-        // it when it has been done, and until then it is still to do.
+        // A session stays the next one for the whole of its day: the app
+        // drops it when it has been done, and until then it is still to do.
         let today = calendar.startOfDay(for: now)
-        let due = snapshot.runs.filter { run in
-            guard let day = run.startOfDay(in: calendar) else { return false }
-            return day >= today
-        }
+        let due = sessions.enumerated()
+            .compactMap { index, session in
+                session.startOfDay(in: calendar).map { (day: $0, index: index, session: session) }
+            }
+            .filter { $0.day >= today }
+            // The runs come first in the list, so within a day they stay first.
+            .sorted { ($0.day, $0.index) < ($1.day, $1.index) }
+            .map(\.session)
         guard let next = due.first else {
             self = .unknown
             return
         }
-        self = .run(next, then: Array(due.dropFirst()))
+        self = .next(next, then: Array(due.dropFirst()))
+    }
+
+    /// The strength session on the same day as the next run: the small widget
+    /// has a line for it under the run. Nil when the next session is itself
+    /// strength.
+    func strengthOnTheDay(calendar: Calendar) -> UpcomingSession? {
+        guard case .next(.run(let run), let then) = self else { return nil }
+        return then.first { $0.run == nil && $0.startOfDay(in: calendar) == run.startOfDay(in: calendar) }
     }
 
     /// The moments at which the widget has to be drawn again: now, and every
-    /// midnight up to the one after the last run's day. At each of them
+    /// midnight up to the one after the last session's day. At each of them
     /// "Tomorrow" turns into "Today", or a day that has gone by makes way
-    /// for the run after it.
+    /// for the session after it.
     static func turningPoints(
         for snapshot: NextRunSnapshot?, from now: Date, calendar: Calendar
     ) -> [Date] {
         var moments = [now]
         let today = calendar.startOfDay(for: now)
-        guard let last = snapshot?.runs.compactMap({ $0.startOfDay(in: calendar) }).max(),
-              last >= today else { return moments }
+        let days = (snapshot?.runs ?? []).compactMap { $0.startOfDay(in: calendar) }
+            + (snapshot?.strength ?? []).compactMap { $0.startOfDay(in: calendar) }
+        guard let last = days.max(), last >= today else { return moments }
 
         var midnight = today
         // Guarded by a count as well: a run years away must not make years
@@ -429,10 +540,10 @@ nonisolated enum NextRunContent: Equatable, Sendable {
 
     /// How much this is worth a place at the top of a Smart Stack, which
     /// brings a widget up when what it shows matters most: on the day of a
-    /// run above all, less while one is ahead, and not at all with no run
+    /// session above all, less while one is ahead, and not at all with none
     /// to show.
     func relevance(at now: Date, calendar: Calendar) -> Float {
-        guard case .run(let next, _) = self, next.startOfDay(in: calendar) != nil else { return 0 }
+        guard case .next(let next, _) = self, next.startOfDay(in: calendar) != nil else { return 0 }
         return next.isToday(at: now, calendar: calendar) ? 1 : 0.25
     }
 
@@ -449,13 +560,15 @@ nonisolated enum NextRunContent: Equatable, Sendable {
     /// The week ahead, today first: the ring around the circle on a watch
     /// face, and the row under the three lines there, light up the days
     /// with a run. The nearer the next one, the nearer it is to the start.
+    /// Runs only: a strength session leaves its day as it is.
     func weekAhead(at now: Date, calendar: Calendar) -> [DayAhead] {
-        guard case .run(let next, let then) = self else {
+        guard case .next(let next, let then) = self else {
             return Array(repeating: .rest, count: 7)
         }
         let today = calendar.startOfDay(for: now)
-        let nextDay = next.startOfDay(in: calendar)
-        let laterDays = Set(then.compactMap { $0.startOfDay(in: calendar) })
+        let runDays = ([next] + then).compactMap(\.run).compactMap { $0.startOfDay(in: calendar) }
+        let nextDay = runDays.first
+        let laterDays = Set(runDays.dropFirst())
         return (0..<7).map { offset in
             guard let day = calendar.date(byAdding: .day, value: offset, to: today) else { return .rest }
             if day == nextDay { return .nextRun }
@@ -466,12 +579,12 @@ nonisolated enum NextRunContent: Equatable, Sendable {
 
 // MARK: - Wording
 
-/// The day and time of a run as the widget writes them.
+/// The day and time of a session as the widget writes them.
 nonisolated enum NextRunWording {
     /// "Today", "Tomorrow", "Sunday" within a week, where the weekday alone
     /// says which day, and "Sun 13 Dec" further off.
     static func day(
-        of run: NextRunSnapshot.Run, now: Date, calendar: Calendar, locale: Locale
+        of run: some PlannedOnADay, now: Date, calendar: Calendar, locale: Locale
     ) -> String {
         guard let date = run.startOfDay(in: calendar) else { return "" }
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: date).day ?? 0
@@ -491,7 +604,7 @@ nonisolated enum NextRunWording {
     /// beside the runs that come after the next one and in the line above
     /// the Lock Screen's clock.
     static func shortDay(
-        of run: NextRunSnapshot.Run, now: Date, calendar: Calendar, locale: Locale
+        of run: some PlannedOnADay, now: Date, calendar: Calendar, locale: Locale
     ) -> String {
         guard let date = run.startOfDay(in: calendar) else { return "" }
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: date).day ?? 0
@@ -511,7 +624,7 @@ nonisolated enum NextRunWording {
     /// few letters only, in the circle on a watch face. Within a week the
     /// weekday says which day it is, today and tomorrow too.
     static func shortestDay(
-        of run: NextRunSnapshot.Run, now: Date, calendar: Calendar, locale: Locale
+        of run: some PlannedOnADay, now: Date, calendar: Calendar, locale: Locale
     ) -> String {
         guard let date = run.startOfDay(in: calendar) else { return "" }
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: date).day ?? 0
@@ -523,25 +636,25 @@ nonisolated enum NextRunWording {
         }
     }
 
-    /// "Sun · 18 km": the day in its short form and how long the run is, or
-    /// the day alone. Beside the runs that come after the next one, and
+    /// "Sun · 18 km" or "Mon · Strength": the day in its short form and how
+    /// long the run is, or the day alone. Beside the sessions that come after the next one, and
     /// along the corner of a watch face.
     static func summary(
-        of run: NextRunSnapshot.Run, now: Date, calendar: Calendar, locale: Locale
+        of run: some PlannedOnADay, now: Date, calendar: Calendar, locale: Locale
     ) -> String {
         let day = shortDay(of: run, now: now, calendar: calendar, locale: locale)
-        return [day, run.length].compactMap { $0 }.joined(separator: " · ")
+        return [day, run.detail].compactMap { $0 }.joined(separator: " · ")
     }
 
     /// "07:30", or "7:30 AM" where the region writes it so. Nil for a run
     /// without a time of day.
-    static func time(of run: NextRunSnapshot.Run, calendar: Calendar, locale: Locale) -> String? {
+    static func time(of run: some PlannedOnADay, calendar: Calendar, locale: Locale) -> String? {
         run.time(in: calendar)?.formatted(style(calendar, locale).hour().minute())
     }
 
     /// "Tomorrow · 07:30", or the day alone.
     static func when(
-        of run: NextRunSnapshot.Run, now: Date, calendar: Calendar, locale: Locale
+        of run: some PlannedOnADay, now: Date, calendar: Calendar, locale: Locale
     ) -> String {
         let day = day(of: run, now: now, calendar: calendar, locale: locale)
         guard let time = time(of: run, calendar: calendar, locale: locale) else { return day }

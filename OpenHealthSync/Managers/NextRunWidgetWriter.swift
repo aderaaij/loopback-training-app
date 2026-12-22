@@ -4,13 +4,15 @@
 //
 //  Keeps the Next Run widget's snapshot in step with the app: the next runs
 //  on the watch's schedule, with their steps and the pair of shoes planned
-//  for each, and each session itself for the watch app to start. Called
+//  for each, each session itself for the watch app to start, and the
+//  strength sessions the plan has beside them. Called
 //  whenever one of those has been read again; it writes only when what the
 //  widget would show has changed, and then asks iOS to draw the widget anew
 //  and hands the new snapshot to the watch app (`WatchLink`).
 //
 //  Nothing is asked of the server for it. The runs come from the watch's
-//  schedule, the planned pairs from the agenda the app loads anyway.
+//  schedule, the planned pairs and the strength sessions from the agenda the
+//  app loads anyway.
 //
 
 import Foundation
@@ -78,6 +80,8 @@ final class NextRunWidgetWriter {
             race: race,
             tuneUps: tuneUps,
             raceKnown: scheduleManager.didLoadActivePlans,
+            strength: NextRunSnapshot.Strength.ahead(in: scheduleManager.calendarEntries, at: now, calendar: .current),
+            strengthKnown: scheduleManager.didLoadAgenda,
             previous: previous
         )
         guard snapshot != previous else { return }
@@ -114,6 +118,9 @@ nonisolated extension NextRunSnapshot {
     ///   - tuneUps: the races on the way to it, soonest first.
     ///   - raceKnown: whether the plans have been read this launch. Until
     ///     they have, no race in `race` means "not known yet", not "none".
+    ///   - strength: the strength sessions still to do, soonest first.
+    ///   - strengthKnown: whether the agenda has been read this launch.
+    ///     Until it has, the sessions written before stay.
     ///   - previous: what the widget has now. Where the pair can't be told
     ///     yet, the one written before stays, so a launch without a
     ///     connection doesn't take the shoes off the widget. The race stays
@@ -126,6 +133,8 @@ nonisolated extension NextRunSnapshot {
         race: Race? = nil,
         tuneUps: [Race] = [],
         raceKnown: Bool = true,
+        strength: [Strength] = [],
+        strengthKnown: Bool = true,
         previous: NextRunSnapshot?
     ) -> NextRunSnapshot {
         var before: [UUID: String] = [:]
@@ -152,11 +161,42 @@ nonisolated extension NextRunSnapshot {
             ))
             if runs.count == limit { break }
         }
+        var sessions = strengthKnown ? strength : previous?.strength ?? []
+        // With more runs planned than are written, a strength session after
+        // the last of them would pass for the next one once that run is
+        // behind us, though a run may come before it.
+        if runs.count == limit, let last = runs.last {
+            sessions.removeAll { ($0.year, $0.month, $0.day) > (last.year, last.month, last.day) }
+        }
+        sessions = Array(sessions.prefix(strengthLimit))
         return NextRunSnapshot(
             runs: runs,
             race: raceKnown ? race : previous?.race,
-            tuneUps: raceKnown ? (tuneUps.isEmpty ? nil : tuneUps) : previous?.tuneUps
+            tuneUps: raceKnown ? (tuneUps.isEmpty ? nil : tuneUps) : previous?.tuneUps,
+            strength: sessions.isEmpty ? nil : sessions
         )
+    }
+
+    /// How many strength sessions are written: enough to go with the runs,
+    /// and no more, since the agenda holds eight weeks of them.
+    private static let strengthLimit = limit * 2
+}
+
+nonisolated extension NextRunSnapshot.Strength {
+    /// The agenda's strength sessions still to do, today's included, soonest
+    /// first and each once. One that has been done is left out, so it doesn't
+    /// stand in the place of what comes next.
+    static func ahead(in entries: [CalendarEntry], at now: Date, calendar: Calendar) -> [NextRunSnapshot.Strength] {
+        let today = calendar.startOfDay(for: now)
+        var found: [(date: Date, session: NextRunSnapshot.Strength)] = []
+        for entry in entries where entry.kind == .strength && !entry.completed {
+            guard let date = ScheduleDay.date(from: entry.date, in: calendar.timeZone), date >= today else { continue }
+            let day = calendar.dateComponents([.year, .month, .day], from: date)
+            guard let year = day.year, let month = day.month, let dayOfMonth = day.day else { continue }
+            let session = NextRunSnapshot.Strength(title: entry.title, year: year, month: month, day: dayOfMonth)
+            if !found.contains(where: { $0.session == session }) { found.append((date, session)) }
+        }
+        return found.sorted { $0.date < $1.date }.map(\.session)
     }
 }
 

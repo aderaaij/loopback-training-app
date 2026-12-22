@@ -42,7 +42,7 @@ nonisolated struct NextRunProvider: TimelineProvider {
         var content = NextRunContent(NextRunStore.read(), at: now, calendar: .current)
         // In the widget gallery an example says more than "nothing planned".
         if context.isPreview {
-            if case .run = content {} else { content = .example(at: now, calendar: .current) }
+            if case .next = content {} else { content = .example(at: now, calendar: .current) }
         }
         completion(NextRunEntry(date: now, content: content, calendar: .current))
     }
@@ -67,14 +67,14 @@ nonisolated extension NextRunContent {
     static func example(at now: Date, calendar: Calendar) -> NextRunContent {
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: now) ?? now
         let metric = Locale.current.measurementSystem == .metric
-        return .run(
-            NextRunSnapshot.Run(
+        return .next(
+            .run(NextRunSnapshot.Run(
                 id: UUID(),
                 title: String(localized: "Long run"),
                 date: calendar.dateComponents([.year, .month, .day], from: tomorrow),
                 length: metric ? "18 km" : "11 mi",
                 figure: NextRunSnapshot.Figure(value: metric ? "18" : "11", unit: metric ? "km" : "mi")
-            ),
+            )),
             then: []
         )
     }
