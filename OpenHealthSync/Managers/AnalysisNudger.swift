@@ -20,6 +20,8 @@ import os
 @MainActor
 final class AnalysisNudger {
     weak var notificationManager: NotificationManager?
+    /// Where the app learns which workouts have an analysis.
+    weak var scheduleManager: WorkoutScheduleManager?
 
     private let apiClient: WorkoutAPIClient
     private let defaults: UserDefaults
@@ -77,14 +79,30 @@ final class AnalysisNudger {
             duration: workout.duration,
             units: DisplayUnits.current
         )
+        // The number the icon shows when it goes: the workouts still waiting,
+        // and this one. A background wake may not have heard of an analysis
+        // written since; the next time the app reads the list it is put right.
+        let waiting = log.pendingCount(excluding: scheduleManager?.analysedWorkoutIds ?? []) + 1
         guard let notificationManager,
-              await notificationManager.sendAnalysisNudge(workoutId: id, title: title, at: date)
+              await notificationManager.sendAnalysisNudge(workoutId: id, title: title, at: date, badge: waiting)
         else { return }
         log.insert(id, ended: workout.endDate)
     }
 
+    /// Puts the number of workouts waiting for their analysis on the app's
+    /// icon, or takes it off when the reminders are switched off. Called
+    /// whenever the app learns something about the analyses.
+    func refreshBadge() {
+        let on = defaults.object(forKey: AnalysisNudge.notifyKey) as? Bool ?? true
+        let count = on ? log.pendingCount(excluding: scheduleManager?.analysedWorkoutIds ?? []) : 0
+        Task { await notificationManager?.setBadge(count) }
+    }
+
     /// The account went: what is waiting or showing was about its runs.
     func reset() {
-        Task { await notificationManager?.clearAllAnalysisNudges() }
+        Task {
+            await notificationManager?.clearAllAnalysisNudges()
+            await notificationManager?.setBadge(0)
+        }
     }
 }

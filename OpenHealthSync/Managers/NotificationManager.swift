@@ -225,10 +225,11 @@ class NotificationManager {
     }
 
     /// Reminds the athlete to go through a fresh workout with their coach,
-    /// at `date`, or right away once that has passed. Sent from a background
-    /// sync, so it reads the notification settings itself. One per workout:
-    /// a second would replace the first. False when nothing was set.
-    func sendAnalysisNudge(workoutId: UUID, title: String, at date: Date) async -> Bool {
+    /// at `date`, or right away once that has passed, and puts `badge` on the
+    /// app's icon with it. Sent from a background sync, so it reads the
+    /// notification settings itself. One per workout: a second would replace
+    /// the first. False when nothing was set.
+    func sendAnalysisNudge(workoutId: UUID, title: String, at date: Date, badge: Int) async -> Bool {
         let settings = await center.notificationSettings()
         guard settings.authorizationStatus == .authorized else { return false }
 
@@ -236,6 +237,7 @@ class NotificationManager {
         content.title = title
         content.body = AnalysisNudge.body
         content.sound = .default
+        content.badge = NSNumber(value: max(0, badge))
         // Stacked with the check-in for the same run, when there is one.
         content.threadIdentifier = workoutId.uuidString
         content.userInfo = [AnalysisNudge.notificationWorkoutKey: workoutId.uuidString]
@@ -254,6 +256,12 @@ class NotificationManager {
             AppLog.notifications.error("Failed to set analysis reminder: \(String(describing: error), privacy: .public)")
             return false
         }
+    }
+
+    /// The number on the app's icon: the workouts still waiting for their
+    /// analysis. Zero takes it off. Nothing happens without permission.
+    func setBadge(_ count: Int) async {
+        try? await center.setBadgeCount(max(0, count))
     }
 
     /// The coach wrote about these workouts: a reminder still to come is

@@ -27,6 +27,11 @@ nonisolated enum AnalysisNudge {
     /// history sent again must not set off a row of them.
     static let freshFor: TimeInterval = 12 * 60 * 60
 
+    /// How long a workout the reminder went out for counts as waiting for
+    /// its analysis, in the number on the app's icon. A week: a longer
+    /// backlog would only grow into a number nobody reads.
+    static let badgeFor: TimeInterval = 7 * 24 * 60 * 60
+
     /// Worth asking the server about: a run, or any workout while a strength
     /// app is chosen, since only the server knows which workouts came from
     /// that app. Spares a request for every walk.
@@ -108,6 +113,17 @@ nonisolated struct AnalysisNudgeLog {
 
     func contains(_ workoutId: UUID) -> Bool {
         stored[workoutId.uuidString] != nil
+    }
+
+    /// How many of the workouts the reminder went out for, in the last
+    /// `AnalysisNudge.badgeFor`, still have no analysis: the number on the
+    /// app's icon. `analysed` is what the app knows of, so a workout it
+    /// hasn't heard of since counts as waiting.
+    func pendingCount(excluding analysed: Set<UUID>, now: Date = .now) -> Int {
+        stored.filter { id, ended in
+            now.timeIntervalSince1970 - ended < AnalysisNudge.badgeFor
+                && !analysed.contains(UUID(uuidString: id) ?? UUID())
+        }.count
     }
 
     /// Remembers a workout, and forgets those too old to matter.

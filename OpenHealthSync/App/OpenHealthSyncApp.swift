@@ -93,6 +93,8 @@ struct LoopbackApp: App {
         let nudger = AnalysisNudger(apiClient: client)
         nudger.notificationManager = nm
         wm.analysisNudger = nudger
+        nudger.scheduleManager = sm
+        sm.analysisNudger = nudger
         _analysisNudger = State(initialValue: nudger)
         _notificationManager = State(initialValue: nm)
         _backgroundSyncManager = State(initialValue: BackgroundSyncManager(

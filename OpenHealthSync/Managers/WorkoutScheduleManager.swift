@@ -105,6 +105,8 @@ class WorkoutScheduleManager {
     /// Posts the "you finished {plan}" local notification when a plan turns
     /// finishable during a background wake. Set once at app init.
     weak var notificationManager: NotificationManager?
+    /// Keeps the number on the app's icon in step with the analyses.
+    weak var analysisNudger: AnalysisNudger?
     /// Compares a run with its session when the link between them changes.
     weak var runCheckIns: RunCheckInStore?
     /// Mirrors the next runs to the Home Screen widget.
@@ -329,6 +331,9 @@ class WorkoutScheduleManager {
         do {
             let links = try await apiClient.fetchWorkoutPlanLinks()
             setAnalysedWorkouts(from: links)
+            // Also when nothing changed: the first list of a launch is what
+            // the number on the icon waits for.
+            analysisNudger?.refreshBadge()
             let changed = setSessionLinks(from: links)
             let firstFetch = !didFetchSessionLinks
             didFetchSessionLinks = true
@@ -383,6 +388,7 @@ class WorkoutScheduleManager {
         // A reminder to ask for an analysis the coach has written since.
         notificationManager?.clearAnalysisNudges(workoutIds: ids.subtracting(analysedWorkoutIds))
         analysedWorkoutIds = ids
+        analysisNudger?.refreshBadge()
     }
 
     /// The workout's own screen found an analysis the list didn't know of
@@ -395,6 +401,7 @@ class WorkoutScheduleManager {
         } else {
             analysedWorkoutIds.remove(id)
         }
+        analysisNudger?.refreshBadge()
     }
 
     private func applySessionLinks() {

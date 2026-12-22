@@ -126,4 +126,19 @@ struct AnalysisNudgeTests {
         // Read back by a fresh process.
         #expect(AnalysisNudgeLog(defaults: defaults).contains(fresh))
     }
+
+    @Test("the number on the icon counts the last week's workouts without an analysis")
+    func pendingCount() {
+        let log = AnalysisNudgeLog(defaults: scratchDefaults())
+        let analysed = UUID()
+        let waiting = UUID()
+        let older = UUID()
+        log.insert(analysed, ended: now - day, now: now)
+        log.insert(waiting, ended: now - 2 * day, now: now)
+        log.insert(older, ended: now - 8 * day, now: now)
+
+        #expect(log.pendingCount(excluding: [], now: now) == 2)
+        #expect(log.pendingCount(excluding: [analysed], now: now) == 1)
+        #expect(log.pendingCount(excluding: [analysed, waiting], now: now) == 0)
+    }
 }
