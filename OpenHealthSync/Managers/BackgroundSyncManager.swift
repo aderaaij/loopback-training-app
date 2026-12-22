@@ -59,6 +59,9 @@ class BackgroundSyncManager {
                     } else {
                         AppLog.health.info("Health data updated (\(type.identifier, privacy: .public)), syncing metrics")
                         try? await self.healthMetricsSyncer.syncMetrics()
+                        // Health answers, so a run that came in while it
+                        // didn't can go now.
+                        await self.workoutManager.finishInterruptedUploads()
                     }
                 }
             }

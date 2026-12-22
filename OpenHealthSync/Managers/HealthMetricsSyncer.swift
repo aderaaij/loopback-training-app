@@ -14,6 +14,10 @@ actor HealthMetricsSyncer {
     private let apiClient: WorkoutAPIClient
 
     private let lastSyncKey = "healthMetricsLastSyncDate"
+    private let lastNutritionSyncKey = "nutritionLastSyncDate"
+    /// Set while the server still lacks the nutrition half of the history
+    /// push, which can fail by itself.
+    private let nutritionHistoryOwedKey = "nutritionHistoryOwed"
     private let sleepAnchorKey = "sleepSamplesAnchor"
     private let sleepStatusKey = "sleepSyncStatus"
     private let backfillDoneKey = "healthHistoryBackfillDone"
@@ -28,7 +32,10 @@ actor HealthMetricsSyncer {
     /// on for a watch that records none.
     private let wristTemperatureBackfillKey = "wristTemperatureBackfillAttempts"
     private let wristTemperatureBackfillDone = 3
-    private let calendar = Calendar.current
+    /// Asked for anew each time. The app can live on for days, and a calendar
+    /// kept from its start would go on cutting days at the midnights of the
+    /// zone the athlete has since left.
+    private nonisolated var calendar: Calendar { .current }
 
     /// How far the one-shot history backfill reaches. A year comfortably
     /// covers the corrupted period and gives the server a real baseline.
@@ -51,18 +58,13 @@ actor HealthMetricsSyncer {
     /// in a day carry the field.
     private let microCoverageThreshold = 0.8
 
-    /// Actor reentrancy guard: observer bursts overlap `syncMetrics` calls at
-    /// its `await`s, and one in-flight sleep pass is always enough.
-    private var sleepSyncInFlight = false
+    /// Observers fire in bursts: one for each kind of data the watch hands
+    /// over, one for each nutrient of a logged meal, all of them when the app
+    /// starts. A pass is some thirty Health queries and up to four uploads.
+    private let passes = OnePassAtATime()
 
-    /// Same guard for nutrition. A food-logging app writes every nutrient of a
-    /// meal together, so one logged lunch fires the dietary observer several
-    /// times — and a nutrition pass is seventeen HealthKit queries.
-    private var nutritionSyncInFlight = false
-
-    /// And for the one-shot history pass, which now runs from `syncMetrics`
-    /// rather than under the sleep guard: overlapping observer bursts would
-    /// otherwise each start their own twelve-month upload.
+    /// The one-shot history pass can also be started from Settings, so it
+    /// needs a guard of its own against a second twelve-month upload.
     private var historyBackfillInFlight = false
 
     init(apiClient: WorkoutAPIClient) {
@@ -152,6 +154,10 @@ actor HealthMetricsSyncer {
     // MARK: - Sync
 
     func syncMetrics() async throws {
+        try await passes.run { try await self.syncMetricsOnce() }
+    }
+
+    private func syncMetricsOnce() async throws {
         let domains = DataConsent.current
 
         // Training-only athletes never reach HealthKit here: their workouts
@@ -232,9 +238,7 @@ actor HealthMetricsSyncer {
         let isWristBackfill = domains.contains(.recovery) && wristAttempts < wristTemperatureBackfillDone
 
         if isBasalBackfill || isWristBackfill {
-            startDate = calendar.startOfDay(
-                for: calendar.date(byAdding: .month, value: -backfillMonths, to: now) ?? now
-            )
+            startDate = historyStart(now)
         } else if let lastSync = UserDefaults.standard.object(forKey: lastSyncKey) as? Date {
             // Overlap by 1 day for upsert safety. The window must open on a
             // local midnight: these are whole-day totals and the server
@@ -277,6 +281,15 @@ actor HealthMetricsSyncer {
 
     // MARK: - Fetch All Metrics
 
+    /// Nil for a kind of data that can't be had, which leaves it out of the
+    /// day. Throws when Health is closed: days would come out empty or with
+    /// holes, and the sync would count as done.
+    private func ifOpen<Value: Sendable>(
+        _ read: @Sendable () async throws -> Value
+    ) async throws -> Value? {
+        try await TryAgainLater.unlessClosed(read)
+    }
+
     private func fetchMetrics(
         from startDate: Date,
         to endDate: Date,
@@ -293,33 +306,33 @@ actor HealthMetricsSyncer {
         // day rows below simply carry nil for it and the server reads that as
         // "not tracked". Sleep is absent by design: it goes to the server as
         // raw samples (see syncSleepSamples), never as an app-computed total.
-        async let restingHRData = fetchAverageByDay(.restingHeartRate, unit: .beatsPerMinute(), from: startDate, to: endDate, enabled: recovery)
-        async let hrvData = fetchAverageByDay(.heartRateVariabilitySDNN, unit: .secondUnit(with: .milli), from: startDate, to: endDate, enabled: recovery)
-        async let weightData = fetchLatestByDay(.bodyMass, unit: .gramUnit(with: .kilo), from: startDate, to: endDate, enabled: body)
-        async let vo2Data = fetchAverageByDay(.vo2Max, unit: HKUnit(from: "ml/kg*min"), from: startDate, to: endDate, enabled: body)
-        async let stepsData = fetchSumByDay(.stepCount, unit: .count(), from: startDate, to: endDate, enabled: activity)
-        async let energyData = fetchSumByDay(.activeEnergyBurned, unit: .kilocalorie(), from: startDate, to: endDate, enabled: activity)
+        async let restingHRData = ifOpen { try await self.fetchAverageByDay(.restingHeartRate, unit: .beatsPerMinute(), from: startDate, to: endDate, enabled: recovery) }
+        async let hrvData = ifOpen { try await self.fetchAverageByDay(.heartRateVariabilitySDNN, unit: .secondUnit(with: .milli), from: startDate, to: endDate, enabled: recovery) }
+        async let weightData = ifOpen { try await self.fetchLatestByDay(.bodyMass, unit: .gramUnit(with: .kilo), from: startDate, to: endDate, enabled: body) }
+        async let vo2Data = ifOpen { try await self.fetchAverageByDay(.vo2Max, unit: HKUnit(from: "ml/kg*min"), from: startDate, to: endDate, enabled: body) }
+        async let stepsData = ifOpen { try await self.fetchSumByDay(.stepCount, unit: .count(), from: startDate, to: endDate, enabled: activity) }
+        async let energyData = ifOpen { try await self.fetchSumByDay(.activeEnergyBurned, unit: .kilocalorie(), from: startDate, to: endDate, enabled: activity) }
         // Cumulative like active energy, so the same whole-day sum applies —
         // and the same midnight-snapped window is what keeps it whole.
-        async let basalData = fetchSumByDay(.basalEnergyBurned, unit: .kilocalorie(), from: startDate, to: endDate, enabled: activity)
-        async let bodyFatData = fetchLatestByDay(.bodyFatPercentage, unit: .percent(), from: startDate, to: endDate, enabled: body)
-        async let leanMassData = fetchLatestByDay(.leanBodyMass, unit: .gramUnit(with: .kilo), from: startDate, to: endDate, enabled: body)
-        async let respRateData = fetchAverageByDay(.respiratoryRate, unit: .beatsPerMinute(), from: startDate, to: endDate, enabled: recovery)
-        async let spo2Data = fetchAverageByDay(.oxygenSaturation, unit: .percent(), from: startDate, to: endDate, enabled: recovery)
-        async let wristTempData = fetchSleepingWristTemperatureByWakeDay(from: startDate, to: endDate, enabled: recovery)
+        async let basalData = ifOpen { try await self.fetchSumByDay(.basalEnergyBurned, unit: .kilocalorie(), from: startDate, to: endDate, enabled: activity) }
+        async let bodyFatData = ifOpen { try await self.fetchLatestByDay(.bodyFatPercentage, unit: .percent(), from: startDate, to: endDate, enabled: body) }
+        async let leanMassData = ifOpen { try await self.fetchLatestByDay(.leanBodyMass, unit: .gramUnit(with: .kilo), from: startDate, to: endDate, enabled: body) }
+        async let respRateData = ifOpen { try await self.fetchAverageByDay(.respiratoryRate, unit: .beatsPerMinute(), from: startDate, to: endDate, enabled: recovery) }
+        async let spo2Data = ifOpen { try await self.fetchAverageByDay(.oxygenSaturation, unit: .percent(), from: startDate, to: endDate, enabled: recovery) }
+        async let wristTempData = ifOpen { try await self.fetchSleepingWristTemperatureByWakeDay(from: startDate, to: endDate, enabled: recovery) }
 
-        let restingHR = (try? await restingHRData) ?? [:]
-        let hrv = (try? await hrvData) ?? [:]
-        let weight = (try? await weightData) ?? [:]
-        let vo2 = (try? await vo2Data) ?? [:]
-        let steps = (try? await stepsData) ?? [:]
-        let energy = (try? await energyData) ?? [:]
-        let basal = (try? await basalData) ?? [:]
-        let bodyFat = (try? await bodyFatData) ?? [:]
-        let leanMass = (try? await leanMassData) ?? [:]
-        let respRate = (try? await respRateData) ?? [:]
-        let spo2 = (try? await spo2Data) ?? [:]
-        let wristTemp = (try? await wristTempData) ?? [:]
+        let restingHR = try await restingHRData ?? [:]
+        let hrv = try await hrvData ?? [:]
+        let weight = try await weightData ?? [:]
+        let vo2 = try await vo2Data ?? [:]
+        let steps = try await stepsData ?? [:]
+        let energy = try await energyData ?? [:]
+        let basal = try await basalData ?? [:]
+        let bodyFat = try await bodyFatData ?? [:]
+        let leanMass = try await leanMassData ?? [:]
+        let respRate = try await respRateData ?? [:]
+        let spo2 = try await spo2Data ?? [:]
+        let wristTemp = try await wristTempData ?? [:]
 
         // Collect all dates that have any data
         var allDates = Set<Date>()
@@ -370,18 +383,16 @@ actor HealthMetricsSyncer {
     // `fetchSumByDay` — the same query shape steps and active energy use.
 
     private func syncNutrition(from startDate: Date, to endDate: Date) async throws {
-        guard !nutritionSyncInFlight else { return }
-        nutritionSyncInFlight = true
-        defer { nutritionSyncInFlight = false }
-
         let days = try await fetchNutritionDays(from: startDate, to: endDate)
         // Nothing logged in the window is a normal state, not an error — and
         // it's indistinguishable from denied dietary authorization, so it must
         // never be reported as a fact about what the athlete ate.
-        guard !days.isEmpty else { return }
-
-        try await uploadNutrition(days)
-        AppLog.health.info("Synced \(days.count) days of nutrition")
+        if !days.isEmpty {
+            try await uploadNutrition(days)
+            AppLog.health.info("Synced \(days.count) days of nutrition")
+        }
+        UserDefaults.standard.set(endDate, forKey: lastNutritionSyncKey)
+        UserDefaults.standard.removeObject(forKey: nutritionHistoryOwedKey)
     }
 
     /// Chunked day upsert. A rolling sync sends a handful of days and a
@@ -406,60 +417,74 @@ actor HealthMetricsSyncer {
     /// totals and the server upsert overwrites field-by-field, so a window edge
     /// landing mid-day would store that day's *tail* — the exact mechanism that
     /// corrupted July's sleep and steps.
+    ///
+    /// Counted from nutrition's own last sync: the metrics can have gone well
+    /// for weeks while this endpoint failed, and an athlete who shares only
+    /// nutrition has no metrics sync at all. The metrics' date stands in on a
+    /// phone that has yet to write this one.
     private func nutritionWindowStart(_ now: Date) -> Date {
-        let lastSync = UserDefaults.standard.object(forKey: lastSyncKey) as? Date
+        if UserDefaults.standard.bool(forKey: nutritionHistoryOwedKey) {
+            return historyStart(now)
+        }
+        let lastSync = (UserDefaults.standard.object(forKey: lastNutritionSyncKey)
+            ?? UserDefaults.standard.object(forKey: lastSyncKey)) as? Date
         let overlap = calendar.date(byAdding: .day, value: -7, to: lastSync ?? now) ?? now
         return calendar.startOfDay(for: overlap)
+    }
+
+    /// Where a pass over the whole history opens.
+    private func historyStart(_ now: Date) -> Date {
+        calendar.startOfDay(for: calendar.date(byAdding: .month, value: -backfillMonths, to: now) ?? now)
     }
 
     private func fetchNutritionDays(from startDate: Date, to endDate: Date) async throws -> [DailyNutrition] {
         let dateFormatter = ScheduleDay.formatter(timeZone: calendar.timeZone)
 
-        async let energyData = fetchSumByDay(.dietaryEnergyConsumed, unit: .kilocalorie(), from: startDate, to: endDate)
-        async let carbsData = fetchSumByDay(.dietaryCarbohydrates, unit: .gram(), from: startDate, to: endDate)
-        async let proteinData = fetchSumByDay(.dietaryProtein, unit: .gram(), from: startDate, to: endDate)
-        async let fatData = fetchSumByDay(.dietaryFatTotal, unit: .gram(), from: startDate, to: endDate)
-        async let satFatData = fetchSumByDay(.dietaryFatSaturated, unit: .gram(), from: startDate, to: endDate)
-        async let fiberData = fetchSumByDay(.dietaryFiber, unit: .gram(), from: startDate, to: endDate)
-        async let sugarData = fetchSumByDay(.dietarySugar, unit: .gram(), from: startDate, to: endDate)
-        async let sodiumData = fetchSumByDay(.dietarySodium, unit: .gramUnit(with: .milli), from: startDate, to: endDate)
-        async let potassiumData = fetchSumByDay(.dietaryPotassium, unit: .gramUnit(with: .milli), from: startDate, to: endDate)
-        async let cholesterolData = fetchSumByDay(.dietaryCholesterol, unit: .gramUnit(with: .milli), from: startDate, to: endDate)
-        async let waterData = fetchSumByDay(.dietaryWater, unit: .literUnit(with: .milli), from: startDate, to: endDate)
-        async let caffeineData = fetchSumByDay(.dietaryCaffeine, unit: .gramUnit(with: .milli), from: startDate, to: endDate)
-        async let ironData = fetchSumByDay(.dietaryIron, unit: .gramUnit(with: .milli), from: startDate, to: endDate)
-        async let calciumData = fetchSumByDay(.dietaryCalcium, unit: .gramUnit(with: .milli), from: startDate, to: endDate)
-        async let magnesiumData = fetchSumByDay(.dietaryMagnesium, unit: .gramUnit(with: .milli), from: startDate, to: endDate)
-        async let vitaminCData = fetchSumByDay(.dietaryVitaminC, unit: .gramUnit(with: .milli), from: startDate, to: endDate)
-        async let entryData = fetchDietaryEntries(from: startDate, to: endDate)
+        async let energyData = ifOpen { try await self.fetchSumByDay(.dietaryEnergyConsumed, unit: .kilocalorie(), from: startDate, to: endDate) }
+        async let carbsData = ifOpen { try await self.fetchSumByDay(.dietaryCarbohydrates, unit: .gram(), from: startDate, to: endDate) }
+        async let proteinData = ifOpen { try await self.fetchSumByDay(.dietaryProtein, unit: .gram(), from: startDate, to: endDate) }
+        async let fatData = ifOpen { try await self.fetchSumByDay(.dietaryFatTotal, unit: .gram(), from: startDate, to: endDate) }
+        async let satFatData = ifOpen { try await self.fetchSumByDay(.dietaryFatSaturated, unit: .gram(), from: startDate, to: endDate) }
+        async let fiberData = ifOpen { try await self.fetchSumByDay(.dietaryFiber, unit: .gram(), from: startDate, to: endDate) }
+        async let sugarData = ifOpen { try await self.fetchSumByDay(.dietarySugar, unit: .gram(), from: startDate, to: endDate) }
+        async let sodiumData = ifOpen { try await self.fetchSumByDay(.dietarySodium, unit: .gramUnit(with: .milli), from: startDate, to: endDate) }
+        async let potassiumData = ifOpen { try await self.fetchSumByDay(.dietaryPotassium, unit: .gramUnit(with: .milli), from: startDate, to: endDate) }
+        async let cholesterolData = ifOpen { try await self.fetchSumByDay(.dietaryCholesterol, unit: .gramUnit(with: .milli), from: startDate, to: endDate) }
+        async let waterData = ifOpen { try await self.fetchSumByDay(.dietaryWater, unit: .literUnit(with: .milli), from: startDate, to: endDate) }
+        async let caffeineData = ifOpen { try await self.fetchSumByDay(.dietaryCaffeine, unit: .gramUnit(with: .milli), from: startDate, to: endDate) }
+        async let ironData = ifOpen { try await self.fetchSumByDay(.dietaryIron, unit: .gramUnit(with: .milli), from: startDate, to: endDate) }
+        async let calciumData = ifOpen { try await self.fetchSumByDay(.dietaryCalcium, unit: .gramUnit(with: .milli), from: startDate, to: endDate) }
+        async let magnesiumData = ifOpen { try await self.fetchSumByDay(.dietaryMagnesium, unit: .gramUnit(with: .milli), from: startDate, to: endDate) }
+        async let vitaminCData = ifOpen { try await self.fetchSumByDay(.dietaryVitaminC, unit: .gramUnit(with: .milli), from: startDate, to: endDate) }
+        async let entryData = ifOpen { try await self.fetchDietaryEntries(from: startDate, to: endDate) }
         // Coverage counts for the gate below: how many of a day's logged
         // entries actually carried each micronutrient.
-        async let ironCountData = fetchSampleCountByDay(.dietaryIron, from: startDate, to: endDate)
-        async let calciumCountData = fetchSampleCountByDay(.dietaryCalcium, from: startDate, to: endDate)
-        async let magnesiumCountData = fetchSampleCountByDay(.dietaryMagnesium, from: startDate, to: endDate)
-        async let vitaminCCountData = fetchSampleCountByDay(.dietaryVitaminC, from: startDate, to: endDate)
+        async let ironCountData = ifOpen { try await self.fetchSampleCountByDay(.dietaryIron, from: startDate, to: endDate) }
+        async let calciumCountData = ifOpen { try await self.fetchSampleCountByDay(.dietaryCalcium, from: startDate, to: endDate) }
+        async let magnesiumCountData = ifOpen { try await self.fetchSampleCountByDay(.dietaryMagnesium, from: startDate, to: endDate) }
+        async let vitaminCCountData = ifOpen { try await self.fetchSampleCountByDay(.dietaryVitaminC, from: startDate, to: endDate) }
 
-        let energy = (try? await energyData) ?? [:]
-        let carbs = (try? await carbsData) ?? [:]
-        let protein = (try? await proteinData) ?? [:]
-        let fat = (try? await fatData) ?? [:]
-        let satFat = (try? await satFatData) ?? [:]
-        let fiber = (try? await fiberData) ?? [:]
-        let sugar = (try? await sugarData) ?? [:]
-        let sodium = (try? await sodiumData) ?? [:]
-        let potassium = (try? await potassiumData) ?? [:]
-        let cholesterol = (try? await cholesterolData) ?? [:]
-        let water = (try? await waterData) ?? [:]
-        let caffeine = (try? await caffeineData) ?? [:]
-        let iron = (try? await ironData) ?? [:]
-        let calcium = (try? await calciumData) ?? [:]
-        let magnesium = (try? await magnesiumData) ?? [:]
-        let vitaminC = (try? await vitaminCData) ?? [:]
-        let entries = (try? await entryData) ?? (counts: [:], sources: [:])
-        let ironCount = (try? await ironCountData) ?? [:]
-        let calciumCount = (try? await calciumCountData) ?? [:]
-        let magnesiumCount = (try? await magnesiumCountData) ?? [:]
-        let vitaminCCount = (try? await vitaminCCountData) ?? [:]
+        let energy = try await energyData ?? [:]
+        let carbs = try await carbsData ?? [:]
+        let protein = try await proteinData ?? [:]
+        let fat = try await fatData ?? [:]
+        let satFat = try await satFatData ?? [:]
+        let fiber = try await fiberData ?? [:]
+        let sugar = try await sugarData ?? [:]
+        let sodium = try await sodiumData ?? [:]
+        let potassium = try await potassiumData ?? [:]
+        let cholesterol = try await cholesterolData ?? [:]
+        let water = try await waterData ?? [:]
+        let caffeine = try await caffeineData ?? [:]
+        let iron = try await ironData ?? [:]
+        let calcium = try await calciumData ?? [:]
+        let magnesium = try await magnesiumData ?? [:]
+        let vitaminC = try await vitaminCData ?? [:]
+        let entries = try await entryData ?? (counts: [:], sources: [:])
+        let ironCount = try await ironCountData ?? [:]
+        let calciumCount = try await calciumCountData ?? [:]
+        let magnesiumCount = try await magnesiumCountData ?? [:]
+        let vitaminCCount = try await vitaminCCountData ?? [:]
 
         // Only days that actually carry a dietary sample get a row. Every date
         // here came from some dictionary's keys, so a row is never all-null.
@@ -816,10 +841,6 @@ actor HealthMetricsSyncer {
     // releases.
 
     private func syncSleepSamples() async {
-        guard !sleepSyncInFlight else { return }
-        sleepSyncInFlight = true
-        defer { sleepSyncInFlight = false }
-
         // Two passes that share nothing but the upload call, so that one
         // going wrong cannot keep the other from running. The recent pass
         // goes first: it is the one the athlete's nights depend on.
@@ -956,9 +977,7 @@ actor HealthMetricsSyncer {
         defer { historyBackfillInFlight = false }
 
         let end = Date()
-        let start = calendar.startOfDay(
-            for: calendar.date(byAdding: .month, value: -backfillMonths, to: end) ?? end
-        )
+        let start = historyStart(end)
 
         var samples: [SleepSamplePayload] = []
         var result: (stored: Int, daysUpdated: Int) = (0, 0)
@@ -993,6 +1012,12 @@ actor HealthMetricsSyncer {
                 nutritionDays = days.count
             } catch {
                 AppLog.health.error("History backfill: nutrition failed: \(String(describing: error), privacy: .public)")
+                // The flag below ends the history push, so this half is left
+                // to the regular nutrition sync, unless the server has no
+                // place for it.
+                if TryAgainLater.isWorthIt(error) {
+                    UserDefaults.standard.set(true, forKey: nutritionHistoryOwedKey)
+                }
             }
         }
 

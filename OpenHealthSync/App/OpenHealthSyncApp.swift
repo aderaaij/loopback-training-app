@@ -327,6 +327,9 @@ struct LoopbackApp: App {
                         await scheduleManager.checkForFinishablePlan()
                         await detectAndNotify()
 
+                        // A run that couldn't be sent when it came in.
+                        await workoutManager.finishInterruptedUploads()
+
                         // Sync health metrics on foreground. No consent check
                         // here — `syncMetrics` reads the athlete's domains and
                         // returns early when there's nothing shared.
