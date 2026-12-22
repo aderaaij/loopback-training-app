@@ -99,6 +99,9 @@ class WorkoutScheduleManager {
     private var celebrationSnoozedIds: Set<UUID> = []
 
     private let apiClient: WorkoutAPIClient
+    /// Refreshes and automatic checks, one at a time: two at once would each
+    /// take the same edit and put its session on the watch.
+    private let passes = SyncTurns()
     /// Uploads missed-workout feedback; owned here so views reach it through
     /// the manager they already hold.
     let feedbackSync: FeedbackSyncService
@@ -107,6 +110,9 @@ class WorkoutScheduleManager {
     weak var notificationManager: NotificationManager?
     /// Compares a run with its session when the link between them changes.
     weak var runCheckIns: RunCheckInStore?
+    /// Sends the runs the server hasn't had, before an edit of the coach's
+    /// changes the session one of them was run from. Set once at app init.
+    weak var workoutManager: WorkoutManager?
     /// Mirrors the next runs to the Home Screen widget.
     weak var nextRunWidget: NextRunWidgetWriter?
     /// The run a link asked for: a tap on the widget, or on the link of one
@@ -277,7 +283,13 @@ class WorkoutScheduleManager {
         do {
             // A running plan and a strength cycle can both be active.
             let plans = try await apiClient.fetchActivePlans()
+            let before = activePlan?.id
             applyActivePlans(plans)
+            if let plan = activePlan, plan.id != before {
+                // Another plan's sessions must not stand under this one when
+                // its own can't be fetched.
+                planWorkouts = await apiClient.cachedPlanWorkouts(planId: plan.id) ?? []
+            }
 
             if let plan = activePlan {
                 planWorkouts = try await apiClient.fetchPlanWorkouts(planId: plan.id)
@@ -705,14 +717,18 @@ class WorkoutScheduleManager {
     // MARK: - Auto Sync
 
     /// Lightweight check for pending queue items and actions.
-    /// Runs the full refresh silently if there's work to do.
+    /// Runs the full refresh silently if there's work to do. With a refresh
+    /// or another check under way it waits for that one instead: it does the
+    /// same work.
     func autoSync(modelContext: ModelContext? = nil) async {
-        // Don't auto-sync if a manual refresh is in progress
-        switch refreshState {
-        case .idle, .done:
-            break
-        default:
-            return
+        await passes.runOrJoin { await self.checkForWork(modelContext: modelContext) }
+    }
+
+    private func checkForWork(modelContext: ModelContext?) async {
+        // Check-ins that couldn't be sent when they were given. Before the
+        // schedule is read, which they change.
+        if let modelContext {
+            await feedbackSync.syncUnsyncedFeedback(modelContext: modelContext)
         }
 
         do {
@@ -721,9 +737,12 @@ class WorkoutScheduleManager {
 
             if !queue.isEmpty || !actions.isEmpty {
                 AppLog.sync.info("Auto-sync found \(queue.count) queued workouts, \(actions.count) pending actions")
-                await refreshFromServer(modelContext: modelContext)
+                await refresh()
                 await loadActivePlan()
             } else {
+                // The server answers again, so an earlier refresh that
+                // failed is no longer news.
+                if case .failed = refreshState { refreshState = .idle }
                 // Nothing new, but this device may still lack runs it never
                 // received (reinstall, new phone). Before the inventory, so
                 // the server hears about what was restored.
@@ -742,12 +761,19 @@ class WorkoutScheduleManager {
 
     // MARK: - Refresh from Server
 
+    /// Waits its turn when another pass is under way, and then runs all the
+    /// same: what that one read may be older than what asked for this.
     func refreshFromServer(modelContext: ModelContext? = nil) async {
-        // Sync any unsynced feedback entries first
-        if let modelContext {
-            await feedbackSync.syncUnsyncedFeedback(modelContext: modelContext)
+        await passes.run {
+            // Sync any unsynced feedback entries first
+            if let modelContext {
+                await self.feedbackSync.syncUnsyncedFeedback(modelContext: modelContext)
+            }
+            await self.refresh()
         }
+    }
 
+    private func refresh() async {
         refreshState = .syncing(step: .inventory)
         await syncWorkoutInventory()
 
@@ -1243,6 +1269,14 @@ class WorkoutScheduleManager {
     // MARK: - Edit Workout (remove + re-schedule)
 
     func editWorkout(id: UUID, composition: QueuedWorkoutComposition) async -> Bool {
+        // The watch's copy says what was run and that it was done. Replacing
+        // it would offer the session once more, and compare the run with a
+        // version nobody had yet.
+        if await isDone(id) {
+            AppLog.scheduling.info("Left session \(id, privacy: .public) as it was run: it was done before the edit arrived")
+            return true
+        }
+
         // Remove the old version
         let removed = await removeWorkout(id: id)
         if !removed {
@@ -1262,11 +1296,30 @@ class WorkoutScheduleManager {
         }
     }
 
+    /// Whether the watch ticked the session off, or a workout counts for it.
+    private func isDone(_ id: UUID) async -> Bool {
+        if sessionLinks[id] != nil { return true }
+        return await WorkoutScheduler.shared.scheduledWorkouts.contains { $0.plan.id == id && $0.complete }
+    }
+
     // MARK: - Sync Edits and Deletes from Server
+
+    /// How long an edit waits for the runs that are still to be sent. The
+    /// upload goes on after it.
+    private static let uploadHeadStart: Double = 20
 
     func syncEditsAndDeletes() async {
         do {
             let actions = try await apiClient.fetchPendingActions()
+
+            // A run done before the phone heard of the edit was run as the
+            // session stood. It goes first, so that it is matched and
+            // compared with that; acknowledging the edit replaces the
+            // session on the server too.
+            if !actions.isEmpty, let workoutManager {
+                await waitAtMost(Self.uploadHeadStart, for: Task { await workoutManager.sendNewWorkouts() })
+                await ensureSessionLinks()
+            }
 
             for action in actions {
                 switch action.action {

@@ -583,6 +583,15 @@ class WorkoutManager {
         UserDefaults.standard.set(after.sorted(), forKey: owedAgainKey)
     }
 
+    /// `extractNewWorkouts`, and then the wait for any workout that another
+    /// pass was already sending.
+    func sendNewWorkouts() async {
+        await extractNewWorkouts()
+        while extractionStatuses.values.contains(where: { $0 == .extracting || $0 == .sending }), !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(200))
+        }
+    }
+
     // MARK: - Send One Now
 
     /// Sends one workout right away and says whether the server has it. For
