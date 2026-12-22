@@ -45,6 +45,13 @@ struct TrainingTabView: View {
         onboardingSeededGoal && !onboardingNudgeDismissed && scheduleManager.activePlan == nil
     }
 
+    private var isSyncing: Bool {
+        switch scheduleManager.refreshState {
+        case .syncing, .scheduling: return true
+        case .idle, .done, .failed: return false
+        }
+    }
+
     private var startOfToday: Date {
         Calendar.current.startOfDay(for: Date())
     }
@@ -420,11 +427,11 @@ struct TrainingTabView: View {
             if viewMode == .list
                 && scheduleManager.scheduledWorkouts.isEmpty
                 && workoutManager.allWorkouts.isEmpty
-                && scheduleManager.refreshState == .idle {
+                && !isSyncing {
                 ContentUnavailableView(
                     "No Workouts",
                     systemImage: "figure.run.circle",
-                    description: Text("Tap \"Sync Workouts\" to fetch plans, or complete a workout to see it here.")
+                    description: Text("Pull down to fetch your plans, or complete a workout to see it here.")
                 )
             }
         }

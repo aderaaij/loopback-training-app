@@ -80,6 +80,9 @@ class WorkoutScheduleManager {
     var isLoadingPlan = true
     var allPlans: [TrainingPlan] = []
     var isLoadingPlans = false
+    /// The last attempt to read every plan failed, so an empty list says
+    /// nothing about whether there are any.
+    private(set) var plansLoadFailed = false
     /// Merged run + strength agenda from /api/schedule/calendar.
     var calendarEntries: [CalendarEntry] = []
     /// The plan the celebration sheet is showing (nil = no sheet). Set by a
@@ -675,10 +678,12 @@ class WorkoutScheduleManager {
     func loadAllPlans() async {
         await restoreFromCache()
         isLoadingPlans = allPlans.isEmpty
+        plansLoadFailed = false
         defer { isLoadingPlans = false }
         do {
             allPlans = try await apiClient.fetchAllPlans()
         } catch {
+            plansLoadFailed = true
             AppLog.sync.error("Failed to load plans: \(String(describing: error), privacy: .public)")
         }
     }
@@ -1142,10 +1147,23 @@ class WorkoutScheduleManager {
 
         let onWatch = await putOnWatch(plan, at: newDateComponents)
         if !onWatch {
-            AppLog.scheduling.warning("No room on the watch for workout \(id, privacy: .public) on its new date")
+            AppLog.scheduling.warning("Couldn't put workout \(id, privacy: .public) on the watch on its new date")
+            // A copy kept with the old day would hold the restore pass off,
+            // which is what brings the run once the watch takes it.
+            retired.remove(id: id)
         }
         await loadScheduledWorkouts()
         return onWatch
+    }
+
+    /// Whether the schedule has the session on `day`. After a move, that is
+    /// whether it got onto the watch: the server can have the new day while
+    /// the watch was full or didn't let the app schedule.
+    static func isScheduled(_ id: UUID, on day: Date, in schedule: [ScheduledWorkoutPlan], calendar: Calendar = .current) -> Bool {
+        schedule.contains { scheduled in
+            scheduled.plan.id == id
+                && calendar.date(from: scheduled.date).map { calendar.isDate($0, inSameDayAs: day) } == true
+        }
     }
 
     // MARK: - Change Plans Ahead of Time

@@ -25,6 +25,11 @@ struct PlansListView: View {
         }
     }
 
+    /// Nothing to show, and not because there are no plans.
+    private var couldNotLoad: Bool {
+        scheduleManager.allPlans.isEmpty && scheduleManager.plansLoadFailed && !scheduleManager.isLoadingPlans
+    }
+
     private func startKey(_ plan: TrainingPlan) -> Date {
         plan.start ?? Date.distantFuture
     }
@@ -35,6 +40,16 @@ struct PlansListView: View {
 
     var body: some View {
         List {
+            if couldNotLoad {
+                LBSection {
+                    Text("Couldn't load your plans. Check the connection to your server.")
+                        .font(.lbBody(.body))
+                        .foregroundStyle(LB.textSecondary)
+                    Button("Try Again") {
+                        Task { await scheduleManager.loadAllPlans() }
+                    }
+                }
+            }
             section(for: .current)
             section(for: .upcoming)
             section(for: .completed)
@@ -63,7 +78,7 @@ struct PlansListView: View {
             if scheduleManager.allPlans.isEmpty {
                 if scheduleManager.isLoadingPlans {
                     ProgressView()
-                } else {
+                } else if !couldNotLoad {
                     ContentUnavailableView(
                         "No Plans",
                         systemImage: "calendar.badge.clock",
