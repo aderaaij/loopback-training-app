@@ -52,9 +52,9 @@ struct PlansListView: View {
             }
         }
         .task {
-            if scheduleManager.allPlans.isEmpty {
-                await scheduleManager.loadAllPlans()
-            }
+            // Every time the tab opens: the list on screen may be the one
+            // kept from an earlier launch.
+            await scheduleManager.loadAllPlans()
         }
         .refreshable {
             await scheduleManager.loadAllPlans()

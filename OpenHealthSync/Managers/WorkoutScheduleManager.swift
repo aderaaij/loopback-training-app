@@ -56,6 +56,8 @@ class WorkoutScheduleManager {
     /// When the watch's sessions were seen open and done, to tell which
     /// workout a session was ticked off with.
     private var completionLog = WatchCompletionLog()
+    /// The finished sessions the server was told of this launch.
+    private var doneReports = DoneReports()
     /// Whether the server gave the links this launch. Cached ones are good
     /// enough to draw with, but not to take a session off the watch, nor
     /// for an action to say that every session already has a run.
@@ -529,6 +531,9 @@ class WorkoutScheduleManager {
     func setPlanLink(workoutId: UUID, sessionId: UUID?) async throws -> WorkoutContext {
         let context = try await apiClient.setWorkoutPlanLink(workoutId: workoutId, planWorkoutId: sessionId)
 
+        // The server opened the session this workout leaves behind again.
+        if let left = sessionCounted(for: workoutId), left != sessionId { doneReports.noteReopened(left) }
+
         var links = sessionLinks.filter { $0.value != workoutId }
         if let sessionId {
             links[sessionId] = workoutId
@@ -706,8 +711,21 @@ class WorkoutScheduleManager {
             // Safety net: mark any locally-complete workouts as completed server-side.
             // The primary completion signal is per-ingest in WorkoutManager.extractAndSend;
             // the server stamps completed_at idempotently so this double-write is safe.
-            for item in inventory where item.complete {
-                try? await apiClient.markPlanWorkoutCompleted(id: item.id)
+            // Only those it doesn't have as completed yet: the watch keeps its
+            // finished sessions, and a request for each on every sync added up.
+            await restoreFromCache()
+            let known = Set(planWorkouts.filter { $0.status == "completed" }.map(\.id))
+                .union(calendarEntries.filter(\.completed).compactMap(\.queueId))
+            for id in doneReports.toSend(done: inventory.filter(\.complete).map(\.id), completedOnServer: known) {
+                do {
+                    try await apiClient.markPlanWorkoutCompleted(id: id)
+                    doneReports.noteSent(id)
+                } catch WorkoutAPIError.serverError(404) {
+                    // Not a session of this server's, and it won't become one.
+                    doneReports.noteSent(id)
+                } catch {
+                    AppLog.sync.info("Couldn't report session \(id, privacy: .public) as done: \(String(describing: error), privacy: .public)")
+                }
             }
         } catch {
             AppLog.sync.error("Failed to sync workout inventory: \(String(describing: error), privacy: .public)")
@@ -749,9 +767,8 @@ class WorkoutScheduleManager {
                 await restoreMissingWorkouts()
                 // Still sync inventory to report completion status
                 await syncWorkoutInventory()
-                // Keep the merged agenda fresh (strength sessions can be
-                // added or completed without any queue work existing).
-                await loadScheduleCalendar()
+                // The agenda is read by `loadActivePlan`, which every caller
+                // goes on to.
             }
         } catch {
             // Silent failure — auto-sync is best-effort
@@ -1054,6 +1071,7 @@ class WorkoutScheduleManager {
         scheduledDateMap = [:]
         retired.removeAll()
         completionLog.removeAll()
+        doneReports = DoneReports()
         await loadScheduledWorkouts()
     }
 
