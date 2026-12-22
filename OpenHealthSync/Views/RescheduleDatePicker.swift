@@ -26,10 +26,7 @@ struct RescheduleDatePicker: View {
     init(workout: MissedWorkoutInfo, onConfirm: @escaping (_ newDate: Date, _ skipping: [MissedWorkoutInfo]) -> Void) {
         self.workout = workout
         self.onConfirm = onConfirm
-        // A run that isn't due yet defaults to the day after it; a missed one
-        // to tomorrow.
-        let from = workout.isUpcoming ? workout.scheduledDate : Date()
-        _selectedDate = State(initialValue: Calendar.current.date(byAdding: .day, value: 1, to: from) ?? from)
+        _selectedDate = State(initialValue: workout.suggestedDay())
     }
 
     private var availableDates: [Date] {
