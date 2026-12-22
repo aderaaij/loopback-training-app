@@ -149,24 +149,15 @@ actor HealthMetricsSyncer {
         try? healthStore.dateOfBirthComponents()
     }
 
-    // MARK: - Another server
-
-    /// Another server has none of what was uploaded, so the next sync starts
-    /// over, the twelve months of history included.
-    func forgetUploads() {
-        for key in [
-            lastSyncKey, sleepAnchorKey, sleepStatusKey, backfillDoneKey, basalBackfillKey, wristTemperatureBackfillKey,
-        ] {
-            UserDefaults.standard.removeObject(forKey: key)
-        }
-    }
-
     // MARK: - Sync
 
     func syncMetrics() async throws {
         // Health wakes the app after a sign-out too.
         guard await apiClient.isConfigured else { return }
+        try await SyncPositions.asOnePass { try await syncMetricsOnce() }
+    }
 
+    private func syncMetricsOnce() async throws {
         let domains = DataConsent.current
 
         // Training-only athletes never reach HealthKit here: their workouts
@@ -263,26 +254,27 @@ actor HealthMetricsSyncer {
             startDate = calendar.startOfDay(for: calendar.date(byAdding: .day, value: -7, to: now) ?? now)
         }
 
-        let metrics = try await fetchMetrics(from: startDate, to: now, domains: domains)
+        let firstDay = SyncPositions.firstDay(calendar: calendar)
+        let metrics = try await fetchMetrics(from: startDate, to: now, domains: domains).filter { $0.date >= firstDay }
         if isWristBackfill, metrics.isEmpty {
             // Nothing to upload, but the attempt still counts.
-            UserDefaults.standard.set(wristAttempts + 1, forKey: wristTemperatureBackfillKey)
+            SyncPositions.write(wristAttempts + 1, forKey: wristTemperatureBackfillKey)
         }
         guard !metrics.isEmpty else { return }
 
         let payload = HealthMetricsBulkPayload(metrics: metrics)
         try await apiClient.sendHealthMetrics(payload)
 
-        UserDefaults.standard.set(now, forKey: lastSyncKey)
+        SyncPositions.write(now, forKey: lastSyncKey)
         // Only after the upload landed: a throw above leaves the flag unset so
         // the next sync retries the deep pass rather than skipping it forever.
         if isBasalBackfill {
-            UserDefaults.standard.set(true, forKey: basalBackfillKey)
+            SyncPositions.write(true, forKey: basalBackfillKey)
         }
         if isWristBackfill {
             // Done once it found readings; otherwise one attempt nearer giving up.
             let found = metrics.contains { $0.wristTemperature != nil }
-            UserDefaults.standard.set(
+            SyncPositions.write(
                 found ? wristTemperatureBackfillDone : wristAttempts + 1,
                 forKey: wristTemperatureBackfillKey
             )
@@ -403,7 +395,9 @@ actor HealthMetricsSyncer {
     /// 12-month backfill about 365, so the chunk only ever bites if
     /// `backfillMonths` grows a lot — it's here to bound the body, not because
     /// today's payloads are large.
-    private func uploadNutrition(_ days: [DailyNutrition]) async throws {
+    private func uploadNutrition(_ all: [DailyNutrition]) async throws {
+        let firstDay = SyncPositions.firstDay(calendar: calendar)
+        let days = all.filter { $0.date >= firstDay }
         var index = 0
         while index < days.count {
             let chunk = Array(days[index ..< min(index + nutritionChunkSize, days.count)])
@@ -895,7 +889,7 @@ actor HealthMetricsSyncer {
         // throws above, and the next sync re-reads from the old anchor (the
         // server skips re-sent samples).
         if let anchorData {
-            UserDefaults.standard.set(anchorData, forKey: sleepAnchorKey)
+            SyncPositions.write(anchorData, forKey: sleepAnchorKey)
         }
     }
 
@@ -915,7 +909,7 @@ actor HealthMetricsSyncer {
 
     private func saveSleepSyncStatus(_ status: SleepSyncStatus) {
         guard let data = try? JSONEncoder().encode(status) else { return }
-        UserDefaults.standard.set(data, forKey: sleepStatusKey)
+        SyncPositions.write(data, forKey: sleepStatusKey)
         NotificationCenter.default.post(name: .sleepSyncStatusChanged, object: nil)
     }
 
@@ -967,6 +961,11 @@ actor HealthMetricsSyncer {
     /// re-running after enabling a domain is how its history gets uploaded.
     @discardableResult
     func backfillHealthHistory(domains: DataDomains = DataConsent.current) async throws -> HealthHistoryBackfillResult {
+        SyncPositions.includeEarlierHealth()
+        return try await SyncPositions.asOnePass { try await backfillOnce(domains: domains) }
+    }
+
+    private func backfillOnce(domains: DataDomains) async throws -> HealthHistoryBackfillResult {
         historyBackfillInFlight = true
         defer { historyBackfillInFlight = false }
 
@@ -1011,18 +1010,18 @@ actor HealthMetricsSyncer {
             }
         }
 
-        UserDefaults.standard.set(true, forKey: backfillDoneKey)
+        SyncPositions.write(true, forKey: backfillDoneKey)
         // This pass already covered the same window with basal included, so a
         // fresh install needn't turn round and repeat it in syncQuantityMetrics.
         // Only true if activity was actually in scope — otherwise the deep pass
         // still owes us those columns if the athlete enables it later.
         if domains.contains(.activity) {
-            UserDefaults.standard.set(true, forKey: basalBackfillKey)
+            SyncPositions.write(true, forKey: basalBackfillKey)
         }
         // Likewise for wrist temperature, when recovery was in scope and the
         // pass actually found readings.
         if domains.contains(.recovery), metrics.contains(where: { $0.wristTemperature != nil }) {
-            UserDefaults.standard.set(wristTemperatureBackfillDone, forKey: wristTemperatureBackfillKey)
+            SyncPositions.write(wristTemperatureBackfillDone, forKey: wristTemperatureBackfillKey)
         }
         AppLog.health.info("History backfill: sent \(samples.count) sleep samples (server stored \(result.stored) across \(result.daysUpdated) day(s)), \(metrics.count) days of metrics, and \(nutritionDays.map(String.init) ?? "no") days of nutrition")
         return HealthHistoryBackfillResult(
@@ -1033,7 +1032,8 @@ actor HealthMetricsSyncer {
         )
     }
 
-    private func uploadSleepSamples(_ samples: [SleepSamplePayload]) async throws -> (stored: Int, daysUpdated: Int) {
+    private func uploadSleepSamples(_ all: [SleepSamplePayload]) async throws -> (stored: Int, daysUpdated: Int) {
+        let samples = all.filter { SyncPositions.sleepMayGo(started: $0.start) }
         var stored = 0
         var daysUpdated = Set<String>()
         let timezone = TimeZone.current.identifier

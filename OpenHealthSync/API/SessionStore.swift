@@ -35,7 +35,7 @@ final class SessionStore {
     /// Drops what the phone keeps for the account from before. Set by the
     /// app, which has the stores; called while a sign-in to another account
     /// is under way, before anything is sent with its token.
-    var onAccountChange: ((AccountChange) async -> Void)?
+    var onAccountChange: (() async -> Void)?
 
     /// The token was there but couldn't be read: the app was started in the
     /// background after a restart, before the phone was unlocked.
@@ -132,7 +132,7 @@ final class SessionStore {
         let defaults = UserDefaults.standard
         guard isAuthenticated, defaults.string(forKey: Self.userIdKey) == nil,
               let user = (try? await apiClient.fetchMe())?.user,
-              isAuthenticated, user.username.caseInsensitiveCompare(username) == .orderedSame
+              isAuthenticated, username.isEmpty || user.username.caseInsensitiveCompare(username) == .orderedSame
         else { return }
         defaults.set(user.id, forKey: Self.userIdKey)
     }
@@ -350,7 +350,13 @@ final class SessionStore {
             },
             to: AccountChange.Account(id: user?.id, username: user?.username ?? "", serverURL: serverURL)
         )
-        if change != .same { await onAccountChange?(change) }
+        if change != .same {
+            // Nothing goes out while the old account's things are cleared
+            // away: with a token swapped under Settings it is still signed in.
+            for client in [apiClient, workoutManager?.apiClient] { await client?.endSession() }
+            SyncPositions.startOver(change)
+            await onAccountChange?()
+        }
         if previousURL != serverURL || (user != nil && previousUsername != user?.username) {
             await apiClient.clearCache()
         }
@@ -374,6 +380,14 @@ final class SessionStore {
             username = user.username
             displayName = user.displayName
             role = user.role
+        } else if change != .same {
+            // Not the previous account's name for one that couldn't be read.
+            for key in [Self.userIdKey, Self.usernameKey, Self.displayNameKey, Self.roleKey] {
+                defaults.removeObject(forKey: key)
+            }
+            username = ""
+            displayName = ""
+            role = ""
         }
 
         // An account that already has training plans is established — skip the

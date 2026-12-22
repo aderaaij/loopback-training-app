@@ -35,27 +35,33 @@ struct AccountChangeTests {
         #expect(AccountChange.from(account("a", "robin"), to: account("b", "kim")) == .otherAccount)
     }
 
-    @Test("Another server, also one with the same name for the account")
+    @Test("The same name under another id is another server, or one that was started over")
     func otherServer() {
         let before = account("a", "robin")
         #expect(AccountChange.from(before, to: account("b", "robin", "https://new.example.com")) == .otherServer)
-        #expect(AccountChange.from(before, to: account("b", "kim", "https://new.example.com")) == .otherServer)
+        #expect(AccountChange.from(before, to: account("b", "robin")) == .otherServer)
     }
 
-    @Test("The same name and address under a new id is a server that was started over")
-    func startedOver() {
-        #expect(AccountChange.from(account("a", "robin"), to: account("b", "robin")) == .otherServer)
+    @Test("Another name at another address can still be the same server")
+    func otherNameElsewhere() {
+        let before = account("a", "robin")
+        #expect(AccountChange.from(before, to: account("b", "kim", "http://192.168.1.20:8001")) == .otherAccount)
     }
 
-    @Test("Without both ids only another name says it is another account")
+    @Test("Without both ids the name and the address decide")
     func withoutIds() {
         let before = account(nil, "robin")
         #expect(AccountChange.from(before, to: account("a", "Robin")) == .same)
-        #expect(AccountChange.from(before, to: account("a", "robin", "https://new.example.com")) == .same)
+        #expect(AccountChange.from(before, to: account("a", "robin", "https://RUNS.example.com/")) == .same)
+        #expect(AccountChange.from(before, to: account("a", "robin", "https://new.example.com")) == .otherServer)
         #expect(AccountChange.from(before, to: account("a", "kim")) == .otherAccount)
-        #expect(AccountChange.from(before, to: account("a", "kim", "https://new.example.com")) == .otherServer)
-        // A pasted token whose account couldn't be read.
-        #expect(AccountChange.from(account("a", "robin"), to: account(nil, "")) == .same)
+    }
+
+    @Test("A pasted token whose account can't be read goes by the address")
+    func unknownAccount() {
+        let before = account("a", "robin")
+        #expect(AccountChange.from(before, to: account(nil, "")) == .same)
+        #expect(AccountChange.from(before, to: account(nil, "", "https://new.example.com")) == .otherAccount)
     }
 }
 

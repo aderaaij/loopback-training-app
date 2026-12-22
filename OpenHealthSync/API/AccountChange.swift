@@ -13,10 +13,12 @@ import Foundation
 nonisolated enum AccountChange: Equatable {
     /// The account from before, or nothing to say it isn't.
     case same
-    /// Somebody else's account, or another of the athlete's own, on the
-    /// server from before.
+    /// Another account, on the server from before as far as the app can tell.
+    /// It can be somebody else's, so it never gets this phone's history
+    /// without a question.
     case otherAccount
-    /// An account on another server, which holds nothing this phone sent.
+    /// The athlete's account on another server, which holds nothing this
+    /// phone sent.
     case otherServer
 
     /// An account as the phone remembers it.
@@ -28,24 +30,23 @@ nonisolated enum AccountChange: Equatable {
         let serverURL: String
     }
 
-    /// The id decides. One server can be reached at several addresses, and a
-    /// server set up anew has the same address and usually the same name
-    /// with another id behind them. Without two ids to compare, another name
-    /// means another account; another address alone says nothing.
+    /// The id decides whether it is the same account. The name decides what
+    /// another one is: a server holds a name once, so the same name under
+    /// another id is on another server, or on one that was started over. The
+    /// address can't say that, since one server can be reached at several.
+    /// Another name can be anybody's, wherever it is.
     static func from(_ previous: Account?, to next: Account) -> AccountChange {
         guard let previous, !previous.serverURL.isEmpty else { return .same }
         let sameAddress = SessionStore.sameAddress(previous.serverURL, next.serverURL)
 
-        if let old = previous.id, let new = next.id {
-            if old.caseInsensitiveCompare(new) == .orderedSame { return .same }
-            // The same name at the same address under a new id: the server
-            // was started over, so it is a new one.
-            let sameName = previous.username.caseInsensitiveCompare(next.username) == .orderedSame
-            return sameAddress && !sameName ? .otherAccount : .otherServer
+        if let old = previous.id, let new = next.id, old.caseInsensitiveCompare(new) == .orderedSame {
+            return .same
         }
-        guard !previous.username.isEmpty, !next.username.isEmpty,
-              previous.username.caseInsensitiveCompare(next.username) != .orderedSame
-        else { return .same }
-        return sameAddress ? .otherAccount : .otherServer
+        guard !previous.username.isEmpty, !next.username.isEmpty else {
+            return sameAddress ? .same : .otherAccount
+        }
+        guard previous.username.caseInsensitiveCompare(next.username) == .orderedSame else { return .otherAccount }
+        let bothIds = previous.id != nil && next.id != nil
+        return sameAddress && !bothIds ? .same : .otherServer
     }
 }

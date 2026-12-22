@@ -200,6 +200,12 @@ class WorkoutManager {
     // MARK: - Extract & Send (Manual)
 
     func extractAndSend(workoutID: UUID) async {
+        await SyncPositions.asOnePass { await extractAndSendOnce(workoutID) }
+    }
+
+    private func extractAndSendOnce(_ workoutID: UUID) async {
+        guard !SyncPositions.passIsOver else { return }
+
         // Find the HKWorkout object
         guard let workout = await fetchHKWorkout(id: workoutID) else {
             extractionStatuses[workoutID] = .failed(String(localized: "Workout not found"))
@@ -257,13 +263,13 @@ class WorkoutManager {
             markAsSent(workoutID)
             noteLateFigures(for: workout)
             extractionStatuses[workoutID] = .sent(Date())
-        } catch WorkoutAPIError.serverError(409) {
-            // The server has this workout under another account of its own,
-            // and will say so every time: not one to send again on each pass.
-            markAsSent(workoutID)
-            extractionStatuses[workoutID] = .failed(WorkoutAPIError.serverError(409).localizedDescription)
         } catch {
             extractionStatuses[workoutID] = .failed(error.localizedDescription)
+            if case WorkoutAPIError.serverError(409) = error {
+                // It is on this server under another account, which keeps it.
+                // Not to be offered again on every pass.
+                markAsSent(workoutID)
+            }
         }
     }
 
@@ -412,7 +418,7 @@ class WorkoutManager {
             late.insert(id)
         }
         if !late.isEmpty {
-            UserDefaults.standard.set(Array(found), forKey: foundRunAsSessionKey)
+            SyncPositions.write(Array(found), forKey: foundRunAsSessionKey)
             AppLog.sync.info("Sending \(late.count, privacy: .public) workout(s) again: run as a session, sent without it")
         }
         return late
@@ -484,6 +490,10 @@ class WorkoutManager {
     private static let maxConcurrentExtractions = 3
 
     func extractNewWorkouts() async {
+        await SyncPositions.asOnePass { await extractNewWorkoutsOnce() }
+    }
+
+    private func extractNewWorkoutsOnce() async {
         #if DEBUG
         // Sample workouts that are to stay off the server are being written.
         guard !DebugWorkoutSeeder.isHoldingUploads else { return }
@@ -498,6 +508,7 @@ class WorkoutManager {
         let sent = sentWorkoutIDs()
         let pending = allWorkouts.filter { summary in
             !sent.contains(summary.id.uuidString) &&
+            SyncPositions.workoutMayGo(started: summary.startDate) &&
             extractionStatuses[summary.id] != .extracting &&
             extractionStatuses[summary.id] != .sending
         }
@@ -586,7 +597,7 @@ class WorkoutManager {
         } else {
             awaiting[workout.uuid.uuidString] = nil
         }
-        UserDefaults.standard.set(awaiting, forKey: awaitingLateFiguresKey)
+        SyncPositions.write(awaiting, forKey: awaitingLateFiguresKey)
     }
 
     /// Ids of remembered workouts whose late figures should be in by now.
@@ -598,28 +609,23 @@ class WorkoutManager {
         let stale = awaiting.filter { now - $0.value > 30 * 24 * 3600 }.keys
         if !stale.isEmpty {
             stale.forEach { awaiting[$0] = nil }
-            UserDefaults.standard.set(awaiting, forKey: awaitingLateFiguresKey)
+            SyncPositions.write(awaiting, forKey: awaitingLateFiguresKey)
         }
         return Set(awaiting.filter { now - $0.value >= Self.lateFiguresSettleTime }.keys)
-    }
-
-    /// Clears the sent tracking, so every workout is treated as new. Also
-    /// for another server, which has none of them.
-    func forgetSent() {
-        UserDefaults.standard.removeObject(forKey: sentKey)
-        UserDefaults.standard.removeObject(forKey: awaitingLateFiguresKey)
-        UserDefaults.standard.removeObject(forKey: foundRunAsSessionKey)
-        extractionStatuses.removeAll()
     }
 
     // MARK: - Re-sync All
 
     func resyncAll() async {
-        forgetSent()
+        // Clear sent tracking so every workout is treated as new
+        UserDefaults.standard.removeObject(forKey: sentKey)
+        UserDefaults.standard.removeObject(forKey: awaitingLateFiguresKey)
+        UserDefaults.standard.removeObject(forKey: foundRunAsSessionKey)
+        extractionStatuses.removeAll()
 
         // Re-fetch the list, then extract & send each one
         await fetchRecentWorkoutsAsync()
-        await extractInBatches(workouts)
+        await SyncPositions.asOnePass { await extractInBatches(workouts) }
     }
 
     // MARK: - Batch Extraction
@@ -769,7 +775,7 @@ class WorkoutManager {
         var sent = UserDefaults.standard.stringArray(forKey: sentKey) ?? []
         if !sent.contains(id.uuidString) {
             sent.append(id.uuidString)
-            UserDefaults.standard.set(sent, forKey: sentKey)
+            SyncPositions.write(sent, forKey: sentKey)
         }
     }
 

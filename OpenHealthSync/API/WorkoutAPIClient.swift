@@ -164,6 +164,7 @@ actor WorkoutAPIClient {
         on overrideURL: URL? = nil,
         authenticated: Bool = true
     ) async throws -> (data: Data, status: Int, baseURL: URL) {
+        if SyncPositions.passIsOver { throw CancellationError() }
         let sentKey = apiKey
         if authenticated, sentKey.isEmpty { throw WorkoutAPIError.notConfigured }
 

@@ -105,7 +105,8 @@ struct LoopbackApp: App {
         let store = SessionStore(apiClient: client, workoutManager: wm)
         _session = State(initialValue: store)
         // Signed in to another account than the one before.
-        store.onAccountChange = { change in
+        store.onAccountChange = {
+            wm.extractionStatuses.removeAll()
             await sm.forgetAccount()
             shoes.reset()
             setbacks.reset()
@@ -117,10 +118,6 @@ struct LoopbackApp: App {
             // previous account gave.
             UserDefaults.standard.removeObject(forKey: "onboardingSeededGoal")
             UserDefaults.standard.removeObject(forKey: "onboardingNudgeDismissed")
-            if change == .otherServer {
-                wm.forgetSent()
-                await syncer.forgetUploads()
-            }
         }
 
         // The Home Screen widget shows what the schedule manager and the
@@ -238,6 +235,12 @@ struct LoopbackApp: App {
                     await reloadAll()
                 }
             )
+            .modifier(EarlierDataQuestion {
+                Task {
+                    await workoutManager.extractNewWorkouts()
+                    try? await healthMetricsSyncer.syncMetrics()
+                }
+            })
             .environment(scheduleManager)
             .environment(workoutManager)
             .environment(shoeStore)

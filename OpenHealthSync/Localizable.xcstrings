@@ -7851,6 +7851,29 @@
         }
       }
     },
+    "From now on, this phone sends its workouts and health data to this account. What it recorded before you signed in hasn't been sent. Sending it replaces the daily values this account already has for those days." : {
+      "comment" : "Message of the question “Send earlier data too?”. Daily values: steps, resting heart rate and so on, one figure for each day.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de ahora, este teléfono envía los entrenamientos y los datos de salud a esta cuenta. Lo registrado antes de iniciar sesión no se ha enviado. Si lo envías, sustituirá los valores diarios que esta cuenta ya tenga de esos días."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vanaf nu stuurt deze telefoon trainingen en gezondheidsgegevens naar dit account. Wat van vóór het inloggen is, is niet verstuurd. Verstuur je dat alsnog, dan vervangt het de dagwaarden die dit account voor die dagen al heeft."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de agora, este telemóvel envia os treinos e os dados de saúde para esta conta. O que foi registado antes de iniciares sessão não foi enviado. Se o enviares, substitui os valores diários que esta conta já tem para esses dias."
+          }
+        }
+      }
+    },
     "From week %lld of your plan." : {
       "comment" : "Under a way to go on with the training plan after an illness or injury. The placeholder is a week of the plan.",
       "localizations" : {
@@ -9826,6 +9849,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Última leitura %@."
+          }
+        }
+      }
+    },
+    "Leave It Out" : {
+      "comment" : "Button beside “Send Earlier Data”: the data from before the sign-in is not sent.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No enviar"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet versturen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não enviar"
           }
         }
       }
@@ -16043,6 +16089,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Treino em servidor próprio"
+          }
+        }
+      }
+    },
+    "Send Earlier Data" : {
+      "comment" : "Button: sends the workouts and health data from before the sign-in to the account as well.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar datos anteriores"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eerdere gegevens versturen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar dados anteriores"
+          }
+        }
+      }
+    },
+    "Send earlier data too?" : {
+      "comment" : "Title of a question after signing in to another account. Earlier data: workouts and health data from before the sign-in.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Enviar también los datos anteriores?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eerdere gegevens ook versturen?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar também os dados anteriores?"
           }
         }
       }
