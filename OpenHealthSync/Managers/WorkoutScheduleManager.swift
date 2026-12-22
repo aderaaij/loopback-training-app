@@ -1145,6 +1145,7 @@ class WorkoutScheduleManager {
         planWorkouts = []
         isLoadingPlan = true
         allPlans = []
+        plansLoadFailed = false
         calendarEntries = []
         didLoadAgenda = false
         didRestoreFromCache = false

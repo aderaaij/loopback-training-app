@@ -531,9 +531,19 @@ class WorkoutManager {
     /// again for its late figures. Health reports a workout once, so without
     /// this it would wait for the next workout. Costs nothing when nothing is
     /// waiting.
-    func finishInterruptedUploads() async {
-        guard leftUnfinished || !owedAgain().isEmpty || !workoutsDueForResend().isEmpty else { return }
+    /// Returns whether there was.
+    @discardableResult
+    func finishInterruptedUploads() async -> Bool {
+        guard leftUnfinished || !owedAgain().isEmpty || !workoutsDueForResend().isEmpty else { return false }
         await extractNewWorkouts()
+        return true
+    }
+
+    /// Another account signed in: what went wrong for the last one says
+    /// nothing about its server.
+    func forgetAccount() {
+        extractionStatuses.removeAll()
+        tries.removeAll()
     }
 
     private func extractNewWorkoutsOnce() async {
@@ -604,7 +614,7 @@ class WorkoutManager {
     /// pass was already sending.
     func sendNewWorkouts() async {
         await extractNewWorkouts()
-        while extractionStatuses.values.contains(where: { $0 == .extracting || $0 == .sending }), !Task.isCancelled {
+        while !beingSent.isEmpty, !Task.isCancelled {
             try? await Task.sleep(for: .milliseconds(200))
         }
     }

@@ -122,7 +122,10 @@ struct LoopbackApp: App {
         }
         // Signed in to another account than the one before.
         store.onAccountChange = {
-            wm.extractionStatuses.removeAll()
+            wm.forgetAccount()
+            // First: until the new account's plans are read, the widgets
+            // and the run reminders go by what is written here.
+            NextRunStore.clear()
             await sm.forgetAccount()
             shoes.reset()
             setbacks.reset()
@@ -477,9 +480,10 @@ struct LoopbackApp: App {
     /// Refreshes everything after a credential change so it takes effect
     /// immediately instead of only after the next app launch.
     private func reloadAll() async {
-        await scheduleManager.loadScheduledWorkouts()
-        await scheduleManager.autoSync(modelContext: try? feedbackContext())
-        await scheduleManager.loadActivePlan()
+        // The refresh under way can be the last account's, and the shoes and
+        // setbacks went with it.
+        refreshRun.reset()
+        await refreshRun.run { await refresh() }
         try? await healthMetricsSyncer.syncMetrics()
     }
 

@@ -180,6 +180,28 @@ struct SyncPositionsTests {
         #expect(manager.refreshState == .idle)
     }
 
+    /// The schedule's syncs take turns, and one asked for during another
+    /// joins it. The new account's must not join the last one's.
+    @MainActor
+    @Test("The new account's first sync doesn't wait for the last one's")
+    func ownSync() async throws {
+        let server = try await LocalHTTPServer { request in
+            .respond(status: 200, body: "[]", after: .milliseconds(request.token == "first" ? 1500 : 0))
+        }
+        defer { server.stop() }
+        let client = WorkoutAPIClient(baseURL: server.url, apiKey: "first")
+        let manager = WorkoutScheduleManager(apiClient: client)
+
+        let old = Task { await manager.autoSync() }
+        try await changeAccount(of: client, on: server, during: "GET")
+        manager.reset()
+        await manager.autoSync()
+
+        #expect(server.requests.contains { $0.token == "second" && $0.path == "/api/workouts/queue" })
+        #expect(server.requests.filter { $0.token == "first" }.count == 1)
+        await old.value
+    }
+
     @Test("What may be another server gets everything, without a question")
     func sameNameElsewhere() {
         let defaults = used()

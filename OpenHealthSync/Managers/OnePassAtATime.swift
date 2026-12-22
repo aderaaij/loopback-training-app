@@ -20,22 +20,30 @@ actor OnePassAtATime {
         if let next { return try await next.value }
 
         guard let current else {
-            let task = Task {
-                defer { self.current = nil }
-                try await pass()
-            }
+            let task = Task.detached(priority: Task.currentPriority) { try await self.go(pass) }
             self.current = task
             return try await task.value
         }
 
-        let task = Task {
-            _ = await current.result
-            self.current = self.next
-            self.next = nil
-            defer { self.current = nil }
-            try await pass()
-        }
+        let task = Task.detached(priority: Task.currentPriority) { try await self.go(pass, after: current) }
         next = task
         try await task.value
+    }
+
+    /// Always in a detached task. A pass is shared, so it must not carry
+    /// what only its first caller has: called from a sync of the account
+    /// before, it would do nothing for the new one's callers that joined it
+    /// (`SyncPositions.asOnePass`).
+    private func go(
+        _ pass: @Sendable () async throws -> Void,
+        after earlier: Task<Void, any Error>? = nil
+    ) async throws {
+        if let earlier {
+            _ = await earlier.result
+            current = next
+            next = nil
+        }
+        defer { current = nil }
+        try await pass()
     }
 }

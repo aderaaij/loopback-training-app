@@ -96,6 +96,27 @@ struct OnePassAtATimeTests {
         #expect(counter.state.withLock { $0.started } == 3)
     }
 
+    /// Joined by everyone who asks, so it isn't tied to the sync that asked
+    /// first, whose account may be gone by the time it runs.
+    @Test func aPassDoesNotCarryWhatItsCallerHad() async throws {
+        let passes = OnePassAtATime()
+        let carried = Mutex<[Int?]>([])
+        let look: @Sendable () async throws -> Void = {
+            carried.withLock { $0.append(Caller.mark) }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        try await Caller.$mark.withValue(1) {
+            async let first: Void = passes.run(look)
+            async let second: Void = passes.run(look)
+            _ = try await (first, second)
+        }
+        #expect(carried.withLock { $0 } == [nil, nil])
+    }
+
+    private enum Caller {
+        @TaskLocal static var mark: Int?
+    }
+
     @Test func aFailureReachesItsCallerAndStopsNothing() async throws {
         let passes = OnePassAtATime(), counter = Counter()
         await #expect(throws: Failure.self) { try await passes.run { throw Failure() } }

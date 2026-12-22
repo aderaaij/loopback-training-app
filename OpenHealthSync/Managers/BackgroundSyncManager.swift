@@ -72,7 +72,9 @@ class BackgroundSyncManager {
                         try? await self.healthMetricsSyncer.syncMetrics()
                         // Health answers, so a run that came in while it
                         // didn't can go now.
-                        await self.workoutManager.finishInterruptedUploads()
+                        if await self.workoutManager.finishInterruptedUploads() {
+                            await self.workoutManager.scheduleManager?.rereadAfterWorkoutSync()
+                        }
                     }
                 }
             }
