@@ -554,12 +554,12 @@ extension Font {
         #endif
     }
 
-    /// The system style nearest in size, which sets how fast a size grows:
-    /// large type needs less of it than small type.
-    private static func lbTextStyle(for size: CGFloat) -> TextStyle {
+    /// The system style whose growth a size follows: large type needs less of
+    /// it than small type. Everything up to body text follows one style. The
+    /// system's own small styles hold on to a legible minimum, so they grow
+    /// in leaps, and a caption would overtake the line it stands under.
+    static func lbTextStyle(for size: CGFloat) -> TextStyle {
         switch size {
-        case ..<12: .caption2
-        case ..<14: .footnote
         case ..<16: .subheadline
         case ..<18: .callout
         case ..<22: .title3
@@ -620,7 +620,7 @@ extension Font {
         #if os(watchOS)
         let points = size.rawValue
         #else
-        let points = UIFontMetrics(forTextStyle: size == .body ? .subheadline : size == .secondary ? .footnote : .caption2)
+        let points = UIFontMetrics(forTextStyle: .subheadline)
             .scaledValue(for: size.rawValue, compatibleWith: UITraitCollection(
                 preferredContentSizeCategory: UIContentSizeCategory(textSize)))
         #endif
