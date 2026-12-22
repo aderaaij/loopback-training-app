@@ -177,10 +177,29 @@ struct SameRouteTests {
     }
 
     @Test func equallyLongLeavesRoomForGPS() {
-        #expect(RouteTrace.equallyLong(5000, 5090))
-        #expect(!RouteTrace.equallyLong(5000, 5150))
+        #expect(RouteTrace.equallyLong(5000, 5150))
+        #expect(!RouteTrace.equallyLong(5000, 5160))
         #expect(RouteTrace.equallyLong(10_000, 10_190))
         #expect(!RouteTrace.equallyLong(10_000, 10_250))
+        #expect(RouteTrace.equallyLong(21_000, 21_350))
+        #expect(!RouteTrace.equallyLong(21_000, 21_360))
+    }
+
+    /// Between tall buildings a path swings from side to side, and comes out
+    /// longer than the way that was run.
+    @Test func aRestlessGPSMakesNoOtherRoute() throws {
+        let calm = MadeUpRoute.run(MadeUpRoute.loop)
+        let restless = calm.indices.filter { $0.isMultiple(of: 14) }.enumerated().map { count, index in
+            let off = count.isMultiple(of: 2) ? 8.0 : -8.0
+            return RoutePoint(
+                timestamp: calm[index].timestamp, latitude: calm[index].latitude + off / 111_320,
+                longitude: calm[index].longitude + off / 111_320,
+                altitude: 0, speed: 3, course: 0, horizontalAccuracy: 15, verticalAccuracy: 5
+            )
+        }
+        let longer = try #require(RouteTrace(route: restless)).length / #require(RouteTrace(route: calm)).length
+        #expect(longer > 1.055 && longer < 1.1)
+        #expect(try isSame(calm, restless))
     }
 
     @Test func aPathSurvivesBeingKept() throws {
@@ -329,6 +348,39 @@ struct SameRouteFinderTests {
 
         health.state.withLock { $0.routes[before] = loop }
         #expect(try await finder.runs(like: detailed(this, route: loop), since: since).earlier.map(\.id) == [before])
+    }
+
+    /// Most of a route can be in while its last piece is still on the watch.
+    @Test func aRouteWhoseEndComesInLaterIsReadAgain() async throws {
+        let store = SameRouteStore(fileURL: file)
+        defer { store.clear() }
+        let finder = SameRouteFinder(source: health.source, store: store)
+        let distance = MadeUpRoute.length(MadeUpRoute.loop)
+        let part = Array(loop.prefix(loop.count * 93 / 100))
+        let before = health.add(daysAgo: 0.5, distance: distance, route: part)
+        let this = health.add(daysAgo: 0, distance: distance, route: loop)
+        let run = detailed(this, route: loop, distance: distance)
+        #expect(try await finder.runs(like: run, since: since, now: run.endDate).earlier.isEmpty)
+        #expect(store.read()[before] == nil)
+
+        health.state.withLock { $0.routes[before] = loop }
+        #expect(try await finder.runs(like: run, since: since, now: run.endDate).earlier.map(\.id) == [before])
+
+        // Days later nothing more comes in, and it is read once.
+        let short = health.add(daysAgo: 5, distance: distance, route: part)
+        _ = try await finder.runs(like: run, since: since, now: run.endDate)
+        #expect(store.read()[short] != nil)
+    }
+
+    @Test func aDamagedFileIsReadAnew() async throws {
+        try Data(#"{"version":1,"paths":["#.utf8).write(to: file)
+        let store = SameRouteStore(fileURL: file)
+        defer { store.clear() }
+        let before = health.add(daysAgo: 7, route: loop)
+        let this = health.add(daysAgo: 0, route: loop)
+        let found = try await SameRouteFinder(source: health.source, store: store).runs(like: detailed(this, route: loop), since: since)
+        #expect(found.earlier.map(\.id) == [before])
+        #expect(Set(store.read().keys) == [before, this])
     }
 
     @Test func aRunDeletedInHealthIsForgotten() async throws {
