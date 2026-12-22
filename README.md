@@ -92,6 +92,7 @@ Detects past-due incomplete workouts and collects structured feedback:
 - **Apple Watch complication**: your next run on the watch face and in the Smart Stack, with the week ahead drawn around it: seven days from today on, lit where a run is planned. A planned strength session shows when it is what comes next. As a circle, three lines, a corner or one line of text. A tap opens the watch app
 - **Themes**: six colour themes, each with a light and a dark mode, or light and dark with your phone. The widgets, the Apple Watch app and the picture you share of a run take the theme too, and there is an app icon to match each. In Settings under Appearance
 - **Trends**: mileage and missed sessions over time, plus nutrition if you share it
+- **Recovery trends**: under Trends, if you share recovery data: resting heart rate, HRV, sleep, breathing rate, blood oxygen and wrist temperature over the last week next to your own usual range, and steps and active energy if you share those; and when you slept, night by night, with your usual times. It describes and gives no score (needs a Loopback Server with `/api/health/metrics/usual` and `/api/health/sleep/nights`)
 - **Pace calculator**: work out pace, distance or finish time from the other two, with splits, in kilometres or miles
 - **Sharing by kind of data**: Training is required; Recovery, Body, Daily activity and Nutrition are each a switch, and what you share goes to your server and nowhere else
 

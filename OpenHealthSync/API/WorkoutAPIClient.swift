@@ -1079,6 +1079,40 @@ actor WorkoutAPIClient {
         return try Self.decoder.decode(SleepSamplesUploadResponse.self, from: data)
     }
 
+    // MARK: - Recovery trends
+
+    /// The last week of each daily metric next to the four weeks before it.
+    /// Nil from a server that predates it, which answers 404 or 405.
+    ///
+    /// The phone's zone goes along because it decides which day is today:
+    /// the daily rows are this phone's calendar days.
+    func fetchMetricsUsual() async throws -> MetricsUsual? {
+        try await fetchIfSupported("api/health/metrics/usual", query: [
+            URLQueryItem(name: "timezone", value: TimeZone.current.identifier),
+        ])
+    }
+
+    /// When the athlete slept, over the last four weeks. Nil from a server
+    /// that predates it.
+    ///
+    /// Clock times are in the zone set on the account, so that a trip doesn't
+    /// move the nights at home. An account without one would get UTC; for
+    /// that one the question is asked again with the phone's zone.
+    func fetchSleepNights() async throws -> SleepNights? {
+        let nights: SleepNights? = try await fetchIfSupported("api/health/sleep/nights")
+        guard let nights, !nights.timezoneIsAthletes else { return nights }
+        return try await fetchIfSupported("api/health/sleep/nights", query: [
+            URLQueryItem(name: "timezone", value: TimeZone.current.identifier),
+        ])
+    }
+
+    /// A GET whose route an older server may not have: nil on a 404 or 405.
+    private func fetchIfSupported<T: Decodable>(_ path: String, query: [URLQueryItem] = []) async throws -> T? {
+        let (data, status) = try await perform("GET", path, query: query, accepting: [404, 405])
+        guard status != 404, status != 405 else { return nil }
+        return try Self.decoder.decode(T.self, from: data)
+    }
+
     // MARK: - Nutrition
 
     /// Bulk day upsert, same contract as `sendHealthMetrics`: null fields never

@@ -20,12 +20,14 @@ struct TrendsView: View {
     }
 
     private enum Segment {
-        case mileage, nutrition, missed
+        case mileage, recovery, nutrition, missed
     }
 
     @State private var rows: [ServerWorkoutSummaryRow] = []
     @State private var loadState: LoadState = .loading
     @State private var segment: Segment = .mileage
+    /// Nil until the server has answered, and while recovery isn't shared.
+    @State private var recovery: RecoveryTrends?
 
     @AppStorage(DataConsent.appStorageKey) private var domainsRaw: Int = DataDomains.required.rawValue
     @AppStorage(DisplayUnits.storageKey) private var units: DisplayUnits = .deviceDefault
@@ -37,11 +39,29 @@ struct TrendsView: View {
         DataDomains(rawValue: domainsRaw).contains(.nutrition)
     }
 
+    private var sharesRecovery: Bool {
+        DataDomains(rawValue: domainsRaw).contains(.recovery)
+    }
+
+    /// Intent gates this one too, and so does the server: an older one has
+    /// nothing to fill it with, and then there is no tab.
+    private var showsRecovery: Bool {
+        sharesRecovery && recovery?.isOffered == true
+    }
+
     var body: some View {
         Group {
             switch segment {
             case .mileage:
                 mileageContent
+            case .recovery:
+                if let recovery {
+                    RecoveryTrendsView(
+                        trends: recovery,
+                        shared: DataDomains(rawValue: domainsRaw),
+                        onRetry: { await loadRecovery() }
+                    )
+                }
             case .nutrition:
                 NutritionTrendsView(
                     apiClient: apiClient,
@@ -58,6 +78,14 @@ struct TrendsView: View {
                 Picker("Section", selection: $segment) {
                     Text("Mileage", comment: "Tab on the Trends screen: distance run per year and per month.")
                         .tag(Segment.mileage)
+                    if showsRecovery {
+                        // Its own key: four tabs leave little room, and
+                        // the word for the kind of data is too long in some
+                        // languages.
+                        Text(String(localized: "trends.recovery", defaultValue: "Recovery",
+                                    comment: "Tab on the Trends screen: resting heart rate, HRV, sleep and the like. There is room for about nine letters."))
+                            .tag(Segment.recovery)
+                    }
                     if showsFuel {
                         Text("Fuel", comment: "Tab on the Trends screen, a noun: what the athlete has been eating.")
                             .tag(Segment.nutrition)
@@ -69,14 +97,27 @@ struct TrendsView: View {
                         .tag(Segment.missed)
                 }
                 .pickerStyle(.segmented)
-                .frame(width: showsFuel ? 260 : 180)
+                .frame(width: pickerWidth)
             }
         }
         .task { await load() }
+        // Again when recovery is switched on or off in Settings.
+        .task(id: sharesRecovery) { await loadRecovery() }
         // Nutrition turned off while Fuel was open: fall back rather than
         // leaving a selection the picker no longer offers.
         .onChange(of: showsFuel) { _, shows in
             if !shows, segment == .nutrition { segment = .mileage }
+        }
+        .onChange(of: showsRecovery) { _, shows in
+            if !shows, segment == .recovery { segment = .mileage }
+        }
+    }
+
+    private var pickerWidth: CGFloat {
+        switch (showsRecovery, showsFuel) {
+        case (true, true): 340
+        case (false, false): 180
+        default: 260
         }
     }
 
@@ -111,6 +152,22 @@ struct TrendsView: View {
         } catch {
             loadState = .failed
         }
+    }
+
+    /// Asked for only while recovery is shared. What is on screen stays there
+    /// while it is asked for again.
+    private func loadRecovery() async {
+        guard sharesRecovery else {
+            recovery = nil
+            return
+        }
+        let client = apiClient
+        async let usual = TrendsPart.load { try await client.fetchMetricsUsual() }
+        async let sleep = TrendsPart.load { try await client.fetchSleepNights() }
+        let answer = await RecoveryTrends(usual: usual, sleep: sleep)
+        // Leaving the tab stops the requests; that is not a failure to show.
+        guard !Task.isCancelled else { return }
+        recovery = answer
     }
 
     // MARK: - Derived data
