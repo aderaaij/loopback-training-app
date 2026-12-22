@@ -120,6 +120,8 @@ class WorkoutScheduleManager {
     weak var workoutManager: WorkoutManager?
     /// Mirrors the next runs to the Home Screen widget.
     weak var nextRunWidget: NextRunWidgetWriter?
+    /// Sets the reminders of planned sessions.
+    weak var runReminders: RunReminderScheduler?
     /// The run a link asked for: a tap on the widget, or on the link of one
     /// of the app's events in the iOS Calendar. The Training tab opens its
     /// screen as soon as the schedule holds it.
@@ -196,6 +198,7 @@ class WorkoutScheduleManager {
 
         didLoadScheduledWorkouts = true
         nextRunWidget?.refresh()
+        runReminders?.refresh()
         await syncCalendar()
     }
 
@@ -379,6 +382,7 @@ class WorkoutScheduleManager {
             _ = try? await withTimeLimit(5) { await manager.loadScheduleCalendar() }
         }
         await loadScheduledWorkouts()
+        await runReminders?.settled()
     }
 
     /// Returns whether anything changed.
@@ -637,6 +641,7 @@ class WorkoutScheduleManager {
         }
         // The agenda says which pair of shoes is planned for a run.
         nextRunWidget?.refresh()
+        runReminders?.refresh()
         await syncCalendar()
     }
 

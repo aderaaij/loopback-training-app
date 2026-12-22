@@ -28,6 +28,7 @@ struct LoopbackApp: App {
     @State private var notificationManager: NotificationManager
     @State private var backgroundSyncManager: BackgroundSyncManager
     @State private var nextRunWidget: NextRunWidgetWriter
+    @State private var runReminders: RunReminderScheduler
     @State private var session: SessionStore
     /// A QR-code link the system opened the app with while signed out, on
     /// its way to the sign-in screen.
@@ -128,6 +129,11 @@ struct LoopbackApp: App {
         widget.isSignedIn = { [weak store] in store?.isAuthenticated ?? false }
         sm.nextRunWidget = widget
         _nextRunWidget = State(initialValue: widget)
+        let reminders = RunReminderScheduler()
+        reminders.scheduleManager = sm
+        reminders.isSignedIn = { [weak store] in store?.isAuthenticated ?? false }
+        sm.runReminders = reminders
+        _runReminders = State(initialValue: reminders)
         // The watch app is handed the same snapshot.
         WatchLink.shared.start()
 
@@ -266,6 +272,10 @@ struct LoopbackApp: App {
                     workouts.requestedWorkoutId = workoutId
                     Task { await workouts.sendAgainForLateFigures(workoutId) }
                 }
+                // A tap on the reminder of a planned run opens that run, as
+                // its link does.
+                let schedule = scheduleManager
+                appDelegate.openPlannedRun = { schedule.requestedRunId = $0 }
             }
             .onChange(of: workoutHistory) { _, _ in
                 // A longer window brings older workouts into view: list
@@ -359,8 +369,10 @@ struct LoopbackApp: App {
             // The second case sends the server its own value back, which it
             // ignores; telling the two apart isn't worth the state.
             .onChange(of: unitsRaw) { _, raw in
-                // The widget writes distances in the same unit.
+                // The widget writes distances in the same unit, and so do
+                // the reminders.
                 nextRunWidget.refresh()
+                runReminders.refresh()
                 guard session.isAuthenticated, let units = DisplayUnits(rawValue: raw) else { return }
                 Task { await UnitsSync.push(units, with: apiClient) }
             }
