@@ -88,7 +88,9 @@ struct PlanOverviewCard: View {
             RoundedRectangle(cornerRadius: LB.Radius.card, style: .continuous)
                 .strokeBorder(LB.textPrimary.opacity(0.09), lineWidth: 1)
         )
-        .shadow(color: .black.opacity(0.45), radius: 17, x: 0, y: 16)
+        // As one shape: else every pill and label in the card casts its own.
+        .compositingGroup()
+        .shadow(color: LB.shadow, radius: 17, x: 0, y: 16)
     }
 
     // MARK: - Header
@@ -161,7 +163,7 @@ struct PlanOverviewCard: View {
                         RoundedRectangle(cornerRadius: LB.Radius.bar, style: .continuous)
                             .fill(Self.color(for: mark))
                             .frame(width: segmentWidth)
-                            .shadow(color: mark == .next ? LB.accent.opacity(0.6) : .clear, radius: 5)
+                            .lbGlow(mark == .next ? LB.accent : .clear, radius: 5)
                     }
                 }
             } else {
@@ -184,7 +186,7 @@ struct PlanOverviewCard: View {
                             .fill(LB.accent)
                             .frame(width: marker)
                             .offset(x: min(slice * CGFloat(next), geo.size.width - marker))
-                            .shadow(color: LB.accent.opacity(0.6), radius: 5)
+                            .lbGlow(LB.accent, radius: 5)
                     }
                 }
             }

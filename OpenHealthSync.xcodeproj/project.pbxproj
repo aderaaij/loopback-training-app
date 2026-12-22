@@ -107,6 +107,7 @@
 		B2C3A1082FB6000000D86611 /* Exceptions for "OpenHealthSync" folder in "LoopbackWidgets" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				DesignSystem/Palettes.swift,
 				DesignSystem/Theme.swift,
 				"Fonts/HankenGrotesk-Medium.ttf",
 				"Fonts/HankenGrotesk-Regular.ttf",
@@ -121,6 +122,7 @@
 		B2D4B2082FB7000000D86611 /* Exceptions for "OpenHealthSync" folder in "LoopbackWatch" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				DesignSystem/Palettes.swift,
 				DesignSystem/Theme.swift,
 				"Fonts/HankenGrotesk-Medium.ttf",
 				"Fonts/HankenGrotesk-Regular.ttf",
@@ -143,6 +145,7 @@
 		B2E5C3082FB8000000D86611 /* Exceptions for "OpenHealthSync" folder in "LoopbackWatchWidgets" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				DesignSystem/Palettes.swift,
 				DesignSystem/Theme.swift,
 				"Fonts/HankenGrotesk-Medium.ttf",
 				"Fonts/HankenGrotesk-Regular.ttf",
@@ -673,6 +676,7 @@
 		B273F6432F64920500D86611 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-loopback AppIcon-wildRose AppIcon-sea AppIcon-dusk AppIcon-volt AppIcon-ink";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = OpenHealthSync/OpenHealthSync.entitlements;
@@ -708,6 +712,7 @@
 		B273F6442F64920500D86611 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-loopback AppIcon-wildRose AppIcon-sea AppIcon-dusk AppIcon-volt AppIcon-ink";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = OpenHealthSync/OpenHealthSync.entitlements;

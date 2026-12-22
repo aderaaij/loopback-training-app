@@ -61,12 +61,17 @@ nonisolated struct RaceCountdownEntry: TimelineEntry {
     let content: RaceCountdown
     /// What the medium widget shows beside the count.
     var beside: RaceCountdownBeside = .nothing
+    /// The theme to draw it in.
+    var look = LBLook.standard
 }
 
 nonisolated struct RaceCountdownProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> RaceCountdownEntry {
         let now = Date()
-        return RaceCountdownEntry(date: now, content: .example(at: now, calendar: .current), beside: .example)
+        return RaceCountdownEntry(
+            date: now, content: .example(at: now, calendar: .current), beside: .example,
+            look: NextRunStore.read()?.look ?? .standard
+        )
     }
 
     func snapshot(for configuration: RaceCountdownConfiguration, in context: Context) async -> RaceCountdownEntry {
@@ -78,12 +83,16 @@ nonisolated struct RaceCountdownProvider: AppIntentTimelineProvider {
             switch content {
             case .ahead, .today: break
             default:
-                return RaceCountdownEntry(date: now, content: .example(at: now, calendar: .current), beside: .example)
+                return RaceCountdownEntry(
+                    date: now, content: .example(at: now, calendar: .current), beside: .example,
+                    look: snapshot?.look ?? .standard
+                )
             }
         }
         return RaceCountdownEntry(
             date: now, content: content,
-            beside: RaceCountdownBeside(configuration.beside.choice, snapshot: snapshot, at: now, calendar: .current)
+            beside: RaceCountdownBeside(configuration.beside.choice, snapshot: snapshot, at: now, calendar: .current),
+            look: snapshot?.look ?? .standard
         )
     }
 
@@ -98,7 +107,8 @@ nonisolated struct RaceCountdownProvider: AppIntentTimelineProvider {
             RaceCountdownEntry(
                 date: $0,
                 content: RaceCountdown(snapshot, at: $0, calendar: calendar),
-                beside: RaceCountdownBeside(choice, snapshot: snapshot, at: $0, calendar: calendar)
+                beside: RaceCountdownBeside(choice, snapshot: snapshot, at: $0, calendar: calendar),
+                look: snapshot?.look ?? .standard
             )
         }
         return Timeline(entries: entries, policy: entries.count > 1 ? .atEnd : .never)
@@ -161,6 +171,7 @@ struct RaceCountdownWidget: Widget {
         AppIntentConfiguration(
             kind: NextRunStore.raceWidgetKind, intent: RaceCountdownConfiguration.self, provider: RaceCountdownProvider()
         ) { entry in
+            let _ = LBThemeStore.shared.use(entry.look)
             RaceCountdownWidgetView(entry: entry)
         }
         .configurationDisplayName("Race Countdown")
@@ -188,11 +199,19 @@ struct RaceCountdownWidgetView: View {
                 RaceCountdownSmall(entry: entry)
             }
         }
-        // The app is dark only, and so is its widget, whatever the Home
-        // Screen is set to.
-        .environment(\.colorScheme, .dark)
+        .lbMode(mode)
         .containerBackground(for: .widget) {
             LinearGradient(colors: [LB.heroTop, LB.heroBottom], startPoint: .top, endPoint: .bottom)
+                .lbMode(mode)
+        }
+    }
+
+    /// Light or dark as the app is; with the Home Screen when the athlete left
+    /// it to the system. On the Lock Screen iOS picks the colours.
+    private var mode: LBMode {
+        switch family {
+        case .systemSmall, .systemMedium: entry.look.mode
+        default: .dark
         }
     }
 }

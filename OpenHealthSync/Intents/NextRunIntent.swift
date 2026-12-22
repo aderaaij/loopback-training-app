@@ -48,8 +48,8 @@ struct NextRunIntent: AppIntent {
     }
 }
 
-/// The card under the answer. It brings its own warm-black ground: Siri and
-/// Shortcuts draw it on their sheet with a light color scheme whatever the
+/// The card under the answer. It brings its own ground, in the theme's dark
+/// colours unless the athlete chose light: Siri and Shortcuts draw it on their sheet with a light color scheme whatever the
 /// system is set to, so text in the system's own colors came out dark on a
 /// dark sheet. System fonts, because the app's aren't loaded where it is
 /// drawn.
@@ -89,6 +89,7 @@ struct NextRunSnippet: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(LB.Space.lg)
             .background(LB.surface, in: RoundedRectangle(cornerRadius: LB.Radius.card))
+            .lbMode(LBThemeStore.shared.look.mode == .light ? .light : .dark)
             .padding(.horizontal, LB.Space.lg)
             .padding(.bottom, LB.Space.sm)
         }

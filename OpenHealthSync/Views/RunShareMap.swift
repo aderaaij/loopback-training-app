@@ -3,8 +3,8 @@
 //  OpenHealthSync
 //
 //  The map behind the route on the picture of a run, for an athlete who
-//  switched it on: a picture of Apple's map of the area, in the dark, quiet
-//  look the run's own screen uses, and where the route's points fall on it.
+//  switched it on: a picture of Apple's map of the area, in the quiet
+//  look the run's own screen uses, light or dark with the card, and where the route's points fall on it.
 //
 //  To draw it the phone asks Apple Maps for that area, as the run's screen
 //  does for its own map. The route is not sent: the card draws it on top.
@@ -17,16 +17,17 @@ import UIKit
 
 nonisolated struct RunShareMap: Sendable {
     /// What the map was made for. A map is used again for the same route at
-    /// the same size.
+    /// the same size, light or dark.
     let route: RunShareRoute
+    let isDark: Bool
     /// Points, as the card measured its map.
     let size: CGSize
     let image: UIImage
     /// The route's points on the image, in points from its top left.
     let line: [CGPoint]
 
-    func fits(_ route: RunShareRoute, size: CGSize) -> Bool {
-        self.route == route && self.size == size
+    func fits(_ route: RunShareRoute, size: CGSize, isDark: Bool) -> Bool {
+        self.route == route && self.size == size && self.isDark == isDark
     }
 
     /// Kept clear between the route and the edge of the map.
@@ -42,7 +43,7 @@ nonisolated struct RunShareMap: Sendable {
     /// Nil when the map can't be had: no connection, no answer in time, or
     /// a route that lies across the date line.
     @MainActor
-    static func make(of route: RunShareRoute, size: CGSize) async -> RunShareMap? {
+    static func make(of route: RunShareRoute, size: CGSize, isDark: Bool) async -> RunShareMap? {
         guard size.width > margin * 2, size.height > margin + marginUnderRoute else { return nil }
 
         let corners = [CGPoint.zero, CGPoint(x: route.size.width, y: route.size.height)]
@@ -74,9 +75,10 @@ nonisolated struct RunShareMap: Sendable {
             height: size.height * mapPointsPerPoint
         )
         options.size = size
-        // Dark whatever the phone is set to, and as fine as the card.
+        // Light or dark as the card, whatever the phone is set to, and as
+        // fine as the card.
         options.traitCollection = UITraitCollection { traits in
-            traits.userInterfaceStyle = .dark
+            traits.userInterfaceStyle = isDark ? .dark : .light
             traits.displayScale = RunShareFormat.pixelsPerPoint
         }
         // The look of the map on the run's screen: no shops, no traffic.
@@ -88,6 +90,7 @@ nonisolated struct RunShareMap: Sendable {
         guard let snapshot = await MapRequest(options).snapshot(within: patience) else { return nil }
         return RunShareMap(
             route: route,
+            isDark: isDark,
             size: size,
             image: snapshot.image,
             line: route.points.map { snapshot.point(for: coordinate(route.ground.coordinate(of: $0))) }

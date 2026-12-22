@@ -216,15 +216,16 @@ struct LBEffortGauge: View {
     }
 }
 
-// MARK: - Route map (MapKit, forced dark)
+// MARK: - Route map (MapKit)
 
 struct LBRouteMap: View {
     let route: [RoutePoint]
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         RouteMapView(coords: route.map {
             CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude)
-        })
+        }, theme: LBThemeStore.shared.look.theme, isDark: colorScheme == .dark)
         .frame(height: 200)
         .clipShape(RoundedRectangle(cornerRadius: LB.Radius.inner, style: .continuous))
         .overlay(
@@ -234,15 +235,18 @@ struct LBRouteMap: View {
     }
 }
 
-/// Thin MKMapView wrapper: SwiftUI `Map` won't honour a dark colour-scheme
-/// override for its tiles, so we force `overrideUserInterfaceStyle = .dark`
-/// here and draw the route as a polyline with start/end markers.
+/// Thin MKMapView wrapper: SwiftUI `Map` won't honour a colour-scheme override
+/// for its tiles, so it is set on the map itself here, and the route drawn as
+/// a polyline with start/end markers. MapKit draws those once and off the
+/// screen's own traits, so their colours are settled here, and a change of
+/// theme or of light and dark draws them anew.
 private struct RouteMapView: UIViewRepresentable {
     let coords: [CLLocationCoordinate2D]
+    let theme: LBTheme
+    let isDark: Bool
 
     func makeUIView(context: Context) -> MKMapView {
         let map = MKMapView()
-        map.overrideUserInterfaceStyle = .dark
         map.isUserInteractionEnabled = false
         map.showsCompass = false
         map.showsScale = false
@@ -254,6 +258,8 @@ private struct RouteMapView: UIViewRepresentable {
     }
 
     func updateUIView(_ map: MKMapView, context: Context) {
+        map.overrideUserInterfaceStyle = isDark ? .dark : .light
+        context.coordinator.palette = theme.palette(dark: isDark)
         map.removeOverlays(map.overlays)
         map.removeAnnotations(map.annotations)
         guard coords.count > 1 else { return }
@@ -275,10 +281,14 @@ private struct RouteMapView: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     final class Coordinator: NSObject, MKMapViewDelegate {
+        var palette = LBTheme.loopback.dark
+
+        private func color(_ hex: UInt) -> UIColor { UIColor(Color(hex: hex)) }
+
         func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
             guard let line = overlay as? MKPolyline else { return MKOverlayRenderer(overlay: overlay) }
             let r = MKPolylineRenderer(polyline: line)
-            r.strokeColor = LB.uiAccent
+            r.strokeColor = color(palette.accent)
             r.lineWidth = 3.5
             r.lineCap = .round
             r.lineJoin = .round
@@ -290,10 +300,10 @@ private struct RouteMapView: UIViewRepresentable {
             let v = MKAnnotationView(annotation: annotation, reuseIdentifier: "lbEndpoint")
             let size: CGFloat = 12
             let dot = UIView(frame: CGRect(x: 0, y: 0, width: size, height: size))
-            dot.backgroundColor = endpoint.isStart ? UIColor(LB.green) : LB.uiAccent
+            dot.backgroundColor = color(endpoint.isStart ? palette.green : palette.accent)
             dot.layer.cornerRadius = size / 2
             dot.layer.borderWidth = 2
-            dot.layer.borderColor = UIColor(LB.bg).cgColor
+            dot.layer.borderColor = color(palette.bg).cgColor
             dot.isUserInteractionEnabled = false
             v.frame = dot.frame
             v.addSubview(dot)
@@ -315,6 +325,7 @@ private final class RouteEndpoint: NSObject, MKAnnotation {
 
 struct LBHeartRateChart: View {
     let series: [TimeSeries]
+    @Environment(\.colorScheme) private var colorScheme
 
     private struct Zone { let name: String; let lo: Double; let hi: Double; let color: Color }
     private let zones: [Zone] = [
@@ -353,7 +364,8 @@ struct LBHeartRateChart: View {
                     }
                     if pts.count > 1 {
                         areaPath(pts, height: geo.size.height)
-                            .fill(LB.accent.opacity(0.12))
+                            // Over the zones' bands, which it muddies on a light card.
+                            .fill(LB.accent.opacity(colorScheme == .dark ? 0.12 : 0.05))
                         linePath(pts)
                             .stroke(LB.accent,
                                     style: StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round))

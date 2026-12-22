@@ -52,7 +52,7 @@ extension OnboardingView {
         Button(action: action) {
             Text(label)
                 .font(.lbBody(.body, .semibold))
-                .foregroundStyle(LB.bg)
+                .foregroundStyle(enabled ? LB.onAccent : LB.textTertiary)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, LB.Space.lg)
                 .background(
@@ -86,6 +86,7 @@ extension OnboardingView {
                 Image("Logo")
                     .resizable()
                     .scaledToFit()
+                    .foregroundStyle(LB.accent)
                     .frame(width: 128)
 
                 VStack(spacing: LB.Space.sm) {
@@ -446,7 +447,7 @@ extension OnboardingView {
                 let on = model.selectedDays.contains(day)
                 Text(OnboardingModel.weekdayLabel(day))
                     .font(.lbBody(.secondary, .semibold))
-                    .foregroundStyle(on ? LB.bg : LB.textSecondary)
+                    .foregroundStyle(on ? LB.onAccent : LB.textSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .frame(maxWidth: .infinity)
@@ -514,7 +515,7 @@ extension OnboardingView {
                     Image(systemName: "checkmark.seal.fill")
                         .font(.system(size: 52))
                         .foregroundStyle(LB.green)
-                        .shadow(color: LB.green.opacity(0.5), radius: 20)
+                        .lbGlow(LB.green, radius: 20)
                     Text("You're all set")
                         .font(.lbDisplay(.title, .semibold))
                         .tracking(-0.4)

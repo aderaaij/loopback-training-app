@@ -57,7 +57,7 @@ struct RescheduleDatePicker: View {
                         .font(.lbDisplay(.subheadline, .semibold))
                     Text("Pick a new day")
                         .font(.lbBody(.body))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LB.textSecondary)
                 }
                 .padding(.top, LB.Space.lg)
 
@@ -83,15 +83,15 @@ struct RescheduleDatePicker: View {
                 if let existingWorkouts = workoutsOnDay(selectedDate) {
                     HStack(spacing: LB.Space.sm) {
                         Image(systemName: "exclamationmark.triangle")
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(LB.amber)
                             .font(.lbBody(.secondary))
                         Text("You already have \(names(existingWorkouts)) on this day.")
                             .font(.lbBody(.secondary))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(LB.textSecondary)
                     }
                     .padding(.horizontal, LB.Space.lg)
                     .padding(.vertical, LB.Space.sm)
-                    .background(Color.orange.opacity(0.08))
+                    .background(LB.amber.opacity(0.08))
                     .clipShape(RoundedRectangle(cornerRadius: LB.Radius.inner, style: .continuous))
                     .padding(.horizontal, LB.Space.lg)
                 }
@@ -101,12 +101,12 @@ struct RescheduleDatePicker: View {
                 // Confirm buttons
                 VStack(spacing: LB.Space.sm) {
                     if let existingWorkouts = workoutsOnDay(selectedDate) {
-                        confirmButton("Move & skip \(names(existingWorkouts))", skipping: existingWorkouts)
+                        confirmButton("Move & skip \(names(existingWorkouts))", skipping: existingWorkouts, prominent: true)
                             .buttonStyle(.borderedProminent)
                         confirmButton("Keep both", skipping: [])
                             .buttonStyle(.bordered)
                     } else {
-                        confirmButton("Confirm", skipping: [])
+                        confirmButton("Confirm", skipping: [], prominent: true)
                             .buttonStyle(.borderedProminent)
                     }
                 }
@@ -122,15 +122,17 @@ struct RescheduleDatePicker: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .presentationBackground(LB.bg)
     }
 
-    private func confirmButton(_ title: LocalizedStringKey, skipping: [MissedWorkoutInfo]) -> some View {
+    private func confirmButton(_ title: LocalizedStringKey, skipping: [MissedWorkoutInfo], prominent: Bool = false) -> some View {
         Button {
             onConfirm(newDate, skipping)
             dismiss()
         } label: {
             Text(title)
                 .font(.lbBody(.body, .medium))
+                .foregroundStyle(prominent ? LB.onAccent : LB.accent)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity)
         }
@@ -163,16 +165,16 @@ private struct RescheduleDayCell: View {
         VStack(spacing: LB.Space.xxs) {
             Text(date, format: .dateTime.weekday(.narrow))
                 .font(.lbBody(.caption))
-                .foregroundStyle(isSelected ? .white : .secondary)
+                .foregroundStyle(isSelected ? LB.onAccent : LB.textSecondary)
 
             Text(verbatim: "\(Calendar.current.component(.day, from: date))")
                 .font(.lbBody(.body))
                 .fontWeight(isToday ? .bold : .regular)
-                .foregroundStyle(isSelected ? .white : .primary)
+                .foregroundStyle(isSelected ? LB.onAccent : LB.textPrimary)
 
             if hasWorkout {
                 Circle()
-                    .fill(isSelected ? .white : .blue)
+                    .fill(isSelected ? LB.onAccent : LB.blue)
                     .frame(width: 5, height: 5)
             } else {
                 Circle()
@@ -185,10 +187,10 @@ private struct RescheduleDayCell: View {
         .background {
             if isSelected {
                 RoundedRectangle(cornerRadius: LB.Radius.inner)
-                    .fill(Color.accentColor)
+                    .fill(LB.accent)
             } else if isToday {
                 RoundedRectangle(cornerRadius: LB.Radius.inner)
-                    .stroke(Color.accentColor, lineWidth: 1.5)
+                    .stroke(LB.accent, lineWidth: 1.5)
             }
         }
         .opacity(isCurrentDay ? 0.35 : 1)

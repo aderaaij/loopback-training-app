@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - Card Modifiers (Loopback)
 //
-// Reskinned onto the Loopback warm-black surfaces. Every existing
+// Drawn on the Loopback surfaces. Every existing
 // `.cardStyle()` / `.innerCardStyle()` call site picks these up for free.
 
 /// Top-level containers (plan overview, day-detail wrapper, banners).

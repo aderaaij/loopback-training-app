@@ -54,6 +54,9 @@ struct LoopbackApp: App {
         // fresh install it sets the floor for onboarding to build on.
         DataConsent.migrateIfNeeded()
 
+        // The colours have to be there before the first screen is drawn.
+        LBThemeStore.shared.use(AppLook.stored())
+
         // Resolve the current credentials (migrating any legacy API key into the
         // Keychain) so the live clients are configured synchronously at launch.
         let creds = SessionStore.resolveCredentials()
@@ -127,8 +130,9 @@ struct LoopbackApp: App {
     var body: some Scene {
         WindowGroup {
             appRoot
-                .tint(LB.accent)
-                .preferredColorScheme(.dark) // Loopback is a dark-only, warm-black theme
+                // The theme, and light or dark. The widgets and the watch
+                // wear it too.
+                .modifier(ThemedRoot { nextRunWidget.refreshLook() })
                 // Links that open the app. Calendar events use the app's
                 // URL scheme, which needs nothing beyond the app coming to
                 // the front. The QR code in the server's dashboard is a link

@@ -3,13 +3,13 @@
 //  OpenHealthSync
 //
 //  The picture an athlete shares of a finished run: a fixed-size composition
-//  in the app's warm-black look, drawn off screen (see `RunSharePicture`) and
-//  handed to the share sheet as an image. It is never put on screen as a
-//  view, so it has its own measures instead of the screen's.
+//  in the colours of the chosen theme, light or dark as the app is, drawn off
+//  screen (see `RunSharePicture`) and handed to the share sheet as an image.
+//  It is never put on screen as a view, so it has its own measures instead of
+//  the screen's, and is told whether it is dark.
 //
-//  Shapes and text, and no material: everything on it is a fixed colour, so
-//  the phone's light or dark appearance changes nothing. The only pictures
-//  on it are the athlete's to ask for: a photo of their own behind the
+//  Shapes and text, and no material, which does not draw off screen. The only
+//  pictures on it are the athlete's to ask for: a photo of their own behind the
 //  figures, or the map behind the route, which is fetched before the card
 //  is drawn (see RunSharePhoto and RunShareMap).
 //
@@ -89,7 +89,10 @@ final class RunShareMapMeasure {
 struct RunShareCard: View {
     let content: RunShareCardContent
     let format: RunShareFormat
-    /// A photo of the athlete's to draw the card over, in place of its black.
+    /// Light or dark, as the app was when the picture was asked for. Drawn off
+    /// screen, the card has no surroundings to take it from.
+    let isDark: Bool
+    /// A photo of the athlete's to draw the card over, in place of its ground.
     var photo: UIImage?
     /// The map for a card that has one. Without it the map's place is empty.
     var map: RunShareMap?
@@ -135,18 +138,18 @@ struct RunShareCard: View {
         }
         // A photo can be bright anywhere. The shade behind the words does
         // most of the work, and this keeps their edges.
-        .shadow(color: .black.opacity(overPhoto ? 0.45 : 0), radius: 5)
+        .shadow(color: (isDark ? Color.black : LB.bg).opacity(overPhoto ? 0.45 : 0), radius: 5)
         .padding(.horizontal, CardSpace.edge)
         .padding(.top, format == .story ? CardSpace.storyTop : CardSpace.edge)
         .padding(.bottom, format == .story ? CardSpace.storyBottom : CardSpace.edge)
         .frame(width: format.canvas.width, height: format.canvas.height, alignment: .topLeading)
         .background { backdrop }
-        .environment(\.colorScheme, .dark)
+        .environment(\.colorScheme, isDark ? .dark : .light)
     }
 
     // MARK: Behind
 
-    /// The card's black, or the photo: filling the card, cut where it runs
+    /// The card's ground, or the photo: filling the card, cut where it runs
     /// over, and shaded where the words are.
     @ViewBuilder
     private var backdrop: some View {
@@ -177,6 +180,7 @@ struct RunShareCard: View {
                 Image("Logo")
                     .resizable()
                     .scaledToFit()
+                    .foregroundStyle(LB.accent)
                     .frame(height: 10)
                 Text(verbatim: "Loopback")
                     .font(CardType.wordmark.font)
@@ -326,25 +330,31 @@ struct RunShareCard: View {
 
 // MARK: - Photo
 
-/// The card's black laid over a photo where the words are: down from the top
+/// The card's ground laid over a photo where the words are: down from the top
 /// past the run's name, and from under the middle to the bottom. Between the
-/// two the photo is left as it is.
+/// two the photo is left as it is. A light ground is laid on thicker: dark
+/// words on a dark part of a photo are lost sooner than light ones on a
+/// bright part.
 private struct RunSharePhotoShade: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
         LinearGradient(
             stops: [
-                .init(color: LB.bg.opacity(0.78), location: 0),
-                .init(color: LB.bg.opacity(0.45), location: 0.16),
+                .init(color: LB.bg.opacity(isDark ? 0.78 : 0.88), location: 0),
+                .init(color: LB.bg.opacity(isDark ? 0.45 : 0.74), location: isDark ? 0.16 : 0.22),
                 .init(color: LB.bg.opacity(0), location: 0.34),
                 .init(color: LB.bg.opacity(0), location: 0.40),
-                .init(color: LB.bg.opacity(0.55), location: 0.58),
-                .init(color: LB.bg.opacity(0.84), location: 0.78),
+                .init(color: LB.bg.opacity(isDark ? 0.55 : 0.72), location: 0.58),
+                .init(color: LB.bg.opacity(isDark ? 0.84 : 0.88), location: 0.78),
                 .init(color: LB.bg.opacity(0.92), location: 1),
             ],
             startPoint: .top,
             endPoint: .bottom
         )
     }
+
+    private var isDark: Bool { colorScheme == .dark }
 }
 
 // MARK: - Route
@@ -353,7 +363,7 @@ private struct RunSharePhotoShade: View {
 /// drawn line begins and a dot where it ends.
 private struct RunShareRouteDrawing: View {
     let route: RunShareRoute
-    /// Small, in the bottom left of its room, and with a dark edge so it
+    /// Small, in the bottom left of its room, and with an edge so it
     /// holds on any photo.
     var overPhoto = false
 
@@ -373,8 +383,8 @@ private struct RunShareRouteDrawing: View {
 /// The line itself, with a ring where it begins and a dot where it ends.
 private struct RunShareRouteLine: View {
     let points: [CGPoint]
-    /// Over a map or a photo the line gets a dark edge, so it stands off
-    /// what is behind it.
+    /// Over a map or a photo the line gets an edge in the ground's colour, so
+    /// it stands off what is behind it.
     var edged = false
 
     private func stroke(_ width: CGFloat) -> StrokeStyle {
@@ -420,8 +430,8 @@ private struct RunShareMapPanel: View {
             ZStack {
                 LB.surfaceSunken
                 if let map, map.size.width > 0, map.size.height > 0 {
-                    // Apple's dark map is blue and green; most of that is
-                    // taken out, so it sits with the card's warm black and
+                    // Apple's map is blue and green; most of that is taken
+                    // out, so it sits with the card's own colours and
                     // leaves the colour to the route.
                     Image(uiImage: map.image)
                         .resizable()

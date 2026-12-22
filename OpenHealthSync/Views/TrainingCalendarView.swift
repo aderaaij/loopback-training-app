@@ -326,14 +326,14 @@ private struct DayDetailSection: View {
                         VStack(alignment: .trailing, spacing: LB.Space.xxs) {
                             Text(verbatim: "\(feedback.reason.emoji) \(feedback.reason.label)")
                                 .font(.lbBody(.secondary))
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(LB.textSecondary)
                             Text(feedback.action.label)
                                 .font(.lbBody(.secondary, .medium))
-                                .foregroundStyle(.orange)
+                                .foregroundStyle(LB.amber)
                         }
                     }
                     .padding(LB.Space.lg)
-                    .cardStyle(tint: .orange)
+                    .cardStyle(tint: LB.amber)
                 } else {
                     // No feedback yet — tap opens feedback sheet
                     let missedInfo = missedWorkoutDetector.missedInfo(for: plan.plan.id) ?? info(for: plan)
@@ -348,10 +348,10 @@ private struct DayDetailSection: View {
                             Spacer()
                             Text("Check in", comment: "On a missed run: opens the questions about why it was missed.")
                                 .font(.lbBody(.secondary, .medium))
-                                .foregroundStyle(.orange)
+                                .foregroundStyle(LB.amber)
                         }
                         .padding(LB.Space.lg)
-                        .cardStyle(tint: .orange)
+                        .cardStyle(tint: LB.amber)
                     }
                     .buttonStyle(.plain)
                 }
@@ -381,10 +381,10 @@ private struct DayDetailSection: View {
                         Spacer()
                         Image(systemName: "chevron.right")
                             .font(.lbBody(.secondary))
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(LB.textTertiary)
                     }
                     .padding(LB.Space.lg)
-                    .cardStyle(tint: .green)
+                    .cardStyle(tint: LB.green)
                 }
                 .buttonStyle(.plain)
             } else {
@@ -400,7 +400,7 @@ private struct DayDetailSection: View {
                         Spacer()
                         Image(systemName: "chevron.right")
                             .font(.lbBody(.secondary))
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(LB.textTertiary)
                     }
                     .padding(LB.Space.lg)
                     .cardStyle()
@@ -436,16 +436,16 @@ private struct DayDetailSection: View {
                         Spacer()
                         Image(systemName: "chevron.right")
                             .font(.lbBody(.secondary))
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(LB.textTertiary)
                     }
                     .padding(LB.Space.lg)
-                    .cardStyle(tint: .green)
+                    .cardStyle(tint: LB.green)
                 }
                 .buttonStyle(.plain)
             } else {
                 StrengthSessionRow(entry: entry)
                     .padding(LB.Space.lg)
-                    .cardStyle(tint: entry.completed ? .green : nil)
+                    .cardStyle(tint: entry.completed ? LB.green : nil)
             }
         case .pastWorkout(let summary):
             NavigationLink {
@@ -465,7 +465,7 @@ private struct DayDetailSection: View {
                     Spacer()
                     Image(systemName: "chevron.right")
                         .font(.lbBody(.secondary))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(LB.textTertiary)
                 }
                 .padding(LB.Space.lg)
                 .cardStyle()
@@ -507,10 +507,10 @@ private struct DayDetailSection: View {
                 HStack(spacing: LB.Space.xs) {
                     Image(systemName: "list.bullet")
                         .font(.lbBody(.caption))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(LB.textTertiary)
                     Text(parts.joined(separator: " · "))
                         .font(.lbBody(.secondary))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(LB.textTertiary)
                 }
                 .padding(.leading, 40)
             }
@@ -546,17 +546,17 @@ private struct DayDetailSection: View {
             if let distance = summary.distance, distance > 0 {
                 Label(formatDistance(distance), systemImage: "point.topleft.down.to.point.bottomright.curvepath")
                     .font(.lbBody(.secondary))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LB.textSecondary)
             }
 
             Label(formatDuration(summary.duration), systemImage: "timer")
                 .font(.lbBody(.secondary))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LB.textSecondary)
 
             if let distance = summary.distance, distance > 0 {
                 Label(formatPace(duration: summary.duration, distance: distance), systemImage: "speedometer")
                     .font(.lbBody(.secondary))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LB.textSecondary)
             }
         }
         .padding(.leading, 40)
@@ -573,7 +573,7 @@ private struct DayDetailSection: View {
                 comment: "Under a run that was done on another day than planned. The placeholder is that day, such as Wed 18 Nov."
             )
             .font(.lbBody(.secondary))
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(LB.textTertiary)
             .padding(.leading, 40)
         }
     }
@@ -599,10 +599,10 @@ private struct DayDetailSection: View {
             HStack(spacing: LB.Space.xs) {
                 Image(systemName: "speedometer")
                     .font(.lbBody(.caption))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(LB.textTertiary)
                 Text("Pace: \(formatPace(duration: summary.duration, distance: distance))")
                     .font(.lbBody(.secondary))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(LB.textTertiary)
             }
             .padding(.leading, 40)
         }

@@ -318,7 +318,7 @@ struct MissedWorkoutFeedbackSheet: View {
 
     private var adjustConfirmationOverlay: some View {
         ZStack {
-            LB.bg.opacity(0.7).ignoresSafeArea()
+            Color.black.opacity(0.5).ignoresSafeArea()
             confirmationCard
         }
         .transition(.opacity)

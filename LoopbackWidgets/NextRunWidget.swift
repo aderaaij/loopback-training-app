@@ -18,6 +18,8 @@ import WidgetKit
 struct NextRunWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: NextRunStore.widgetKind, provider: NextRunProvider()) { entry in
+            // The colours are read as the views are drawn, right after this.
+            let _ = LBThemeStore.shared.use(entry.look)
             NextRunWidgetView(entry: entry)
         }
         .configurationDisplayName("Next Run")
@@ -46,11 +48,19 @@ struct NextRunWidgetView: View {
             }
         }
         .widgetURL(link)
-        // The app is dark only, and so is its widget, whatever the Home
-        // Screen is set to.
-        .environment(\.colorScheme, .dark)
+        .lbMode(mode)
         .containerBackground(for: .widget) {
             LinearGradient(colors: [LB.heroTop, LB.heroBottom], startPoint: .top, endPoint: .bottom)
+                .lbMode(mode)
+        }
+    }
+
+    /// Light or dark as the app is; with the Home Screen when the athlete left
+    /// it to the system. On the Lock Screen iOS picks the colours.
+    private var mode: LBMode {
+        switch family {
+        case .systemSmall, .systemMedium: entry.look.mode
+        default: .dark
         }
     }
 

@@ -117,7 +117,7 @@ struct AdvancedSettingsView: View {
             if let message = seeder.statusMessage {
                 Text(message)
                     .font(.lbBody(.secondary))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LB.textSecondary)
             }
         } header: {
             Text(verbatim: "Developer")

@@ -3091,6 +3091,50 @@
         }
       }
     },
+    "App icon" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icono de la app"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appicoon"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ícone da app"
+          }
+        }
+      }
+    },
+    "Appearance" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apariencia"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weergave"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspeto"
+          }
+        }
+      }
+    },
     "Archived" : {
       "comment" : "Status chip on a training plan that was retired.",
       "localizations" : {
@@ -5785,6 +5829,29 @@
         }
       }
     },
+    "Dark" : {
+      "comment" : "Choice of light or dark: always dark.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oscuro"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donker"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escuro"
+          }
+        }
+      }
+    },
     "Date" : {
       "localizations" : {
         "es-ES" : {
@@ -6617,6 +6684,29 @@
         }
       }
     },
+    "Dusk" : {
+      "comment" : "Name of a colour theme: violet, the colour of the sky after sunset.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocaso"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schemering"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crepúsculo"
+          }
+        }
+      }
+    },
     "Easy weeks before that: %lld" : {
       "comment" : "Under a way to go on with the training plan after an illness or injury: how many weeks of easy running come first. The placeholder is 1 or 2.",
       "localizations" : {
@@ -7071,6 +7161,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A cada %1$lld %2$@"
+          }
+        }
+      }
+    },
+    "Every icon but the standard one is light or dark with your Home Screen." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los iconos, menos el estándar, son claros u oscuros según tu pantalla de inicio."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elk icoon behalve het standaardicoon is licht of donker, net als je beginscherm."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos os ícones, exceto o padrão, são claros ou escuros conforme o teu ecrã principal."
           }
         }
       }
@@ -9335,6 +9447,29 @@
         }
       }
     },
+    "Ink" : {
+      "comment" : "Name of a colour theme: black and white, with high contrast.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinta"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inkt"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinta"
+          }
+        }
+      }
+    },
     "Intake comes from whichever app writes food to Apple Health, and self-reported logging typically runs low. Today is excluded from averages until the day is complete." : {
       "localizations" : {
         "es-ES" : {
@@ -9713,6 +9848,51 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ ficou onde estava."
+          }
+        }
+      }
+    },
+    "Light" : {
+      "comment" : "Choice of light or dark: always light.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claro"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licht"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claro"
+          }
+        }
+      }
+    },
+    "Light and dark" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claro y oscuro"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licht en donker"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claro e escuro"
           }
         }
       }
@@ -13317,6 +13497,29 @@
         }
       }
     },
+    "Paper" : {
+      "comment" : "Name of an app icon: orange on a paper white background.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papel"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papier"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papel"
+          }
+        }
+      }
+    },
     "Password" : {
       "localizations" : {
         "es-ES" : {
@@ -15731,6 +15934,29 @@
         }
       }
     },
+    "Sea" : {
+      "comment" : "Name of a colour theme: aqua and navy blue.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mar"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zee"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mar"
+          }
+        }
+      }
+    },
     "Second route to the same server — e.g. its LAN address when the primary URL goes through Tailscale. When the primary can't be reached, requests retry here automatically. Include the scheme, like http://192.168.1.20:8000." : {
       "localizations" : {
         "es-ES" : {
@@ -17254,6 +17480,29 @@
         }
       }
     },
+    "Standard" : {
+      "comment" : "Name of the app icon the app comes with, in the choice of app icons.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estándar"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standaard"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Padrão"
+          }
+        }
+      }
+    },
     "Start is the first week with a run in it, End the last full week." : {
       "comment" : "Footnote under the Progress table of a finished plan. Start and End are the names of its first and last column: use the same words as for those headings.",
       "localizations" : {
@@ -17858,6 +18107,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A sincronizar…"
+          }
+        }
+      }
+    },
+    "System" : {
+      "comment" : "Choice of light or dark: whatever the phone is set to.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistema"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Systeem"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistema"
           }
         }
       }
@@ -19185,6 +19457,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "As semanas perdidas ficam para trás."
+          }
+        }
+      }
+    },
+    "Theme" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tema"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thema"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tema"
+          }
+        }
+      }
+    },
+    "Theme, light or dark & app icon" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tema, claro u oscuro e icono de la app"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thema, licht of donker en appicoon"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tema, claro ou escuro e ícone da app"
           }
         }
       }
@@ -21662,6 +21978,29 @@
         }
       }
     },
+    "Wild Rose" : {
+      "comment" : "Name of a colour theme: rose and raspberry.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosa silvestre"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wilde roos"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosa-brava"
+          }
+        }
+      }
+    },
     "With %@ connected to your assistant, your coach can go through this strength session with you, set by set, and keep its analysis here. Ask in your own words, or start with this:" : {
       "comment" : "On a recent strength workout from the athlete's strength app that has no analysis from the coach yet. The placeholder is the app's name, such as Hevy; the assistant is the AI app the athlete talks to their coach in. A sentence to copy follows.",
       "localizations" : {
@@ -23334,6 +23673,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O teu histórico de treino é a memória do treinador."
+          }
+        }
+      }
+    },
+    "Your widgets and the Apple Watch app take the theme too. On the watch it is always dark." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus widgets y la app del Apple Watch también usan el tema. En el reloj siempre es oscuro."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je widgets en de Apple Watch-app krijgen het thema ook. Op de watch is het altijd donker."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os teus widgets e a app do Apple Watch também usam o tema. No relógio é sempre escuro."
           }
         }
       }

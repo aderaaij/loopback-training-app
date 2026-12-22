@@ -31,6 +31,7 @@ struct LoopbackWatchWidgets: WidgetBundle {
 struct NextRunComplication: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: NextRunStore.widgetKind, provider: NextRunProvider()) { entry in
+            let _ = LBThemeStore.shared.use(entry.look)
             NextRunComplicationView(entry: entry)
         }
         .configurationDisplayName("Next Run")

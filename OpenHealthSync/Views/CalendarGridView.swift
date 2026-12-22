@@ -121,20 +121,20 @@ struct WeekDayCell: View {
             VStack(spacing: LB.Space.xs) {
                 Text(verbatim: "\(Calendar.current.component(.day, from: date))")
                     .font(.lbDisplay(.headline, .semibold))
-                    .foregroundStyle(isSelected ? LB.bg : LB.textPrimary)
+                    .foregroundStyle(isSelected ? LB.onAccent : LB.textPrimary)
 
                 HStack(spacing: LB.Space.xs) {
                     if dotCategories.contains(.upcomingPlan) {
-                        Circle().fill(LB.blue).frame(width: 5, height: 5)
+                        Circle().fill(isSelected ? LB.onAccent : LB.blue).frame(width: 5, height: 5)
                     }
                     if dotCategories.contains(.strengthSession) {
-                        Circle().fill(LB.violet).frame(width: 5, height: 5)
+                        Circle().fill(isSelected ? LB.onAccent : LB.violet).frame(width: 5, height: 5)
                     }
                     if dotCategories.contains(.completedPlan) {
-                        Circle().fill(LB.green).frame(width: 5, height: 5)
+                        Circle().fill(isSelected ? LB.onAccent : LB.green).frame(width: 5, height: 5)
                     }
                     if dotCategories.contains(.pastWorkout) {
-                        Circle().fill(LB.amber).frame(width: 5, height: 5)
+                        Circle().fill(isSelected ? LB.onAccent : LB.amber).frame(width: 5, height: 5)
                     }
                 }
                 .frame(height: 5)

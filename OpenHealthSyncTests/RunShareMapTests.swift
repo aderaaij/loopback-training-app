@@ -12,6 +12,7 @@
 import CoreGraphics
 import Foundation
 import Testing
+import UIKit
 @testable import OpenHealthSync
 
 @MainActor
@@ -57,6 +58,24 @@ struct RunShareMapTests {
             title: "Easy run", date: Date(timeIntervalSince1970: 0), distance: 4000, duration: 1500,
             averageHeartRate: 140, elevationGain: nil, effort: nil, splitPaces: splits, route: route
         )
+    }
+
+    // MARK: Light or dark
+
+    @Test(arguments: [true, false])
+    func thePictureIsLightOrDarkAsTheAppIs(isDark: Bool) async throws {
+        let content = RunShareCardContent(
+            run: run(route: try route()), showRoute: true, showHeartRate: false, units: .metric
+        )
+        let picture = try #require(await RunSharePicture.make(of: content, format: .story, isDark: isDark))
+        let image = try #require(picture.image.cgImage)
+
+        // The first pixel is the card's ground: red, green, blue.
+        let bytes = try #require(image.dataProvider?.data as Data?)
+        let ground = LBThemeStore.shared.look.theme.palette(dark: isDark).bg
+        for (index, shift) in [16, 8, 0].enumerated() {
+            #expect(abs(Int(bytes[index]) - Int((ground >> UInt(shift)) & 0xFF)) <= 1)
+        }
     }
 
     // MARK: Where the line is
@@ -153,6 +172,6 @@ struct RunShareMapTests {
     @Test func noRoomNoMap() async throws {
         // A card that could not say how large its map is gets none, and
         // Apple is not asked.
-        #expect(await RunShareMap.make(of: try route(), size: .zero) == nil)
+        #expect(await RunShareMap.make(of: try route(), size: .zero, isDark: true) == nil)
     }
 }

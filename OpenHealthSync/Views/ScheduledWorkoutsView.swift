@@ -252,7 +252,7 @@ struct TrainingTabView: View {
                                         VStack(alignment: .trailing, spacing: LB.Space.xxs) {
                                             Text(verbatim: "\(feedback.reason.emoji) \(feedback.reason.label)")
                                                 .font(.lbBody(.secondary))
-                                                .foregroundStyle(.secondary)
+                                                .foregroundStyle(LB.textSecondary)
                                             Text(feedback.action.label)
                                                 .font(.lbBody(.secondary, .medium))
                                                 .foregroundStyle(LB.amber)

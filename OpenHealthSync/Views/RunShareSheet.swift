@@ -32,6 +32,7 @@ struct RunShareSheet: View {
     let sessionTitle: String?
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
     @AppStorage(DisplayUnits.storageKey) private var units: DisplayUnits = .deviceDefault
     @AppStorage(RunSharePreferences.formatKey) private var format: RunShareFormat = .story
     /// On: the route is why a run makes a picture, and what is drawn is a
@@ -77,9 +78,17 @@ struct RunShareSheet: View {
         let content: RunShareCardContent?
         let format: RunShareFormat
         let photo: RunSharePhoto?
+        /// The card looks as the app does: its theme, light or dark.
+        let theme: LBTheme
+        let isDark: Bool
     }
 
-    private var request: Request { Request(content: content, format: format, photo: photo) }
+    private var request: Request {
+        Request(
+            content: content, format: format, photo: photo,
+            theme: LBThemeStore.shared.look.theme, isDark: colorScheme == .dark
+        )
+    }
 
     /// The picture on show, once it is the one the switches ask for. Only
     /// that one can be shared.
@@ -174,7 +183,7 @@ struct RunShareSheet: View {
             let request = request
             guard let content = request.content,
                   let picture = await RunSharePicture.make(
-                    of: content, format: request.format, photo: request.photo, reusing: map
+                    of: content, format: request.format, isDark: request.isDark, photo: request.photo, reusing: map
                   )
             else { return }
             // A switch flipped meanwhile has its own picture on the way.
@@ -320,12 +329,12 @@ struct RunShareSheet: View {
             Text("Share", comment: "Button, a verb: opens the system share sheet.")
         }
         .font(.lbBody(.body, .semibold))
-        .foregroundStyle(LB.bg)
+        .foregroundStyle(enabled ? LB.onAccent : LB.textTertiary)
         .frame(maxWidth: .infinity)
         .padding(.vertical, LB.Space.md)
         .background(
             RoundedRectangle(cornerRadius: LB.Radius.inner, style: .continuous)
-                .fill(enabled ? LB.accent : LB.accent.opacity(0.4))
+                .fill(enabled ? LB.accent : LB.surfaceTile)
         )
     }
 }
@@ -361,13 +370,14 @@ nonisolated struct RunSharePicture: Transferable, Sendable {
     /// the main actor; the encoding, which is the slow half, does not.
     ///
     /// - Parameters:
+    ///   - isDark: Whether the card and its map are dark or light.
     ///   - photo: A photo to draw the card over. Only its pixels end up in
     ///     the picture: the bitmap and the file are made here.
     ///   - kept: A map fetched earlier, used again if it is the one this
     ///     card needs.
     @MainActor
     static func make(
-        of content: RunShareCardContent, format: RunShareFormat,
+        of content: RunShareCardContent, format: RunShareFormat, isDark: Bool,
         photo: RunSharePhoto? = nil, reusing kept: RunShareMap? = nil
     ) async -> RunSharePicture? {
         var content = content
@@ -375,10 +385,10 @@ nonisolated struct RunSharePicture: Transferable, Sendable {
         var mapMissing = false
         if case .map(let route) = content.graphic {
             let size = mapSize(on: content, format: format)
-            if let kept, kept.fits(route, size: size) {
+            if let kept, kept.fits(route, size: size, isDark: isDark) {
                 map = kept
             } else {
-                map = await RunShareMap.make(of: route, size: size)
+                map = await RunShareMap.make(of: route, size: size, isDark: isDark)
             }
             // No map, no reason to keep anyone from sharing: the line.
             if map == nil {
@@ -387,7 +397,7 @@ nonisolated struct RunSharePicture: Transferable, Sendable {
             }
         }
 
-        guard let bitmap = draw(content, format: format, photo: photo?.image, map: map),
+        guard let bitmap = draw(content, format: format, isDark: isDark, photo: photo?.image, map: map),
               let png = await encoded(bitmap)
         else { return nil }
         // The day of the run, as on the card.
@@ -409,10 +419,10 @@ nonisolated struct RunSharePicture: Transferable, Sendable {
     /// the phone at hand happens to have.
     @MainActor
     private static func draw(
-        _ content: RunShareCardContent, format: RunShareFormat, photo: UIImage?, map: RunShareMap?
+        _ content: RunShareCardContent, format: RunShareFormat, isDark: Bool, photo: UIImage?, map: RunShareMap?
     ) -> CGImage? {
         let renderer = ImageRenderer(
-            content: RunShareCard(content: content, format: format, photo: photo, map: map)
+            content: RunShareCard(content: content, format: format, isDark: isDark, photo: photo, map: map)
         )
         renderer.proposedSize = ProposedViewSize(format.canvas)
         let scale = RunShareFormat.pixelsPerPoint
@@ -442,7 +452,10 @@ nonisolated struct RunSharePicture: Transferable, Sendable {
     @MainActor
     private static func mapSize(on content: RunShareCardContent, format: RunShareFormat) -> CGSize {
         let measure = RunShareMapMeasure()
-        let renderer = ImageRenderer(content: RunShareCard(content: content, format: format, measure: measure))
+        let renderer = ImageRenderer(
+            // Light or dark, the measures are the same.
+            content: RunShareCard(content: content, format: format, isDark: true, measure: measure)
+        )
         renderer.proposedSize = ProposedViewSize(format.canvas)
         _ = renderer.cgImage
         return measure.size
