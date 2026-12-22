@@ -54,10 +54,22 @@ struct ScheduleSyncTests {
         #expect(list.items.map(\.action) == ["delete"])
     }
 
-    @Test("An empty list is empty; one with nothing readable in it is an error")
+    @Test("An unreadable session that is alone in the queue doesn't stop the sync")
+    func aloneInTheQueue() throws {
+        let list = try read([session("No Zone", date: "2027-03-02")])
+        #expect(list.items.isEmpty)
+        #expect(list.problems.count == 1)
+    }
+
+    @Test("A list that replaces another: an empty one is empty, one with nothing readable in it is an error")
     func nothingReadable() throws {
-        #expect(try read([]).items.isEmpty)
-        #expect(throws: (any Error).self) { try read([session("No Zone", date: "2027-03-02")]) }
+        func replacing(_ sessions: [String]) throws -> [QueuedWorkoutComposition] {
+            try WorkoutAPIClient.decoder.decode(
+                ReplacingItems<QueuedWorkoutComposition>.self, from: Data("[\(sessions.joined(separator: ","))]".utf8)
+            ).list.items
+        }
+        #expect(try replacing([]).isEmpty)
+        #expect(throws: (any Error).self) { try replacing([session("No Zone", date: "2027-03-02")]) }
     }
 
     // MARK: Turns

@@ -575,12 +575,11 @@ extension FailableDecodable: Sendable where Wrapped: Sendable {}
 
 /// A list read item by item: what could be read, and what was wrong with the
 /// rest. The coach writes a session's date and steps as free text, and one
-/// date without a time zone kept every queued session off the watch. Throws
-/// when there are items and none can be read: that is not an empty list, and
-/// taking it for one would drop everything the app already has.
+/// date without a time zone kept every queued session off the watch.
 nonisolated struct ReadableItems<Item: Decodable & Sendable>: Decodable, Sendable {
     let items: [Item]
     let problems: [String]
+    fileprivate let firstError: (any Error)?
 
     private struct Attempt: Decodable {
         let result: Result<Item, Error>
@@ -594,15 +593,30 @@ nonisolated struct ReadableItems<Item: Decodable & Sendable>: Decodable, Sendabl
         let attempts = try decoder.singleValueContainer().decode([Attempt].self)
         var items: [Item] = []
         var problems: [String] = []
+        var firstError: (any Error)?
         for attempt in attempts {
             switch attempt.result {
             case .success(let item): items.append(item)
-            case .failure(let error): problems.append(String(describing: error))
+            case .failure(let error):
+                problems.append(String(describing: error))
+                firstError = firstError ?? error
             }
         }
-        if items.isEmpty, case .failure(let error)? = attempts.first?.result { throw error }
+        self.firstError = firstError
         self.items = items
         self.problems = problems
+    }
+}
+
+/// The same for a list that replaces what the app has: when there are items
+/// and none can be read it fails to decode, so nothing is dropped for it and
+/// the copy kept for offline stays.
+nonisolated struct ReplacingItems<Item: Decodable & Sendable>: Decodable, Sendable {
+    let list: ReadableItems<Item>
+
+    init(from decoder: Decoder) throws {
+        list = try ReadableItems(from: decoder)
+        if list.items.isEmpty, let error = list.firstError { throw error }
     }
 }
 

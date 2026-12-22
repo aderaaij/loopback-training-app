@@ -417,8 +417,20 @@ actor WorkoutAPIClient {
 
     /// A list whose items the coach wrote, or that stand on their own: one
     /// that can't be read is logged and left out, and the rest arrive.
-    private func requestItems<T: Decodable & Sendable>(_ path: String, query: [URLQueryItem] = [], cacheKey: String? = nil) async throws -> [T] {
-        let list: ReadableItems<T> = try await request("GET", path, query: query, cacheKey: cacheKey)
+    /// `waiting` is for what waits to be fetched, the queue and the edits:
+    /// what was delivered has left it, so an unreadable one is soon the only
+    /// one there, and must not stop the sync that comes after it. Any other
+    /// list with nothing readable in it is an error, not an empty list.
+    private func requestItems<T: Decodable & Sendable>(
+        _ path: String, query: [URLQueryItem] = [], waiting: Bool = false, cacheKey: String? = nil
+    ) async throws -> [T] {
+        let list: ReadableItems<T>
+        if waiting {
+            list = try await request("GET", path, query: query, cacheKey: cacheKey)
+        } else {
+            let replacing: ReplacingItems<T> = try await request("GET", path, query: query, cacheKey: cacheKey)
+            list = replacing.list
+        }
         for problem in list.problems {
             AppLog.sync.error("Left out an item of \(path, privacy: .public) that can't be read: \(problem, privacy: .public)")
         }
@@ -475,8 +487,8 @@ actor WorkoutAPIClient {
     func cachedScheduleCalendar() -> CalendarResponse? { cached(CacheKey.scheduleCalendar) }
     func cachedWorkoutPlanLinks() -> [WorkoutPlanLink]? { cached(CacheKey.workoutPlanLinks) }
     func cachedPlanWorkouts(planId: UUID) -> [PlanWorkout]? {
-        let list: ReadableItems<PlanWorkout>? = cached(CacheKey.planWorkouts(planId))
-        return list?.items
+        let kept: ReplacingItems<PlanWorkout>? = cached(CacheKey.planWorkouts(planId))
+        return kept?.list.items
     }
     func cachedSessionFuel(sessionId: UUID) -> SessionFuel? { cached(CacheKey.sessionFuel(sessionId)) }
     func cachedPlanSummary(planId: UUID) -> PlanSummary? { cached(CacheKey.planSummary(planId)) }
@@ -963,7 +975,7 @@ actor WorkoutAPIClient {
     // MARK: - Workout Queue
 
     func fetchQueue() async throws -> [QueuedWorkoutComposition] {
-        try await requestItems("api/workouts/queue")
+        try await requestItems("api/workouts/queue", waiting: true)
     }
 
     /// Delivered workouts that are still due on or after `from` (server
@@ -1001,7 +1013,7 @@ actor WorkoutAPIClient {
     // MARK: - Pending Actions (edit/delete)
 
     func fetchPendingActions() async throws -> [PendingWorkoutAction] {
-        try await requestItems("api/workouts/actions")
+        try await requestItems("api/workouts/actions", waiting: true)
     }
 
     func acknowledgePendingAction(id: UUID) async throws {
