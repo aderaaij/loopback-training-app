@@ -22,6 +22,9 @@ struct LoopbackApp: App {
     @State private var runCheckIns: RunCheckInStore
     @State private var analysisNudger: AnalysisNudger
     @State private var missedWorkoutDetector = MissedWorkoutDetector()
+    @State private var refreshRun = SharedRun()
+    /// `startHealthPipeline` has synced Health once since the app started.
+    @State private var didStartHealthPipeline = false
     @State private var notificationManager: NotificationManager
     @State private var backgroundSyncManager: BackgroundSyncManager
     @State private var nextRunWidget: NextRunWidgetWriter
@@ -159,6 +162,7 @@ struct LoopbackApp: App {
                 // unlike the stores that reload they have to be dropped when
                 // the account goes: the next one to sign in didn't run them.
                 .onChange(of: session.isAuthenticated) { _, isAuthenticated in
+                    refreshRun.reset()
                     if !isAuthenticated {
                         runCheckIns.reset()
                         analysisNudger.reset()
@@ -282,21 +286,12 @@ struct LoopbackApp: App {
                 // permission prompts never fire on the way to the login screen.
                 guard session.isAuthenticated else { return }
 
-                await UnitsSync.reconcile(with: apiClient)
-                await StrengthAppSync.reconcile(with: apiClient)
-                await shoeStore.load()
-                await setbackStore.load()
                 // Has Siri read the saved fuel products once per launch; the
                 // read is the products' own query, which loads them.
                 LoopbackShortcuts.updateAppShortcutParameters()
 
                 await scheduleManager.requestAuthorization()
-                await scheduleManager.loadScheduledWorkouts()
-                await scheduleManager.autoSync()
-                await keepNextFuelPlan()
-                // Loads the active plan, and offers the wrap-up celebration
-                // if the server says one is finishable.
-                await scheduleManager.checkForFinishablePlan()
+                await refreshRun.run { await refresh() }
 
                 // HealthKit auth + first sync + background observers. During
                 // onboarding the flow owns this (so the system sheet doesn't
@@ -307,29 +302,17 @@ struct LoopbackApp: App {
                 }
             }
             .onChange(of: scenePhase) { _, phase in
-                if phase == .active {
-                    Task {
-                        guard session.isAuthenticated else { return }
-                        await UnitsSync.reconcile(with: apiClient)
-                        await StrengthAppSync.reconcile(with: apiClient)
-                    }
-                    Task { await shoeStore.load() }
-                    Task { await setbackStore.load() }
-                    // Check-in answers given while the server was away.
-                    Task { await runCheckIns.sendUnsent() }
-                    Task {
-                        await scheduleManager.loadScheduledWorkouts()
-                        await scheduleManager.autoSync()
-                        await keepNextFuelPlan()
-                        // Refresh the plan on foreground: `finishable` is
-                        // recomputed on every read, so a plan whose window
-                        // quietly lapsed gets picked up here.
-                        await scheduleManager.checkForFinishablePlan()
-                        await detectAndNotify()
+                guard phase == .active else { return }
+                Task {
+                    // On a fresh launch the `.task` above asks for the same
+                    // refresh, and the two share one.
+                    await refreshRun.run { await refresh() }
 
-                        // Sync health metrics on foreground. No consent check
-                        // here — `syncMetrics` reads the athlete's domains and
-                        // returns early when there's nothing shared.
+                    // Sync health metrics on foreground; on a fresh launch
+                    // `startHealthPipeline` does. No consent check here —
+                    // `syncMetrics` reads the athlete's domains and returns
+                    // early when there's nothing shared.
+                    if didStartHealthPipeline {
                         try? await healthMetricsSyncer.syncMetrics()
                     }
                 }
@@ -374,6 +357,7 @@ struct LoopbackApp: App {
         let domains = self.domains
         await healthMetricsSyncer.requestAuthorization(for: domains)
         try? await healthMetricsSyncer.syncMetrics()
+        didStartHealthPipeline = true
         await backgroundSyncManager.setUp(domains: domains)
 
         // Best-effort: a server that predates the endpoint 404s, and the app
@@ -383,6 +367,34 @@ struct LoopbackApp: App {
         } catch {
             AppLog.health.error("Data-consent push failed: \(String(describing: error), privacy: .public)")
         }
+    }
+
+    /// What the app reads again whenever it is opened. Run through
+    /// `refreshRun`, so that opening it does this once.
+    private func refresh() async {
+        guard session.isAuthenticated else { return }
+        async let settings: Void = reconcileSettings()
+        async let shoes: Void = shoeStore.load()
+        async let setbacks: Void = setbackStore.load()
+        // Check-in answers given while the server was away.
+        async let checkIns: Void = runCheckIns.sendUnsent()
+
+        await scheduleManager.loadScheduledWorkouts()
+        await scheduleManager.autoSync()
+        await keepNextFuelPlan()
+        // Loads the active plan and the agenda, and offers the wrap-up
+        // celebration if the server says a plan is finishable. That is
+        // recomputed on every read, so a plan whose window quietly lapsed
+        // gets picked up here.
+        await scheduleManager.checkForFinishablePlan()
+        await detectAndNotify()
+
+        _ = await (settings, shoes, setbacks, checkIns)
+    }
+
+    private func reconcileSettings() async {
+        await UnitsSync.reconcile(with: apiClient)
+        await StrengthAppSync.reconcile(with: apiClient)
     }
 
     /// Refreshes everything after a credential change so it takes effect
