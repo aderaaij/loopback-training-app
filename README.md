@@ -80,6 +80,7 @@ Detects past-due incomplete workouts and collects structured feedback:
 ### Also in the app
 
 - **Move, skip or do it today**: change a planned run before it lapses, with a reason the coach can read; the watch follows
+- **Time away**: going on holiday or travelling for work? Give the first and the last day, and settle every run planned in between in one go: keep it, move it to a free day just before or after, or skip it. Your coach reads the days and what you wrote about them, and you can take them back
 - **A reminder of what's next**: a notification with your next planned run or strength session, the evening before or on the morning itself. A tap opens the run. Off until you choose it in Settings
 - **Link a run to its session**: tie a run you did to the planned session it belongs to when the app did not match them
 - **Why a run differed**: when a run comes out shorter or longer than its planned session, or isn't run the way it was planned, the app asks why and the coach reads your answer with the run
