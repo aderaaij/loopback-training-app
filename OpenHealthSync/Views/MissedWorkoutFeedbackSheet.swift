@@ -15,40 +15,38 @@ import os
 // MARK: - Feedback Flow (multi-workout wrapper)
 
 struct MissedWorkoutFeedbackFlow: View {
-    let missedWorkouts: [MissedWorkoutInfo]
     /// Nil when changing an upcoming run, which the detector never lists.
-    var detector: MissedWorkoutDetector?
+    private let detector: MissedWorkoutDetector?
     @Environment(WorkoutScheduleManager.self) private var scheduleManager
     @Environment(\.dismiss) private var dismiss
 
-    @State private var currentIndex = 0
+    @State private var queue: CheckInQueue
+
+    init(missedWorkouts: [MissedWorkoutInfo], detector: MissedWorkoutDetector? = nil) {
+        self.detector = detector
+        _queue = State(initialValue: CheckInQueue(missedWorkouts))
+    }
 
     var body: some View {
         NavigationStack {
-            if currentIndex < missedWorkouts.count {
+            if let workout = queue.current {
                 MissedWorkoutFeedbackSheet(
-                    workout: missedWorkouts[currentIndex],
-                    currentIndex: currentIndex + 1,
-                    totalCount: missedWorkouts.count,
+                    workout: workout,
+                    currentIndex: queue.position,
+                    totalCount: queue.count,
                     scheduleManager: scheduleManager,
                     onComplete: { handledWorkout in
                         // Remove from detector so banner/indicators update immediately
                         detector?.missedWorkouts.removeAll { $0.id == handledWorkout.id }
-                        advanceOrDismiss()
+                        queue.advance()
+                        if queue.current == nil { dismiss() }
                     }
                 )
+                // Each run starts with no reason and an empty note.
+                .id(workout.id)
             }
         }
         .interactiveDismissDisabled(false)
-    }
-
-    private func advanceOrDismiss() {
-        let nextIndex = currentIndex + 1
-        if nextIndex < missedWorkouts.count {
-            currentIndex = nextIndex
-        } else {
-            dismiss()
-        }
     }
 }
 
