@@ -72,8 +72,13 @@ struct LoopbackApp: App {
         let syncer = HealthMetricsSyncer(apiClient: client)
         self.healthMetricsSyncer = syncer
 
-        let wm = WorkoutManager()
-        wm.configure(serverURL: creds.serverURL, alternativeURL: alternativeURL, apiKey: creds.token)
+        // With its address from the start: a workout Health hands over as the
+        // app comes up must not find a client that knows no server yet.
+        let wm = WorkoutManager(apiClient: WorkoutAPIClient(
+            baseURL: creds.serverURL,
+            alternativeURL: alternativeURL,
+            apiKey: creds.token
+        ))
         let sm = WorkoutScheduleManager(apiClient: client)
         wm.scheduleManager = sm
         let nm = NotificationManager()
@@ -98,12 +103,18 @@ struct LoopbackApp: App {
         wm.analysisNudger = nudger
         _analysisNudger = State(initialValue: nudger)
         _notificationManager = State(initialValue: nm)
-        _backgroundSyncManager = State(initialValue: BackgroundSyncManager(
+        let backgroundSync = BackgroundSyncManager(
             workoutManager: wm,
             healthMetricsSyncer: syncer
-        ))
+        )
+        _backgroundSyncManager = State(initialValue: backgroundSync)
         let store = SessionStore(apiClient: client, workoutManager: wm)
         _session = State(initialValue: store)
+        // Here and not once a screen shows: iOS starts the app in the
+        // background for a finished run, and then there is no screen.
+        if store.isAuthenticated {
+            backgroundSync.setUp(domains: DataConsent.current)
+        }
 
         // The Home Screen widget shows what the schedule manager and the
         // shoe store know, so it is told when either has read anew.
@@ -160,6 +171,9 @@ struct LoopbackApp: App {
                 // the account goes: the next one to sign in didn't run them.
                 .onChange(of: session.isAuthenticated) { _, isAuthenticated in
                     if !isAuthenticated {
+                        // Health data goes to the account it was agreed
+                        // for, and to nobody after it.
+                        backgroundSyncManager.tearDown()
                         runCheckIns.reset()
                         analysisNudger.reset()
                         scheduleManager.requestedRunId = nil
@@ -372,12 +386,18 @@ struct LoopbackApp: App {
     /// again whenever consent changes.
     ///
     /// Idempotent: HealthKit only sheets for types it hasn't asked about, and
-    /// `setUp(domains:)` no-ops when the domain set is unchanged.
+    /// `setUp(domains:)` changes nothing when the domain set is unchanged. The
+    /// observers are running since launch; they start anew here when the
+    /// athlete had something to answer.
     private func startHealthPipeline() async {
         let domains = self.domains
+        let asks = await healthMetricsSyncer.wouldAskPermission(for: domains)
         await healthMetricsSyncer.requestAuthorization(for: domains)
         try? await healthMetricsSyncer.syncMetrics()
-        await backgroundSyncManager.setUp(domains: domains)
+        // Signed out while that ran: nothing left to watch for.
+        guard session.isAuthenticated else { return }
+        // The domains may have changed too, and a newer call dealt with it.
+        backgroundSyncManager.setUp(domains: self.domains, restart: asks)
 
         // Best-effort: a server that predates the endpoint 404s, and the app
         // stays fully usable — the coach just sees the tools it saw before.
