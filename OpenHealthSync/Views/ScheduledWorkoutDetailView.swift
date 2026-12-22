@@ -60,6 +60,10 @@ struct ScheduledWorkoutDetailView: View {
                     SessionFuelSection(sessionId: scheduled.plan.id, initial: sessionFuel)
                 }
 
+                if isUpcoming, case .custom(let custom) = scheduled.plan.workout, custom.activity == .running {
+                    TreadmillSection(sessionId: scheduled.plan.id, workout: custom)
+                }
+
                 if let scheduledDate, isUpcoming {
                     changePlansSection(scheduledDate: scheduledDate)
                 }

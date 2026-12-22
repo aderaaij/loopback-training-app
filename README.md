@@ -79,6 +79,7 @@ Detects past-due incomplete workouts and collects structured feedback:
 ### Also in the app
 
 - **Move, skip or do it today**: change a planned run before it lapses, with a reason the coach can read; the watch follows
+- **On a treadmill**: switch it on for a planned run, on the run's page, and your watch starts it as an indoor run. The coach sees it too, and you can take it back until you run
 - **A reminder of what's next**: a notification with your next planned run or strength session, the evening before or on the morning itself. A tap opens the run. Off until you choose it in Settings
 - **Link a run to its session**: tie a run you did to the planned session it belongs to when the app did not match them
 - **Why a run differed**: when a run comes out shorter or longer than its planned session, or isn't run the way it was planned, the app asks why and the coach reads your answer with the run
@@ -146,6 +147,7 @@ Open the dashboard at `http://localhost:8001`, choose a password for the `admin`
 | `POST` | `/api/workouts` | Accepts extracted workout JSON (upserts by workout ID) |
 | `GET` | `/api/workouts/queue` | Returns pending workout compositions for Apple Watch |
 | `PATCH` | `/api/workouts/queue/{id}` | Updates queue item status (synced, completed) |
+| `PATCH` | `/api/queue/{id}` | Sets where a planned run is done: outdoors or on a treadmill |
 | `PUT` | `/api/workouts/inventory` | Syncs device workout inventory (completion status) |
 | `POST` | `/api/health/metrics` | Bulk upsert daily health metrics |
 | `GET` | `/api/plans?status=active` | Returns active training plan with phases and goals |

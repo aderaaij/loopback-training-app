@@ -1056,6 +1056,22 @@ actor WorkoutAPIClient {
         )
     }
 
+    /// Sets where a session is run and leaves the rest of it alone. Its row
+    /// is only changed here: nothing waits for the phone afterwards, and its
+    /// status stays as it is. An empty change answers with the row, which is
+    /// how it is read first. Returns the session as it is now; throws, with
+    /// nothing changed, when it is done, skipped or can't be read.
+    func setSessionLocation(id: UUID, to location: String) async throws -> QueuedWorkoutComposition {
+        let path = "api/queue/\(id.uuidString)"
+        let row: QueueRow = try await request("PATCH", path, body: Data("{}".utf8))
+        guard row.isStillToDo, let change = row.change(location: location) else {
+            throw WorkoutAPIError.serverError(409)
+        }
+        let session = try change.composition(id: id)
+        try await perform("PATCH", path, body: JSONEncoder().encode(change))
+        return session
+    }
+
     func deleteQueueItem(id: UUID) async throws {
         try await perform("DELETE", "api/workouts/queue/\(id.uuidString)")
     }

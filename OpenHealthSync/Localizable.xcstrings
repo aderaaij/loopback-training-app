@@ -13603,6 +13603,29 @@
         }
       }
     },
+    "On a treadmill" : {
+      "comment" : "Switch on a planned run's page: the athlete will do this run on a treadmill.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la cinta"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op de loopband"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na passadeira"
+          }
+        }
+      }
+    },
     "On the morning" : {
       "comment" : "A choice for the reminder of planned sessions: in the morning of the day itself.",
       "localizations" : {
@@ -15860,6 +15883,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lembrete"
+          }
+        }
+      }
+    },
+    "Saved, but your watch still has the earlier version. Loopback tries again when it syncs with your server." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado, pero tu reloj aún tiene la versión anterior. Loopback volverá a intentarlo cuando se sincronice con tu servidor."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opgeslagen, maar je horloge heeft nog de vorige versie. Loopback probeert het opnieuw bij de volgende synchronisatie met je server."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado, mas o relógio ainda tem a versão anterior. O Loopback tenta de novo quando sincronizar com o servidor."
+          }
+        }
+      }
+    },
+    "The watch has no cadence or power targets indoors, so this run goes without them." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En interior, el reloj no tiene objetivos de cadencia ni de potencia, así que esta carrera va sin ellos."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Binnen heeft het horloge geen doelen voor cadans of vermogen, dus deze run gaat zonder."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em interior, o relógio não tem objetivos de cadência nem de potência, por isso esta corrida fica sem eles."
+          }
+        }
+      }
+    },
+    "Your watch starts it as an indoor run: no GPS, so distance and pace are estimates." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu reloj la inicia como una carrera en interior: sin GPS, así que la distancia y el ritmo son estimaciones."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je horloge start hem als een run binnen: zonder gps, dus afstand en tempo zijn een schatting."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O relógio inicia-a como uma corrida em interior: sem GPS, por isso a distância e o ritmo são estimativas."
           }
         }
       }

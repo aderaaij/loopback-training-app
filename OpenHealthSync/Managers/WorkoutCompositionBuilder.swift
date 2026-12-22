@@ -37,14 +37,40 @@ nonisolated enum WorkoutCompositionBuilder {
             WorkoutStep(goal: mapGoal(step.goal), alert: mapAlert(step.alert))
         }
 
+        func supported(_ step: WorkoutStep) -> WorkoutStep {
+            Self.supported(step, activity: activity, location: location)
+        }
         return CustomWorkout(
             activity: activity,
             location: location,
             displayName: composition.displayName,
-            warmup: warmup,
-            blocks: blocks,
-            cooldown: cooldown
+            warmup: warmup.map(supported),
+            blocks: blocks.map { block in
+                IntervalBlock(
+                    steps: block.steps.map { IntervalStep($0.purpose, step: supported($0.step)) },
+                    iterations: block.iterations
+                )
+            },
+            cooldown: cooldown.map(supported)
         )
+    }
+
+    /// A step without what the watch can't do for this activity in this
+    /// place: an unsupported goal becomes an open one, an unsupported target
+    /// is left out. Running indoors has no cadence or power targets, and
+    /// running anywhere no energy goals or power zones. With one of the last
+    /// two WorkoutKit stops the app where the workout is built.
+    private static func supported(
+        _ step: WorkoutStep, activity: HKWorkoutActivityType, location: HKWorkoutSessionLocationType
+    ) -> WorkoutStep {
+        var step = step
+        if !CustomWorkout.supportsGoal(step.goal, activity: activity, location: location) {
+            step.goal = .open
+        }
+        if let alert = step.alert, !CustomWorkout.supportsAlert(alert, activity: activity, location: location) {
+            step.alert = nil
+        }
+        return step
     }
 
     // MARK: - Distance Alerts

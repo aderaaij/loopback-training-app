@@ -15,7 +15,7 @@ nonisolated struct QueuedWorkoutComposition: Codable, Sendable, Identifiable {
     let id: UUID
     let displayName: String
     let activityType: String        // "running", "cycling", etc.
-    let location: String            // "outdoor", "indoor"
+    var location: String            // "outdoor", "indoor"
     let scheduledDate: Date
     let warmup: CompositionStep?
     let blocks: [CompositionBlock]

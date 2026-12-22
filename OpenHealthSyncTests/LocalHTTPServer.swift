@@ -16,6 +16,7 @@ nonisolated final class LocalHTTPServer: Sendable {
         let method: String
         let path: String
         let token: String?
+        let body: String
     }
 
     /// What to do with a request.
@@ -95,7 +96,8 @@ nonisolated final class LocalHTTPServer: Sendable {
         return Request(
             method: String(first[0]),
             path: String(first[1]),
-            token: header("authorization")?.replacingOccurrences(of: "Bearer ", with: "")
+            token: header("authorization")?.replacingOccurrences(of: "Bearer ", with: ""),
+            body: String(decoding: data[end.upperBound...], as: UTF8.self)
         )
     }
 }
