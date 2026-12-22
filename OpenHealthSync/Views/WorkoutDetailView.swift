@@ -379,32 +379,39 @@ struct WorkoutDetailView: View {
             async let detailedTask = workoutManager.getDetailedWorkout(for: summary.id)
             async let contextTask = workoutManager.apiClient.fetchWorkoutContext(id: summary.id)
             let read = await detailedTask
-            if let read { heartRate = await workoutManager.getHeartRateProfile(for: read) }
-            detailed = read
-            context = (try? await contextTask) ?? nil
-            analysis = context?.analysis
-            loading = false
-            // The lists mark a workout that has an analysis from rows read
-            // at launch; this answer is newer.
-            if context != nil {
+            // This runs again each time the page comes back on screen, also
+            // without a connection: what is there already stays then.
+            if let read {
+                heartRate = await workoutManager.getHeartRateProfile(for: read)
+                detailed = read
+            }
+            if let answer = try? await contextTask {
+                context = answer
+                analysis = answer.analysis
+                // The lists mark a workout that has an analysis from rows
+                // read at launch; this answer is newer.
                 scheduleManager.noteAnalysis(onWorkout: summary.id, exists: analysis != nil)
             }
+            loading = false
             // A difference the server knows of and this phone doesn't: a new
             // phone, or a reinstall since the run.
             if let record = context?.planDeviation,
                let sessionId = context?.planWorkoutId.flatMap(UUID.init(uuidString:)) {
                 runCheckIns.adopt(record, workout: summary, sessionId: sessionId)
             }
-            workoutShoe = await WorkoutShoeSection.load(
+            if let shoe = await WorkoutShoeSection.load(
                 workoutId: summary.id,
                 activityType: summary.activityType,
                 store: shoeStore
-            )
+            ) {
+                workoutShoe = shoe
+            }
             // The coach reads fuelling under Nutrition, so the card is for
             // athletes who share that. Nil too when the workout isn't on the
             // server yet or the server predates fuelling.
-            if DataConsent.current.contains(.nutrition) {
-                workoutFuel = await fuelStore.workoutFuel(workoutId: summary.id)
+            if DataConsent.current.contains(.nutrition),
+               let fuel = await fuelStore.workoutFuel(workoutId: summary.id) {
+                workoutFuel = fuel
             }
         }
     }
@@ -704,9 +711,9 @@ struct WorkoutDetailView: View {
             }
         }
 
-        if let splits = d.splits, !splits.isEmpty {
-            LBDetailSection(title: "1 km splits", trailing: splitsTrailing(splits)) {
-                LBSplitsList(splits: splits)
+        if let splits = SplitTable(d, units: units) {
+            LBDetailSection(title: units == .imperial ? "1 mile splits" : "1 km splits", trailing: splitsTrailing(splits)) {
+                LBSplitsList(table: splits, units: units)
             }
         }
     }
@@ -889,22 +896,11 @@ struct WorkoutDetailView: View {
         )
     }
 
-    private func splitsTrailing(_ splits: [Split]) -> String {
-        let paces = splits.map(\.pace).filter { $0 > 0 }
-        guard !paces.isEmpty else { return "" }
-        let avg = paces.reduce(0, +) / Double(paces.count)
-        // The splits themselves stay 1 km long; only their pace converts, so
-        // say which pace this is when it isn't per km.
-        let pace = units.paceNumber(secondsPerKm: avg)
-        guard units != .metric else {
-            return String(
-                localized: "avg \(pace)",
-                comment: "Beside a workout's 1 km splits: their average pace, kept short, as in: avg 5:42."
-            )
-        }
+    private func splitsTrailing(_ splits: SplitTable) -> String {
+        guard let average = splits.averagePace else { return "" }
         return String(
-            localized: "avg \(pace) \(units.paceUnit)",
-            comment: "Beside a workout's 1 km splits: their average pace and its unit, kept short, as in: avg 9:10 /mi."
+            localized: "avg \(units.paceNumber(secondsPerKm: average))",
+            comment: "Beside a workout's splits, per kilometer or per mile: their average pace, kept short, as in: avg 5:42."
         )
     }
 

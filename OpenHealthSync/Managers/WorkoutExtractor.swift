@@ -83,6 +83,10 @@ actor WorkoutExtractor {
             route: route ?? [], heartRate: hr, cadence: cad, power: pwr,
             pauses: pauses
         )
+        let mileSplits = computeSplits(
+            route: route ?? [], heartRate: hr, cadence: cad, power: pwr,
+            pauses: pauses, every: 1609.344
+        )
 
         let recovery = HeartRateRecovery.measure(
             samples: endHr, workoutEnd: workout.endDate, pauses: pauses
@@ -136,7 +140,8 @@ actor WorkoutExtractor {
             endHeartRate: recovery?.atEnd,
             heartRateAfter1Min: recovery?.afterOneMinute,
             heartRateAfter2Min: recovery?.afterTwoMinutes,
-            vo2Max: vo2Max
+            vo2Max: vo2Max,
+            mileSplits: mileSplits?.isEmpty == true ? nil : mileSplits
         )
     }
 
@@ -469,14 +474,14 @@ actor WorkoutExtractor {
         heartRate: [TimeSeries]?,
         cadence: [TimeSeries]?,
         power: [TimeSeries]?,
-        pauses: [DateInterval] = []
+        pauses: [DateInterval] = [],
+        every splitDistance: Double = 1000 // meters
     ) -> [Split]? {
         guard route.count >= 2 else { return nil }
 
         var splits: [Split] = []
         var splitStartIndex = 0
         var accumulatedDistance: Double = 0
-        let splitDistance: Double = 1000 // meters
 
         for i in 1..<route.count {
             let prev = CLLocation(latitude: route[i - 1].latitude, longitude: route[i - 1].longitude)

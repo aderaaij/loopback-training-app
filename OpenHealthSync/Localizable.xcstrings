@@ -244,35 +244,6 @@
         }
       }
     },
-    "%@ in week %lld" : {
-      "comment" : "Under a goal of a finished plan that was reached. First the figure reached, such as '26 km' or '4', then the number of the plan week it was first reached in.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ in week %2$lld"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ en la semana %2$lld"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ in week %2$lld"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ na semana %2$lld"
-          }
-        }
-      }
-    },
     "%@ is already planned for today." : {
       "localizations" : {
         "es-ES" : {
@@ -1827,6 +1798,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Parciais de 1 km"
+          }
+        }
+      }
+    },
+    "1 mile splits" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parciales de 1 milla"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tussentijden per mijl"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parciais de 1 milha"
           }
         }
       }
@@ -14874,6 +14867,35 @@
         }
       }
     },
+    "Reached in week %lld · best: %@" : {
+      "comment" : "Under a goal of a finished plan that was reached. First the number of the plan week it was first reached in, then the best figure of the whole plan, such as '26 km' or '4', which may be from a later week.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Reached in week %1$lld · best: %2$@"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcanzado en la semana %1$lld · mejor: %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gehaald in week %1$lld · beste: %2$@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcançado na semana %1$lld · melhor: %2$@"
+          }
+        }
+      }
+    },
     "Ready when you are" : {
       "localizations" : {
         "es-ES" : {
@@ -23822,7 +23844,7 @@
       }
     },
     "avg %@" : {
-      "comment" : "Beside a workout's 1 km splits: their average pace, kept short, as in: avg 5:42.",
+      "comment" : "Beside a workout's splits, per kilometer or per mile: their average pace, kept short, as in: avg 5:42.",
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {
@@ -23840,35 +23862,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "média %@"
-          }
-        }
-      }
-    },
-    "avg %@ %@" : {
-      "comment" : "Beside a workout's 1 km splits: their average pace and its unit, kept short, as in: avg 9:10 /mi.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "avg %1$@ %2$@"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "media %1$@ %2$@"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "gem. %1$@ %2$@"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "média %1$@ %2$@"
           }
         }
       }

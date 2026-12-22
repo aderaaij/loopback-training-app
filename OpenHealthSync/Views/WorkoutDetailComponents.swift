@@ -494,29 +494,22 @@ private struct LBHeartRateTrace: View {
 // MARK: - Splits
 
 struct LBSplitsList: View {
-    let splits: [Split]
-    @AppStorage(DisplayUnits.storageKey) private var units: DisplayUnits = .deviceDefault
-
-    private var paces: [Double] { splits.map(\.pace).filter { $0 > 0 } }
-    private var fastest: Double { paces.min() ?? 0 }
-    private var slowest: Double { paces.max() ?? 0 }
+    let table: SplitTable
+    let units: DisplayUnits
 
     var body: some View {
         VStack(spacing: 0) {
-            ForEach(Array(splits.enumerated()), id: \.offset) { i, split in
+            ForEach(Array(table.splits.enumerated()), id: \.offset) { i, split in
                 row(i: i, split: split)
             }
         }
     }
 
     private func row(i: Int, split: Split) -> some View {
-        let isFast = split.pace > 0 && split.pace == fastest
-        let range = max(slowest - fastest, 1)
-        let frac = slowest == fastest ? 1.0
-            : 0.45 + (slowest - split.pace) / range * 0.55
+        let isFast = table.isFastest(split)
 
         return HStack(spacing: LB.Space.md) {
-            Text(kmLabel(i: i, split: split))
+            Text(verbatim: table.label(at: i))
                 .font(.lbMono(.value))
                 .foregroundStyle(LB.textTertiary)
                 .frame(width: 30, alignment: .leading)
@@ -531,7 +524,7 @@ struct LBSplitsList: View {
                     Capsule().fill(LB.surfaceTile)
                     Capsule()
                         .fill(isFast ? LB.accent : LB.accent.opacity(0.45))
-                        .frame(width: geo.size.width * CGFloat(min(max(frac, 0), 1)))
+                        .frame(width: geo.size.width * table.barFraction(split))
                 }
             }
             .frame(height: 8)
@@ -548,14 +541,6 @@ struct LBSplitsList: View {
             }
         }
         .padding(.vertical, LB.Space.sm)
-    }
-
-    private func kmLabel(i: Int, split: Split) -> String {
-        // Partial final split → show its distance in km; otherwise the km marker.
-        if split.distance > 0 && split.distance < 950 {
-            return (split.distance / 1000).formatted(decimals: 1)
-        }
-        return "\(i + 1)"
     }
 
     private func paceText(_ secPerKm: Double) -> String {

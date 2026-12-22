@@ -48,6 +48,17 @@ struct DetailedWorkout: Codable, Sendable {
     let heartRateAfter1Min: Double?       // bpm one minute after the end
     let heartRateAfter2Min: Double?       // bpm two minutes after the end
     let vo2Max: Double?                   // mL/kg/min, the estimate Health recorded for this workout
+    /// The splits per mile, for the workout's page only. The server gets the
+    /// ones per kilometer, whatever the athlete reads in, so this has no
+    /// coding key.
+    var mileSplits: [Split]? = nil
+
+    private enum CodingKeys: String, CodingKey {
+        case id, planWorkoutId, activityType, startDate, endDate, duration, totalDistance, totalEnergyBurned
+        case source, sourceName, route, heartRate, cadence, power, speed, strideLength, verticalOscillation
+        case groundContactTime, splits, activities, events, metadata, effortScore, estimatedEffortScore
+        case endHeartRate, heartRateAfter1Min, heartRateAfter2Min, vo2Max
+    }
 
     /// The readings after the end, when there are enough to show a drop.
     var heartRateRecovery: HeartRateRecovery? {

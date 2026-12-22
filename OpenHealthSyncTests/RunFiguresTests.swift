@@ -1,0 +1,108 @@
+//
+//  RunFiguresTests.swift
+//  OpenHealthSyncTests
+//
+//  Figures of a run and a plan as the screens write them: paces, splits per
+//  kilometer and per mile, and what became of a goal.
+//
+
+import Foundation
+import Testing
+@testable import OpenHealthSync
+
+@Suite struct PaceFigures {
+    /// A target pace reaches the watch as a speed. Read back, it is the pace
+    /// the coach wrote.
+    @Test func aPaceSurvivesTheWayThroughSpeed() {
+        for seconds in 150...720 {
+            let speed = 1000 / Double(seconds)
+            let clock = PaceCalculator.clock(Double(seconds))
+            #expect(DisplayUnits.metric.paceRange(metersPerSecond: speed, speed) == "\(clock) – \(clock) /km")
+        }
+        // Speeds as a coach writes them down: 5:00, 4:35 and 6:00 per km.
+        #expect(DisplayUnits.metric.paceNumber(secondsPerKm: 1000 / 3.334) == "5:00")
+        #expect(DisplayUnits.metric.paceNumber(secondsPerKm: 1000 / 3.637) == "4:35")
+        #expect(DisplayUnits.metric.paceNumber(secondsPerKm: 1000 / 2.778) == "6:00")
+        #expect(DisplayUnits.imperial.paceNumber(duration: 540, meters: 1609.344) == "9:00")
+        #expect(DisplayUnits.metric.paceNumber(secondsPerKm: 359.7) == "6:00")
+    }
+
+    @Test func anAbsurdDistanceHasNoSplits() {
+        let far = PaceCalculator.Result(meters: 1e22, seconds: 1e22)
+        #expect(PaceCalculator.splits(for: far, unitMeters: 1000).isEmpty)
+        #expect(PaceCalculator.clock(1e22) == "--")
+    }
+}
+
+@Suite struct SplitTables {
+    private static let start = Date(timeIntervalSince1970: 1_780_000_000)
+
+    private static func split(_ distance: Double, pace: Double) -> Split {
+        Split(index: 1, distance: distance, duration: pace * distance / 1000, pace: pace,
+              averageHeartRate: nil, averageCadence: nil, averagePower: nil,
+              elevationGain: nil, elevationLoss: nil, startDate: start, endDate: start)
+    }
+
+    /// A last 60 meters at a sprint is not the fastest kilometer.
+    @Test func aLeftoverDoesNotCompete() throws {
+        let table = SplitTable(
+            splits: [Self.split(1003, pace: 330), Self.split(1001, pace: 310), Self.split(60, pace: 200)],
+            splitMeters: 1000
+        )
+        #expect(table.splits.map(table.isFastest) == [false, true, false])
+        #expect(table.splits.map(table.barFraction) == [0.45, 1, 1])
+        #expect(table.splits.indices.map(table.label) == ["1", "2", 0.1.formatted(decimals: 1)])
+        // By length: a plain mean of the three paces would say 280.
+        let average = try #require(table.averagePace)
+        #expect(abs(average - 316.6) < 0.2)
+    }
+
+    /// One point a second straight north at 4 m/s, for 5 km.
+    private static let route: [RoutePoint] = (0...1250).map { second in
+        RoutePoint(timestamp: start.addingTimeInterval(Double(second)),
+                   latitude: 10 + Double(second) * 4 / 110_606, longitude: 20, altitude: 0,
+                   speed: 4, course: 0, horizontalAccuracy: 5, verticalAccuracy: 5)
+    }
+
+    @Test func splitsAreMadePerKilometerAndPerMile() async throws {
+        let extractor = WorkoutExtractor()
+        let perKm = try #require(await extractor.computeSplits(route: Self.route, heartRate: nil, cadence: nil, power: nil))
+        let perMile = try #require(await extractor.computeSplits(
+            route: Self.route, heartRate: nil, cadence: nil, power: nil, every: 1609.344
+        ))
+        #expect(perKm.count(where: { $0.distance >= 1000 }) == 4 || perKm.count(where: { $0.distance >= 1000 }) == 5)
+        #expect(perMile.count == 4)
+        #expect(perMile.prefix(3).allSatisfy { $0.distance >= 1609 && $0.distance < 1614 })
+        #expect(perMile.allSatisfy { abs($0.pace - 250) < 2 })
+    }
+
+    @Test func theServerGetsNoMileSplits() throws {
+        let workout = DetailedWorkout(
+            id: UUID(), planWorkoutId: nil, activityType: "running", startDate: Self.start, endDate: Self.start,
+            duration: 600, totalDistance: 2000, totalEnergyBurned: nil, source: "test", sourceName: nil, route: nil,
+            heartRate: nil, cadence: nil, power: nil, speed: nil, strideLength: nil, verticalOscillation: nil,
+            groundContactTime: nil, splits: [Self.split(1000, pace: 300)], activities: nil, events: nil, metadata: nil,
+            effortScore: 4, estimatedEffortScore: 5, endHeartRate: 150, heartRateAfter1Min: 120,
+            heartRateAfter2Min: 100, vo2Max: 40, mileSplits: [Self.split(1609, pace: 300)]
+        )
+        let sent = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(workout)) as? [String: Any])
+        #expect(Set(sent.keys) == [
+            "id", "activityType", "startDate", "endDate", "duration", "totalDistance", "source", "splits",
+            "effortScore", "estimatedEffortScore", "endHeartRate", "heartRateAfter1Min", "heartRateAfter2Min", "vo2Max",
+        ])
+        #expect(SplitTable(workout, units: .imperial)?.splits.first?.distance == 1609)
+        #expect(SplitTable(workout, units: .metric)?.splits.first?.distance == 1000)
+    }
+}
+
+@Suite struct GoalResults {
+    /// The server's week is the first that got there; its figure is the best
+    /// of the plan, from any week.
+    @Test func aReachedGoalDoesNotPutTheBestInTheWeekItWasReached() {
+        let reached = PlanGoalText.result(.init(actual: 31, met: true, week: 3), unit: "km")
+        #expect(!reached.contains("31 km in week 3"))
+        #expect(reached == String(localized: "Reached in week \(3) · best: \("31 km")"))
+        let short = PlanGoalText.result(.init(actual: 22, met: false, week: 5), unit: "km")
+        #expect(short == String(localized: "Best: \("22 km") in week \(5)"))
+    }
+}
