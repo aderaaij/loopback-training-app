@@ -413,6 +413,10 @@ struct LoginView: View {
             case .redirected: return apiError.errorDescription ?? String(localized: "This address redirects to another one.")
             case .serverError(let code) where code == 401 || code == 403:
                 return String(localized: "Incorrect username or password.")
+            case .serverError:
+                // It was reached: "check the address" would send them looking
+                // in the wrong place.
+                return apiError.errorDescription ?? String(localized: "Invalid response from server")
             default: break
             }
         }
