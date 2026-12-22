@@ -77,7 +77,12 @@ nonisolated struct TimeAway: Identifiable, Hashable, Sendable {
 
     /// "3 – 10 Jan", or "3 Jan" for a single day.
     var dates: String {
-        guard first < last else { return first.date.formatted(.dateTime.day().month(.abbreviated)) }
+        let day = Date.FormatStyle.dateTime.day().month(.abbreviated)
+        guard first < last else { return first.date.formatted(day) }
+        // Over New Year an interval names both years, too long for a title.
+        guard first.text.prefix(4) == last.text.prefix(4) else {
+            return "\(first.date.formatted(day)) – \(last.date.formatted(day))"
+        }
         return (first.date..<last.date).formatted(.interval.day().month(.abbreviated))
     }
 
@@ -127,13 +132,19 @@ nonisolated struct AwayAgenda: Sendable {
     let strengthDays: Set<Date>
     let plans: [Plan]
     let races: [Race]
+    /// Every time away told about: no run moves into another one.
+    let trips: [TimeAway]
     let calendar: Calendar
 
-    init(sessions: [AwaySession], strengthDays: Set<Date> = [], plans: [Plan] = [], races: [Race] = [], calendar: Calendar = .current) {
+    init(
+        sessions: [AwaySession], strengthDays: Set<Date> = [], plans: [Plan] = [], races: [Race] = [],
+        trips: [TimeAway] = [], calendar: Calendar = .current
+    ) {
         self.sessions = sessions.sorted { $0.date < $1.date }
         self.strengthDays = strengthDays
         self.plans = plans
         self.races = races.sorted { $0.day < $1.day }
+        self.trips = trips
         self.calendar = calendar
     }
 
@@ -142,7 +153,7 @@ nonisolated struct AwayAgenda: Sendable {
     ///     agenda only has the day.
     ///   - done: sessions the phone knows are done, which the server may not
     ///     have heard yet.
-    init(entries: [CalendarEntry], times: [UUID: Date], plans: [TrainingPlan], done: Set<UUID>, calendar: Calendar = .current) {
+    init(entries: [CalendarEntry], times: [UUID: Date], plans: [TrainingPlan], trips: [TimeAway] = [], done: Set<UUID>, calendar: Calendar = .current) {
         func day(_ entry: CalendarEntry) -> Date? { ScheduleDay.date(from: entry.date, in: calendar.timeZone) }
         var gregorian = Calendar(identifier: .gregorian)
         gregorian.timeZone = calendar.timeZone
@@ -163,6 +174,7 @@ nonisolated struct AwayAgenda: Sendable {
                 gregorian.date(from: DateComponents(year: race.year, month: race.month, day: race.day))
                     .map { Race(day: $0, name: race.name) }
             },
+            trips: trips,
             calendar: calendar
         )
     }
@@ -193,12 +205,18 @@ nonisolated struct AwayAgenda: Sendable {
     // MARK: Moving
 
     /// The days within a week of the time away that a run can move to: today
-    /// or later, with no run on it (nor one of `taken`), inside its own plan,
-    /// and with no race on it or on the way there.
+    /// or later, with no run on it (nor one of `taken`), not in another time
+    /// away, inside its own plan, and with no race on it or on the way there.
     func freeDays(for session: AwaySession, from first: Date, to last: Date, now: Date, taken: Set<Date> = []) -> [Date] {
         let from = calendar.startOfDay(for: session.date)
         let plan = plans.first { $0.id == session.planId }
         let busy = Set(sessions.map { calendar.startOfDay(for: $0.date) }).union(taken)
+        let trips = trips.compactMap { trip -> (first: Date, last: Date)? in
+            guard let first = ScheduleDay.date(from: trip.first.text, in: calendar.timeZone),
+                  let last = ScheduleDay.date(from: trip.last.text, in: calendar.timeZone)
+            else { return nil }
+            return (first, last)
+        }
         guard var day = calendar.date(byAdding: .day, value: -7, to: calendar.startOfDay(for: first)),
               let end = calendar.date(byAdding: .day, value: 7, to: calendar.startOfDay(for: last))
         else { return [] }
@@ -208,12 +226,15 @@ nonisolated struct AwayAgenda: Sendable {
             let fits = day >= calendar.startOfDay(for: now)
                 && !isAway(day, first, last)
                 && !busy.contains(day)
+                && !trips.contains { isAway(day, $0.first, $0.last) }
                 && plan?.first.map { day >= $0 } ?? true
                 && plan?.last.map { day <= $0 } ?? true
                 && !races.contains { $0.day >= min(day, from) && $0.day <= max(day, from) }
             if fits { days.append(day) }
             guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
-            day = next
+            // Where the clocks go forward at midnight a day starts at one
+            // o'clock, and the days after it would too.
+            day = calendar.startOfDay(for: next)
         }
         return days
     }
@@ -263,5 +284,72 @@ nonisolated struct AwayAgenda: Sendable {
             break
         }
         return choices
+    }
+
+    // MARK: Read again
+
+    /// What is left of the choices once the plans have been read again.
+    struct Review: Equatable, Sendable {
+        var choices: [UUID: AwayChoice]
+        /// Runs a try before this one did change, though its answer was lost.
+        /// They are no longer planned on these days, and are still to be
+        /// sent, which changes nothing on the server.
+        var landed: [AwaySession] = []
+        /// Runs that are elsewhere now, new here, or whose day was taken.
+        var changed: Set<UUID> = []
+    }
+
+    /// Holds `choices`, made for `shown`, against this newer agenda. One that
+    /// still holds stays. The others get what `suggested` says.
+    func review(
+        _ choices: [UUID: AwayChoice], for shown: [AwaySession], tried: Set<UUID>, suggested: [UUID: AwayChoice],
+        from first: Date, to last: Date, now: Date
+    ) -> Review {
+        func day(_ session: AwaySession) -> Date { calendar.startOfDay(for: session.date) }
+        let open = open(from: first, to: last)
+        var review = Review(choices: [:])
+
+        for session in shown {
+            guard !open.contains(where: { $0.id == session.id && day($0) == day(session) }) else { continue }
+            let there = sessions.first { $0.id == session.id }
+            let choice = choices[session.id] ?? .keep
+            let landed = switch choice {
+            case .keep: false
+            case .skip: there == nil
+            case .move(let to): there.map { day($0) == to } ?? false
+            }
+            if landed, tried.contains(session.id) {
+                review.landed.append(session)
+                review.choices[session.id] = choice
+            } else {
+                review.changed.insert(session.id)
+            }
+        }
+
+        var taken: Set<Date> = []
+        for session in open {
+            guard shown.contains(where: { $0.id == session.id && day($0) == day(session) }) else {
+                review.changed.insert(session.id)
+                continue
+            }
+            let choice = choices[session.id] ?? .keep
+            if case .move(let to) = choice {
+                guard freeDays(for: session, from: first, to: last, now: now, taken: taken).contains(to) else {
+                    review.changed.insert(session.id)
+                    continue
+                }
+                taken.insert(to)
+            }
+            review.choices[session.id] = choice
+        }
+        for session in open where review.choices[session.id] == nil {
+            let choice = suggested[session.id] ?? .keep
+            if case .move(let to) = choice, !taken.insert(to).inserted {
+                review.choices[session.id] = .skip
+            } else {
+                review.choices[session.id] = choice
+            }
+        }
+        return review
     }
 }

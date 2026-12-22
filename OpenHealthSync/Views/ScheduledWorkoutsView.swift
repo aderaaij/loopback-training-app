@@ -247,7 +247,7 @@ struct TrainingTabView: View {
                         }
                     }
 
-                    if !upcomingWorkouts.isEmpty || !timeAway.ahead.isEmpty {
+                    if TimeAwayCard.isShown(scheduleManager, timeAway) {
                         LBSection(bare: true) {
                             TimeAwayCard()
                                 .listRowInsets(EdgeInsets())
