@@ -48,7 +48,8 @@ struct NextRunWidgetView: View {
             }
         }
         .widgetURL(link)
-        .lbFixedTextSize()
+        // The Lock Screen's are in the system's type, which has room to grow.
+        .lbFixedTextSize(family == .systemSmall || family == .systemMedium)
         .lbMode(mode)
         .containerBackground(for: .widget) {
             LinearGradient(colors: [LB.heroTop, LB.heroBottom], startPoint: .top, endPoint: .bottom)

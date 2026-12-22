@@ -102,6 +102,7 @@ struct PlansListView: View {
 struct PlanRow: View {
     let plan: TrainingPlan
     @Environment(\.dynamicTypeSize) private var textSize
+    private var isLargeType: Bool { textSize >= .xxLarge }
 
     var body: some View {
         HStack(spacing: LB.Space.md) {
@@ -117,7 +118,7 @@ struct PlanRow: View {
                 Text(plan.name)
                     .font(.lbDisplay(.subheadline, .semibold))
                     .foregroundStyle(LB.textPrimary)
-                    .lineLimit(textSize.isAccessibilitySize ? nil : 1)
+                    .lineLimit(isLargeType ? nil : 1)
                 HStack(spacing: LB.Space.sm) {
                     if let dateRange = PlanFormat.dateRange(plan) {
                         Text(dateRange)
@@ -128,15 +129,15 @@ struct PlanRow: View {
                 }
                 .font(.lbMono(.caption))
                 .foregroundStyle(LB.textTertiary)
-                // Beside the name, the largest type leaves the name no room.
-                if textSize.isAccessibilitySize {
+                // Beside the name, larger type leaves the name no room.
+                if isLargeType {
                     LBStatusChip(text: trailingDetail, color: chipColor)
                 }
             }
 
             Spacer()
 
-            if !textSize.isAccessibilitySize {
+            if !isLargeType {
                 LBStatusChip(text: trailingDetail, color: chipColor)
             }
         }

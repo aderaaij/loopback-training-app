@@ -104,8 +104,10 @@ struct StrengthCycleCardLabel: View {
     let plan: TrainingPlan
     @Environment(\.dynamicTypeSize) private var textSize
 
-    /// In the largest type a name on one line is a few letters.
-    private var lines: Int? { textSize.isAccessibilitySize ? nil : 1 }
+    private var isLargeType: Bool { textSize >= .xxLarge }
+
+    /// In larger type a name on one line is a few letters.
+    private var lines: Int? { isLargeType ? nil : 1 }
 
     var body: some View {
         HStack(spacing: LB.Space.md) {
@@ -133,13 +135,13 @@ struct StrengthCycleCardLabel: View {
                             .foregroundStyle(LB.textTertiary)
                             .lineLimit(lines)
                     }
-                    if textSize.isAccessibilitySize { horizonChip }
+                    if isLargeType { horizonChip }
                 }
 
                 Spacer(minLength: 8)
 
                 VStack(alignment: .trailing, spacing: LB.Space.xs) {
-                    if !textSize.isAccessibilitySize { horizonChip }
+                    if !isLargeType { horizonChip }
                     Image(systemName: "chevron.right")
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(LB.textMuted)

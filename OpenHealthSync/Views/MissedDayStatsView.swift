@@ -368,8 +368,8 @@ struct MissedDayStatsView: View {
         VStack(alignment: .leading, spacing: LB.Space.md) {
             LBSectionHeader(title: "History")
 
-            // The day, the run and its chip are a line each in the largest type.
-            let stacked = textSize.isAccessibilitySize
+            // The day, the run and its chip are a line each in larger type.
+            let stacked = textSize >= .xxLarge
             let line = stacked
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: LB.Space.xs))
                 : AnyLayout(HStackLayout(spacing: LB.Space.sm))

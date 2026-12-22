@@ -149,7 +149,7 @@ struct WorkoutRow: View {
                     .font(.lbDisplay(.subheadline, .semibold))
                     .foregroundStyle(LB.textPrimary)
 
-                let figures = textSize.isAccessibilitySize
+                let figures = textSize > .large
                     ? AnyLayout(VStackLayout(alignment: .leading, spacing: LB.Space.xs))
                     : AnyLayout(HStackLayout(spacing: LB.Space.sm))
                 figures {
@@ -757,7 +757,7 @@ struct WorkoutDetailView: View {
         if let effort = d.effortScore ?? d.estimatedEffortScore {
             // Stat rows stretch to match the (taller) gauge so the bottoms
             // align. In large type the two need a row each.
-            let wide = textSize >= .xxLarge
+            let wide = textSize > .large
             let layout = wide
                 ? AnyLayout(VStackLayout(spacing: LB.Space.md))
                 : AnyLayout(HStackLayout(alignment: .top, spacing: LB.Space.md))

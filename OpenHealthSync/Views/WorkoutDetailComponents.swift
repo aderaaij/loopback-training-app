@@ -188,8 +188,12 @@ struct LBEffortGauge: View {
                         .font(.lbBody(.caption))
                         .tracking(0.6)
                         .foregroundStyle(LB.textTertiary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                        // The ring grows less than type does. The words are
+                        // spoken, and under the ring in full size.
+                        .dynamicTypeSize(...DynamicTypeSize.large)
                 }
                 .padding(.horizontal, LB.Space.md)
             }

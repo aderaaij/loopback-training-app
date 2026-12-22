@@ -545,6 +545,7 @@ struct ScheduledWorkoutRow: View {
                     Text(dateString)
                         .font(.lbMono(.caption))
                         .foregroundStyle(LB.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if let otherPlanName {
                     Text(otherPlanName)

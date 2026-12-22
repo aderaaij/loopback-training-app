@@ -244,7 +244,7 @@ struct PlanCelebrationSheet: View {
                         Image(systemName: star <= rating ? "star.fill" : "star")
                             .font(.system(size: 28))
                             .foregroundStyle(star <= rating ? LB.accent : LB.textMuted)
-                            .lbTapTarget(32)
+                            .lbTapTarget(36)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("\(star) of \(5)")

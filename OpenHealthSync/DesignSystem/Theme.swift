@@ -342,8 +342,8 @@ enum LBAppearance {
 
 extension View {
     /// For what is drawn to measure: a widget, a picture to share.
-    func lbFixedTextSize() -> some View {
-        dynamicTypeSize(.large)
+    func lbFixedTextSize(_ isFixed: Bool = true) -> some View {
+        dynamicTypeSize(isFixed ? .large ... .large : .xSmall ... .accessibility5)
     }
 
     /// For figures packed in columns, as over the twelve bars of a chart: a
