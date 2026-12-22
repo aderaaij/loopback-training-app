@@ -71,4 +71,21 @@ struct TextSizeTests {
         #expect(Font.lbBodyOblique(.body, at: .large) == Font.lbBodyOblique(.body, at: .large))
         #expect(Font.lbBodyOblique(.body, at: .large) != Font.lbBodyOblique(.body, at: .accessibility2))
     }
+
+    /// A smaller size of the scale stays smaller at every text size.
+    @Test(arguments: [
+        UIContentSizeCategory.extraSmall, .small, .medium, .large, .extraLarge, .extraExtraLarge,
+        .extraExtraExtraLarge, .accessibilityMedium, .accessibilityLarge,
+    ])
+    func theScaleKeepsItsOrder(category: UIContentSizeCategory) throws {
+        let styles: [Font.TextStyle: UIFont.TextStyle] = [
+            .subheadline: .subheadline, .callout: .callout, .title3: .title3, .title: .title1, .largeTitle: .largeTitle,
+        ]
+        let traits = UITraitCollection(preferredContentSizeCategory: category)
+        let scaled = try [11, 13, 15, 16, 20, 24, 26, 34].map { (size: CGFloat) in
+            let style = try #require(styles[Font.lbTextStyle(for: size)])
+            return UIFontMetrics(forTextStyle: style).scaledValue(for: size, compatibleWith: traits)
+        }
+        #expect(zip(scaled, scaled.dropFirst()).allSatisfy { $0 < $1 }, "\(scaled)")
+    }
 }
