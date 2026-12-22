@@ -6,9 +6,9 @@
 //  part of the session on the server (`location`), so the choice is kept
 //  there: a reinstalled app gets the session back as an indoor run, and the
 //  coach reads it. This holds what goes with that: the server's row as it is
-//  changed, and the sessions this phone was told are on a treadmill. The
-//  coach edits a session by sending a whole new one, nearly always marked
-//  outdoor, and that note is what tells the athlete's choice from it.
+//  changed, and what the athlete chose on this phone. The coach edits a
+//  session by sending a whole new one, nearly always marked outdoor, and
+//  that note is what tells the athlete's choice from it.
 //
 
 import Foundation
@@ -21,48 +21,65 @@ nonisolated extension QueuedWorkoutComposition {
     var isIndoor: Bool { location == Self.indoor }
 
     /// The session as the athlete is going to run it.
-    func asRun(onTreadmill sessions: Set<UUID>) -> QueuedWorkoutComposition {
-        guard isRun, sessions.contains(id) else { return self }
+    func asRun(_ choices: [UUID: Bool]) -> QueuedWorkoutComposition {
+        guard isRun, let onTreadmill = choices[id], onTreadmill != isIndoor else { return self }
         var session = self
-        session.location = Self.indoor
+        session.location = onTreadmill ? Self.indoor : Self.outdoor
         return session
     }
 }
 
-/// The sessions the athlete said will be on a treadmill, on this phone.
+/// Which sessions the athlete said will be on a treadmill, and which not
+/// after all, on this phone. The second is kept too: an edit the coach wrote
+/// while the session was indoors says indoors.
 nonisolated struct TreadmillSessions {
-    private static let key = "treadmillSessions"
+    private static let key = "treadmillChoices"
     private let defaults: UserDefaults
-    private(set) var ids: Set<UUID>
+    private(set) var choices: [UUID: Bool]
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        ids = Set((defaults.stringArray(forKey: Self.key) ?? []).compactMap(UUID.init(uuidString:)))
+        let stored = defaults.dictionary(forKey: Self.key) as? [String: Bool] ?? [:]
+        choices = stored.reduce(into: [:]) { choices, pair in
+            if let id = UUID(uuidString: pair.key) { choices[id] = pair.value }
+        }
     }
 
     mutating func set(_ id: UUID, _ onTreadmill: Bool) {
-        if onTreadmill { ids.insert(id) } else { ids.remove(id) }
+        choices[id] = onTreadmill
+        save()
+    }
+
+    /// Leaves it to the server where the session is run.
+    mutating func forget(_ id: UUID) {
+        choices[id] = nil
         save()
     }
 
     /// Forgets the sessions that are done, skipped or past.
     mutating func keep(only expected: Set<UUID>) {
-        guard !ids.isSubset(of: expected) else { return }
-        ids.formIntersection(expected)
+        guard !expected.isSuperset(of: choices.keys) else { return }
+        choices = choices.filter { expected.contains($0.key) }
         save()
     }
 
     mutating func removeAll() {
-        ids = []
+        choices = [:]
         save()
     }
 
     private func save() {
-        defaults.set(ids.map(\.uuidString).sorted(), forKey: Self.key)
+        defaults.set(
+            Dictionary(uniqueKeysWithValues: choices.map { ($0.key.uuidString, $0.value) }), forKey: Self.key
+        )
     }
 }
 
 // MARK: - The server's row
+
+/// The server didn't answer whether it saved where a session is run, and
+/// couldn't be asked again.
+nonisolated struct SessionLocationUnclear: Error {}
 
 /// A session's row in the server's queue. The session in it is written back
 /// whole, so it is read as it stands, with whatever this app doesn't know.
@@ -81,6 +98,8 @@ nonisolated struct QueueRow: Decodable, Sendable {
 
     /// Neither done nor skipped.
     var isStillToDo: Bool { !["completed", "skipped"].contains(status) }
+
+    func isLocated(_ location: String) -> Bool { workoutData?["location"] == .string(location) }
 
     /// What to send so that only where the session is run changes. The date
     /// goes along because the server otherwise takes the one written in the

@@ -85,6 +85,9 @@ struct TreadmillSection: View {
                 if try await !scheduleManager.setTreadmill(onTreadmill, forSession: sessionId) {
                     problem = String(localized: "Saved, but your watch still has the earlier version. Loopback tries again when it syncs with your server.")
                 }
+            } catch is SessionLocationUnclear {
+                chosen = nil
+                problem = String(localized: "Your server didn't answer, so Loopback can't tell whether this was saved. You'll see it here after the next sync.")
             } catch {
                 AppLog.scheduling.error("Failed to change where session \(sessionId, privacy: .public) is run: \(String(describing: error), privacy: .public)")
                 chosen = nil

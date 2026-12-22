@@ -138,7 +138,7 @@ struct SyncPositionsTests {
             ))
         }
 
-        let service = FeedbackSyncService(apiClient: client)
+        let service = FeedbackSyncService(apiClient: client, turns: SessionTurns())
         let sync = Task { await service.syncUnsyncedFeedback(modelContext: container.mainContext) }
         try await changeAccount(of: client, on: server, during: "POST")
         await sync.value
