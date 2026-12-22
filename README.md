@@ -133,11 +133,11 @@ Loopback connects to a self-hosted [Loopback Server](https://github.com/aderaaij
 ```bash
 git clone https://github.com/aderaaij/loopback-training-server.git
 cd loopback-training-server
-cp .env.example .env      # set BOOTSTRAP_ADMIN_PASSWORD
+cp .env.example .env
 docker compose up -d      # pulls a prebuilt image; migrations run automatically
 ```
 
-Open the dashboard at `http://localhost:8001`, sign in as `admin`, and create an account for each athlete — the app signs in with those credentials. The full quick start, multi-user walkthrough, and exposure options are in the [server README](https://github.com/aderaaij/loopback-training-server#quick-start). The API runs on port 8001 by default; expose it over HTTPS using [Tailscale Funnel](https://tailscale.com/kb/1223/funnel/) or a reverse proxy like Caddy/nginx.
+Open the dashboard at `http://localhost:8001`, choose a password for the `admin` account on the setup screen, and create an account for each athlete — the app signs in with those credentials. The full quick start, multi-user walkthrough, and exposure options are in the [server README](https://github.com/aderaaij/loopback-training-server#quick-start). The API runs on port 8001 by default; expose it over HTTPS using [Tailscale Funnel](https://tailscale.com/kb/1223/funnel/) or a reverse proxy like Caddy/nginx.
 
 ### Key Endpoints
 

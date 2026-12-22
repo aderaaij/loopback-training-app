@@ -8362,6 +8362,29 @@
         }
       }
     },
+    "From now on, this phone sends its workouts and health data to the account %@. Should what it recorded before you signed in go there too? That replaces the daily values the account already has for those days." : {
+      "comment" : "Message of the question “Send earlier data too?”. The placeholder is the account's user name. Daily values: steps, resting heart rate and so on, one figure for each day.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de ahora, este teléfono envía los entrenamientos y los datos de salud a la cuenta %@. ¿Quieres enviar también lo registrado antes de iniciar sesión? Eso sustituye los valores diarios que la cuenta ya tenga de esos días."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vanaf nu stuurt deze telefoon trainingen en gezondheidsgegevens naar het account %@. Wil je ook versturen wat van vóór het inloggen is? Dat vervangt de dagwaarden die het account voor die dagen al heeft."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de agora, este telemóvel envia os treinos e os dados de saúde para a conta %@. Queres enviar também o que foi registado antes de iniciares sessão? Isso substitui os valores diários que a conta já tem para esses dias."
+          }
+        }
+      }
+    },
     "From week %lld of your plan." : {
       "comment" : "Under a way to go on with the training plan after an illness or injury. The placeholder is a week of the plan.",
       "localizations" : {
@@ -10337,6 +10360,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Última leitura %@."
+          }
+        }
+      }
+    },
+    "Leave It Out" : {
+      "comment" : "Button beside “Send Earlier Data”: the data from before the sign-in is not sent.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No enviar"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet versturen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não enviar"
           }
         }
       }
@@ -16843,6 +16889,52 @@
         }
       }
     },
+    "Send Earlier Data" : {
+      "comment" : "Button: sends the workouts and health data from before the sign-in to the account as well.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar datos anteriores"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eerdere gegevens versturen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar dados anteriores"
+          }
+        }
+      }
+    },
+    "Send earlier data too?" : {
+      "comment" : "Title of a question after signing in to another account. Earlier data: workouts and health data from before the sign-in.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Enviar también los datos anteriores?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eerdere gegevens ook versturen?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar também os dados anteriores?"
+          }
+        }
+      }
+    },
     "Sending…" : {
       "localizations" : {
         "es-ES" : {
@@ -20166,6 +20258,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O endereço do servidor redireciona para %@, e a tua sessão não acompanha um redirecionamento. Termina a sessão e volta a iniciá-la com esse endereço."
+          }
+        }
+      }
+    },
+    "The server didn't say which account this token belongs to, so nothing was changed. Try again, or sign in with your username and password." : {
+      "comment" : "Error after pasting an access token.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor no ha indicado a qué cuenta pertenece este token, así que no se ha cambiado nada. Inténtalo de nuevo o inicia sesión con tu nombre de usuario y contraseña."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De server gaf niet door bij welk account deze token hoort, dus er is niets gewijzigd. Probeer het opnieuw of log in met je gebruikersnaam en wachtwoord."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor não indicou a que conta pertence este token, por isso nada foi alterado. Tenta novamente ou inicia sessão com o teu nome de utilizador e a tua palavra-passe."
           }
         }
       }

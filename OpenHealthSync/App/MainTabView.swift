@@ -86,9 +86,7 @@ struct MainTabView: View {
                 session: session,
                 healthMetricsSyncer: healthMetricsSyncer,
                 onReconnect: onReconnect,
-                onSignOut: {
-                    Task { await session.signOut() }
-                },
+                onSignOut: { session.signOut() },
                 onRemoveAllWorkouts: {
                     await scheduleManager.removeAll()
                 }

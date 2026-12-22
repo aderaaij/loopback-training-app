@@ -24,9 +24,11 @@ nonisolated enum TryAgainLater {
     /// need not be tried. A request that timed out is not that: it can be the
     /// one large workout that is too slow.
     static func serverIsOutOfReach(_ error: any Error) -> Bool {
+        // Signed out while it was on its way.
+        if case WorkoutAPIError.notConfigured = error { return true }
         switch (error as? URLError)?.code {
-        case .notConnectedToInternet, .cannotConnectToHost, .cannotFindHost, .dnsLookupFailed: true
-        default: false
+        case .notConnectedToInternet, .cannotConnectToHost, .cannotFindHost, .dnsLookupFailed: return true
+        default: return false
         }
     }
 
@@ -36,7 +38,7 @@ nonisolated enum TryAgainLater {
         switch error {
         case WorkoutAPIError.serverError(let code): return code >= 500
         // Settled by signing in again, or by correcting the address.
-        case WorkoutAPIError.unauthorized, WorkoutAPIError.redirected: return true
+        case WorkoutAPIError.unauthorized, WorkoutAPIError.redirected, WorkoutAPIError.notConfigured: return true
         default: return false
         }
     }

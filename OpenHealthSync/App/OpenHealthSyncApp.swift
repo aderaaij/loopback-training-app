@@ -120,6 +120,21 @@ struct LoopbackApp: App {
         if store.isAuthenticated {
             backgroundSync.setUp(domains: DataConsent.current)
         }
+        // Signed in to another account than the one before.
+        store.onAccountChange = {
+            wm.extractionStatuses.removeAll()
+            await sm.forgetAccount()
+            shoes.reset()
+            setbacks.reset()
+            fuel.reset()
+            checkIns.reset()
+            nm.clearAll()
+            WorkoutFeedback.deleteAll()
+            // The nudge to ask for a first plan is about the goal the
+            // previous account gave.
+            UserDefaults.standard.removeObject(forKey: "onboardingSeededGoal")
+            UserDefaults.standard.removeObject(forKey: "onboardingNudgeDismissed")
+        }
 
         // The Home Screen widget shows what the schedule manager and the
         // shoe store know, so it is told when either has read anew.
@@ -176,20 +191,28 @@ struct LoopbackApp: App {
                         incomingPairingLink = link
                     }
                 }
-                // Run check-ins are kept on the phone between launches, so
-                // unlike the stores that reload they have to be dropped when
-                // the account goes: the next one to sign in didn't run them.
+                // What the screens show of the session goes with it. What
+                // the phone keeps for the account, unsent check-ins among
+                // it, waits for its return and only goes when another
+                // account signs in (`onAccountChange`).
                 .onChange(of: session.isAuthenticated) { _, isAuthenticated in
                     refreshRun.reset()
                     if !isAuthenticated {
                         // Health data goes to the account it was agreed
                         // for, and to nobody after it.
                         backgroundSyncManager.tearDown()
-                        runCheckIns.reset()
-                        analysisNudger.reset()
-                        scheduleManager.requestedRunId = nil
+                        runCheckIns.presented = nil
+                        notificationManager.clearAll()
                         workoutManager.requestedWorkoutId = nil
                     }
+                    // At both ends: a sync cut off by the sign-out can still
+                    // have left its failure behind.
+                    scheduleManager.reset()
+                    missedWorkoutDetector.missedWorkouts = []
+                }
+                .onChange(of: scenePhase, initial: true) { _, phase in
+                    guard phase == .active else { return }
+                    Task { await session.restoreAfterUnlock() }
                 }
                 .alert("Already signed in", isPresented: $showAlreadySignedIn) {
                     Button("OK", role: .cancel) {}
@@ -238,6 +261,12 @@ struct LoopbackApp: App {
                     await reloadAll()
                 }
             )
+            .modifier(EarlierDataQuestion(account: session.username) {
+                Task {
+                    await workoutManager.extractNewWorkouts()
+                    try? await healthMetricsSyncer.syncMetrics()
+                }
+            })
             .environment(scheduleManager)
             .environment(workoutManager)
             .environment(shoeStore)
@@ -425,6 +454,7 @@ struct LoopbackApp: App {
         async let setbacks: Void = setbackStore.load()
         // Check-in answers given while the server was away.
         async let checkIns: Void = runCheckIns.sendUnsent()
+        async let account: Void = session.rememberAccountId()
 
         await scheduleManager.loadScheduledWorkouts()
         await scheduleManager.autoSync(modelContext: try? feedbackContext())
@@ -436,7 +466,7 @@ struct LoopbackApp: App {
         await scheduleManager.checkForFinishablePlan()
         await detectAndNotify()
 
-        _ = await (settings, shoes, setbacks, checkIns)
+        _ = await (settings, shoes, setbacks, checkIns, account)
     }
 
     private func reconcileSettings() async {

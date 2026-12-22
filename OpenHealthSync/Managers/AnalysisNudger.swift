@@ -82,9 +82,4 @@ final class AnalysisNudger {
         else { return }
         log.insert(id, ended: workout.endDate)
     }
-
-    /// The account went: what is waiting or showing was about its runs.
-    func reset() {
-        Task { await notificationManager?.clearAllAnalysisNudges() }
-    }
 }

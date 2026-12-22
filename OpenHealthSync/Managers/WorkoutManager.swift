@@ -209,7 +209,7 @@ class WorkoutManager {
     }
 
     func extractAndSend(workoutID: UUID) async {
-        await attempt(workoutID)
+        await SyncPositions.asOnePass { _ = await attempt(workoutID) }
     }
 
     /// One workout goes one time at a time: two passes and an action can all
@@ -229,6 +229,8 @@ class WorkoutManager {
     }
 
     private func extractAndSendOnce(_ workoutID: UUID) async -> Attempt {
+        guard !SyncPositions.passIsOver else { return .outOfReach }
+
         // Find the HKWorkout object
         guard let workout = await fetchHKWorkout(id: workoutID) else {
             extractionStatuses[workoutID] = .failed(String(localized: "Workout not found"))
@@ -245,7 +247,7 @@ class WorkoutManager {
 
             guard await apiClient.isConfigured else {
                 extractionStatuses[workoutID] = .failed(String(localized: "Server not configured"))
-                return .failed
+                return .outOfReach
             }
 
             extractionStatuses[workoutID] = .sending
@@ -282,7 +284,18 @@ class WorkoutManager {
             return .sent
         } catch {
             extractionStatuses[workoutID] = .failed(error.localizedDescription)
+            // Another account signed in meanwhile, which has its own go at it.
+            if SyncPositions.passIsOver {
+                extractionStatuses[workoutID] = nil
+                return .outOfReach
+            }
             AppLog.sync.error("Workout \(workoutID, privacy: .public) not sent: \(String(describing: error), privacy: .public)")
+            if case WorkoutAPIError.serverError(409) = error {
+                // It is on this server under another account, which keeps it.
+                // Not to be offered again on every pass.
+                markAsSent(workoutID)
+                return .failed
+            }
             if TryAgainLater.canBeTheWorkoutItself(error) {
                 tries[workoutID, default: .init()].note(at: Date())
             }
@@ -436,7 +449,7 @@ class WorkoutManager {
             late.insert(id)
         }
         if !late.isEmpty {
-            UserDefaults.standard.set(Array(found), forKey: foundRunAsSessionKey)
+            SyncPositions.write(Array(found), forKey: foundRunAsSessionKey)
             AppLog.sync.info("Sending \(late.count, privacy: .public) workout(s) again: run as a session, sent without it")
         }
         return late
@@ -508,7 +521,9 @@ class WorkoutManager {
     private static let maxConcurrentExtractions = 3
 
     func extractNewWorkouts() async {
-        try? await passes.run { [weak self] in await self?.extractNewWorkoutsOnce() }
+        try? await passes.run { [weak self] in
+            await SyncPositions.asOnePass { await self?.extractNewWorkoutsOnce() }
+        }
     }
 
     /// Sends what an earlier pass could not: a run that came in while the
@@ -540,7 +555,9 @@ class WorkoutManager {
         // Filter to only unsent, non-in-progress workouts
         let sent = sentWorkoutIDs()
         let pending = allWorkouts.filter { summary in
-            !sent.contains(summary.id.uuidString) && !beingSent.contains(summary.id)
+            !sent.contains(summary.id.uuidString) &&
+            SyncPositions.workoutMayGo(started: summary.startDate) &&
+            !beingSent.contains(summary.id)
         }
 
         // Plus the ones sent before their late figures could have arrived,
@@ -580,7 +597,7 @@ class WorkoutManager {
         var after = before
         change(&after)
         guard after != before else { return }
-        UserDefaults.standard.set(after.sorted(), forKey: owedAgainKey)
+        SyncPositions.write(after.sorted(), forKey: owedAgainKey)
     }
 
     /// `extractNewWorkouts`, and then the wait for any workout that another
@@ -600,7 +617,8 @@ class WorkoutManager {
     /// and wakes the app for it when it sees fit.
     ///
     /// Only a workout that pass would send is sent here: one inside the
-    /// history window, and the copy the list keeps of a workout that is in
+    /// history window, not one from before the sign-in that the athlete left
+    /// out, and the copy the list keeps of a workout that is in
     /// Health twice. A send that is already under way is waited for, not
     /// doubled.
     func sendNow(_ id: UUID) async -> Bool {
@@ -613,7 +631,8 @@ class WorkoutManager {
         // The list is also what the match with a planned session weighs the
         // workout against, so it is read first, as the pass above does.
         await fetchAllRecentWorkoutsAsync()
-        guard allWorkouts.contains(where: { $0.id == id }) else { return false }
+        guard let workout = allWorkouts.first(where: { $0.id == id }),
+              SyncPositions.workoutMayGo(started: workout.startDate) else { return false }
 
         if isBeingSent(id) {
             AppLog.health.info("An action waits for a workout that is being sent")
@@ -659,7 +678,7 @@ class WorkoutManager {
         } else {
             awaiting[workout.uuid.uuidString] = nil
         }
-        UserDefaults.standard.set(awaiting, forKey: awaitingLateFiguresKey)
+        SyncPositions.write(awaiting, forKey: awaitingLateFiguresKey)
     }
 
     /// Ids of remembered workouts whose late figures should be in by now.
@@ -671,7 +690,7 @@ class WorkoutManager {
         let stale = awaiting.filter { now - $0.value > 30 * 24 * 3600 }.keys
         if !stale.isEmpty {
             stale.forEach { awaiting[$0] = nil }
-            UserDefaults.standard.set(awaiting, forKey: awaitingLateFiguresKey)
+            SyncPositions.write(awaiting, forKey: awaitingLateFiguresKey)
         }
         return Set(awaiting.filter { now - $0.value >= Self.lateFiguresSettleTime }.keys)
     }
@@ -689,7 +708,7 @@ class WorkoutManager {
 
         // Re-fetch the list, then extract & send each one
         await fetchRecentWorkoutsAsync()
-        await extractInBatches(workouts)
+        await SyncPositions.asOnePass { await extractInBatches(workouts) }
     }
 
     // MARK: - Batch Extraction
@@ -741,7 +760,7 @@ class WorkoutManager {
         var sent = UserDefaults.standard.stringArray(forKey: sentKey) ?? []
         if !sent.contains(id.uuidString) {
             sent.append(id.uuidString)
-            UserDefaults.standard.set(sent, forKey: sentKey)
+            SyncPositions.write(sent, forKey: sentKey)
         }
     }
 

@@ -65,7 +65,9 @@ actor WorkoutAPIClient {
         return "Loopback-iOS/\(version)"
     }()
 
-    var isConfigured: Bool { true }
+    /// Whether there is a session to send with. Without one nothing goes out:
+    /// Health keeps waking the app after a sign-out.
+    var isConfigured: Bool { !apiKey.isEmpty }
 
     // The API speaks ISO-8601 dates in both directions; every endpoint goes
     // through these shared coders so no method can drift to a different
@@ -93,6 +95,14 @@ actor WorkoutAPIClient {
         self.baseURL = baseURL
         self.alternativeURL = alternativeURL
         self.apiKey = apiKey
+    }
+
+    /// The session ended: forgets the token and what the server answered with
+    /// it. A request still under way belongs to that session, so its answer
+    /// is dropped when it comes in (`performReachingBase`).
+    func endSession() {
+        apiKey = ""
+        clearCache()
     }
 
     // MARK: - Request Engine
@@ -146,6 +156,11 @@ actor WorkoutAPIClient {
     /// connection may have been carried out with only the answer missing. So
     /// the address is chosen beforehand, with a health check, and the write
     /// is tried on the other one only when it can't have left the phone.
+    ///
+    /// A signed-in request belongs to the token it went out with. When that
+    /// is no longer the one in use by the time the answer is here, the
+    /// request counts as cancelled: its data is another account's, and its
+    /// 401 must not end the session that came after.
     @discardableResult
     private func performReachingBase(
         _ method: String,
@@ -159,6 +174,10 @@ actor WorkoutAPIClient {
         authenticated: Bool = true,
         repeatable: Bool = true
     ) async throws -> (data: Data, status: Int, baseURL: URL) {
+        if SyncPositions.passIsOver { throw CancellationError() }
+        let sentKey = apiKey
+        if authenticated, sentKey.isEmpty { throw WorkoutAPIError.notConfigured }
+
         func makeRequest(on base: URL) -> URLRequest {
             var url = base.appendingPathComponent(path)
             if !query.isEmpty {
@@ -170,7 +189,7 @@ actor WorkoutAPIClient {
             request.httpMethod = method
             request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
             if authenticated {
-                request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
+                request.setValue("Bearer \(sentKey)", forHTTPHeaderField: "Authorization")
             }
             if let body {
                 request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -193,6 +212,9 @@ actor WorkoutAPIClient {
             } catch WorkoutAPIError.serverError {
                 // It answered, which is all this asks.
             }
+            // Another account may have signed in during that check, and the
+            // addresses below would be its server's.
+            if authenticated, sentKey != apiKey { throw CancellationError() }
         }
 
         // Route selection: an explicit override (login probing a candidate
@@ -229,6 +251,7 @@ actor WorkoutAPIClient {
                 AppLog.sync.info("Failover succeeded; preferring \(fallback.absoluteString, privacy: .public) until the network path changes")
             }
         } catch {
+            if authenticated, sentKey != apiKey { throw CancellationError() }
             // A screen that closed took its request back. That says nothing
             // about the server.
             if (error as? URLError)?.code != .cancelled, !(error is CancellationError) {
@@ -236,6 +259,7 @@ actor WorkoutAPIClient {
             }
             throw error
         }
+        if authenticated, sentKey != apiKey { throw CancellationError() }
 
         guard var http = response as? HTTPURLResponse else {
             Self.reportStatus(.connectionError)
@@ -263,6 +287,7 @@ actor WorkoutAPIClient {
                     Self.reportStatus(.connectionError)
                     throw error
                 }
+                if sentKey != apiKey { throw CancellationError() }
                 guard let retried = response as? HTTPURLResponse else {
                     Self.reportStatus(.connectionError)
                     throw WorkoutAPIError.invalidResponse
@@ -1333,6 +1358,8 @@ enum WorkoutAPIError: LocalizedError {
     case pairingUnsupported
     /// The code signed in to another account than the link named.
     case pairingAccountMismatch
+    /// A pasted token works, but the server didn't say whose it is.
+    case accountUnknown
     case planNotActive
     case notLoopbackServer(service: String)
     case databaseUnavailable
@@ -1367,6 +1394,11 @@ enum WorkoutAPIError: LocalizedError {
             return String(localized: "This server is too old to connect with a QR code. Update it, or sign in with your username and password.")
         case .pairingAccountMismatch:
             return String(localized: "That code belongs to a different account than it says, so this phone was not connected. Show a new code in your own dashboard and scan again.")
+        case .accountUnknown:
+            return String(
+                localized: "The server didn't say which account this token belongs to, so nothing was changed. Try again, or sign in with your username and password.",
+                comment: "Error after pasting an access token."
+            )
         case .planNotActive:
             return String(localized: "This plan was already completed on another device.")
         case .serverError(let code):
