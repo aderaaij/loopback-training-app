@@ -97,7 +97,8 @@ extension RecordedRun {
         )
     }
 
-    private nonisolated static func distanceType(for activity: HKWorkoutActivityType) -> HKQuantityType {
+    /// The kind of distance Health keeps for this activity.
+    nonisolated static func distanceType(for activity: HKWorkoutActivityType) -> HKQuantityType {
         switch activity {
         case .cycling, .handCycling: HKQuantityType(.distanceCycling)
         case .swimming: HKQuantityType(.distanceSwimming)
