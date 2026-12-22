@@ -27,14 +27,19 @@ final class TimeAwayStore {
 
     /// A failure keeps what is already shown.
     func load() async {
-        await SyncPositions.asOnePass {
-            do {
-                let notes = try await apiClient.fetchPlanNotes(kind: "life_context")
-                guard !SyncPositions.passIsOver else { return }
-                periods = Self.sorted(notes.compactMap(TimeAway.init(note:)))
-            } catch {
-                AppLog.sync.error("Failed to load time away: \(String(describing: error), privacy: .public)")
-            }
+        do {
+            _ = try await read()
+        } catch {
+            AppLog.sync.error("Failed to load time away: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    private func read() async throws -> [TimeAway] {
+        try await SyncPositions.asOnePass {
+            let notes = try await apiClient.fetchPlanNotes(kind: "life_context")
+            guard !SyncPositions.passIsOver else { throw CancellationError() }
+            periods = Self.sorted(notes.compactMap(TimeAway.init(note:)))
+            return periods
         }
     }
 
@@ -66,7 +71,8 @@ final class TimeAwayStore {
 
     /// What is planned from today to a week past the furthest day that can be
     /// picked. From the server, not the watch: the watch holds only the
-    /// nearest runs of a long plan.
+    /// nearest runs of a long plan. The time away is read along with it: a
+    /// note whose answer was lost is there, and must not be written again.
     func agenda(done: Set<UUID>, now: Date = Date(), calendar: Calendar = .current) async throws -> AwayAgenda {
         let today = calendar.startOfDay(for: now)
         let end = calendar.date(byAdding: .day, value: TimeAway.daysAhead + 8, to: today) ?? today
@@ -75,12 +81,14 @@ final class TimeAwayStore {
         async let onWatch = apiClient.fetchScheduledQueue(from: today)
         async let waiting = apiClient.fetchQueue()
         async let plans = apiClient.fetchAllPlans()
+        let trips = try await read()
 
         let times = try await (onWatch + waiting).map { ($0.id, $0.scheduledDate) }
         return try await AwayAgenda(
             entries: entries,
             times: Dictionary(times, uniquingKeysWith: { first, _ in first }),
             plans: plans.filter { !$0.isStrength && [.current, .upcoming].contains($0.lifecycle) },
+            trips: trips,
             done: done,
             calendar: calendar
         )
@@ -103,6 +111,9 @@ final class AwayChanges {
     private(set) var hasStarted = false
     private(set) var toldCoach: Bool
     private(set) var done: [UUID: AwayChoice] = [:]
+    /// Runs a change was sent for. One that failed may have reached the
+    /// server all the same.
+    private(set) var tried: Set<UUID> = []
 
     /// - Parameter toldCoach: the time away is already on the server, and only
     ///   the runs are decided about.
@@ -111,6 +122,11 @@ final class AwayChanges {
     }
 
     var hasSaved: Bool { hasStarted && (toldCoach || !done.isEmpty) }
+
+    /// The coach has changed these since, so they are decided about anew.
+    func reopen(_ sessions: Set<UUID>) {
+        tried.subtract(sessions)
+    }
 
     /// Returns whether everything went through. The note goes first: if only
     /// one thing lands, it is what the coach needs to know.
@@ -133,6 +149,7 @@ final class AwayChanges {
             var all = true
             for (session, choice) in changes where choice != .keep && done[session.id] == nil {
                 guard !SyncPositions.passIsOver else { return false }
+                tried.insert(session.id)
                 do {
                     try await change(session, choice)
                     done[session.id] = choice

@@ -20,6 +20,12 @@ struct TimeAwayCard: View {
     @Environment(TimeAwayStore.self) private var store
     @State private var opened: Opened?
 
+    /// Without a plan there is nothing to settle, but days told about before
+    /// can still be seen and removed.
+    static func isShown(_ schedule: WorkoutScheduleManager, _ store: TimeAwayStore) -> Bool {
+        schedule.activePlan != nil || schedule.activeStrengthPlan != nil || !schedule.upcomingWorkouts.isEmpty || !store.ahead.isEmpty
+    }
+
     private enum Opened: Identifiable {
         case new
         case existing(TimeAway)
@@ -114,6 +120,10 @@ struct TimeAwaySheet: View {
     @State private var changes: AwayChanges
     @State private var isSaving = false
     @State private var saveFailed = false
+    /// The coach changed the plan while this was open, so nothing was sent.
+    @State private var plansChanged = false
+    /// Runs changed from here that a newer agenda no longer has on these days.
+    @State private var settled: [AwaySession] = []
     /// Everything is saved, but these runs aren't on the watch on their new day.
     @State private var offWatch: [AwaySession] = []
     @State private var confirmsRemoval = false
@@ -146,7 +156,8 @@ struct TimeAwaySheet: View {
     /// The runs shown: the ones to decide about, and the ones already changed
     /// from here.
     private var sessions: [AwaySession] {
-        agenda?.open(from: first, to: last) ?? []
+        let open = agenda?.open(from: first, to: last) ?? []
+        return (open + settled.filter { gone in !open.contains { $0.id == gone.id } }).sorted { $0.date < $1.date }
     }
 
     private var isFinished: Bool { !offWatch.isEmpty }
@@ -228,7 +239,7 @@ struct TimeAwaySheet: View {
                     .lineLimit(1...4)
             } footer: {
                 if let clash {
-                    Text("You already told your coach about \(clash.dates). Open those days on the Training tab to change them.", comment: "Under the dates of new time away that overlap with days told about before. The placeholder is those dates, as '3 – 10 Jan'.")
+                    Text("You already told your coach about \(clash.dates). To change the dates, remove those days on the Training tab and add them again.", comment: "Under the dates of new time away that overlap with days told about before. The placeholder is those dates, as '3 – 10 Jan'.")
                         .foregroundStyle(LB.amber)
                 } else {
                     Text("Your coach reads this and plans around it. You can go up to eight weeks ahead.")
@@ -320,7 +331,7 @@ struct TimeAwaySheet: View {
                 .tint(LB.accent)
                 // A change that failed may have reached the server all the
                 // same, so trying again repeats it as it was.
-                .disabled(changes.hasStarted && changes.toldCoach)
+                .disabled(changes.tried.contains(session.id))
                 // A menu's own inset would set it in from the lines above.
                 .padding(.leading, -LB.Space.md)
             }
@@ -374,6 +385,13 @@ struct TimeAwaySheet: View {
                 .foregroundStyle(LB.amber)
             }
         }
+        if plansChanged {
+            LBSection {
+                Text("Your plans changed in the meantime. The runs above are up to date now: look them over, then save again.", comment: "On the screen for time away, when the coach changed the planned runs while it was open and Save was tapped.")
+                    .font(.lbBody(.body))
+                    .foregroundStyle(LB.amber)
+            }
+        }
         if isFinished {
             LBSection {
                 ForEach(offWatch) { session in
@@ -413,9 +431,7 @@ struct TimeAwaySheet: View {
     private func load() async {
         loadFailed = false
         do {
-            let done = Set(scheduleManager.scheduledWorkouts.filter(\.complete).map(\.plan.id))
-                .union(scheduleManager.sessionLinks.keys)
-            agenda = try await store.agenda(done: done)
+            agenda = try await readAgenda()
             suggest()
         } catch is CancellationError {
             // The sheet closed.
@@ -425,39 +441,90 @@ struct TimeAwaySheet: View {
         }
     }
 
+    private func readAgenda() async throws -> AwayAgenda {
+        let done = Set(scheduleManager.scheduledWorkouts.filter(\.complete).map(\.plan.id))
+            .union(scheduleManager.sessionLinks.keys)
+        return try await store.agenda(done: done)
+    }
+
     /// For days told about before, everything stays until the athlete says
     /// otherwise: what is still there was kept, or planned since.
     private func suggest() {
         guard let agenda, !changes.hasStarted else { return }
-        choices = existing == nil ? agenda.suggestions(from: first, to: last, canRun: canRun, now: Date()) : [:]
+        plansChanged = false
+        choices = suggestions(in: agenda)
+    }
+
+    private func suggestions(in agenda: AwayAgenda) -> [UUID: AwayChoice] {
+        existing == nil ? agenda.suggestions(from: first, to: last, canRun: canRun, now: Date()) : [:]
+    }
+
+    /// The plans as they are now: the coach may have moved a run since the
+    /// sheet opened. Returns whether what was chosen still fits them.
+    private func isUpToDate() async throws -> Bool {
+        let fresh = try await readAgenda()
+        let done = sessions.filter { changes.done[$0.id] != nil }
+        var review = fresh.review(
+            choices, for: sessions.filter { changes.done[$0.id] == nil }, tried: changes.tried,
+            suggested: suggestions(in: fresh), from: first, to: last, now: Date()
+        )
+        // One changed from here is settled, wherever it went since.
+        review.changed.subtract(changes.done.keys)
+        review.choices = review.choices.filter { changes.done[$0.key] == nil }
+        changes.reopen(review.changed)
+        settled = done + review.landed
+        agenda = fresh
+        choices.merge(review.choices) { $1 }
+        return review.changed.isEmpty
     }
 
     private func save() {
+        isSaving = true
+        saveFailed = false
+        plansChanged = false
+        Task { await SyncPositions.asOnePass { await saveOnce() } }
+    }
+
+    private func saveOnce() async {
+        do {
+            guard try await isUpToDate() else {
+                isSaving = false
+                plansChanged = true
+                return
+            }
+        } catch {
+            AppLog.sync.error("Failed to read the plans before saving time away: \(String(describing: error), privacy: .public)")
+            isSaving = false
+            saveFailed = true
+            return
+        }
+        // Told about on another device meanwhile: the note under the dates
+        // says so.
+        guard clash == nil else {
+            isSaving = false
+            return
+        }
         let away = away
         let decided = sessions.map { (session: $0, choice: choice(for: $0)) }
         let onWatchBefore = Set(scheduleManager.scheduledWorkouts.map(\.plan.id))
-        isSaving = true
-        saveFailed = false
-        Task {
-            let all = await changes.carryOut(decided) {
-                try await store.save(away)
-            } change: { session, choice in
-                try await change(session, choice, for: away)
-            }
-            isSaving = false
-            if !changes.done.isEmpty {
-                Task { await scheduleManager.refreshAfterPlanChange() }
-            }
-            guard all else {
-                saveFailed = true
-                return
-            }
-            offWatch = decided.map(\.session).filter { session in
-                guard case .move(let day) = changes.done[session.id], onWatchBefore.contains(session.id) else { return false }
-                return !WorkoutScheduleManager.isScheduled(session.id, on: day, in: scheduleManager.scheduledWorkouts)
-            }
-            if offWatch.isEmpty { dismiss() }
+        let all = await changes.carryOut(decided) {
+            try await store.save(away)
+        } change: { session, choice in
+            try await change(session, choice, for: away)
         }
+        isSaving = false
+        if !changes.done.isEmpty {
+            Task { await scheduleManager.refreshAfterPlanChange() }
+        }
+        guard all else {
+            saveFailed = true
+            return
+        }
+        offWatch = decided.map(\.session).filter { session in
+            guard case .move(let day) = changes.done[session.id], onWatchBefore.contains(session.id) else { return false }
+            return !WorkoutScheduleManager.isScheduled(session.id, on: day, in: scheduleManager.scheduledWorkouts)
+        }
+        if offWatch.isEmpty { dismiss() }
     }
 
     /// The same change the "Change plans" sheet makes, with the days away as

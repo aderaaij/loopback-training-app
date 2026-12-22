@@ -152,6 +152,72 @@ import Testing
         #expect(Self.suggested(agenda, 9, 9) == [one.id: .move(Self.day(10))])
     }
 
+    @Test func aRunIsNotMovedIntoAnotherTimeAway() {
+        let told = TimeAway(first: SetbackDay(text: "2027-03-08"), last: SetbackDay(text: "2027-03-14"), canRun: false, text: nil)
+        let runs = [Self.run(15), Self.run(16), Self.run(17)]
+        let agenda = AwayAgenda(sessions: runs, trips: [told], calendar: Self.calendar)
+        #expect(Self.suggested(agenda, 16, 16) == [runs[1].id: .move(Self.day(18))])
+        let free = agenda.freeDays(for: runs[1], from: Self.day(16), to: Self.day(16), now: Self.day(1))
+        #expect(Set(free).isDisjoint(with: (8...14).map { Self.day($0) }))
+    }
+
+    /// In these places the clocks go forward at midnight, on a day of the
+    /// week before the trip.
+    @Test(arguments: [("Atlantic/Azores", 28), ("Asia/Beirut", 28), ("Europe/Lisbon", 28)])
+    func takenDaysAreTakenAfterTheClocksChange(_ zone: String, _ change: Int) throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: zone))
+        func noon(_ after: Int) throws -> Date {
+            try #require(calendar.date(from: DateComponents(year: 2027, month: 3, day: change + after, hour: 12)))
+        }
+        let runs = try (1...5).map { AwaySession(id: UUID(), name: "Easy", date: try noon($0), planId: nil, isDone: false) }
+        let agenda = AwayAgenda(sessions: runs, calendar: calendar)
+        let free = agenda.freeDays(for: runs[3], from: try noon(4), to: try noon(4), now: try noon(-10))
+        #expect(free.allSatisfy { $0 == calendar.startOfDay(for: $0) })
+        #expect(Set(free).isDisjoint(with: runs.map { calendar.startOfDay(for: $0.date) }))
+        #expect(free.contains(calendar.startOfDay(for: try noon(0))))
+    }
+
+    // MARK: Changed since the sheet opened
+
+    @Test func whatStillHoldsIsKeptWhenThePlansChanged() {
+        let runs = (9...12).map { Self.run($0) }
+        let choices: [UUID: AwayChoice] = [
+            runs[0].id: .move(Self.day(7)), runs[1].id: .skip, runs[2].id: .skip, runs[3].id: .move(Self.day(14)),
+        ]
+        func review(_ sessions: [AwaySession], tried: Set<UUID> = []) -> AwayAgenda.Review {
+            Self.agenda(sessions).review(
+                choices, for: runs, tried: tried, suggested: [runs[3].id: .move(Self.day(15))],
+                from: Self.day(9), to: Self.day(13), now: Self.day(1)
+            )
+        }
+        #expect(review(runs) == AwayAgenda.Review(choices: choices))
+
+        // The coach moved the second run out of the trip, put another run on
+        // the day the last one was to go to, and a new one on the trip.
+        let away = AwaySession(id: runs[1].id, name: "Easy", date: Self.day(17, hour: 7), planId: nil, isDone: false)
+        let new = Self.run(10)
+        let changed = review([runs[0], away, runs[2], runs[3], Self.run(14), new])
+        #expect(changed.changed == [runs[1].id, runs[3].id, new.id])
+        #expect(changed.landed.isEmpty)
+        #expect(changed.choices == [
+            runs[0].id: .move(Self.day(7)), runs[2].id: .skip, runs[3].id: .move(Self.day(15)), new.id: .keep,
+        ])
+    }
+
+    @Test func aChangeWhoseAnswerWasLostIsNoChangeOfTheCoach() {
+        let moved = Self.run(9), skipped = Self.run(10)
+        let choices: [UUID: AwayChoice] = [moved.id: .move(Self.day(7)), skipped.id: .skip]
+        let there = AwaySession(id: moved.id, name: "Easy", date: Self.day(7, hour: 7), planId: nil, isDone: false)
+        func review(tried: Set<UUID>) -> AwayAgenda.Review {
+            Self.agenda([there]).review(
+                choices, for: [moved, skipped], tried: tried, suggested: [:], from: Self.day(9), to: Self.day(13), now: Self.day(1)
+            )
+        }
+        #expect(review(tried: [moved.id, skipped.id]) == AwayAgenda.Review(choices: choices, landed: [moved, skipped]))
+        #expect(review(tried: []).changed == [moved.id, skipped.id])
+    }
+
     // MARK: From the server's agenda
 
     @Test func theAgendaIsReadFromTheServer() throws {
@@ -203,6 +269,11 @@ import Testing
     @Test(arguments: [nil, "ios-onboarding", "time-away:soon:2027-03-14:run:x", "time-away:2027-03-08"])
     func anotherNoteIsNotTimeAway(_ conversation: String?) {
         #expect(TimeAway(note: PlanNote(id: "1", kind: "life_context", summary: "Busy at work", body: nil, importance: 2, conversationId: conversation)) == nil)
+    }
+
+    @Test func theDatesLeaveTheYearOutOverNewYear() {
+        let away = TimeAway(first: SetbackDay(text: "2026-12-27"), last: SetbackDay(text: "2027-01-02"), canRun: true, text: nil)
+        #expect(away.dates.contains("27") && !away.dates.contains("2026") && !away.dates.contains("2027"))
     }
 
     @Test func daysThatTouchOverlap() {
@@ -267,6 +338,42 @@ import Testing
         }
         #expect(!all)
         #expect(!changes.hasSaved)
+    }
+
+    /// The sheet was closed after an answer that got lost. The next one reads
+    /// what is told, so the same days clash instead of being told twice.
+    @MainActor @Test func aSheetOpenedAnewKnowsOfANoteThatLanded() async throws {
+        let away = TimeAway(first: SetbackDay(text: "2027-03-08"), last: SetbackDay(text: "2027-03-14"), canRun: false, text: nil)
+        let landed = Mutex(false)
+        let note = """
+            {"id": "1", "kind": "life_context", "summary": "Away", "body": null, "importance": 3, "conversationId": "\(away.id)"}
+            """
+        let server = try await LocalHTTPServer { request in
+            if request.method == "POST" {
+                landed.withLock { $0 = true }
+                return .hangUp
+            }
+            if request.path.contains("calendar") {
+                return .respond(status: 200, body: #"{"from": "2027-03-01", "to": "2027-03-31", "entries": []}"#)
+            }
+            let isThere = landed.withLock { $0 } && request.path.contains("plan-notes")
+            return .respond(status: 200, body: isThere ? "[\(note)]" : "[]")
+        }
+        defer { server.stop() }
+        let store = TimeAwayStore(apiClient: WorkoutAPIClient(baseURL: server.url, apiKey: "made-up"))
+        await #expect(throws: (any Error).self) { try await store.save(away) }
+        #expect(store.periods.isEmpty)
+        #expect(try await store.agenda(done: []).trips == [away])
+        #expect(store.periods == [away])
+    }
+
+    @MainActor @Test func withoutAPlanOnlyDaysAlreadyToldAreShown() {
+        let client = WorkoutAPIClient(baseURL: "http://127.0.0.1:9", apiKey: "made-up")
+        let schedule = WorkoutScheduleManager(apiClient: client)
+        let ahead = TimeAway(first: .today, last: .today, canRun: true, text: nil)
+        let over = TimeAway(first: SetbackDay(text: "2020-03-08"), last: SetbackDay(text: "2020-03-14"), canRun: true, text: nil)
+        #expect(!TimeAwayCard.isShown(schedule, TimeAwayStore(apiClient: client, periods: [over])))
+        #expect(TimeAwayCard.isShown(schedule, TimeAwayStore(apiClient: client, periods: [ahead])))
     }
 
     /// The first try lands, but its answer is lost on the way.

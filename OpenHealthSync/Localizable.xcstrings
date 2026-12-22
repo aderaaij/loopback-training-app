@@ -24217,25 +24217,25 @@
         }
       }
     },
-    "You already told your coach about %@. Open those days on the Training tab to change them." : {
+    "You already told your coach about %@. To change the dates, remove those days on the Training tab and add them again." : {
       "comment" : "Under the dates of new time away that overlap with days told about before. The placeholder is those dates, as '3 – 10 Jan'.",
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ya avisaste a tu entrenador de %@. Abre esos días en la pestaña Entrenamiento para cambiarlos."
+            "value" : "Ya avisaste a tu entrenador de %@. Para cambiar las fechas, quita esos días en la pestaña Entrenamiento y añádelos de nuevo."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je hebt je coach al verteld over %@. Open die dagen in het tabblad Training om ze te wijzigen."
+            "value" : "Je hebt je coach al verteld over %@. Wil je de datums wijzigen, verwijder die dagen dan in het tabblad Training en voeg ze opnieuw toe."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Já avisaste o treinador sobre %@. Abre esses dias no separador Treino para os alterar."
+            "value" : "Já avisaste o treinador sobre %@. Para alterar as datas, remove esses dias no separador Treino e adiciona-os outra vez."
           }
         }
       }
@@ -25108,6 +25108,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "As semanas do teu plano continuaram a contar durante a paragem. Como queres continuar?"
+          }
+        }
+      }
+    },
+    "Your plans changed in the meantime. The runs above are up to date now: look them over, then save again." : {
+      "comment" : "On the screen for time away, when the coach changed the planned runs while it was open and Save was tapped.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus planes cambiaron mientras tanto. Las carreras de arriba ya están al día: revísalas y guarda de nuevo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je plannen zijn ondertussen gewijzigd. De runs hierboven zijn nu bijgewerkt: kijk ze na en bewaar opnieuw."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os teus planos mudaram entretanto. As corridas acima já estão atualizadas: revê-as e guarda outra vez."
           }
         }
       }
