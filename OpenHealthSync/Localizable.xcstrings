@@ -13087,24 +13087,24 @@
         }
       }
     },
-    "Not everything is saved. Your coach knows about the days, and the runs with a check mark are changed. The others are still where they were. Trying again only does what is left." : {
+    "Not everything is saved. Your coach knows about the days, and the runs with a check mark are changed. The rest still has to be saved. Trying again does nothing twice." : {
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se guardó todo. Tu entrenador ya sabe qué días son y las carreras con una marca ya se han cambiado. Las demás siguen donde estaban. Si lo intentas de nuevo, solo se hace lo que falta."
+            "value" : "No se guardó todo. Tu entrenador ya sabe qué días son y las carreras con una marca ya se han cambiado. El resto aún está por guardar. Si lo intentas de nuevo, nada se hace dos veces."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niet alles is opgeslagen. Je coach weet van de dagen, en de runs met een vinkje zijn gewijzigd. De andere staan nog waar ze stonden. Opnieuw proberen doet alleen wat er nog over is."
+            "value" : "Niet alles is opgeslagen. Je coach weet van de dagen, en de runs met een vinkje zijn gewijzigd. De rest moet nog worden opgeslagen. Opnieuw proberen doet niets dubbel."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não ficou tudo guardado. O treinador já sabe quais são os dias, e as corridas com um visto foram alteradas. As outras continuam onde estavam. Tentar de novo só faz o que falta."
+            "value" : "Não ficou tudo guardado. O treinador já sabe quais são os dias, e as corridas com um visto foram alteradas. O resto ainda está por guardar. Tentar de novo não faz nada duas vezes."
           }
         }
       }

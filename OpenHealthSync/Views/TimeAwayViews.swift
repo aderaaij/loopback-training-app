@@ -276,7 +276,7 @@ struct TimeAwaySheet: View {
             Text("Planned on these days", comment: "Heading over the runs that are planned while the athlete is away.")
         } footer: {
             VStack(alignment: .leading, spacing: LB.Space.sm) {
-                if !sessions.isEmpty {
+                if !sessions.isEmpty, !changes.hasSaved {
                     if existing == nil {
                         Text("These are suggestions: change what doesn't suit you. Nothing changes until you save.")
                     } else {
@@ -365,7 +365,7 @@ struct TimeAwaySheet: View {
             LBSection {
                 Group {
                     if changes.hasSaved, existing == nil || !changes.done.isEmpty {
-                        Text("Not everything is saved. Your coach knows about the days, and the runs with a check mark are changed. The others are still where they were. Trying again only does what is left.")
+                        Text("Not everything is saved. Your coach knows about the days, and the runs with a check mark are changed. The rest still has to be saved. Trying again does nothing twice.")
                     } else {
                         Text(MissedWorkoutFeedbackSheet.unsavedMessage)
                     }
