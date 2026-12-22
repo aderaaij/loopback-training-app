@@ -17,6 +17,7 @@ struct TrainingTabView: View {
     var missedWorkoutDetector: MissedWorkoutDetector
     @Environment(\.modelContext) private var modelContext
     @Environment(SetbackStore.self) private var setbackStore
+    @Environment(TimeAwayStore.self) private var timeAway
     @Environment(RunCheckInStore.self) private var runCheckIns
     @Query private var feedbackEntries: [WorkoutFeedback]
     @State private var viewMode: ViewMode = .timeline
@@ -246,6 +247,15 @@ struct TrainingTabView: View {
                         }
                     }
 
+                    if !upcomingWorkouts.isEmpty || !timeAway.ahead.isEmpty {
+                        LBSection(bare: true) {
+                            TimeAwayCard()
+                                .listRowInsets(EdgeInsets())
+                                .listRowBackground(Color.clear)
+                                .listRowSeparator(.hidden)
+                        }
+                    }
+
                     // Only misses from the active plan stay inline; older ones
                     // are reachable through the Missed Days stats screen below.
                     if !missedCurrentPlanWorkouts.isEmpty {
@@ -355,6 +365,7 @@ struct TrainingTabView: View {
         .refreshable {
             await scheduleManager.refreshFromServer(modelContext: modelContext)
             await setbackStore.load()
+            await timeAway.load()
         }
         .toolbar {
             // Silent while healthy; a warning dot when the server is

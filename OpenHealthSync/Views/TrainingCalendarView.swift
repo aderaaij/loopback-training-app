@@ -98,6 +98,10 @@ struct TrainingCalendarView: View {
                     missedWorkoutDetector: missedWorkoutDetector
                 )
                 .padding(.top, LB.Space.md)
+
+                TimeAwayCard()
+                    .lbScreenEdge()
+                    .padding(.top, LB.Space.xl)
             }
             .padding(.bottom, LB.Space.lg)
             // The page is exactly as wide as the screen, whatever a child
