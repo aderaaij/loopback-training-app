@@ -5,7 +5,7 @@
 //  Asking twice for a refresh does it once (Models/SharedRun.swift).
 //
 
-import Foundation
+import SwiftUI
 import Testing
 @testable import OpenHealthSync
 
@@ -73,5 +73,49 @@ struct SharedRunTests {
         new.finish()
         await second.value
         await third.value
+    }
+
+    @Test("Asked to run again, it waits for the run under way and doesn't join it")
+    func again() async {
+        let shared = SharedRun()
+        let early = Work(), again = Work()
+        let first = Task { await shared.run { await early.run() } }
+        await until { early.started == 1 }
+
+        let second = Task { await shared.runAgain { await again.run() } }
+        for _ in 0..<20 { await Task.yield() }
+        #expect(again.started == 0)
+
+        early.finish()
+        await first.value
+        await until { again.started == 1 }
+        again.finish()
+        await second.value
+    }
+
+    @Test("Coming back from the background starts over; a moment out of focus doesn't")
+    func background() async {
+        let shared = SharedRun()
+        let suspended = Work(), fresh = Work()
+        let first = Task { await shared.run { await suspended.run() } }
+        await until { suspended.started == 1 }
+
+        shared.sceneEntered(.inactive)
+        shared.sceneEntered(.active)
+        let joined = Task { await shared.run { await fresh.run() } }
+        for _ in 0..<20 { await Task.yield() }
+        #expect(fresh.started == 0)
+
+        shared.sceneEntered(.background)
+        shared.sceneEntered(.active)
+        let again = Task { await shared.run { await fresh.run() } }
+        for _ in 0..<20 { await Task.yield() }
+        #expect(fresh.started == 1)
+
+        suspended.finish()
+        fresh.finish()
+        await first.value
+        await joined.value
+        await again.value
     }
 }

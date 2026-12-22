@@ -290,8 +290,13 @@ struct LoopbackApp: App {
                 // read is the products' own query, which loads them.
                 LoopbackShortcuts.updateAppShortcutParameters()
 
-                await scheduleManager.requestAuthorization()
-                await refreshRun.run { await refresh() }
+                // The refresh that began when the app came to the front may
+                // have passed the watch while iOS was still asking.
+                if await scheduleManager.requestAuthorization() {
+                    await refreshRun.runAgain { await refresh() }
+                } else {
+                    await refreshRun.run { await refresh() }
+                }
 
                 // HealthKit auth + first sync + background observers. During
                 // onboarding the flow owns this (so the system sheet doesn't
@@ -302,6 +307,7 @@ struct LoopbackApp: App {
                 }
             }
             .onChange(of: scenePhase) { _, phase in
+                refreshRun.sceneEntered(phase)
                 guard phase == .active else { return }
                 Task {
                     // On a fresh launch the `.task` above asks for the same
