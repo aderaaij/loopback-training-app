@@ -4386,6 +4386,29 @@
         }
       }
     },
+    "Collapsed" : {
+      "comment" : "Read aloud for a heading that opens and closes a text: the text is hidden.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contraído"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingeklapt"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recolhido"
+          }
+        }
+      }
+    },
     "Complete Plan" : {
       "localizations" : {
         "es-ES" : {
@@ -7316,6 +7339,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fica tudo no teu próprio servidor. Podes desligar qualquer uma destas opções agora ou mais tarde — o treinador simplesmente não recebe essas ferramentas."
+          }
+        }
+      }
+    },
+    "Expanded" : {
+      "comment" : "Read aloud for a heading that opens and closes a text: the text is showing.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desplegado"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uitgeklapt"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expandido"
           }
         }
       }
