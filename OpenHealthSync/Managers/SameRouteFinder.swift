@@ -49,7 +49,7 @@ actor SameRouteFinder {
 
     /// Throws when Health was closed, as on a locked phone, or when the page
     /// that asked is gone. The paths read by then are kept.
-    func runs(like run: DetailedWorkout, since: Date = SameRouteFinder.reach()) async throws -> SameRouteRuns {
+    func runs(like run: DetailedWorkout, since: Date = SameRouteFinder.reach(), now: Date = Date()) async throws -> SameRouteRuns {
         let this = SameRouteRuns.Run(
             id: run.id, start: run.startDate, duration: run.duration,
             distance: run.totalDistance ?? 0, heartRate: run.heartRate?.averageHeartRate
@@ -67,7 +67,7 @@ actor SameRouteFinder {
 
         var paths = store.read()
         var fresh: [UUID: RouteTrace] = [:]
-        if path.covers(this.distance) { fresh[this.id] = path }
+        if path.covers(this.distance, endedAt: run.endDate, now: now) { fresh[this.id] = path }
         defer { store.keep(fresh, among: Set(all.map(\.id)), session: session) }
 
         try await withThrowingTaskGroup(of: (Recorded, RouteTrace?).self) { group in
@@ -85,7 +85,7 @@ actor SameRouteFinder {
                 paths[read.id] = path
                 // One without a route yet, or with a part of it, is asked
                 // again: the rest can still come in from the watch.
-                if let path, path.covers(read.distance) { fresh[read.id] = path }
+                if let path, path.covers(read.distance, endedAt: read.end, now: now) { fresh[read.id] = path }
                 readNext()
             }
         }

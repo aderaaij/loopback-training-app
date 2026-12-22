@@ -128,23 +128,30 @@ nonisolated struct RouteTrace: Codable, Sendable, Equatable {
     }
 
     /// Whether the path covers the run. A route can come in from the watch in
-    /// pieces, and one that was read halfway is not to be kept.
-    func covers(_ distance: Double) -> Bool { length >= distance * 0.9 }
+    /// pieces, and one that was read halfway is not to be kept. Over a run
+    /// that ended less than a day ago the last piece can still be on its way,
+    /// so then hardly anything may be missing; later, what GPS made shorter
+    /// is as good as it gets.
+    func covers(_ distance: Double, endedAt end: Date, now: Date) -> Bool {
+        length >= distance * (now.timeIntervalSince(end) < 86_400 ? 0.98 : 0.9)
+    }
 
     // MARK: Matching
 
-    /// Whether two runs were about equally long: within 2 percent, which two
-    /// recordings of one route can differ by, and always within a lap of a
-    /// track. Asked first, since it takes no route.
+    /// Whether two runs were about equally long: within 2 percent or 150
+    /// meters, which two recordings of one route can differ by, and always
+    /// within a lap of a track. With 3 percent, 25 laps and 26 pass for the
+    /// same too often. Asked first, since it takes no route.
     static func equallyLong(_ a: Double, _ b: Double) -> Bool {
-        abs(a - b) <= min(max(max(a, b) * 0.02, 100), 350)
+        abs(a - b) <= min(max(max(a, b) * 0.02, 150), 350)
     }
 
     func isSameRoute(as other: RouteTrace) -> Bool {
         guard let latitude = latitudes.first, let longitude = longitudes.first,
               // What the watch measured was compared before; this keeps a
-              // path that is missing a part from passing for the whole.
-              abs(length - other.length) <= max(length, other.length) * 0.05
+              // path that is missing a part from passing for the whole. Wide,
+              // because a restless GPS alone makes a path 5 percent longer.
+              abs(length - other.length) <= max(length, other.length) * 0.1
         else { return false }
         let plane = Plane(latitude: Double(latitude) / 100_000, longitude: Double(longitude) / 100_000)
         let line = points(on: plane), otherLine = other.points(on: plane)
