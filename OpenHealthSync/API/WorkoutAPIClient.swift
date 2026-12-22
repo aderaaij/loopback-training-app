@@ -415,6 +415,16 @@ actor WorkoutAPIClient {
         return value
     }
 
+    /// A list whose items the coach wrote, or that stand on their own: one
+    /// that can't be read is logged and left out, and the rest arrive.
+    private func requestItems<T: Decodable & Sendable>(_ path: String, query: [URLQueryItem] = [], cacheKey: String? = nil) async throws -> [T] {
+        let list: ReadableItems<T> = try await request("GET", path, query: query, cacheKey: cacheKey)
+        for problem in list.problems {
+            AppLog.sync.error("Left out an item of \(path, privacy: .public) that can't be read: \(problem, privacy: .public)")
+        }
+        return list.items
+    }
+
     // MARK: - Response Cache (offline-first rendering)
     //
     // Stores the raw bytes of the last successful response for selected GET
@@ -464,7 +474,10 @@ actor WorkoutAPIClient {
     func cachedAllPlans() -> [TrainingPlan]? { cachedPlans(for: CacheKey.allPlans) }
     func cachedScheduleCalendar() -> CalendarResponse? { cached(CacheKey.scheduleCalendar) }
     func cachedWorkoutPlanLinks() -> [WorkoutPlanLink]? { cached(CacheKey.workoutPlanLinks) }
-    func cachedPlanWorkouts(planId: UUID) -> [PlanWorkout]? { cached(CacheKey.planWorkouts(planId)) }
+    func cachedPlanWorkouts(planId: UUID) -> [PlanWorkout]? {
+        let list: ReadableItems<PlanWorkout>? = cached(CacheKey.planWorkouts(planId))
+        return list?.items
+    }
     func cachedSessionFuel(sessionId: UUID) -> SessionFuel? { cached(CacheKey.sessionFuel(sessionId)) }
     func cachedPlanSummary(planId: UUID) -> PlanSummary? { cached(CacheKey.planSummary(planId)) }
 
@@ -950,7 +963,7 @@ actor WorkoutAPIClient {
     // MARK: - Workout Queue
 
     func fetchQueue() async throws -> [QueuedWorkoutComposition] {
-        try await request("GET", "api/workouts/queue")
+        try await requestItems("api/workouts/queue")
     }
 
     /// Delivered workouts that are still due on or after `from` (server
@@ -962,7 +975,7 @@ actor WorkoutAPIClient {
         // ISO8601DateFormatter emits UTC with a "Z"; an offset's "+" would
         // reach the server as a space (URLComponents leaves "+" unescaped).
         let since = ISO8601DateFormatter().string(from: from)
-        return try await request("GET", "api/workouts/queue/scheduled", query: [URLQueryItem(name: "from", value: since)])
+        return try await requestItems("api/workouts/queue/scheduled", query: [URLQueryItem(name: "from", value: since)])
     }
 
     func updateQueueItemStatus(id: UUID, status: String) async throws {
@@ -988,7 +1001,7 @@ actor WorkoutAPIClient {
     // MARK: - Pending Actions (edit/delete)
 
     func fetchPendingActions() async throws -> [PendingWorkoutAction] {
-        try await request("GET", "api/workouts/actions")
+        try await requestItems("api/workouts/actions")
     }
 
     func acknowledgePendingAction(id: UUID) async throws {
@@ -1236,8 +1249,8 @@ actor WorkoutAPIClient {
     }
 
     func fetchPlanWorkouts(planId: UUID) async throws -> [PlanWorkout] {
-        try await request(
-            "GET", "api/plans/\(planId.uuidString)/workouts",
+        try await requestItems(
+            "api/plans/\(planId.uuidString)/workouts",
             cacheKey: CacheKey.planWorkouts(planId)
         )
     }

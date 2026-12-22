@@ -477,7 +477,7 @@ nonisolated struct AthleteContext: Codable, Sendable {
 
 // MARK: - Plan Workout
 
-struct PlanWorkout: Codable, Sendable, Identifiable {
+nonisolated struct PlanWorkout: Codable, Sendable, Identifiable {
     let id: UUID
     let activityType: String
     let title: String
@@ -572,6 +572,39 @@ nonisolated struct FailableDecodable<Wrapped: Decodable>: Decodable {
 }
 
 extension FailableDecodable: Sendable where Wrapped: Sendable {}
+
+/// A list read item by item: what could be read, and what was wrong with the
+/// rest. The coach writes a session's date and steps as free text, and one
+/// date without a time zone kept every queued session off the watch. Throws
+/// when there are items and none can be read: that is not an empty list, and
+/// taking it for one would drop everything the app already has.
+nonisolated struct ReadableItems<Item: Decodable & Sendable>: Decodable, Sendable {
+    let items: [Item]
+    let problems: [String]
+
+    private struct Attempt: Decodable {
+        let result: Result<Item, Error>
+
+        init(from decoder: Decoder) throws {
+            result = Result { try Item(from: decoder) }
+        }
+    }
+
+    init(from decoder: Decoder) throws {
+        let attempts = try decoder.singleValueContainer().decode([Attempt].self)
+        var items: [Item] = []
+        var problems: [String] = []
+        for attempt in attempts {
+            switch attempt.result {
+            case .success(let item): items.append(item)
+            case .failure(let error): problems.append(String(describing: error))
+            }
+        }
+        if items.isEmpty, case .failure(let error)? = attempts.first?.result { throw error }
+        self.items = items
+        self.problems = problems
+    }
+}
 
 // MARK: - Races
 

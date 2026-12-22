@@ -76,6 +76,7 @@ struct LoopbackApp: App {
         wm.configure(serverURL: creds.serverURL, alternativeURL: alternativeURL, apiKey: creds.token)
         let sm = WorkoutScheduleManager(apiClient: client)
         wm.scheduleManager = sm
+        sm.workoutManager = wm
         let nm = NotificationManager()
         sm.notificationManager = nm
         _workoutManager = State(initialValue: wm)
@@ -292,7 +293,7 @@ struct LoopbackApp: App {
 
                 await scheduleManager.requestAuthorization()
                 await scheduleManager.loadScheduledWorkouts()
-                await scheduleManager.autoSync()
+                await scheduleManager.autoSync(modelContext: try? feedbackContext())
                 await keepNextFuelPlan()
                 // Loads the active plan, and offers the wrap-up celebration
                 // if the server says one is finishable.
@@ -319,7 +320,7 @@ struct LoopbackApp: App {
                     Task { await runCheckIns.sendUnsent() }
                     Task {
                         await scheduleManager.loadScheduledWorkouts()
-                        await scheduleManager.autoSync()
+                        await scheduleManager.autoSync(modelContext: try? feedbackContext())
                         await keepNextFuelPlan()
                         // Refresh the plan on foreground: `finishable` is
                         // recomputed on every read, so a plan whose window
@@ -389,7 +390,7 @@ struct LoopbackApp: App {
     /// immediately instead of only after the next app launch.
     private func reloadAll() async {
         await scheduleManager.loadScheduledWorkouts()
-        await scheduleManager.autoSync()
+        await scheduleManager.autoSync(modelContext: try? feedbackContext())
         await scheduleManager.loadActivePlan()
         try? await healthMetricsSyncer.syncMetrics()
     }
