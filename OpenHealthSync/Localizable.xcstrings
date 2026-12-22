@@ -22612,25 +22612,31 @@
         }
       }
     },
-    "You had %@ scheduled yesterday — want to check in?" : {
-      "comment" : "Notification. The placeholder is the name of a workout.",
+    "You had %@ scheduled %@ — want to check in?" : {
+      "comment" : "Notification. First placeholder: the name of a workout. Second: the day it was planned for, as 'yesterday' or 'on Thursday'.",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You had %1$@ scheduled %2$@ — want to check in?"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ayer tenías programado %@ — ¿quieres contar qué tal?"
+            "value" : "Tenías programado %1$@ %2$@ — ¿quieres contar qué tal?"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gisteren stond %@ gepland. Even inchecken?"
+            "value" : "%1$@ stond %2$@ gepland. Even inchecken?"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinhas %@ na agenda de ontem — queres fazer o ponto de situação?"
+            "value" : "Tinhas %1$@ na agenda de %2$@ — queres fazer o ponto de situação?"
           }
         }
       }
