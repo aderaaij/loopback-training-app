@@ -453,6 +453,10 @@ struct WorkoutDetailView: View {
                         .foregroundStyle(LB.textTertiary)
                 }
 
+                if let note = CoachNote.shown(item.description) {
+                    CoachNoteDisclosure(note: note)
+                }
+
                 if let line = feedbackLine(from: context.feedback) {
                     Text(line)
                         .font(.lbBody(.secondary))
