@@ -310,7 +310,7 @@ struct SyncSettingsView: View {
                      ? "Done — \(stored) new sleep samples stored and daily totals rebuilt."
                      : "Done — daily totals rebuilt; the server already had every sleep sample.")
                     .font(.lbBody(.secondary))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LB.textSecondary)
                 // Only meaningful when nutrition is shared: with it off the
                 // backfill skips that leg entirely, and nil means "not
                 // attempted" rather than "failed".
@@ -320,7 +320,7 @@ struct SyncSettingsView: View {
                              ? "Uploaded \(nutritionDays) days of logged food."
                              : "No food logged in Apple Health over that period — or Nutrition isn't shared with Loopback.")
                             .font(.lbBody(.secondary))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(LB.textSecondary)
                     } else {
                         Text("Nutrition couldn't be uploaded; everything else landed. Try again later.")
                             .font(.lbBody(.secondary))

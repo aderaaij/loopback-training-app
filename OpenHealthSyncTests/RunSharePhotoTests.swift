@@ -188,7 +188,7 @@ struct RunSharePhotoTests {
         let content = RunShareCardContent(
             run: run(route: try route()), showRoute: true, showHeartRate: false, overPhoto: true, units: .metric
         )
-        let picture = try #require(await RunSharePicture.make(of: content, format: .story, photo: photo))
+        let picture = try #require(await RunSharePicture.make(of: content, format: .story, isDark: true, photo: photo))
 
         let said = try properties(of: picture.png)
         #expect(said[kCGImagePropertyGPSDictionary] == nil)

@@ -25,28 +25,28 @@ struct RefreshWorkoutsContent: View {
         if isBusy {
             VStack(alignment: .leading, spacing: LB.Space.xs) {
                 ProgressView(value: syncProgress, total: 1.0)
-                    .tint(.accentColor)
+                    .tint(LB.accent)
                 Text(syncLabel)
                     .font(.lbBody(.secondary))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LB.textSecondary)
             }
         }
 
         if case .done(let count) = scheduleManager.refreshState {
             HStack {
                 Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(.green)
+                    .foregroundStyle(LB.green)
                 Text(count == 0 ? "All workouts up to date" : "\(count) workouts scheduled")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LB.textSecondary)
             }
         }
 
         if case .failed(let message) = scheduleManager.refreshState {
             HStack {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.red)
+                    .foregroundStyle(LB.red)
                 Text(message)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LB.textSecondary)
                     .font(.lbBody(.secondary))
             }
         }

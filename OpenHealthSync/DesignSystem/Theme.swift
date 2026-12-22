@@ -3,9 +3,9 @@ import UIKit
 
 // MARK: - Loopback Design System
 //
-// A warm-black, self-hosted-training aesthetic. Dark only.
-// Colors come straight from the Loopback design (Loopback.dc.html):
-// background #0C0A09, cream text #F2ECE0, configurable accent.
+// Quiet surfaces close together and one accent. Out of the box it is the
+// warm black, cream and orange the app began with; the athlete can choose
+// another theme, and light or dark (`Palettes.swift`).
 //
 // Three bundled faces: Space Grotesk for headings, Hanken Grotesk for text,
 // JetBrains Mono for every number and date.
@@ -21,47 +21,60 @@ import UIKit
 
 enum LB {
 
+    // The colours come from the theme the athlete chose (`Palettes.swift`) and
+    // follow light and dark by themselves. Reading one in a view's body is
+    // enough for the view to be drawn again when the theme changes; one kept
+    // in a constant, a `cgColor` or a UIKit view stays what it was.
+    private static var colors: LBColors { LBThemeStore.shared.colors }
+
     // MARK: Surfaces & background
-    static let bg          = Color(hex: 0x0C0A09)   // app background
-    static let surface     = Color(hex: 0x131009)   // standard card
-    static let surfaceAlt   = Color(hex: 0x15110B)   // sheet / inner card
-    static let surfaceControl = Color(hex: 0x16130E) // circular controls, segmented bg
-    static let surfaceSunken = Color(hex: 0x0F0D08)  // route / chart cards
-    static let surfaceTile   = Color(hex: 0x211C15)   // icon tiles, inactive pills
-    static let heroTop       = Color(hex: 0x1B1610)   // plan hero gradient top
-    static let heroBottom    = Color(hex: 0x130F09)   // plan hero gradient bottom
-    static let trackEmpty    = Color(hex: 0x2A2520)   // empty segmented-progress track
-    static let optionOff     = Color(hex: 0x1A150F)   // sheet option (unselected)
+    static var bg: Color { colors.bg }   // app background
+    static var surface: Color { colors.surface }   // standard card
+    static var surfaceAlt: Color { colors.surfaceAlt }   // sheet / inner card
+    static var surfaceControl: Color { colors.surfaceControl }   // circular controls, segmented bg
+    static var surfaceSunken: Color { colors.surfaceSunken }   // route / chart cards
+    static var surfaceTile: Color { colors.surfaceTile }   // icon tiles, inactive pills
+    static var heroTop: Color { colors.heroTop }   // plan hero gradient top
+    static var heroBottom: Color { colors.heroBottom }   // plan hero gradient bottom
+    static var trackEmpty: Color { colors.trackEmpty }   // empty segmented-progress track
+    static var optionOff: Color { colors.optionOff }   // sheet option (unselected)
 
     // MARK: Text
-    static let textPrimary   = Color(hex: 0xF2ECE0)   // cream
-    static let textBright    = Color(hex: 0xC9C1B4)   // bright secondary
-    static let textSecondary = Color(hex: 0x9A9286)
-    static let textTertiary  = Color(hex: 0x8A8276)
-    static let textMuted     = Color(hex: 0x5A5246)
-    static let textFaint     = Color(hex: 0x4A4036)
+    static var textPrimary: Color { colors.textPrimary }
+    static var textBright: Color { colors.textBright }   // bright secondary
+    static var textSecondary: Color { colors.textSecondary }
+    static var textTertiary: Color { colors.textTertiary }
+    static var textMuted: Color { colors.textMuted }
+    static var textFaint: Color { colors.textFaint }
 
-    // MARK: Accent (configurable — single source of truth)
-    static let accent        = Color(hex: 0xFF6A3D)   // orange, the design's working accent
+    // MARK: Accent
+    static var accent: Color { colors.accent }
+    static var onAccent: Color { colors.onAccent }   // text and icons on a fill of the accent
 
     // MARK: Semantic
-    static let green  = Color(hex: 0x5FB98A)   // done / good
-    static let blue   = Color(hex: 0x6E91FF)   // upcoming / synced
-    static let amber  = Color(hex: 0xE8A33D)   // missed / warning
-    static let red    = Color(hex: 0xDC4A3B)   // hard effort
-    static let violet = Color(hex: 0xA78BFA)   // strength / Hevy sessions
+    //
+    // Text and icons on a solid fill of one of these are `LB.bg`: dark on the
+    // bright colours of dark mode, light on the deep ones of light mode.
+    static var green: Color { colors.green }   // done / good
+    static var blue: Color { colors.blue }   // upcoming / synced
+    static var amber: Color { colors.amber }   // missed / warning
+    static var red: Color { colors.red }   // hard effort
+    static var violet: Color { colors.violet }   // strength / Hevy sessions
 
     // MARK: Heart-rate zones
-    static let zone1 = Color(hex: 0x5E7C8E)
-    static let zone2 = Color(hex: 0x5FA88A)
-    static let zone3 = Color(hex: 0xD9A93E)
-    static let zone4 = Color(hex: 0xEE7B3C)
-    static let zone5 = Color(hex: 0xDC4A3B)
+    static var zone1: Color { colors.zone1 }
+    static var zone2: Color { colors.zone2 }
+    static var zone3: Color { colors.zone3 }
+    static var zone4: Color { colors.zone4 }
+    static var zone5: Color { colors.zone5 }
 
-    // MARK: Hairlines / borders (cream at low alpha)
-    static let line      = Color(hex: 0xF5EBDC).opacity(0.07)
-    static let lineSoft  = Color(hex: 0xF5EBDC).opacity(0.045)
-    static let lineStrong = Color(hex: 0xF5EBDC).opacity(0.12)
+    // MARK: Hairlines / borders (the text's hue at low alpha)
+    static var line: Color { colors.line }
+    static var lineSoft: Color { colors.lineSoft }
+    static var lineStrong: Color { colors.lineStrong }
+
+    /// Under a card that lies above the page.
+    static var shadow: Color { colors.shadow }
 
     // MARK: Radii
     //
@@ -106,23 +119,177 @@ enum LB {
     /// Accent at a given mix-with-transparent alpha (mirrors color-mix in the design).
     static func accentTint(_ alpha: Double = 0.16) -> Color { accent.opacity(alpha) }
 
-    // UIKit bridges
-    static let uiBg = UIColor(bg)
-    static let uiCream = UIColor(textPrimary)
-    static let uiAccent = UIColor(accent)
-    static let uiTertiary = UIColor(textTertiary)
+}
+
+// MARK: - The theme in use
+
+/// Holds the look the colours come from: the athlete's choice in the app, and
+/// what the snapshot says in the widgets and on the watch.
+@Observable
+final class LBThemeStore {
+    static let shared = LBThemeStore()
+
+    private(set) var look = LBLook.standard
+    private(set) var colors = LBColors(.loopback)
+
+    /// Changes nothing, and draws nothing again, when it is the look already.
+    func use(_ look: LBLook) {
+        guard look != self.look else { return }
+        if look.theme != self.look.theme { colors = LBColors(look.theme) }
+        self.look = look
+    }
+}
+
+/// A theme's palettes as colours, each of which is light or dark with the
+/// view it is drawn in. The watch, which has no light mode, has the dark ones.
+struct LBColors {
+    let bg: Color
+    let surface: Color
+    let surfaceAlt: Color
+    let surfaceControl: Color
+    let surfaceSunken: Color
+    let surfaceTile: Color
+    let heroTop: Color
+    let heroBottom: Color
+    let trackEmpty: Color
+    let optionOff: Color
+    let textPrimary: Color
+    let textBright: Color
+    let textSecondary: Color
+    let textTertiary: Color
+    let textMuted: Color
+    let textFaint: Color
+    let accent: Color
+    let onAccent: Color
+    let green: Color
+    let blue: Color
+    let amber: Color
+    let red: Color
+    let violet: Color
+    let zone1: Color
+    let zone2: Color
+    let zone3: Color
+    let zone4: Color
+    let zone5: Color
+    let line: Color
+    let lineSoft: Color
+    let lineStrong: Color
+    let shadow: Color
+
+    init(_ theme: LBTheme) {
+        func color(_ role: KeyPath<LBPalette, UInt>) -> Color {
+            Self.color(theme, role)
+        }
+        bg = color(\.bg)
+        surface = color(\.surface)
+        surfaceAlt = color(\.surfaceAlt)
+        surfaceControl = color(\.surfaceControl)
+        surfaceSunken = color(\.surfaceSunken)
+        surfaceTile = color(\.surfaceTile)
+        heroTop = color(\.heroTop)
+        heroBottom = color(\.heroBottom)
+        trackEmpty = color(\.trackEmpty)
+        optionOff = color(\.optionOff)
+        textPrimary = color(\.textPrimary)
+        textBright = color(\.textBright)
+        textSecondary = color(\.textSecondary)
+        textTertiary = color(\.textTertiary)
+        textMuted = color(\.textMuted)
+        textFaint = color(\.textFaint)
+        accent = color(\.accent)
+        onAccent = color(\.onAccent)
+        green = color(\.green)
+        blue = color(\.blue)
+        amber = color(\.amber)
+        red = color(\.red)
+        violet = color(\.violet)
+        zone1 = color(\.zone1)
+        zone2 = color(\.zone2)
+        zone3 = color(\.zone3)
+        zone4 = color(\.zone4)
+        zone5 = color(\.zone5)
+        // A hairline that is dark on light needs more of it to be seen.
+        line = Self.color(theme, \.line, alpha: (dark: 0.07, light: 0.12))
+        lineSoft = Self.color(theme, \.line, alpha: (dark: 0.045, light: 0.08))
+        lineStrong = Self.color(theme, \.line, alpha: (dark: 0.12, light: 0.20))
+        #if os(watchOS)
+        shadow = .black.opacity(0.45)
+        #else
+        shadow = Color(uiColor: UIColor { @Sendable traits in
+            UIColor(white: 0, alpha: traits.userInterfaceStyle == .light ? 0.10 : 0.45)
+        })
+        #endif
+    }
+
+    private static func color(
+        _ theme: LBTheme, _ role: KeyPath<LBPalette, UInt>, alpha: (dark: Double, light: Double) = (1, 1)
+    ) -> Color {
+        #if os(watchOS)
+        Color(hex: theme.dark[keyPath: role], alpha: alpha.dark)
+        #else
+        Color(uiColor: uiColor(theme, role, alpha: alpha))
+        #endif
+    }
+
+    #if !os(watchOS)
+    static func uiColor(
+        _ theme: LBTheme, _ role: KeyPath<LBPalette, UInt>, alpha: (dark: Double, light: Double) = (1, 1)
+    ) -> UIColor {
+        let dark = UIColor(Color(hex: theme.dark[keyPath: role], alpha: alpha.dark))
+        let light = UIColor(Color(hex: theme.light[keyPath: role], alpha: alpha.light))
+        // Not on the main actor: UIKit may ask for the colour on any thread.
+        return UIColor { @Sendable traits in traits.userInterfaceStyle == .light ? light : dark }
+    }
+    #endif
 }
 
 #if !os(watchOS)
 
-// MARK: - Global UIKit appearance (warm-black nav + tab bars)
+extension LB {
+    // UIKit bridges
+    static var uiCream: UIColor { LBColors.uiColor(LBThemeStore.shared.look.theme, \.textPrimary) }
+    static var uiAccent: UIColor { LBColors.uiColor(LBThemeStore.shared.look.theme, \.accent) }
+}
+
+extension LBMode {
+    /// Nil for the system's own.
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: nil
+        case .light: .light
+        case .dark: .dark
+        }
+    }
+}
+
+extension View {
+    /// Draws the view light or dark as the athlete chose, or as its
+    /// surroundings are when they left it to the system.
+    @ViewBuilder
+    func lbMode(_ mode: LBMode) -> some View {
+        if let scheme = mode.colorScheme {
+            environment(\.colorScheme, scheme)
+        } else {
+            self
+        }
+    }
+}
+
+#endif
+
+#if !os(watchOS)
+
+// MARK: - Global UIKit appearance (nav + tab bars)
 
 enum LBAppearance {
-    static func apply() {
+    /// - Parameter bars: the navigation bars on screen. The appearance proxy is
+    ///   for bars still to come, so on a change of theme these are told
+    ///   themselves.
+    static func apply(to bars: [UINavigationBar] = []) {
         LBFonts.register()
 
-        // Navigation bars: cream titles on the system treatment. At rest the
-        // bar is transparent so the warm-black screen shows through; once
+        // Navigation bars: titles in the text colour on the system treatment. At rest the
+        // bar is transparent so the screen shows through; once
         // content scrolls underneath, the default material takes over. An
         // opaque appearance here causes a dark cross-fade flash on push and
         // the large title failing to redraw after popping an inline screen.
@@ -148,9 +315,11 @@ enum LBAppearance {
         edge.titleTextAttributes = titleAttributes
         edge.largeTitleTextAttributes = largeTitleAttributes
 
-        UINavigationBar.appearance().standardAppearance = standard
-        UINavigationBar.appearance().scrollEdgeAppearance = edge
-        UINavigationBar.appearance().tintColor = LB.uiAccent
+        for bar in [UINavigationBar.appearance()] + bars {
+            bar.standardAppearance = standard
+            bar.scrollEdgeAppearance = edge
+            bar.tintColor = LB.uiAccent
+        }
 
         // The tab bar keeps the system Liquid Glass treatment — an opaque
         // UITabBarAppearance here would flatten the floating bar. Selection
@@ -161,9 +330,15 @@ enum LBAppearance {
 // MARK: - Screen / list helpers
 
 extension View {
-    /// Warm-black screen background that ignores safe area.
+    /// The screen background that ignores safe area.
     func lbScreen() -> some View {
         self.background(LB.bg.ignoresSafeArea())
+    }
+
+    /// Light around something to notice. It only shows in the dark: on a light
+    /// page it is a smudge, so there it is left out.
+    func lbGlow(_ color: Color, radius: CGFloat) -> some View {
+        modifier(LBGlow(color: color, radius: radius))
     }
 
     /// The one left and right margin every screen uses.
@@ -177,7 +352,7 @@ extension View {
         self.background(LBNavigationBarMargins())
     }
 
-    /// A list on the warm-black background whose sections are `LBSection`
+    /// A list on the screen background whose sections are `LBSection`
     /// cards. Plain style, because the grouped style brings its own section
     /// fill and corner radius; the screen edge comes from the content margin.
     func lbList() -> some View {
@@ -190,6 +365,16 @@ extension View {
             // set their own minimum.
             .environment(\.defaultMinListRowHeight, 1)
             .background(LB.bg.ignoresSafeArea())
+    }
+}
+
+private struct LBGlow: ViewModifier {
+    let color: Color
+    let radius: CGFloat
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        content.shadow(color: color.opacity(colorScheme == .dark ? 0.55 : 0), radius: radius)
     }
 }
 

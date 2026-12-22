@@ -72,7 +72,7 @@ struct RunCheckInSheet: View {
                         Button(action: save) {
                             Text("Save")
                                 .font(.lbBody(.body, .semibold))
-                                .foregroundStyle(LB.bg)
+                                .foregroundStyle(LB.onAccent)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, LB.Space.md)
                                 .background(
@@ -246,7 +246,7 @@ struct RunCheckInBanner: View {
             } label: {
                 Text("Tell your coach why")
                     .font(.lbBody(.body, .semibold))
-                    .foregroundStyle(LB.bg)
+                    .foregroundStyle(LB.onAccent)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, LB.Space.md)
                     .background(

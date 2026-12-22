@@ -18,10 +18,13 @@ nonisolated struct NextRunEntry: TimelineEntry {
     let content: NextRunContent
     /// See `NextRunContent.relevance(at:calendar:)`.
     let score: Float
+    /// The theme to draw it in.
+    let look: LBLook
 
-    init(date: Date, content: NextRunContent, calendar: Calendar) {
+    init(date: Date, content: NextRunContent, look: LBLook?, calendar: Calendar) {
         self.date = date
         self.content = content
+        self.look = look ?? .standard
         self.score = content.relevance(at: date, calendar: calendar)
     }
 
@@ -34,17 +37,18 @@ nonisolated struct NextRunEntry: TimelineEntry {
 nonisolated struct NextRunProvider: TimelineProvider {
     func placeholder(in context: Context) -> NextRunEntry {
         let now = Date()
-        return NextRunEntry(date: now, content: .example(at: now, calendar: .current), calendar: .current)
+        return NextRunEntry(date: now, content: .example(at: now, calendar: .current), look: NextRunStore.read()?.look, calendar: .current)
     }
 
     func getSnapshot(in context: Context, completion: @escaping @Sendable (NextRunEntry) -> Void) {
         let now = Date()
-        var content = NextRunContent(NextRunStore.read(), at: now, calendar: .current)
+        let snapshot = NextRunStore.read()
+        var content = NextRunContent(snapshot, at: now, calendar: .current)
         // In the widget gallery an example says more than "nothing planned".
         if context.isPreview {
             if case .next = content {} else { content = .example(at: now, calendar: .current) }
         }
-        completion(NextRunEntry(date: now, content: content, calendar: .current))
+        completion(NextRunEntry(date: now, content: content, look: snapshot?.look, calendar: .current))
     }
 
     /// One entry for now and one for each midnight ahead, so the day's name
@@ -55,7 +59,10 @@ nonisolated struct NextRunProvider: TimelineProvider {
         let snapshot = NextRunStore.read()
         let calendar = Calendar.current
         let entries = NextRunContent.turningPoints(for: snapshot, from: Date(), calendar: calendar).map {
-            NextRunEntry(date: $0, content: NextRunContent(snapshot, at: $0, calendar: calendar), calendar: calendar)
+            NextRunEntry(
+                date: $0, content: NextRunContent(snapshot, at: $0, calendar: calendar),
+                look: snapshot?.look, calendar: calendar
+            )
         }
         completion(Timeline(entries: entries, policy: entries.count > 1 ? .atEnd : .never))
     }

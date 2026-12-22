@@ -25,11 +25,19 @@ struct LoopbackWatchApp: App {
 
     var body: some Scene {
         WindowGroup {
-            NextRunsView(runs: .shared)
-                .tint(LB.accent)
+            WatchRoot()
         }
         .backgroundTask(.watchConnectivity) {
             await PhoneLink.shared.receivePending()
         }
+    }
+}
+
+/// A view of its own, so that it is drawn again when the phone sends another
+/// theme.
+private struct WatchRoot: View {
+    var body: some View {
+        NextRunsView(runs: .shared)
+            .tint(LB.accent)
     }
 }

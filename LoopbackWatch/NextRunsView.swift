@@ -17,10 +17,15 @@ import WorkoutKit
 final class NextRuns {
     static let shared = NextRuns()
 
-    private(set) var snapshot = NextRunStore.read()
+    private(set) var snapshot: NextRunSnapshot?
 
+    private init() { reload() }
+
+    /// The theme comes with the runs; a phone app from before there were any
+    /// sends none.
     func reload() {
         snapshot = NextRunStore.read()
+        LBThemeStore.shared.use(snapshot?.look ?? .standard)
     }
 }
 
@@ -156,7 +161,7 @@ private struct RunStart: View {
                     Button {
                         Task { await open(workout) }
                     } label: {
-                        label
+                        label.foregroundStyle(LB.onAccent)
                     }
                     .buttonStyle(.borderedProminent)
                     .disabled(isOpening)

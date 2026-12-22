@@ -97,7 +97,7 @@ struct ServerStatusRow: View {
             Text(monitor.status == .connected && monitor.viaFallback
                 ? String(localized: "Connected via fallback", comment: "Status of the connection to the server: reached through the fallback address set under Settings, Sync.")
                 : monitor.status.label)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LB.textSecondary)
         }
     }
 }

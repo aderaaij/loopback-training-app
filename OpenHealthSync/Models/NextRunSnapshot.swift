@@ -157,6 +157,11 @@ nonisolated struct NextRunSnapshot: Codable, Equatable, Sendable {
     /// build that didn't write them.
     var strength: [Strength]?
 
+    /// The theme the athlete chose and whether it is light or dark, which the
+    /// widgets and the watch can't read for themselves. Nil in a snapshot
+    /// from a build that didn't write it: the app's own, dark.
+    var look: LBLook?
+
     /// The same runs without the sessions themselves, which are most of a
     /// snapshot's size: what the watch is handed when the whole of it is
     /// more than one delivery takes. It then shows the runs and their

@@ -135,7 +135,7 @@ struct LoginView: View {
                 DisclosureGroup("Advanced", isExpanded: $showAdvanced) {
                     Text("Paste a token instead of signing in. A token works exactly like a signed-in session.")
                         .font(.lbBody(.secondary))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LB.textSecondary)
 
                     HStack {
                         if manualTokenVisible {
@@ -151,7 +151,7 @@ struct LoginView: View {
                             manualTokenVisible.toggle()
                         } label: {
                             Image(systemName: manualTokenVisible ? "eye.slash" : "eye")
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(LB.textSecondary)
                         }
                         .buttonStyle(.plain)
                     }
@@ -223,6 +223,7 @@ struct LoginView: View {
             Image("Logo")
                 .resizable()
                 .scaledToFit()
+                .foregroundStyle(LB.accent)
                 .frame(width: 108)
             Text(verbatim: "Loopback")
                 .font(.lbDisplay(.headline, .semibold))
@@ -231,7 +232,7 @@ struct LoginView: View {
             Text("Sign in to your training server to sync workouts, plans, and health metrics.")
                 .font(.lbBody(.body))
                 .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LB.textSecondary)
                 // As many lines as it takes. In a list row it was held to
                 // the two lines the English needs, and a longer translation
                 // was cut off at the end.
@@ -443,7 +444,7 @@ struct LoginView: View {
         if case .failed(let message) = status {
             Label(message, systemImage: "exclamationmark.triangle.fill")
                 .font(.lbBody(.secondary))
-                .foregroundStyle(.red)
+                .foregroundStyle(LB.red)
         }
     }
 
@@ -454,7 +455,7 @@ struct LoginView: View {
         if case .failed(let message, let retry) = pairing {
             Label(message, systemImage: "exclamationmark.triangle.fill")
                 .font(.lbBody(.secondary))
-                .foregroundStyle(.red)
+                .foregroundStyle(LB.red)
             if let retry {
                 Button("Try Again") { connect(retry) }
             }

@@ -34,7 +34,7 @@ OpenHealthSync/
   Models/         wire types, and the logic that needs no phone; most tests aim here
   Views/          screens, with Settings/ and Onboarding/
   DesignSystem/   Theme.swift (colours, radius, spacing, type, shared components),
-                  ListSection.swift, CardStyle.swift
+                  Palettes.swift (the themes' colours), ListSection.swift, CardStyle.swift
   Intents/        Siri and Shortcuts actions
   Debug/          seeds workouts into the simulator's Health, debug builds only
   Localizable.xcstrings, AppShortcuts.xcstrings, InfoPlist.xcstrings    the three string catalogs
@@ -71,6 +71,11 @@ English is the source. Dutch (`nl`), Spanish (`es-ES`) and Portuguese (`pt-PT`) 
 ### Design
 
 - Colours, corner radii, spacing and type come from `DesignSystem/Theme.swift`: the `LB` colours, `LB.Radius`, `LB.Space`, and `.lbDisplay`, `.lbBody` and `.lbMono` for fonts. New UI has no literal colour, radius, padding or font size.
+- The `LB` colours come from the theme the athlete chose, and each is light or dark by itself (`DesignSystem/Palettes.swift`; the choice is kept by `Managers/AppLook.swift`). Look at new UI in light and in dark. Read a colour in a view's body: one kept in a `static let`, a `cgColor` or a UIKit view doesn't follow a change. No system colour (`.secondary`, `.orange`) in place of an `LB` one.
+- Text and icons on a fill of `LB.accent` are `LB.onAccent`; on a solid fill of green, amber or another colour with a meaning they are `LB.bg`. A glow is `.lbGlow`, which light mode leaves out.
+- Light or dark is set on the window (`WindowMode`), not with `preferredColorScheme`, which leaves an open sheet as it was.
+- A new theme is a case in `LBTheme`, its colours in both modes, its name in `AppLook.swift`, and its icons: run `AppStore/render-icons.py` and add the set to `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`. `PaletteTests` checks its contrast. The app's own dark theme and its standard icon stay as they are.
+- The picture of a run to share is in the chosen theme, light or dark as the app is, with the map behind the route to match.
 - Grouped rows are an `LBSection`. Cards, chips, tiles and section headers have a shared component in `Theme.swift` (`LBCard`, `LBStatusChip`, `LBTrendTile`, `LBSectionHeader`): use it before writing a new one.
 - A new page that scrolls up and down is an `LBScrollPage`. A plain `ScrollView` can come out a rounding error wider than the screen, and on iOS 27 such a page drifts sideways under the finger.
 
@@ -87,7 +92,8 @@ English is the source. Dutch (`nl`), Spanish (`es-ES`) and Portuguese (`pt-PT`) 
 - The widget draws from a file and from nothing else: the snapshot the app writes into the App Group folder (`Models/NextRunStore.swift`, written by `Managers/NextRunWidgetWriter.swift`). The extension makes no request, reads no Health data and holds no token. The snapshot is removed on sign-out.
 - The snapshot holds text as the widget shows it, a length already in the athlete's units, because the extension can't read the app's settings. A new thing on the widget is a new field in `Models/NextRunSnapshot.swift`, optional so that a snapshot from an older build still reads.
 - Planned strength sessions are in the snapshot apart from the runs (`strength`, from the agenda's entries that are still to do), so an older watch build doesn't take one for a run. `NextRunContent` puts the two together by day, the run first on a day with both. A strength session has no time, no length, no link and nothing to open in the Workout app, and the complication's week ahead lights runs only.
-- The extension compiles a few of the app's files: `Theme.swift`, the fonts, `Localizable.xcstrings`, `NextRunSnapshot.swift` and `NextRunStore.swift`. Code in them is `nonisolated` where the widget's timeline needs it, and uses no type the extension doesn't have.
+- The theme and its mode are in the snapshot too (`look`). The widgets on the Home Screen are light or dark as the athlete chose; on the Lock Screen iOS picks the colours.
+- The extension compiles a few of the app's files: `Theme.swift`, `Palettes.swift`, the fonts, `Localizable.xcstrings`, `NextRunSnapshot.swift` and `NextRunStore.swift`. Code in them is `nonisolated` where the widget's timeline needs it, and uses no type the extension doesn't have.
 - The widget's text is in the app's catalog. To update the catalog from the command line, hand `xcstringstool sync` the extension's `.stringsdata` files too.
 - A tap opens `loopbacktraining://open?item=run-<session id>`, the link the app's iOS Calendar events carry (`SessionLink`).
 - The Race Countdown widget draws from the same snapshot: `race` is the soonest "A" race ahead among the running plans, `tuneUps` the "B" races on the way to it (`NextRunSnapshot.Race.next` and `onTheWay`, written by `NextRunWidgetWriter`). The app doesn't read race dates from the plan's metadata: the server lists a plan's races on every plan read (`races`, `PlanRace`), wherever the coach wrote them. Beside the count the medium shows the races on the way or the race's goal card (`RaceGoalCard`: the goal time and pace the server reads from the race goal, written as the widget shows them in the athlete's units, and the plan's week from `Race.plan`), as picked in Edit Widget (`RaceCountdownConfiguration`, offered on the medium only; "Automatic" shows the races on the way when there are any). Until the plans have been read this launch the race written before stays (`didLoadActivePlans`). A tap opens the app.
@@ -100,6 +106,7 @@ English is the source. Dutch (`nl`), Spanish (`es-ES`) and Portuguese (`pt-PT`) 
 - The Workout app does not tick off on the watch's schedule a session opened that way (tried on a watch, December 2026). The phone finds the session of such a run by the plan WorkoutKit keeps with the recorded workout (`HKWorkout.workoutPlan`, `Models/RecordedSession.swift`), whose id is the session's.
 - A run's steps are in the snapshot in words (`Run.steps`), with goals and targets in the athlete's units. `Models/SessionSteps.swift` writes them, and the phone's own session screen words its steps with it too: one wording for both.
 - It can't read the watch's schedule itself: in a watch app `WorkoutScheduler.scheduledWorkouts` holds nothing of what the phone app scheduled (tried on a watch, December 2026). So it doesn't ask for access to the Workout app either.
+- It is drawn in the dark colours of the theme in the snapshot (`look`), whatever the mode: the watch has no light one.
 - What travels is `Models/WatchPayload.swift`. The watch app can be an older build than the phone app, so a new thing to show is a new optional field in the snapshot, as for the widget.
 - It compiles the files the widget compiles, and `WatchPayload.swift`. `Theme.swift` leaves its iPhone-only parts and the shared components out on the watch (`#if !os(watchOS)`): the watch takes the colours, the spacing and the type.
 - Its text is in the app's catalog too: `xcstringstool sync` gets the watch app's `.stringsdata` as well.

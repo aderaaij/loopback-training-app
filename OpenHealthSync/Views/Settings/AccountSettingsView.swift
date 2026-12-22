@@ -35,18 +35,18 @@ struct AccountSettingsView: View {
                     Text("Signed in as")
                     Spacer()
                     Text(session.accountLabel)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LB.textSecondary)
                 }
                 ServerStatusRow()
                 ServerRedirectNote()
                 if !session.serverURL.isEmpty {
                     HStack {
                         Text("Server")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(LB.textSecondary)
                         Spacer()
                         Text(session.serverURL)
                             .font(.lbBody(.secondary))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(LB.textSecondary)
                             .lineLimit(1)
                             .truncationMode(.middle)
                     }
@@ -54,11 +54,11 @@ struct AccountSettingsView: View {
                 if let version = session.serverVersion {
                     HStack {
                         Text("Version")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(LB.textSecondary)
                         Spacer()
                         Text(verbatim: "v\(version.description)")
                             .font(.lbBody(.secondary))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(LB.textSecondary)
                     }
                 }
                 if let note = session.serverCompatibility.message {
@@ -126,7 +126,7 @@ struct AccountSettingsView: View {
                     apiKeyVisible.toggle()
                 } label: {
                     Image(systemName: apiKeyVisible ? "eye.slash" : "eye")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(LB.textSecondary)
                 }
                 .buttonStyle(.plain)
             }
@@ -181,7 +181,7 @@ struct AccountSettingsView: View {
         case .failed(let message):
             Label(message, systemImage: "exclamationmark.triangle.fill")
                 .font(.lbBody(.secondary))
-                .foregroundStyle(.red)
+                .foregroundStyle(LB.red)
         }
     }
 }

@@ -171,7 +171,7 @@ struct PlanCelebrationSheet: View {
             .frame(width: 96, height: 96)
             .background(Circle().fill(LB.accentTint()))
             .overlay(Circle().strokeBorder(LB.accent.opacity(0.35), lineWidth: 1))
-            .shadow(color: LB.accent.opacity(0.5), radius: 24)
+            .lbGlow(LB.accent, radius: 24)
             .scaleEffect(trophyShown ? 1 : 0.4)
             .opacity(trophyShown ? 1 : 0)
     }
@@ -283,13 +283,13 @@ struct PlanCelebrationSheet: View {
                 } label: {
                     Group {
                         if isSubmitting {
-                            ProgressView().tint(LB.bg)
+                            ProgressView().tint(LB.onAccent)
                         } else {
                             Text("Complete Plan")
                                 .font(.lbBody(.body, .semibold))
                         }
                     }
-                    .foregroundStyle(LB.bg)
+                    .foregroundStyle(LB.onAccent)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, LB.Space.lg)
                     .background(
@@ -324,7 +324,7 @@ struct PlanCelebrationSheet: View {
             Image(systemName: "checkmark.seal.fill")
                 .font(.system(size: 52))
                 .foregroundStyle(LB.green)
-                .shadow(color: LB.green.opacity(0.5), radius: 20)
+                .lbGlow(LB.green, radius: 20)
                 .padding(.bottom, LB.Space.xl)
 
             Text("That's a wrap")
@@ -376,7 +376,7 @@ struct PlanCelebrationSheet: View {
             } label: {
                 Text("Done")
                     .font(.lbBody(.body, .semibold))
-                    .foregroundStyle(LB.bg)
+                    .foregroundStyle(LB.onAccent)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, LB.Space.lg)
                     .background(

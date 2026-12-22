@@ -102,6 +102,17 @@ struct SettingsSheet: View {
                     }
 
                     NavigationLink {
+                        AppearanceSettingsView()
+                    } label: {
+                        PreferenceRow(
+                            systemImage: "paintpalette.fill",
+                            tint: LB.accent,
+                            title: "Appearance",
+                            subtitle: String(localized: "Theme, light or dark & app icon")
+                        )
+                    }
+
+                    NavigationLink {
                         AdvancedSettingsView(onRemoveAllWorkouts: onRemoveAllWorkouts)
                     } label: {
                         PreferenceRow(
@@ -146,6 +157,7 @@ struct SettingsSheet: View {
             Image("Logo")
                 .resizable()
                 .scaledToFit()
+                .foregroundStyle(LB.accent)
                 .frame(width: 96)
             Text(verbatim: "Loopback")
                 .font(.lbDisplay(.headline, .semibold))

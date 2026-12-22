@@ -72,7 +72,7 @@ final class NextRunWidgetWriter {
         let tuneUps = NextRunSnapshot.Race.onTheWay(among: plans, to: race, at: now, calendar: .current, units: units)
 
         let previous = NextRunStore.read()
-        let snapshot = NextRunSnapshot.make(
+        var snapshot = NextRunSnapshot.make(
             sessions: sessions,
             listedSessions: listed,
             plannedShoes: planned,
@@ -84,7 +84,21 @@ final class NextRunWidgetWriter {
             strengthKnown: scheduleManager.didLoadAgenda,
             previous: previous
         )
+        snapshot.look = LBThemeStore.shared.look
         guard snapshot != previous else { return }
+        publish(snapshot)
+    }
+
+    /// Another theme was chosen: the snapshot as it is, in the new one. Apart
+    /// from `refresh()`, which waits for the schedule to have been read.
+    func refreshLook() {
+        guard isSignedIn(), var snapshot = NextRunStore.read(),
+              snapshot.look != LBThemeStore.shared.look else { return }
+        snapshot.look = LBThemeStore.shared.look
+        publish(snapshot)
+    }
+
+    private func publish(_ snapshot: NextRunSnapshot) {
         NextRunStore.write(snapshot)
         WidgetCenter.shared.reloadTimelines(ofKind: NextRunStore.widgetKind)
         WidgetCenter.shared.reloadTimelines(ofKind: NextRunStore.raceWidgetKind)
