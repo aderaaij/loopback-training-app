@@ -9346,7 +9346,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In het dashboard van je server: Settings en dan 'Connect the iPhone app'."
+            "value" : "In het dashboard van je server: Instellingen en dan 'De iPhone-app verbinden'."
           }
         },
         "pt-PT" : {
@@ -15620,7 +15620,7 @@
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carreras, rutas, frecuencia cardiaca y esfuerzo"
+            "value" : "Carreras, rutas, frecuencia cardiaca, velocidad, potencia, técnica de carrera y esfuerzo"
           }
         },
         "nl" : {
@@ -19092,7 +19092,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De snelle manier. Open het dashboard van je server op een computer, ga naar Settings en kies 'Connect the iPhone app'. Of log hieronder in."
+            "value" : "De snelle manier. Open het dashboard van je server op een computer, ga naar Instellingen en kies 'De iPhone-app verbinden'. Of log hieronder in."
           }
         },
         "pt-PT" : {
@@ -19960,7 +19960,7 @@
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este servidor usa la v%1$@. La sincronización de nutrición y los controles para compartir datos necesitan la v%2$@ o posterior — actualiza el servidor, o esas funciones fallarán sin avisar."
+            "value" : "Este servidor usa la v%1$@. La app necesita la v%2$@ o posterior para todas sus funciones: actualiza el servidor, o algunas faltarán o fallarán sin avisar."
           }
         },
         "nl" : {
