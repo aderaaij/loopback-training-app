@@ -172,6 +172,12 @@
             "state" : "translated",
             "value" : "Loopback zet de afbeelding van een run bij je foto's als je bij het delen 'Bewaar afbeelding' kiest. Het kan de foto's die je al hebt niet zien."
           }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Loopback acrescenta a imagem de uma corrida às tuas fotos quando escolhes Guardar imagem ao partilhá-la. Não pode ver as fotos que já tens."
+          }
         }
       }
     }

@@ -447,6 +447,8 @@ extension OnboardingView {
                 Text(OnboardingModel.weekdayLabel(day))
                     .font(.lbBody(.secondary, .semibold))
                     .foregroundStyle(on ? LB.bg : LB.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, LB.Space.md)
                     .background(
@@ -593,7 +595,7 @@ private struct FlowChips: View {
     let onToggle: (Injury) -> Void
     let onNone: () -> Void
 
-    private let columns = [GridItem(.adaptive(minimum: 100), spacing: LB.Space.sm)]
+    private let columns = [GridItem(.adaptive(minimum: 150), spacing: LB.Space.sm)]
 
     var body: some View {
         LazyVGrid(columns: columns, alignment: .leading, spacing: LB.Space.sm) {
@@ -615,6 +617,7 @@ private struct FlowChips: View {
             .font(.lbBody(.body, .medium))
             .foregroundStyle(on ? LB.accent : LB.textSecondary)
             .lineLimit(1)
+            .minimumScaleFactor(0.8)
             .frame(maxWidth: .infinity)
             .padding(.vertical, LB.Space.md)
             .padding(.horizontal, LB.Space.md)

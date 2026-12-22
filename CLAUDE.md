@@ -57,10 +57,10 @@ AppStore/              store screenshots and the README's picture
 
 ### Text and translations
 
-English is the source. Dutch (`nl`) and Spanish (`es-ES`) are complete and stay complete; Portuguese (`pt-PT`) is being added by a contributor and may trail.
+English is the source. Dutch (`nl`), Spanish (`es-ES`) and Portuguese (`pt-PT`) are complete and stay complete.
 
 - Text a person reads goes through the catalog: a literal in a SwiftUI view, or `String(localized:)` in a model. Write it translatable: no plural built by hand, no sentence glued together from fragments.
-- A change that adds or rewords text brings Dutch and Spanish with it, in the words the catalog already uses for the same thing. If it can't, the pull request says so, and they are added before it merges.
+- A change that adds or rewords text brings Dutch, Spanish and Portuguese with it, in the words the catalog already uses for the same thing. An outside contributor doesn't have to write them: the pull request says which are missing, and we add them before it merges. Native speakers read the translations over now and then.
 - Xcode updates the catalogs when it builds; `xcodebuild` does not. Check that new text is in the catalog, and that text the change removed is not left behind in it.
 - Same English, different meaning: an explicit key with `defaultValue:`, as `plans.upcoming`, `step.recovery` and `zone.recovery` have.
 - Text that is not words to translate (a number, a symbol, a sentence the server wrote) stays out of the catalog with `Text(verbatim:)`.
