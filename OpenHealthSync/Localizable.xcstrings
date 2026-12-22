@@ -4968,6 +4968,28 @@
         }
       }
     },
+    "Couldn't load your plans. Check the connection to your server." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron cargar tus planes. Comprueba la conexión con tu servidor."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je schema's laden lukte niet. Controleer de verbinding met je server."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível carregar os planos. Confirma a ligação ao servidor."
+          }
+        }
+      }
+    },
     "Couldn't load your products. Check the connection to your server." : {
       "localizations" : {
         "es-ES" : {
@@ -11170,6 +11192,28 @@
         }
       }
     },
+    "Moved, but not on your watch yet" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movida, pero aún no está en tu reloj"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaatst, maar nog niet op je horloge"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudou de dia, mas ainda não está no relógio"
+          }
+        }
+      }
+    },
     "Moved, but not everything" : {
       "localizations" : {
         "es-ES" : {
@@ -14370,6 +14414,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A proteína por quilo precisa de um peso recente no Apple Health."
+          }
+        }
+      }
+    },
+    "Pull down to fetch your plans, or complete a workout to see it here." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desliza hacia abajo para traer tus planes, o completa un entrenamiento para verlo aquí."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trek omlaag om je schema's op te halen, of rond een training af om hem hier te zien."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puxa para baixo para ir buscar os planos, ou conclui um treino para o veres aqui."
           }
         }
       }
@@ -18225,28 +18291,6 @@
         }
       }
     },
-    "Tap \"Sync Workouts\" to fetch plans, or complete a workout to see it here." : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca «Sincronizar entrenamientos» para traer los planes, o completa un entrenamiento para verlo aquí."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tik op 'Synchroniseer trainingen' om schema's op te halen, of rond een training af om hem hier te zien."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca em \"Sincronizar treinos\" para ir buscar os planos, ou conclui um treino para o veres aqui."
-          }
-        }
-      }
-    },
     "Tap to celebrate and close it out" : {
       "localizations" : {
         "es-ES" : {
@@ -18965,6 +19009,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O mapa mostra a zona onde correste, com os nomes das ruas e dos lugares: quem vir a imagem fica a saber onde corres. O primeiro e o último troço do percurso continuam a ficar de fora."
+          }
+        }
+      }
+    },
+    "The new day is saved, but %@ couldn't be put on your watch. Loopback tries again when it syncs with your server." : {
+      "comment" : "After moving a run to another day. The placeholder is the run's name.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El nuevo día está guardado, pero no se pudo poner %@ en tu reloj. Loopback volverá a intentarlo cuando se sincronice con tu servidor."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De nieuwe dag is opgeslagen, maar %@ kon niet op je horloge worden gezet. Loopback probeert het opnieuw bij de volgende synchronisatie met je server."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O novo dia ficou guardado, mas não foi possível pôr %@ no relógio. O Loopback tenta de novo quando sincronizar com o servidor."
           }
         }
       }
