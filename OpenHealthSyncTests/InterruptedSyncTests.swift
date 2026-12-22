@@ -113,7 +113,7 @@ struct OnePassAtATimeTests {
         #expect(carried.withLock { $0 } == [nil, nil])
     }
 
-    private enum Caller {
+    private nonisolated enum Caller {
         @TaskLocal static var mark: Int?
     }
 

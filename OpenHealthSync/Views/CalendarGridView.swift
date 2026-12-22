@@ -170,7 +170,7 @@ struct WeekDayCell: View {
             isToday: isToday,
             contents: [.upcomingPlan, .strengthSession, .completedPlan, .pastWorkout]
                 .filter(dotCategories.contains)
-                .map(DaySpeech.name)
+                .map { DaySpeech.name(of: $0) }
         ))
     }
 }

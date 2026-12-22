@@ -302,7 +302,7 @@ struct IntervalResults: Equatable {
     /// another at one target with no rest between, can't be told from pieces
     /// and are taken for one stretch, which is how they are run.
     private static func alertDistance(in blocks: [IntervalBlock], current: Double?) -> Cut? {
-        let all = blocks.flatMap(\.steps).compactMap(meters)
+        let all = blocks.flatMap(\.steps).compactMap { meters($0) }
         let cuts = (current.map { [Cut(meters: $0, isCurrent: true)] } ?? [])
             + alertDistances.map { Cut(meters: $0, isCurrent: false) }
         return cuts.first { every in

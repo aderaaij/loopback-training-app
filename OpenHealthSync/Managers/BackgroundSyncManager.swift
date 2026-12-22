@@ -111,7 +111,7 @@ class BackgroundSyncManager {
                 // the list, so that the next `setUp` starts it again. After
                 // any other error, a locked phone for one, the query lives on.
                 if (error as? HKError)?.code == .errorAuthorizationNotDetermined {
-                    Task { @MainActor in self?.forget(query, for: sampleType) }
+                    Task { @MainActor [weak self] in self?.forget(query, for: sampleType) }
                 }
                 return
             }
