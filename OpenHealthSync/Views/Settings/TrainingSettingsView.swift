@@ -198,6 +198,8 @@ struct TrainingSettingsView: View {
                 return
             }
             guard applied != alertSettings else { return }
+            // Written down before anything else, in case it goes no further.
+            AlertRebuild.owe()
             try? await Task.sleep(for: .seconds(1))
             guard !Task.isCancelled else { return }
             await applyAlertSettings()
@@ -270,6 +272,7 @@ struct TrainingSettingsView: View {
     private func applyAlertSettings() async {
         guard let applied = appliedAlertSettings, applied != alertSettings else { return }
         appliedAlertSettings = alertSettings
+        AlertRebuild.owe()
         await scheduleManager.reapplyAlertSettings()
     }
 
