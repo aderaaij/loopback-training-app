@@ -38,6 +38,25 @@ struct TryAgainLaterTests {
         #expect(!TryAgainLater.isWorthIt(HKError(.errorNoData)))
     }
 
+    @Test func aWorkoutTheServerBreaksOnIsTriedLessOften() {
+        #expect(TryAgainLater.canBeTheWorkoutItself(WorkoutAPIError.serverError(500)))
+        #expect(TryAgainLater.canBeTheWorkoutItself(URLError(.timedOut)))
+        #expect(!TryAgainLater.canBeTheWorkoutItself(URLError(.notConnectedToInternet)))
+        #expect(!TryAgainLater.canBeTheWorkoutItself(locked))
+
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        var tries = TryAgainLater.Tries()
+        for _ in 0..<3 {
+            #expect(tries.mayGo(at: start))
+            tries.note(at: start)
+        }
+        #expect(!tries.mayGo(at: start.addingTimeInterval(3599)))
+        #expect(tries.mayGo(at: start.addingTimeInterval(3600)))
+        // One more failure, and it waits again.
+        tries.note(at: start.addingTimeInterval(3600))
+        #expect(!tries.mayGo(at: start.addingTimeInterval(3700)))
+    }
+
     @Test func oneSlowUploadDoesNotStopTheOthers() {
         #expect(TryAgainLater.serverIsOutOfReach(URLError(.cannotConnectToHost)))
         #expect(!TryAgainLater.serverIsOutOfReach(URLError(.timedOut)))

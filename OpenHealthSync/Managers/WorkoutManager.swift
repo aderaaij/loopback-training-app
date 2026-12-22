@@ -47,6 +47,8 @@ class WorkoutManager {
     /// Workouts on their way right now, from the moment they are picked up.
     /// The statuses can't say: reading the list writes over them.
     private var beingSent: Set<UUID> = []
+    /// Workouts the server broke on or that timed out, since the launch.
+    private var tries: [UUID: TryAgainLater.Tries] = [:]
     private let passes = OnePassAtATime()
     /// How long after a workout's end its late figures can be counted on.
     private static let lateFiguresSettleTime: TimeInterval = 15 * 60
@@ -269,6 +271,7 @@ class WorkoutManager {
             await analysisNudger?.consider(workout)
 
             markAsSent(workoutID)
+            tries[workoutID] = nil
             noteLateFigures(for: workout)
             noteOwedAgain { $0.remove(workoutID.uuidString) }
             extractionStatuses[workoutID] = .sent(Date())
@@ -276,6 +279,9 @@ class WorkoutManager {
         } catch {
             extractionStatuses[workoutID] = .failed(error.localizedDescription)
             AppLog.sync.error("Workout \(workoutID, privacy: .public) not sent: \(String(describing: error), privacy: .public)")
+            if TryAgainLater.canBeTheWorkoutItself(error) {
+                tries[workoutID, default: .init()].note(at: Date())
+            }
             if TryAgainLater.serverIsOutOfReach(error) { return .outOfReach }
             return TryAgainLater.isWorthIt(error) ? .later : .failed
         }
@@ -552,8 +558,13 @@ class WorkoutManager {
             !beingSent.contains(summary.id)
         }
 
+        // One that keeps going wrong waits longer; a later pass takes it.
+        let now = Date()
+        let ready = (pending + resend).filter { tries[$0.id]?.mayGo(at: now) ?? true }
+        if ready.count < pending.count + resend.count { leftUnfinished = true }
+
         // Process concurrently in batches
-        await extractInBatches(pending + resend)
+        await extractInBatches(ready)
     }
 
     private func owedAgain() -> Set<String> {
@@ -660,6 +671,7 @@ class WorkoutManager {
         UserDefaults.standard.removeObject(forKey: awaitingLateFiguresKey)
         UserDefaults.standard.removeObject(forKey: foundRunAsSessionKey)
         UserDefaults.standard.removeObject(forKey: owedAgainKey)
+        tries.removeAll()
         extractionStatuses.removeAll()
 
         // Re-fetch the list, then extract & send each one

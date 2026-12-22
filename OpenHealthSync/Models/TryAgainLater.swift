@@ -41,6 +41,34 @@ nonisolated enum TryAgainLater {
         }
     }
 
+    /// Whether the fault can lie with this one workout: the server broke on
+    /// it, or it took too long. It would then go wrong every time, so it is
+    /// tried less and less often (`Tries`). A server that is being restarted
+    /// answers the same way, so it is never given up.
+    static func canBeTheWorkoutItself(_ error: any Error) -> Bool {
+        if case WorkoutAPIError.serverError(let code) = error { return code >= 500 }
+        return (error as? URLError)?.code == .timedOut
+    }
+
+    /// How often one workout went wrong in a way that can be its own fault.
+    /// The first tries follow each other freely, the later ones an hour apart.
+    struct Tries: Equatable, Sendable {
+        static let free = 3
+        static let pause: TimeInterval = 3600
+
+        private(set) var count = 0
+        private(set) var last = Date.distantPast
+
+        mutating func note(at now: Date) {
+            count += 1
+            last = now
+        }
+
+        func mayGo(at now: Date) -> Bool {
+            count < Self.free || now.timeIntervalSince(last) >= Self.pause
+        }
+    }
+
     /// What `read` found in Health, or nil when that kind of data can't be
     /// had. Throws only when Health was closed, so that a locked phone is
     /// never taken for a phone without the data.
