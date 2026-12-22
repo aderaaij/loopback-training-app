@@ -255,6 +255,8 @@ struct WorkoutDetailView: View {
     @State private var heartRate: HeartRateProfile?
     /// Its session step by step; nil for a run without one.
     @State private var intervals: IntervalResults?
+    /// The earlier runs on its route; nil until they were looked for.
+    @State private var sameRoute: SameRouteRuns?
     @State private var context: WorkoutContext?
     /// What the coach wrote about this workout; nil hides the Analysis card.
     /// Kept apart from the context, which is replaced when the plan link
@@ -382,6 +384,12 @@ struct WorkoutDetailView: View {
             // asked for may be there now.
             guard phase == .active, offersAnalysisAsk else { return }
             Task { await lookForAnalysis() }
+        }
+        // Again when the route has come in, or more of it: the watch can hand
+        // it over after the run itself.
+        .task(id: detailed?.route?.last?.timestamp) {
+            guard let detailed, let found = await workoutManager.getSameRouteRuns(for: detailed) else { return }
+            sameRoute = found
         }
         .task {
             // HealthKit detail and server plan-linkage load in parallel; the
@@ -727,6 +735,10 @@ struct WorkoutDetailView: View {
             }
         }
 
+        if let sameRoute, !sameRoute.earlier.isEmpty {
+            SameRouteSection(runs: sameRoute, units: units, workoutManager: workoutManager)
+        }
+
         if let hr = d.heartRate, let heartRate {
             LBDetailSection(title: "Heart rate", trailing: hrTrailing(hr)) {
                 LBHeartRateZones(profile: heartRate)
@@ -896,10 +908,7 @@ struct WorkoutDetailView: View {
     }
 
     private func avgHR(_ d: DetailedWorkout) -> Int? {
-        guard let hr = d.heartRate else { return nil }
-        let vals = hr.map(\.value).filter { $0 > 0 }
-        guard !vals.isEmpty else { return nil }
-        return Int((vals.reduce(0, +) / Double(vals.count)).rounded())
+        d.heartRate?.averageHeartRate
     }
 
     /// The zone the average heart rate falls in, by the same zones as the

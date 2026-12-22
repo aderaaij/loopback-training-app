@@ -51,6 +51,7 @@ Pulls detailed workout data from HealthKit and sends it to your Loopback Server:
 - Structured activity segments from WorkoutKit compositions
 - Workout events (pause, resume, lap, segment, marker)
 - A workout's page shows its heart rate over time and how long it spent in each of the five zones: your own zones from Apple Health on iOS 27, an estimate where it has none
+- The earlier times you ran the same route, on a run's page: date, time, pace and heart rate, with this run among them and the fastest marked
 - The temperature and humidity your watch noted with an outdoor workout, on its page
 - A run done from a structured session shows it step by step: warm-up, each rep, recovery and cooldown, with what was planned beside the pace, time or distance and heart rate you ran
 - Plan workout linking: completed workouts matched to their originating plan by time proximity
@@ -80,6 +81,7 @@ Detects past-due incomplete workouts and collects structured feedback:
 
 - **Move, skip or do it today**: change a planned run before it lapses, with a reason the coach can read; the watch follows
 - **On a treadmill**: switch it on for a planned run, on the run's page, and your watch starts it as an indoor run. The coach sees it too, and you can take it back until you run
+- **Time away**: going on holiday or travelling for work? Give the first and the last day, and settle every run planned in between in one go: keep it, move it to a free day just before or after, or skip it. Your coach reads the days and what you wrote about them, and you can take them back
 - **A reminder of what's next**: a notification with your next planned run or strength session, the evening before or on the morning itself. A tap opens the run. Off until you choose it in Settings
 - **Link a run to its session**: tie a run you did to the planned session it belongs to when the app did not match them
 - **Why a run differed**: when a run comes out shorter or longer than its planned session, or isn't run the way it was planned, the app asks why and the coach reads your answer with the run

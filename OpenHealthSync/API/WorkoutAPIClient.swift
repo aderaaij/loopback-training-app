@@ -1245,6 +1245,19 @@ actor WorkoutAPIClient {
         ])
     }
 
+    /// Every note of one kind that hasn't expired.
+    func fetchPlanNotes(kind: String) async throws -> [PlanNote] {
+        try await request("GET", "api/plan-notes", query: [
+            URLQueryItem(name: "kind", value: kind),
+            URLQueryItem(name: "limit", value: "200"),
+        ])
+    }
+
+    /// One that is already gone is what was asked for.
+    func deletePlanNote(id: String) async throws {
+        try await perform("DELETE", "api/plan-notes/\(id)", accepting: [404])
+    }
+
     /// Creates a new plan note (201 → the created note). Request body uses
     /// camelCase aliases (`conversationId`).
     @discardableResult
@@ -1351,12 +1364,13 @@ actor WorkoutAPIClient {
 
     /// Fetches the merged run + strength agenda, date-sorted with conflict
     /// flags. Dates are "yyyy-MM-dd"; the server defaults to today..+28d
-    /// when a bound is omitted.
-    func fetchScheduleCalendar(from: String? = nil, to: String? = nil) async throws -> CalendarResponse {
+    /// when a bound is omitted. `keepsCopy` is for the Training tab's own
+    /// days: the copy kept for offline is the agenda the app opens with.
+    func fetchScheduleCalendar(from: String? = nil, to: String? = nil, keepsCopy: Bool = true) async throws -> CalendarResponse {
         var query: [URLQueryItem] = []
         if let from { query.append(URLQueryItem(name: "from", value: from)) }
         if let to { query.append(URLQueryItem(name: "to", value: to)) }
-        return try await request("GET", "api/schedule/calendar", query: query, cacheKey: CacheKey.scheduleCalendar)
+        return try await request("GET", "api/schedule/calendar", query: query, cacheKey: keepsCopy ? CacheKey.scheduleCalendar : nil)
     }
 
     /// Fetches a plan's cadence expanded to concrete dated sessions, with
