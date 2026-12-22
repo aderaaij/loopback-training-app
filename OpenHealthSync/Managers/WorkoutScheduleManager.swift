@@ -202,7 +202,7 @@ class WorkoutScheduleManager {
     /// has, an empty list means "not known yet", and syncing it would delete
     /// that half's events from the iOS Calendar only to add them back.
     private(set) var didLoadScheduledWorkouts = false
-    private var didLoadAgenda = false
+    private(set) var didLoadAgenda = false
 
     /// Mirrors the schedule into the iOS Calendar when the user has switched
     /// that on (Settings → Training). Cheap when nothing changed. Sessions
@@ -352,6 +352,11 @@ class WorkoutScheduleManager {
     func rereadAfterWorkoutSync() async {
         let manager = self
         _ = try? await withTimeLimit(5) { await manager.loadSessionLinks() }
+        // The agenda says whether a strength session has been done, which
+        // only matters to a widget that shows one.
+        if NextRunStore.read()?.strength != nil {
+            _ = try? await withTimeLimit(5) { await manager.loadScheduleCalendar() }
+        }
         await loadScheduledWorkouts()
     }
 

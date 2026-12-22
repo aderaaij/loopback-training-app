@@ -3,8 +3,9 @@
 //  LoopbackWidgets
 //
 //  The next planned run: its day, its name, how long it is and the pair of
-//  shoes planned for it. Small and medium on the Home Screen, and two sizes
-//  on the Lock Screen. A tap opens the run in the app.
+//  shoes planned for it. A planned strength session shows among the runs, with
+//  its day and its name. Small and medium on the Home Screen, and two sizes on
+//  the Lock Screen. A tap opens the run in the app.
 //
 //  When it is drawn is in `NextRunTimeline.swift`, and the one line above
 //  the Lock Screen's clock is in `NextRunInline.swift`: the Apple Watch's
@@ -20,7 +21,7 @@ struct NextRunWidget: Widget {
             NextRunWidgetView(entry: entry)
         }
         .configurationDisplayName("Next Run")
-        .description("Your next planned run: its day, how long it is and the shoes you planned for it.")
+        .description("Your next planned run: its day, how long it is and the shoes you planned for it. Planned strength sessions show too.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
     }
 }
@@ -53,9 +54,10 @@ struct NextRunWidgetView: View {
         }
     }
 
-    /// The run's own screen; without a run, the app as it opens.
+    /// The run's own screen; for a strength session, which has none, and
+    /// with nothing planned, the app as it opens.
     private var link: URL? {
-        guard case .run(let run, _) = entry.content else { return nil }
+        guard case .next(.run(let run), _) = entry.content else { return nil }
         return SessionLink.url(forRun: run.id)
     }
 }
@@ -91,11 +93,13 @@ struct NextRunInk {
 
 private struct NextRunSmall: View {
     let entry: NextRunEntry
+    @Environment(\.calendar) private var calendar
 
     var body: some View {
         switch entry.content {
-        case .run(let run, _):
-            NextRunBlock(run: run, now: entry.date, titleLines: 3)
+        case .next(let session, _):
+            let strength = entry.content.strengthOnTheDay(calendar: calendar)
+            NextRunBlock(session: session, now: entry.date, titleLines: strength == nil ? 3 : 2, also: strength)
         case .nothingPlanned:
             NextRunNote(text: "No runs planned")
         case .unknown:
@@ -115,9 +119,9 @@ private struct NextRunMedium: View {
     var body: some View {
         let ink = NextRunInk(mode)
         switch entry.content {
-        case .run(let run, let then):
+        case .next(let session, let then):
             HStack(alignment: .top, spacing: LB.Space.lg) {
-                NextRunBlock(run: run, now: entry.date, titleLines: 2)
+                NextRunBlock(session: session, now: entry.date, titleLines: 2)
                 if !then.isEmpty {
                     Rectangle()
                         .fill(ink.line)
@@ -147,18 +151,21 @@ private struct NextRunMedium: View {
         }
     }
 
-    private func summary(of run: NextRunSnapshot.Run) -> String {
-        NextRunWording.summary(of: run, now: entry.date, calendar: calendar, locale: locale)
+    private func summary(of session: UpcomingSession) -> String {
+        NextRunWording.summary(of: session, now: entry.date, calendar: calendar, locale: locale)
     }
 }
 
-// MARK: The next run
+// MARK: The next session
 
-/// The day above the run's name, its length and its shoes at the bottom.
+/// The day above the run's name, its length and its shoes at the bottom. A
+/// strength session has its kind there.
 private struct NextRunBlock: View {
-    let run: NextRunSnapshot.Run
+    let session: UpcomingSession
     let now: Date
     let titleLines: Int
+    /// A strength session on the same day, for a last line.
+    var also: UpcomingSession? = nil
     @Environment(\.widgetRenderingMode) private var mode
     @Environment(\.calendar) private var calendar
     @Environment(\.locale) private var locale
@@ -166,36 +173,48 @@ private struct NextRunBlock: View {
     var body: some View {
         let ink = NextRunInk(mode)
         VStack(alignment: .leading, spacing: LB.Space.xs) {
-            Text(verbatim: NextRunWording.when(of: run, now: now, calendar: calendar, locale: locale))
+            Text(verbatim: NextRunWording.when(of: session, now: now, calendar: calendar, locale: locale))
                 .font(.lbMono(.caption))
                 .textCase(.uppercase)
                 .foregroundStyle(ink.accent)
                 .widgetAccentable()
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-            Text(run.title)
+            Text(session.title)
                 .font(.lbDisplay(.headline, .semibold))
                 .foregroundStyle(ink.primary)
                 .lineLimit(titleLines)
                 .minimumScaleFactor(0.8)
             Spacer(minLength: 0)
-            if let length = run.length {
-                Text(length)
-                    .font(.lbMono(.value))
-                    .foregroundStyle(ink.bright)
-                    .lineLimit(1)
-            }
-            if let shoe = run.shoe {
-                HStack(spacing: LB.Space.xs) {
-                    Image(systemName: "shoe.fill")
-                    Text(shoe)
+            switch session {
+            case .run(let run):
+                if let length = run.length {
+                    Text(length)
+                        .font(.lbMono(.value))
+                        .foregroundStyle(ink.bright)
+                        .lineLimit(1)
                 }
-                .font(.lbBody(.caption))
-                .foregroundStyle(ink.secondary)
-                .lineLimit(1)
+                if let shoe = run.shoe {
+                    line(shoe, symbol: "shoe.fill", ink)
+                }
+            case .strength:
+                line(session.detail ?? "", symbol: session.symbol, ink)
+            }
+            if let also {
+                line(also.title, symbol: also.symbol, ink)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func line(_ text: String, symbol: String, _ ink: NextRunInk) -> some View {
+        HStack(spacing: LB.Space.xs) {
+            Image(systemName: symbol)
+            Text(text)
+        }
+        .font(.lbBody(.caption))
+        .foregroundStyle(ink.secondary)
+        .lineLimit(1)
     }
 }
 
@@ -233,12 +252,12 @@ private struct NextRunLockScreen: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             switch entry.content {
-            case .run(let run, _):
-                Text(run.title)
+            case .next(let session, _):
+                Text(session.title)
                     .font(.headline)
                     .widgetAccentable()
-                Text(verbatim: NextRunWording.when(of: run, now: entry.date, calendar: calendar, locale: locale))
-                let detail = [run.length, run.shoe].compactMap { $0 }.joined(separator: " · ")
+                Text(verbatim: NextRunWording.when(of: session, now: entry.date, calendar: calendar, locale: locale))
+                let detail = [session.detail, session.run?.shoe].compactMap { $0 }.joined(separator: " · ")
                 if !detail.isEmpty {
                     Text(verbatim: detail)
                         .foregroundStyle(.secondary)

@@ -4,7 +4,7 @@
 //
 //  The watch app's one screen: the next planned run with its day, its length,
 //  the pair of shoes planned for it and its steps, and the runs after it
-//  below. The next run can be started from here: the session opens in the
+//  below, with the planned strength sessions among them. The next run can be started from here: the session opens in the
 //  Workout app, which records the run as it does one started there.
 //
 
@@ -57,14 +57,23 @@ struct NextRunsView: View {
     @ViewBuilder
     private var content: some View {
         switch NextRunContent(runs.snapshot, at: now, calendar: calendar) {
-        case .run(let run, let then):
+        case .next(let next, let then):
+            let sessions = [next] + then
+            // The next run keeps its steps and its button, also on a day
+            // when a strength session comes before it.
+            let nextRun = sessions.first { $0.run != nil }?.id
             VStack(alignment: .leading, spacing: LB.Space.md) {
-                NextRunHero(run: run, now: now)
-                ForEach(then) { later in
-                    Rectangle()
-                        .fill(LB.lineStrong)
-                        .frame(height: 1)
-                    LaterRunRow(run: later, now: now)
+                ForEach(sessions) { session in
+                    if session.id != next.id {
+                        Rectangle()
+                            .fill(LB.lineStrong)
+                            .frame(height: 1)
+                    }
+                    if let run = session.run, session.id == nextRun {
+                        NextRunHero(run: run, now: now)
+                    } else {
+                        SessionRow(session: session, now: now, isNext: session.id == next.id)
+                    }
                 }
             }
         case .nothingPlanned:
@@ -301,11 +310,14 @@ private struct StepRow: View {
     }
 }
 
-// MARK: - A run after it
+// MARK: - A session beside it
 
-private struct LaterRunRow: View {
-    let run: NextRunSnapshot.Run
+/// A run after the next one, or a strength session: its day, and its length
+/// or its kind, above its name. The one that comes next has its day lit.
+private struct SessionRow: View {
+    let session: UpcomingSession
     let now: Date
+    let isNext: Bool
     @Environment(\.calendar) private var calendar
     @Environment(\.locale) private var locale
 
@@ -314,9 +326,9 @@ private struct LaterRunRow: View {
             Text(verbatim: summary)
                 .font(.lbMono(.caption))
                 .textCase(.uppercase)
-                .foregroundStyle(LB.textSecondary)
+                .foregroundStyle(isNext ? LB.accent : LB.textSecondary)
                 .lineLimit(1)
-            Text(run.title)
+            Text(session.title)
                 .font(.lbBody(.body, .medium))
                 .foregroundStyle(LB.textBright)
                 .lineLimit(2)
@@ -324,7 +336,7 @@ private struct LaterRunRow: View {
     }
 
     private var summary: String {
-        NextRunWording.summary(of: run, now: now, calendar: calendar, locale: locale)
+        NextRunWording.summary(of: session, now: now, calendar: calendar, locale: locale)
     }
 }
 

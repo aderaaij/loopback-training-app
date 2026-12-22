@@ -60,7 +60,7 @@ struct NextRunSnapshotTests {
         let content = NextRunContent(
             NextRunSnapshot(runs: [tempo, long, easy]), at: Self.moment(10), calendar: Self.calendar
         )
-        #expect(content == .run(tempo, then: [long, easy]))
+        #expect(content == .next(.run(tempo), then: [.run(long), .run(easy)]))
     }
 
     @Test func aRunStaysTheNextOneForTheWholeOfItsDay() {
@@ -69,7 +69,7 @@ struct NextRunSnapshotTests {
         let content = NextRunContent(
             NextRunSnapshot(runs: [morning, later]), at: Self.moment(10, 23, 59), calendar: Self.calendar
         )
-        #expect(content == .run(morning, then: [later]))
+        #expect(content == .next(.run(morning), then: [.run(later)]))
     }
 
     @Test func aDayThatHasGoneByMakesWayForTheNextRun() {
@@ -78,7 +78,7 @@ struct NextRunSnapshotTests {
         let content = NextRunContent(
             NextRunSnapshot(runs: [tempo, long]), at: Self.moment(11, 0, 0), calendar: Self.calendar
         )
-        #expect(content == .run(long, then: []))
+        #expect(content == .next(.run(long), then: []))
     }
 
     @Test func onceEveryRunIsBehindUsNothingIsKnown() {
@@ -94,7 +94,117 @@ struct NextRunSnapshotTests {
         let long = Self.run("Long run", day: 15)
         let morningThere = auckland.date(from: DateComponents(year: 2026, month: 3, day: 15, hour: 8))!
         let content = NextRunContent(NextRunSnapshot(runs: [long]), at: morningThere, calendar: auckland)
-        #expect(content == .run(long, then: []))
+        #expect(content == .next(.run(long), then: []))
+    }
+
+    // MARK: - Strength sessions
+
+    private static func strength(_ title: String, day: Int) -> NextRunSnapshot.Strength {
+        NextRunSnapshot.Strength(title: title, year: 2026, month: 3, day: day)
+    }
+
+    @Test func strengthSessionsStandAmongTheRunsByDay() {
+        let tempo = Self.run("Tempo", day: 12), long = Self.run("Long run", day: 15)
+        let legs = Self.strength("Legs", day: 11), upper = Self.strength("Upper body", day: 13)
+        let snapshot = NextRunSnapshot(runs: [tempo, long], strength: [legs, upper])
+        let content = NextRunContent(snapshot, at: Self.moment(10), calendar: Self.calendar)
+        #expect(content == .next(.strength(legs), then: [.run(tempo), .strength(upper), .run(long)]))
+        #expect(content.strengthOnTheDay(calendar: Self.calendar) == nil)
+    }
+
+    @Test func onADayWithBothTheRunComesFirst() {
+        let tempo = Self.run("Tempo", day: 11, hour: 18), legs = Self.strength("Legs", day: 11)
+        let content = NextRunContent(
+            NextRunSnapshot(runs: [tempo], strength: [legs]), at: Self.moment(10), calendar: Self.calendar
+        )
+        #expect(content == .next(.run(tempo), then: [.strength(legs)]))
+        #expect(content.strengthOnTheDay(calendar: Self.calendar) == .strength(legs))
+    }
+
+    @Test func strengthOnAnotherDayIsNotOnTheRunsDay() {
+        let content = NextRunContent(
+            NextRunSnapshot(runs: [Self.run("Tempo", day: 11)], strength: [Self.strength("Legs", day: 12)]),
+            at: Self.moment(10), calendar: Self.calendar
+        )
+        #expect(content.strengthOnTheDay(calendar: Self.calendar) == nil)
+    }
+
+    @Test func aWeekWithOnlyStrengthIsNotAnEmptyOne() {
+        let legs = Self.strength("Legs", day: 11)
+        let snapshot = NextRunSnapshot(runs: [], strength: [legs])
+        let now = Self.moment(10)
+        #expect(NextRunContent(snapshot, at: now, calendar: Self.calendar) == .next(.strength(legs), then: []))
+        #expect(NextRunContent(snapshot, at: Self.moment(12), calendar: Self.calendar) == .unknown)
+        #expect(NextRunContent.turningPoints(for: snapshot, from: now, calendar: Self.calendar)
+            == [now, Self.moment(11, 0), Self.moment(12, 0)])
+    }
+
+    @Test func theWeekAheadLightsRunsOnly() {
+        let snapshot = NextRunSnapshot(
+            runs: [Self.run("Tempo", day: 12), Self.run("Long run", day: 15)],
+            strength: [Self.strength("Legs", day: 10), Self.strength("Upper body", day: 13)]
+        )
+        let now = Self.moment(10)
+        let week = NextRunContent(snapshot, at: now, calendar: Self.calendar)
+            .weekAhead(at: now, calendar: Self.calendar)
+        #expect(week == [.rest, .rest, .nextRun, .rest, .rest, .run, .rest])
+    }
+
+    @Test func aStrengthSessionIsWordedByItsDayAndItsKind() {
+        let legs = UpcomingSession.strength(Self.strength("Legs", day: 15))
+        let now = Self.moment(10)
+        #expect(NextRunWording.summary(of: legs, now: now, calendar: Self.calendar, locale: Self.british)
+            == "Sun · \(String(localized: "Strength"))")
+        #expect(NextRunWording.when(of: legs, now: now, calendar: Self.calendar, locale: Self.british) == "Sunday")
+    }
+
+    private static func entry(
+        _ title: String, _ date: String, kind: ScheduleKind = .strength, completed: Bool = false
+    ) -> CalendarEntry {
+        CalendarEntry(
+            date: date, kind: kind, title: title, activityType: nil, status: nil, planId: nil, planName: nil,
+            routineId: nil, queueId: nil, plannedShoeId: nil, completed: completed, conflict: false
+        )
+    }
+
+    @Test func theAgendaGivesTheStrengthSessionsStillToDo() {
+        let ahead = NextRunSnapshot.Strength.ahead(in: [
+            Self.entry("Upper body", "2026-03-13"),
+            Self.entry("Legs", "2026-03-10"),
+            Self.entry("Core", "2026-03-10", completed: true),
+            Self.entry("Yesterday", "2026-03-09"),
+            Self.entry("Tempo", "2026-03-11", kind: .run),
+            Self.entry("Upper body", "2026-03-13"),
+        ], at: Self.moment(10, 22), calendar: Self.calendar)
+        #expect(ahead == [Self.strength("Legs", day: 10), Self.strength("Upper body", day: 13)])
+    }
+
+    private static func made(
+        runs: Int, strength: [NextRunSnapshot.Strength], known: Bool = true, previous: NextRunSnapshot? = nil
+    ) -> NextRunSnapshot {
+        NextRunSnapshot.make(
+            sessions: (0..<runs).map { session("Run", day: 10 + $0) }, listedSessions: [], plannedShoes: [:],
+            shoeNames: nil, strength: strength, strengthKnown: known, previous: previous
+        )
+    }
+
+    @Test func strengthStaysUntilTheAgendaHasBeenRead() {
+        let before = NextRunSnapshot(runs: [], strength: [Self.strength("Legs", day: 11)])
+        #expect(Self.made(runs: 1, strength: [], known: false, previous: before).strength == before.strength)
+        #expect(Self.made(runs: 1, strength: [], previous: before).strength == nil)
+    }
+
+    @Test func strengthPastTheLastRunWrittenIsLeftOutWhenMoreRunsFollow() {
+        let sessions = [Self.strength("Legs", day: 16), Self.strength("Upper body", day: 17)]
+        #expect(Self.made(runs: NextRunSnapshot.limit + 2, strength: sessions).strength == [sessions[0]])
+        #expect(Self.made(runs: 2, strength: sessions).strength == sessions)
+    }
+
+    @Test func aSnapshotFromBeforeStrengthStillReads() throws {
+        let read = try JSONDecoder().decode(NextRunSnapshot.self, from: Data(#"{"runs": []}"#.utf8))
+        #expect(read.strength == nil)
+        let written = NextRunSnapshot(runs: [], strength: [Self.strength("Legs", day: 11)])
+        #expect(try JSONDecoder().decode(NextRunSnapshot.self, from: JSONEncoder().encode(written)) == written)
     }
 
     // MARK: - When to draw again

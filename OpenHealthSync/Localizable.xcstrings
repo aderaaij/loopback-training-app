@@ -17402,19 +17402,19 @@
         }
       }
     },
-    "Your next planned run: its day, how long it is and the shoes you planned for it." : {
+    "Your next planned run: its day, how long it is and the shoes you planned for it. Planned strength sessions show too." : {
       "comment" : "Describes the Next Run widget where widgets are picked. 'How long' is its distance or its time.",
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu próxima carrera planificada: el día, lo larga que es y las zapatillas que planificaste para ella."
+            "value" : "Tu próxima carrera planificada: el día, lo larga que es y las zapatillas que planificaste para ella. También muestra las sesiones de fuerza planificadas."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je volgende geplande run: de dag, hoe lang hij is en de schoenen die je ervoor hebt gepland."
+            "value" : "Je volgende geplande run: de dag, hoe lang hij is en de schoenen die je ervoor hebt gepland. Geplande krachtsessies staan er ook in."
           }
         }
       }

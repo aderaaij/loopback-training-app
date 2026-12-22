@@ -5,7 +5,8 @@
 //  How the Next Run complication looks. Its mark is the week ahead: seven
 //  days, today first, with the days that have a run lit. Around the circle
 //  it is a ring, under the three lines a row. The nearer the next run, the
-//  nearer its light is to the start.
+//  nearer its light is to the start. A planned strength session can be what
+//  comes next in the words; the week ahead stays the runs'.
 //
 
 import SwiftUI
@@ -92,8 +93,8 @@ private struct NextRunCircular: View {
             ZStack {
                 WeekRing(days: entry.content.weekAhead(at: entry.date, calendar: calendar), color: ink.accent)
                 Group {
-                    if case .run(let run, _) = entry.content {
-                        lines(for: run, ink)
+                    if case .next(let session, _) = entry.content {
+                        lines(for: session, ink)
                     } else {
                         Image(systemName: "figure.run")
                             .font(.lbDisplay(.subheadline, .semibold))
@@ -111,13 +112,13 @@ private struct NextRunCircular: View {
 
     /// The lines are pulled together: a small line of capitals has more air
     /// above and below it than it needs here.
-    private func lines(for run: NextRunSnapshot.Run, _ ink: ComplicationInk) -> some View {
+    private func lines(for session: UpcomingSession, _ ink: ComplicationInk) -> some View {
         VStack(spacing: -LB.Space.xs) {
             // "Today" where the circle is wide enough for the word, the
             // weekday where it isn't.
             ViewThatFits(in: .horizontal) {
-                Text(verbatim: NextRunWording.shortDay(of: run, now: entry.date, calendar: calendar, locale: locale))
-                Text(verbatim: NextRunWording.shortestDay(of: run, now: entry.date, calendar: calendar, locale: locale))
+                Text(verbatim: NextRunWording.shortDay(of: session, now: entry.date, calendar: calendar, locale: locale))
+                Text(verbatim: NextRunWording.shortestDay(of: session, now: entry.date, calendar: calendar, locale: locale))
                     // "13 Dec", for a run more than a week off.
                     .minimumScaleFactor(0.6)
             }
@@ -128,7 +129,7 @@ private struct NextRunCircular: View {
             // A circle is narrower up there than across its middle.
             .padding(.horizontal, LB.Space.xs)
 
-            if let figure = run.figure {
+            if let figure = session.run?.figure {
                 Text(figure.value)
                     .font(.lbDisplay(.subheadline, .semibold))
                     .foregroundStyle(ink.primary)
@@ -138,7 +139,7 @@ private struct NextRunCircular: View {
                     .textCase(.uppercase)
                     .foregroundStyle(ink.secondary)
                     .padding(.horizontal, LB.Space.xs)
-            } else if let length = run.length {
+            } else if let length = session.run?.length {
                 // A snapshot from a build that wrote no figure has the
                 // length as one piece of text.
                 Text(length)
@@ -146,7 +147,7 @@ private struct NextRunCircular: View {
                     .foregroundStyle(ink.primary)
                     .minimumScaleFactor(0.5)
             } else {
-                Image(systemName: "figure.run")
+                Image(systemName: session.symbol)
                     .font(.lbDisplay(.subheadline, .semibold))
                     .foregroundStyle(ink.primary)
             }
@@ -158,8 +159,8 @@ private struct NextRunCircular: View {
 
     private var label: Text {
         switch entry.content {
-        case .run(let run, _):
-            Text(run.title)
+        case .next(let session, _):
+            Text(session.title)
         case .nothingPlanned:
             Text("No runs planned")
         case .unknown:
@@ -214,10 +215,10 @@ private struct NextRunCard: View {
         let ink = ComplicationInk(mode)
         VStack(alignment: .leading, spacing: LB.Space.xxs) {
             switch entry.content {
-            case .run(let run, _):
-                heading(Text(verbatim: NextRunWording.when(of: run, now: entry.date, calendar: calendar, locale: locale)), ink)
-                title(Text(run.title), ink)
-                let detail = [run.length, run.shoe].compactMap { $0 }.joined(separator: " · ")
+            case .next(let session, _):
+                heading(Text(verbatim: NextRunWording.when(of: session, now: entry.date, calendar: calendar, locale: locale)), ink)
+                title(Text(session.title), ink)
+                let detail = [session.detail, session.run?.shoe].compactMap { $0 }.joined(separator: " · ")
                 if !detail.isEmpty {
                     Text(verbatim: detail)
                         .font(.lbBody(.secondary))
@@ -276,8 +277,8 @@ private struct WeekRow: View {
 
 // MARK: - Corner
 
-/// The runner in the corner of a watch face, with the day and the run's
-/// length along the edge beside it.
+/// The runner in the corner of a watch face (a dumbbell when strength comes
+/// next), with the day and the run's length along the edge beside it.
 private struct NextRunCorner: View {
     let entry: NextRunEntry
     @Environment(\.widgetRenderingMode) private var mode
@@ -287,7 +288,7 @@ private struct NextRunCorner: View {
     var body: some View {
         ZStack {
             AccessoryWidgetBackground()
-            Image(systemName: "figure.run")
+            Image(systemName: symbol)
                 .font(.lbDisplay(.headline, .semibold))
                 .foregroundStyle(ComplicationInk(mode).accent)
                 .widgetAccentable()
@@ -295,10 +296,15 @@ private struct NextRunCorner: View {
         .widgetLabel { label }
     }
 
+    private var symbol: String {
+        guard case .next(let session, _) = entry.content else { return "figure.run" }
+        return session.symbol
+    }
+
     private var label: Text {
         switch entry.content {
-        case .run(let run, _):
-            Text(verbatim: NextRunWording.summary(of: run, now: entry.date, calendar: calendar, locale: locale))
+        case .next(let session, _):
+            Text(verbatim: NextRunWording.summary(of: session, now: entry.date, calendar: calendar, locale: locale))
         case .nothingPlanned:
             Text("No runs planned")
         case .unknown:
