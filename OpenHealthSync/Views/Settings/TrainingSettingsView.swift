@@ -4,7 +4,7 @@
 //
 //  Training preferences: preferred run time, week start, the iOS Calendar
 //  mirror, the reminder of a planned session, the check-in after a run, the
-//  reminder to ask for its analysis, distance alerts on the watch, the coach app link, the strength app and
+//  reminder to ask for its analysis, distance and pace alerts on the watch, the coach app link, the strength app and
 //  display units.
 //
 
@@ -17,6 +17,7 @@ struct TrainingSettingsView: View {
     @AppStorage(CalendarSync.enabledKey) private var calendarSyncEnabled = false
     @AppStorage(DistanceAlert.storageKey) private var distanceAlert: DistanceAlert = .off
     @AppStorage(DistanceAlert.customValueKey) private var distanceAlertCustomValue = DistanceAlert.defaultCustomValue
+    @AppStorage(PaceAlert.storageKey) private var paceAlert: PaceAlert = .current
     @AppStorage(RunCheckInStore.notifyKey) private var runCheckInNotifications = true
     @AppStorage(RunReminder.storageKey) private var runReminder: RunReminder = .off
     /// Notifications are switched off for the app in iOS Settings.
@@ -29,9 +30,9 @@ struct TrainingSettingsView: View {
     @State private var typesCoachAppLink = false
     @AppStorage(StrengthApp.storageKey) private var strengthAppRaw = ""
     @State private var showingCalendarAccessAlert = false
-    /// The setting the watch's runs were last built for; nil until the
+    /// The alert settings the watch's runs were last built for; nil until the
     /// screen has appeared, which is not a change.
-    @State private var appliedDistanceAlertSetting: String?
+    @State private var appliedAlertSettings: String?
     @Environment(WorkoutScheduleManager.self) private var scheduleManager
     @Environment(WorkoutManager.self) private var workoutManager
     @Environment(\.openURL) private var openURL
@@ -126,6 +127,15 @@ struct TrainingSettingsView: View {
             }
 
             LBSection {
+                Picker("Pace alerts", selection: $paceAlert) {
+                    Text("Current pace", comment: "A choice for pace alerts on the watch: they go by the pace of the moment.").tag(PaceAlert.current)
+                    Text("Average pace", comment: "A choice for pace alerts on the watch: they go by an average, which is steadier.").tag(PaceAlert.average)
+                }
+            } footer: {
+                Text("What your watch checks in a step with a pace target. Current pace reacts quickly but jumps about, so it can alert you often. Average pace is steadier but slower to follow: after a slow start, alerts may go on even when your pace is right again.")
+            }
+
+            LBSection {
                 Picker("Assistant app", selection: coachAppBinding) {
                     Text("Not chosen", comment: "Choice of assistant app in Settings: the athlete has not said which app they talk to their coach in.")
                         .tag(CoachAppChoice.none)
@@ -182,19 +192,19 @@ struct TrainingSettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
         // Runs already on the watch are rebuilt. The pause lets a few taps
         // on the stepper settle first.
-        .task(id: distanceAlertSetting) {
-            guard let applied = appliedDistanceAlertSetting else {
-                appliedDistanceAlertSetting = distanceAlertSetting
+        .task(id: alertSettings) {
+            guard let applied = appliedAlertSettings else {
+                appliedAlertSettings = alertSettings
                 return
             }
-            guard applied != distanceAlertSetting else { return }
+            guard applied != alertSettings else { return }
             try? await Task.sleep(for: .seconds(1))
             guard !Task.isCancelled else { return }
-            await applyDistanceAlertSetting()
+            await applyAlertSettings()
         }
         // Leaving within that pause cancels it; the change still counts.
         .onDisappear {
-            Task { await applyDistanceAlertSetting() }
+            Task { await applyAlertSettings() }
         }
         // Also after a visit to iOS Settings.
         .task(id: scenePhase) {
@@ -247,19 +257,20 @@ struct TrainingSettingsView: View {
             .formatted(date: .omitted, time: .shortened)
     }
 
-    /// Everything the alert distance depends on. Units count only for the
-    /// custom distance.
-    private var distanceAlertSetting: String {
-        switch distanceAlert {
+    /// Everything the alerts on the watch's runs depend on. Units count only
+    /// for the custom distance.
+    private var alertSettings: String {
+        let distance = switch distanceAlert {
         case .off, .kilometer, .mile: distanceAlert.rawValue
         case .custom: "\(distanceAlertCustomValue) \(units.distanceUnit)"
         }
+        return "\(distance), \(paceAlert.rawValue)"
     }
 
-    private func applyDistanceAlertSetting() async {
-        guard let applied = appliedDistanceAlertSetting, applied != distanceAlertSetting else { return }
-        appliedDistanceAlertSetting = distanceAlertSetting
-        await scheduleManager.reapplyDistanceAlerts()
+    private func applyAlertSettings() async {
+        guard let applied = appliedAlertSettings, applied != alertSettings else { return }
+        appliedAlertSettings = alertSettings
+        await scheduleManager.reapplyAlertSettings()
     }
 
     /// Sent from here, on the athlete's own change, and not on every change

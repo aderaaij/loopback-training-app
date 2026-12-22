@@ -3733,6 +3733,29 @@
         }
       }
     },
+    "Average pace" : {
+      "comment" : "A choice for pace alerts on the watch: they go by an average, which is steadier.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ritmo medio"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemiddeld tempo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ritmo médio"
+          }
+        }
+      }
+    },
     "Avg HR" : {
       "comment" : "Label over a workout's average heart rate, kept short.",
       "localizations" : {
@@ -5947,6 +5970,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Em curso"
+          }
+        }
+      }
+    },
+    "Current pace" : {
+      "comment" : "A choice for pace alerts on the watch: they go by the pace of the moment.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ritmo actual"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huidig tempo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ritmo atual"
           }
         }
       }
@@ -14097,6 +14143,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ritmo"
+          }
+        }
+      }
+    },
+    "Pace alerts" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alertas de ritmo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempomeldingen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alertas de ritmo"
           }
         }
       }
@@ -22623,6 +22691,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O que registaste ou planeaste com ele fica como está."
+          }
+        }
+      }
+    },
+    "What your watch checks in a step with a pace target. Current pace reacts quickly but jumps about, so it can alert you often. Average pace is steadier but slower to follow: after a slow start, alerts may go on even when your pace is right again." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que comprueba tu reloj en un paso con ritmo objetivo. El ritmo actual reacciona rápido pero varía mucho, así que puede avisarte a menudo. El ritmo medio es más estable pero tarda más en reaccionar: tras un inicio lento, las alertas pueden seguir aunque tu ritmo ya sea el correcto."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waar je horloge op let in een stap met een tempodoel. Je huidige tempo reageert snel maar schommelt, dus je kunt vaak een melding krijgen. Je gemiddelde tempo is rustiger maar volgt trager: na een langzame start kunnen de meldingen doorgaan, ook als je tempo weer goed is."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que o relógio verifica numa etapa com ritmo-alvo. O ritmo atual reage depressa mas oscila muito, por isso pode alertar-te muitas vezes. O ritmo médio é mais estável mas demora mais a acompanhar: depois de um início lento, os alertas podem continuar mesmo quando o ritmo já está certo."
           }
         }
       }
