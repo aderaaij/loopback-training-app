@@ -115,7 +115,8 @@ actor WorkoutAPIClient {
         signalsUnauthorized: Bool = true,
         timeout: TimeInterval? = nil,
         on overrideURL: URL? = nil,
-        authenticated: Bool = true
+        authenticated: Bool = true,
+        repeatable: Bool = true
     ) async throws -> (data: Data, status: Int) {
         let (data, status, _) = try await performReachingBase(
             method, path,
@@ -125,7 +126,8 @@ actor WorkoutAPIClient {
             signalsUnauthorized: signalsUnauthorized,
             timeout: timeout,
             on: overrideURL,
-            authenticated: authenticated
+            authenticated: authenticated,
+            repeatable: repeatable
         )
         return (data, status)
     }
@@ -137,6 +139,13 @@ actor WorkoutAPIClient {
     /// A 401 that comes back from another address than the one asked is not
     /// a dead session either: it throws `.redirected` and leaves the session
     /// alone, whatever `signalsUnauthorized` says.
+    ///
+    /// `repeatable` is false for a write that counts twice when it arrives
+    /// twice: a new pair of shoes, a note. The usual retry on the other
+    /// address could do that, because a request that timed out or lost its
+    /// connection may have been carried out with only the answer missing. So
+    /// the address is chosen beforehand, with a health check, and the write
+    /// is tried on the other one only when it can't have left the phone.
     @discardableResult
     private func performReachingBase(
         _ method: String,
@@ -147,7 +156,8 @@ actor WorkoutAPIClient {
         signalsUnauthorized: Bool = true,
         timeout: TimeInterval? = nil,
         on overrideURL: URL? = nil,
-        authenticated: Bool = true
+        authenticated: Bool = true,
+        repeatable: Bool = true
     ) async throws -> (data: Data, status: Int, baseURL: URL) {
         func makeRequest(on base: URL) -> URLRequest {
             var url = base.appendingPathComponent(path)
@@ -170,6 +180,19 @@ actor WorkoutAPIClient {
                 request.timeoutInterval = timeout
             }
             return request
+        }
+
+        if !repeatable, overrideURL == nil, alternativeURL != nil {
+            do {
+                try await perform(
+                    "GET", "api/health",
+                    signalsUnauthorized: false,
+                    timeout: 8,
+                    authenticated: false
+                )
+            } catch WorkoutAPIError.serverError {
+                // It answered, which is all this asks.
+            }
         }
 
         // Route selection: an explicit override (login probing a candidate
@@ -196,7 +219,7 @@ actor WorkoutAPIClient {
         do {
             do {
                 (data, response) = try await Self.session.data(for: makeRequest(on: first))
-            } catch let error where second != nil && Self.shouldFailover(on: error) {
+            } catch let error where second != nil && Self.shouldFailover(on: error, repeatable: repeatable) {
                 let fallback = second!
                 AppLog.sync.warning("Request to \(first.absoluteString, privacy: .public) failed (\(error.localizedDescription, privacy: .public)); retrying on \(fallback.absoluteString, privacy: .public)")
                 (data, response) = try await Self.session.data(for: makeRequest(on: fallback))
@@ -206,7 +229,11 @@ actor WorkoutAPIClient {
                 AppLog.sync.info("Failover succeeded; preferring \(fallback.absoluteString, privacy: .public) until the network path changes")
             }
         } catch {
-            Self.reportStatus(.connectionError)
+            // A screen that closed took its request back. That says nothing
+            // about the server.
+            if (error as? URLError)?.code != .cancelled, !(error is CancellationError) {
+                Self.reportStatus(.connectionError)
+            }
             throw error
         }
 
@@ -308,12 +335,16 @@ actor WorkoutAPIClient {
 
     /// Transport failures that can plausibly be route-specific — a hostname
     /// that only resolves on one network, a VPN that's down — and therefore
-    /// worth one retry on the other URL. Anything else fails as usual.
-    private nonisolated static func shouldFailover(on error: Error) -> Bool {
+    /// worth one retry on the other URL. Anything else fails as usual. After
+    /// a timeout or a lost connection the server may have done what was asked,
+    /// so only a request that is safe to repeat goes out again.
+    private nonisolated static func shouldFailover(on error: Error, repeatable: Bool) -> Bool {
         switch (error as? URLError)?.code {
-        case .timedOut, .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed,
-             .networkConnectionLost, .notConnectedToInternet, .secureConnectionFailed:
+        case .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed,
+             .notConnectedToInternet, .secureConnectionFailed:
             return true
+        case .timedOut, .networkConnectionLost:
+            return repeatable
         default:
             return false
         }
@@ -400,13 +431,15 @@ actor WorkoutAPIClient {
         query: [URLQueryItem] = [],
         body: Data? = nil,
         signalsUnauthorized: Bool = true,
+        repeatable: Bool = true,
         cacheKey: String? = nil
     ) async throws -> T {
         let (data, _) = try await perform(
             method, path,
             query: query,
             body: body,
-            signalsUnauthorized: signalsUnauthorized
+            signalsUnauthorized: signalsUnauthorized,
+            repeatable: repeatable
         )
         let value = try Self.decoder.decode(T.self, from: data)
         if let cacheKey {
@@ -702,7 +735,7 @@ actor WorkoutAPIClient {
     }
 
     func createShoe(_ draft: ShoeDraft) async throws -> Shoe {
-        try await request("POST", "api/shoes", body: Self.shoeBody(draft))
+        try await request("POST", "api/shoes", body: Self.shoeBody(draft), repeatable: false)
     }
 
     /// Replaces everything the athlete can edit on a pair.
@@ -797,7 +830,7 @@ actor WorkoutAPIClient {
     }
 
     func createFuelProduct(_ draft: FuelProductDraft) async throws -> FuelProduct {
-        try await request("POST", "api/fuel/products", body: Self.fuelProductBody(draft))
+        try await request("POST", "api/fuel/products", body: Self.fuelProductBody(draft), repeatable: false)
     }
 
     /// Replaces everything the athlete can edit on a product.
@@ -912,7 +945,8 @@ actor WorkoutAPIClient {
     func choosePlanReturn(setbackId id: UUID, choice: PlanReturnChoice) async throws -> Setback {
         try await request(
             "POST", "api/setbacks/\(id.uuidString)/plan-return",
-            body: JSONSerialization.data(withJSONObject: ["choice": choice.rawValue])
+            body: JSONSerialization.data(withJSONObject: ["choice": choice.rawValue]),
+            repeatable: false
         )
     }
 
@@ -1120,7 +1154,7 @@ actor WorkoutAPIClient {
     /// camelCase aliases (`conversationId`).
     @discardableResult
     func createPlanNote(_ note: PlanNoteCreate) async throws -> PlanNote {
-        try await request("POST", "api/plan-notes", body: Self.encoder.encode(note))
+        try await request("POST", "api/plan-notes", body: Self.encoder.encode(note), repeatable: false)
     }
 
     /// Partial-updates an existing note by id (used to patch onboarding notes
@@ -1174,7 +1208,8 @@ actor WorkoutAPIClient {
         let (data, status) = try await perform(
             "POST", "api/plans/\(id.uuidString)/complete",
             body: JSONSerialization.data(withJSONObject: body),
-            accepting: [400]
+            accepting: [400],
+            repeatable: false
         )
         if status == 400 { throw WorkoutAPIError.planNotActive }
         return try Self.decoder.decode(PlanCompletionResponse.self, from: data)
