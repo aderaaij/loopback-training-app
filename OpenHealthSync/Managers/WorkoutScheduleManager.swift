@@ -361,6 +361,7 @@ class WorkoutScheduleManager {
             _ = try? await withTimeLimit(5) { await manager.loadScheduleCalendar() }
         }
         await loadScheduledWorkouts()
+        await runReminders?.settled()
     }
 
     /// Returns whether anything changed.

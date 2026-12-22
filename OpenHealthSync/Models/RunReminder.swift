@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import UserNotifications
 
 /// When the athlete is reminded of a planned session. Off until chosen.
 nonisolated enum RunReminder: String, CaseIterable, Identifiable, Sendable {
@@ -71,6 +72,12 @@ nonisolated enum RunReminder: String, CaseIterable, Identifiable, Sendable {
     /// The name of a day's notification.
     static func identifier(for date: Date, calendar: Calendar) -> String {
         identifierPrefix + ScheduleDay.formatter(timeZone: calendar.timeZone).string(from: date)
+    }
+
+    /// How a notification of the app shows while the app is open: a reminder
+    /// of a planned session as usual, any other not at all.
+    static func presentation(of identifier: String) -> UNNotificationPresentationOptions {
+        identifier.hasPrefix(identifierPrefix) ? [.banner, .list, .sound] : []
     }
 
     /// The notifications for what is planned: one per day, however many

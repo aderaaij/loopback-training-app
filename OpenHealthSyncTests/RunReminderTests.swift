@@ -102,6 +102,13 @@ struct RunReminderTests {
         #expect(!RunReminderScheduler.matches(request, try notice(.eveningBefore, "8 km")))
     }
 
+    /// With the app open, only this one is shown.
+    @Test func aReminderShowsWhileTheAppIsOpen() {
+        let identifier = RunReminder.identifier(for: at(12), calendar: calendar)
+        #expect(RunReminder.presentation(of: identifier) == [.banner, .list, .sound])
+        #expect(RunReminder.presentation(of: "plan-finished").isEmpty)
+    }
+
     @Test func anUnknownChoiceIsOff() throws {
         let defaults = try #require(UserDefaults(suiteName: "RunReminderTests"))
         defer { defaults.removePersistentDomain(forName: "RunReminderTests") }

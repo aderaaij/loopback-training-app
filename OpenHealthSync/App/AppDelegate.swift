@@ -72,6 +72,17 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 }
 
 extension AppDelegate: UNUserNotificationCenterDelegate {
+    /// With the app open iOS shows nothing by itself. The reminder of a
+    /// planned session has one moment, so it is shown all the same; the
+    /// others are about what the app already has on screen.
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        completionHandler(RunReminder.presentation(of: notification.request.identifier))
+    }
+
     /// A notification was tapped. The run check-in opens its question and
     /// the reminder to ask for an analysis opens its run, and so does the
     /// reminder of a planned one; the others just open the app, as they did

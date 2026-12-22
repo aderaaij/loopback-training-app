@@ -32,6 +32,13 @@ final class RunReminderScheduler {
         }
     }
 
+    /// Returns once what `refresh` was last asked for is done. For a pass in
+    /// the background, where iOS may stop the app as soon as it says it is
+    /// ready and a run just done would still be announced.
+    func settled() async {
+        await last?.value
+    }
+
     /// Asks for permission when it was never asked. False when notifications
     /// are off for the app.
     func requestPermission() async -> Bool {
