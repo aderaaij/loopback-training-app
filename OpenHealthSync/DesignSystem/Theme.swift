@@ -341,6 +341,26 @@ enum LBAppearance {
 // MARK: - Screen / list helpers
 
 extension View {
+    /// For what is drawn to measure: a widget, a picture to share.
+    func lbFixedTextSize() -> some View {
+        dynamicTypeSize(.large)
+    }
+
+    /// For figures packed in columns, as over the twelve bars of a chart: a
+    /// little larger with the text size set in iOS, and no more. What they
+    /// say is spoken, or stands somewhere larger.
+    func lbCompactText() -> some View {
+        dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+
+    /// Makes a small mark, such as a cross that closes a card, as easy to
+    /// tap as any button, and leaves the layout as if it were its own size.
+    func lbTapTarget(_ side: CGFloat) -> some View {
+        frame(width: 44, height: 44)
+            .contentShape(Rectangle())
+            .padding((side - 44) / 2)
+    }
+
     /// The screen background that ignores safe area.
     func lbScreen() -> some View {
         self.background(LB.bg.ignoresSafeArea())
@@ -522,6 +542,32 @@ enum LBMonoSize: CGFloat {
 }
 
 extension Font {
+    /// On the iPhone every size follows the text size chosen in iOS, from the
+    /// size in the scale at the standard setting; `ThemedRoot` says how far.
+    /// On the watch and in the widgets the drawing is made to measure, so
+    /// there it stays as it is.
+    private static func lbCustom(_ face: String, size: CGFloat) -> Font {
+        #if os(watchOS)
+        .custom(face, fixedSize: size)
+        #else
+        .custom(face, size: size, relativeTo: lbTextStyle(for: size))
+        #endif
+    }
+
+    /// The system style nearest in size, which sets how fast a size grows:
+    /// large type needs less of it than small type.
+    private static func lbTextStyle(for size: CGFloat) -> TextStyle {
+        switch size {
+        case ..<12: .caption2
+        case ..<14: .footnote
+        case ..<16: .subheadline
+        case ..<18: .callout
+        case ..<22: .title3
+        case ..<28: .title
+        default: .largeTitle
+        }
+    }
+
     /// Display / headings — Space Grotesk. Pair with `.tracking(...)` for tight headers.
     static func lbDisplay(_ size: LBDisplaySize, _ weight: Font.Weight = .bold) -> Font {
         let face: String
@@ -531,7 +577,7 @@ extension Font {
         case .medium:               face = "SpaceGrotesk-Medium"
         default:                    face = "SpaceGrotesk-Regular"
         }
-        return .custom(face, fixedSize: size.rawValue)
+        return .lbCustom(face, size: size.rawValue)
     }
 
     /// Numerics, dates, codes — JetBrains Mono.
@@ -542,7 +588,7 @@ extension Font {
         case .medium:                          face = "JetBrainsMono-Medium"
         default:                               face = "JetBrainsMono-Regular"
         }
-        return .custom(face, fixedSize: size.rawValue)
+        return .lbCustom(face, size: size.rawValue)
     }
 
     /// Body / UI text — Hanken Grotesk.
@@ -555,20 +601,30 @@ extension Font {
         case .medium:        face = "HankenGrotesk-Medium"
         default:             face = "HankenGrotesk-Regular"
         }
-        return .custom(face, fixedSize: size.rawValue)
+        return .lbCustom(face, size: size.rawValue)
     }
 
     /// Body text leaning over, for a stressed word inside a sentence. Hanken
     /// Grotesk is bundled without an italic and the system makes none up for
     /// a custom face, so the upright one is sheared.
-    static func lbBodyOblique(_ size: LBBodySize, _ weight: Font.Weight = .regular) -> Font {
+    ///
+    /// - Parameter textSize: The surrounding text size. A font made from a
+    ///   descriptor does not follow it by itself.
+    static func lbBodyOblique(_ size: LBBodySize, _ weight: Font.Weight = .regular, at textSize: DynamicTypeSize) -> Font {
         let face: String
         switch weight {
         case .black, .heavy, .bold, .semibold: face = "HankenGrotesk-SemiBold"
         default:                               face = "HankenGrotesk-Regular"
         }
         let shear = CGAffineTransform(a: 1, b: 0, c: 0.2, d: 1, tx: 0, ty: 0)
-        let font = UIFont(descriptor: UIFontDescriptor(name: face, matrix: shear), size: size.rawValue)
+        #if os(watchOS)
+        let points = size.rawValue
+        #else
+        let points = UIFontMetrics(forTextStyle: size == .body ? .subheadline : size == .secondary ? .footnote : .caption2)
+            .scaledValue(for: size.rawValue, compatibleWith: UITraitCollection(
+                preferredContentSizeCategory: UIContentSizeCategory(textSize)))
+        #endif
+        let font = UIFont(descriptor: UIFontDescriptor(name: face, matrix: shear), size: points)
         return Font(font as CTFont)
     }
 }
@@ -628,6 +684,7 @@ struct LBSectionHeader: View {
             .tracking(0.6)
             .foregroundStyle(LB.textTertiary)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -687,18 +744,19 @@ struct LBTrendTile: View {
                 .font(.lbMono(.metric, .semibold))
                 .foregroundStyle(valueColor)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.5)
             label
                 .textCase(.uppercase)
                 .font(.lbBody(.caption, .semibold))
                 .tracking(0.5)
                 .foregroundStyle(LB.textTertiary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(0.5)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, LB.Space.lg)
         .padding(.horizontal, LB.Space.sm)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -724,6 +782,10 @@ struct LBStatusChip: View {
             .textCase(.uppercase)
             .font(.lbBody(.caption, .semibold))
             .tracking(0.4)
+            // One line, and the text beside it makes room: broken in two, a
+            // chip breaks in the middle of its word.
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
             .foregroundStyle(color)
             .padding(.horizontal, LB.Space.sm)
             .padding(.vertical, LB.Space.xs)
@@ -731,6 +793,7 @@ struct LBStatusChip: View {
                 RoundedRectangle(cornerRadius: LB.Radius.chip, style: .continuous)
                     .fill(color.opacity(0.14))
             )
+            .layoutPriority(1)
     }
 }
 

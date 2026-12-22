@@ -357,8 +357,12 @@ struct TrainingTabView: View {
             }
             ToolbarItem(placement: .principal) {
                 Picker("View Mode", selection: $viewMode) {
-                    Image(systemName: "calendar").tag(ViewMode.timeline)
-                    Image(systemName: "list.bullet").tag(ViewMode.list)
+                    Image(systemName: "calendar")
+                        .accessibilityLabel("Calendar")
+                        .tag(ViewMode.timeline)
+                    Image(systemName: "list.bullet")
+                        .accessibilityLabel(Text("List", comment: "Read aloud for the button that shows the training as a list instead of a calendar."))
+                        .tag(ViewMode.list)
                 }
                 .pickerStyle(.segmented)
                 .frame(width: 120)
@@ -530,6 +534,8 @@ struct ScheduledWorkoutRow: View {
                 .background(
                     RoundedRectangle(cornerRadius: LB.Radius.inner, style: .continuous).fill(LB.surfaceTile)
                 )
+                .accessibilityLabel("Missed")
+                .accessibilityHidden(!isMissed)
 
             VStack(alignment: .leading, spacing: LB.Space.xs) {
                 Text(workoutName)
@@ -553,6 +559,7 @@ struct ScheduledWorkoutRow: View {
             if scheduled.complete {
                 Image(systemName: "checkmark.circle.fill")
                     .foregroundStyle(LB.green)
+                    .accessibilityLabel("Completed")
             }
         }
         .padding(.vertical, LB.Space.xxs)
@@ -634,8 +641,10 @@ private struct OnboardingNudgeCard: View {
                     .foregroundStyle(LB.textTertiary)
                     .frame(width: 30, height: 30)
                     .background(Circle().fill(LB.surfaceControl))
+                    .lbTapTarget(30)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("Dismiss")
         }
         .padding(LB.Space.lg)
         .lbCard(border: LB.accent.opacity(0.3))

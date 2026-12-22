@@ -19,6 +19,10 @@ struct MissedDayStatsView: View {
     private var allFeedback: [WorkoutFeedback]
 
     @State private var checkInWorkout: MissedWorkoutInfo?
+    @Environment(\.dynamicTypeSize) private var textSize
+    /// The columns' widths, which grow with the text in them.
+    @ScaledMetric(relativeTo: .footnote) private var reasonWidth: CGFloat = 110
+    @ScaledMetric(relativeTo: .caption2) private var dayWidth: CGFloat = 78
 
     // MARK: - Derived data
 
@@ -196,8 +200,12 @@ struct MissedDayStatsView: View {
                         .textCase(.uppercase)
                         .font(.lbMono(.caption))
                         .foregroundStyle(LB.textTertiary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
                 .frame(maxWidth: .infinity)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: "\(Calendar.current.standaloneWeekdaySymbols[weekday - 1]), \(count)"))
             }
         }
     }
@@ -224,31 +232,30 @@ struct MissedDayStatsView: View {
             LBSectionHeader(title: "Reasons given")
 
             ForEach(reasonCounts, id: \.reason) { entry in
-                HStack(spacing: LB.Space.sm) {
-                    Text(entry.reason.emoji)
-                        .font(.system(size: 15))
-                        .frame(width: 24)
-                    Text(entry.reason.label)
-                        .font(.lbBody(.secondary, .medium))
-                        .foregroundStyle(LB.textPrimary)
-                        .frame(width: 110, alignment: .leading)
-                        .lineLimit(1)
-                    GeometryReader { geo in
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(LB.trackEmpty).frame(height: 5)
-                            Capsule()
-                                .fill(LB.amber)
-                                .frame(width: max(5, geo.size.width * CGFloat(entry.count) / CGFloat(maxReasonCount)),
-                                       height: 5)
-                        }
-                        .frame(maxHeight: .infinity)
+                let bar = reasonBar(CGFloat(entry.count) / CGFloat(maxReasonCount))
+                VStack(spacing: LB.Space.xs) {
+                    HStack(spacing: LB.Space.sm) {
+                        Text(entry.reason.emoji)
+                            .font(.system(size: 15))
+                            .frame(width: 24)
+                            .accessibilityHidden(true)
+                        Text(entry.reason.label)
+                            .font(.lbBody(.secondary, .medium))
+                            .foregroundStyle(LB.textPrimary)
+                            .frame(width: textSize.isAccessibilitySize ? nil : reasonWidth, alignment: .leading)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                        // In the largest type the bar goes under the words.
+                        if textSize.isAccessibilitySize { Spacer(minLength: 0) } else { bar }
+                        Text(verbatim: "\(entry.count)")
+                            .font(.lbMono(.value))
+                            .foregroundStyle(LB.textSecondary)
+                            .frame(minWidth: 24, alignment: .trailing)
                     }
-                    Text(verbatim: "\(entry.count)")
-                        .font(.lbMono(.value))
-                        .foregroundStyle(LB.textSecondary)
-                        .frame(width: 24, alignment: .trailing)
+                    .frame(minHeight: 22)
+                    if textSize.isAccessibilitySize { bar }
                 }
-                .frame(height: 22)
+                .accessibilityElement(children: .combine)
             }
 
             if dismissedCount > 0 {
@@ -259,7 +266,7 @@ struct MissedDayStatsView: View {
 
             if !actionCounts.isEmpty {
                 Rectangle().fill(LB.line).frame(height: 1)
-                HStack(spacing: LB.Space.sm) {
+                FlowLayout(spacing: LB.Space.sm) {
                     ForEach(actionCounts, id: \.action) { entry in
                         LBStatusChip(
                             text: countLabel(entry.count, for: entry.action),
@@ -272,6 +279,18 @@ struct MissedDayStatsView: View {
         .padding(LB.Space.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
         .lbCard()
+    }
+
+    private func reasonBar(_ fraction: CGFloat) -> some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(LB.trackEmpty)
+                Capsule()
+                    .fill(LB.amber)
+                    .frame(width: max(5, geo.size.width * fraction))
+            }
+        }
+        .frame(height: 5)
     }
 
     /// "3 Rescheduled": how many missed runs ended a given way. A sentence
@@ -349,9 +368,15 @@ struct MissedDayStatsView: View {
         VStack(alignment: .leading, spacing: LB.Space.md) {
             LBSectionHeader(title: "History")
 
+            // The day, the run and its chip are a line each in the largest type.
+            let stacked = textSize.isAccessibilitySize
+            let line = stacked
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: LB.Space.xs))
+                : AnyLayout(HStackLayout(spacing: LB.Space.sm))
+
             ForEach(feedbackEntries) { entry in
                 VStack(alignment: .leading, spacing: LB.Space.xs) {
-                    HStack(spacing: LB.Space.sm) {
+                    line {
                         Text(dayText(entry.scheduledDate))
                             .font(.lbMono(.caption))
                             .foregroundStyle(LB.textTertiary)
@@ -360,12 +385,12 @@ struct MissedDayStatsView: View {
                             // into it rather than wrapping.
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
-                            .frame(width: 78, alignment: .leading)
+                            .frame(width: stacked ? nil : dayWidth, alignment: .leading)
                         Text(entry.workoutName)
                             .font(.lbBody(.secondary, .medium))
                             .foregroundStyle(LB.textPrimary)
-                            .lineLimit(1)
-                        Spacer()
+                            .lineLimit(stacked ? nil : 1)
+                        if !stacked { Spacer() }
                         if entry.dismissed {
                             LBStatusChip(
                                 text: String(localized: "Dismissed", comment: "On a small chip: a missed run that was waved away without giving a reason."),
@@ -387,7 +412,7 @@ struct MissedDayStatsView: View {
                                     .lineLimit(2)
                             }
                         }
-                        .padding(.leading, 86)
+                        .padding(.leading, stacked ? 0 : dayWidth + LB.Space.sm)
                     }
                 }
                 if entry.id != feedbackEntries.last?.id {

@@ -34,6 +34,7 @@ struct MainTabView: View {
                                 showingSettings = true
                             } label: {
                                 Image(systemName: "gearshape")
+                                    .accessibilityLabel("Settings")
                             }
                         }
                     }

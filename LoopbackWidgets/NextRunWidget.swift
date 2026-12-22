@@ -48,6 +48,7 @@ struct NextRunWidgetView: View {
             }
         }
         .widgetURL(link)
+        .lbFixedTextSize()
         .lbMode(mode)
         .containerBackground(for: .widget) {
             LinearGradient(colors: [LB.heroTop, LB.heroBottom], startPoint: .top, endPoint: .bottom)

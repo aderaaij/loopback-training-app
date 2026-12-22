@@ -101,6 +101,7 @@ struct PlansListView: View {
 
 struct PlanRow: View {
     let plan: TrainingPlan
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         HStack(spacing: LB.Space.md) {
@@ -116,7 +117,7 @@ struct PlanRow: View {
                 Text(plan.name)
                     .font(.lbDisplay(.subheadline, .semibold))
                     .foregroundStyle(LB.textPrimary)
-                    .lineLimit(1)
+                    .lineLimit(textSize.isAccessibilitySize ? nil : 1)
                 HStack(spacing: LB.Space.sm) {
                     if let dateRange = PlanFormat.dateRange(plan) {
                         Text(dateRange)
@@ -127,11 +128,17 @@ struct PlanRow: View {
                 }
                 .font(.lbMono(.caption))
                 .foregroundStyle(LB.textTertiary)
+                // Beside the name, the largest type leaves the name no room.
+                if textSize.isAccessibilitySize {
+                    LBStatusChip(text: trailingDetail, color: chipColor)
+                }
             }
 
             Spacer()
 
-            LBStatusChip(text: trailingDetail, color: chipColor)
+            if !textSize.isAccessibilitySize {
+                LBStatusChip(text: trailingDetail, color: chipColor)
+            }
         }
         .padding(.vertical, LB.Space.xxs)
     }
@@ -462,6 +469,9 @@ private struct PlanWorkoutRow: View {
         HStack(spacing: LB.Space.sm) {
             Image(systemName: PlanWorkoutStatus.icon(for: workout.status))
                 .foregroundStyle(isCompleted ? LB.green : LB.textFaint)
+                .accessibilityLabel("Completed")
+                // The other marks say nothing the row doesn't say in words.
+                .accessibilityHidden(!isCompleted)
             VStack(alignment: .leading, spacing: LB.Space.xs) {
                 Text(workout.title)
                     .font(.lbBody(.secondary, .medium))

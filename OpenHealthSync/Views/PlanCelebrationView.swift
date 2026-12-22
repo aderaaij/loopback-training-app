@@ -38,7 +38,7 @@ struct PlanCompletionBanner: View {
                     Text("\(plan.name) is wrapped", comment: "Banner when a plan has run its course. The placeholder is the plan's name.")
                         .font(.lbDisplay(.subheadline, .semibold))
                         .foregroundStyle(LB.textPrimary)
-                        .lineLimit(1)
+                        .lineLimit(2)
                     Text("Tap to celebrate and close it out")
                         .font(.lbBody(.secondary))
                         .foregroundStyle(LB.textSecondary)
@@ -64,6 +64,7 @@ struct PlanCelebrationSheet: View {
     var scheduleManager: WorkoutScheduleManager
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private enum Phase {
         case form
@@ -158,7 +159,7 @@ struct PlanCelebrationSheet: View {
             .padding(.horizontal, LB.Space.xl)
         }
         .onAppear {
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.6)) {
+            withAnimation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.6)) {
                 trophyShown = true
             }
         }
@@ -215,10 +216,14 @@ struct PlanCelebrationSheet: View {
                 .font(.lbBody(.caption, .semibold))
                 .tracking(0.5)
                 .foregroundStyle(LB.textTertiary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, LB.Space.md)
+        .padding(.horizontal, LB.Space.xs)
         .lbCard(fill: LB.surfaceAlt, radius: LB.Radius.inner)
+        .accessibilityElement(children: .combine)
     }
 
     private var starRating: some View {
@@ -239,8 +244,11 @@ struct PlanCelebrationSheet: View {
                         Image(systemName: star <= rating ? "star.fill" : "star")
                             .font(.system(size: 28))
                             .foregroundStyle(star <= rating ? LB.accent : LB.textMuted)
+                            .lbTapTarget(32)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel("\(star) of \(5)")
+                    .accessibilityAddTraits(star == rating ? .isSelected : [])
                 }
             }
         }
@@ -468,7 +476,7 @@ struct PlanCelebrationSheet: View {
                 )
                 didComplete = true
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
-                withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
+                withAnimation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.8)) {
                     phase = .done(nextPlan: next)
                 }
             } catch WorkoutAPIError.planNotActive {

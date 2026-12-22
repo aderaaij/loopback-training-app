@@ -659,6 +659,8 @@ private struct PlanWeekBars: View {
                 ))
             }
         }
+        // Up to eight bars leave room for larger figures.
+        .dynamicTypeSize(...(weeks.count > 8 ? DynamicTypeSize.xLarge : .accessibility2))
     }
 
     private func fill(_ week: PlanSummary.Week, value: Double) -> Color {
@@ -842,6 +844,8 @@ private struct PlanProgressTable: View {
                 }
             }
         }
+        // Three columns of figures; larger, the words before them break up.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     private func head(_ title: String) -> some View {
