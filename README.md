@@ -93,6 +93,7 @@ Detects past-due incomplete workouts and collects structured feedback:
 - **Themes**: six colour themes, each with a light and a dark mode, or light and dark with your phone. The widgets, the Apple Watch app and the picture you share of a run take the theme too, and there is an app icon to match each. In Settings under Appearance
 - **Trends**: mileage and missed sessions over time, plus nutrition if you share it
 - **Pace calculator**: work out pace, distance or finish time from the other two, with splits, in kilometres or miles
+- **Data received**: under Settings → Sync, the latest day your server has of each kind of data you share, and on how many of the last 30 days there was any, so data that stopped arriving doesn't go unnoticed (needs a Loopback Server with `/api/me/data-coverage`)
 - **Sharing by kind of data**: Training is required; Recovery, Body, Daily activity and Nutrition are each a switch, and what you share goes to your server and nowhere else
 
 ### Siri & Shortcuts

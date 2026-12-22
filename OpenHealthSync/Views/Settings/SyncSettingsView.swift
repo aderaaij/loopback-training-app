@@ -46,6 +46,16 @@ struct SyncSettingsView: View {
 
     @State private var backfillState: BackfillState = .idle
 
+    /// Whether the server can say what has been arriving. The row that opens
+    /// that page is there once it can, and never with an older server.
+    private enum Coverage {
+        case unknown, unavailable
+        case loaded(DataCoverage)
+        case failed
+    }
+
+    @State private var coverage: Coverage = .unknown
+
     private var sharesAnyHealthData: Bool {
         !domains.intersection([.recovery, .body, .activity, .nutrition]).isEmpty
     }
@@ -61,6 +71,8 @@ struct SyncSettingsView: View {
             } footer: {
                 Text("Your coach can only see — and only reason about — the data you share here. Turning something off stops it syncing and removes its tools from the coach; what's already on your server stays until you delete it there.")
             }
+
+            dataReceivedSection
 
             LBSection {
                 Picker("Workout history", selection: $workoutHistory) {
@@ -93,6 +105,7 @@ struct SyncSettingsView: View {
         .navigationTitle(Text("Sync", comment: "Title of the settings page about what is synced, and its row in Settings. A noun, not a command."))
         .navigationBarTitleDisplayMode(.inline)
         .task { await loadEvidence() }
+        .task { await loadCoverage() }
         .task { sleepStatus = await healthMetricsSyncer.sleepSyncStatus() }
         // A sync started when the app came to the front may still be running
         // when this screen opens, so the line follows it rather than showing
@@ -104,6 +117,43 @@ struct SyncSettingsView: View {
             // Push the new fallback route to the live clients immediately;
             // @AppStorage already persisted the text.
             Task { await session.applyAlternativeURL() }
+        }
+    }
+
+    // MARK: - Data received
+
+    @ViewBuilder
+    private var dataReceivedSection: some View {
+        switch coverage {
+        case .unknown, .unavailable:
+            EmptyView()
+        case .loaded(let answer):
+            dataReceivedRow(DataReceivedView(coverage: answer, load: session.dataCoverage))
+        case .failed:
+            dataReceivedRow(DataReceivedView(coverage: nil, failed: true, load: session.dataCoverage))
+        }
+    }
+
+    private func dataReceivedRow(_ page: DataReceivedView) -> some View {
+        LBSection {
+            NavigationLink {
+                page
+            } label: {
+                Text("Data received")
+            }
+        } footer: {
+            Text("Which data has reached your server, and until when.")
+        }
+    }
+
+    private func loadCoverage() async {
+        do {
+            coverage = try await session.dataCoverage().map(Coverage.loaded) ?? .unavailable
+        } catch {
+            guard !Task.isCancelled else { return }
+            // An answer from a moment ago is better than none.
+            if case .loaded = coverage { return }
+            coverage = .failed
         }
     }
 
