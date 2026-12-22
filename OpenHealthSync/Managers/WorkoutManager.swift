@@ -20,6 +20,8 @@ class WorkoutManager {
     var activeFilter: HKWorkoutActivityType? = .running
 
     let extractor = WorkoutExtractor()
+    @ObservationIgnored
+    private lazy var sameRouteFinder = SameRouteFinder(source: .health(extractor), store: .shared)
     let apiClient: WorkoutAPIClient
     weak var scheduleManager: WorkoutScheduleManager?
     /// Compares a run with its session once the run is on the server.
@@ -779,7 +781,7 @@ class WorkoutManager {
     /// When multiple sources record the same workout session (e.g. Apple Watch +
     /// Strava), keep the one with the more specific activity type. Two workouts
     /// are considered duplicates when their time windows overlap by > 90%.
-    nonisolated private static func deduplicateWorkouts(_ workouts: [HKWorkout]) -> [HKWorkout] {
+    nonisolated static func deduplicateWorkouts(_ workouts: [HKWorkout]) -> [HKWorkout] {
         var keep: [HKWorkout] = []
 
         for workout in workouts {
@@ -867,6 +869,13 @@ class WorkoutManager {
     func getHeartRateProfile(for detailed: DetailedWorkout) async -> HeartRateProfile? {
         guard let workout = await fetchHKWorkout(id: detailed.id) else { return nil }
         return await extractor.heartRateProfile(of: workout, detailed: detailed)
+    }
+
+    /// The earlier runs on the route of a run already read. Nil when there is
+    /// no route to go by, or Health can't be read now.
+    func getSameRouteRuns(for detailed: DetailedWorkout) async -> SameRouteRuns? {
+        guard detailed.activityType == Self.activityTypeName(.running), detailed.route != nil else { return nil }
+        return try? await sameRouteFinder.runs(like: detailed)
     }
 
     /// What each step of its session came to in a run already read. Nil when

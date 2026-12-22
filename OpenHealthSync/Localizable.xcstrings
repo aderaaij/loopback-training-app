@@ -1000,6 +1000,83 @@
         }
       }
     },
+    "%lld earlier runs" : {
+      "comment" : "Beside the title “Same route”: how many times the athlete ran this route before.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld earlier run"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld earlier runs"
+                }
+              }
+            }
+          }
+        },
+        "es-ES" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld carrera anterior"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld carreras anteriores"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld eerdere run"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld eerdere runs"
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld corrida anterior"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld corridas anteriores"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld Rescheduled" : {
       "comment" : "On a small chip: how many missed runs were moved to another day.",
       "localizations" : {
@@ -7938,6 +8015,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "URL alternativo (opcional)"
+          }
+        }
+      }
+    },
+    "Fastest" : {
+      "comment" : "Marks the fastest run in a list of runs on the same route.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La más rápida"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snelste"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mais rápida"
           }
         }
       }
@@ -16433,6 +16533,52 @@
         }
       }
     },
+    "Runs since %@, fastest first." : {
+      "comment" : "Under a list of runs on the same route. The placeholder is a month and a year.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carreras desde %@, la más rápida primero."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs sinds %@, snelste eerst."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corridas desde %@, a mais rápida primeiro."
+          }
+        }
+      }
+    },
+    "Runs since %@, fastest first: this one, the five before it and your fastest." : {
+      "comment" : "Under a list of runs on the same route, when there are more than are listed. The placeholder is a month and a year.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carreras desde %@, la más rápida primero: esta, las cinco anteriores y tu más rápida."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs sinds %@, snelste eerst: deze, de vijf ervoor en je snelste."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corridas desde %@, a mais rápida primeiro: esta, as cinco anteriores e a tua mais rápida."
+          }
+        }
+      }
+    },
     "Runs start in the Workout app." : {
       "comment" : "On the Apple Watch app, under the next run when it can't be opened from Loopback: where a run is started instead. Workout is Apple's app that records workouts on the watch.",
       "localizations" : {
@@ -16498,6 +16644,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Igual"
+          }
+        }
+      }
+    },
+    "Same route" : {
+      "comment" : "Section title on a finished run: the earlier times the athlete ran this route.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Misma ruta"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zelfde route"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mesmo percurso"
           }
         }
       }
@@ -20867,6 +21036,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este plano já foi concluído noutro dispositivo."
+          }
+        }
+      }
+    },
+    "This run" : {
+      "comment" : "Marks the run whose page this is, in a list of runs on the same route.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta carrera"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze run"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta corrida"
           }
         }
       }

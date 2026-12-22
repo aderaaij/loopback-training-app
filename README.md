@@ -51,6 +51,7 @@ Pulls detailed workout data from HealthKit and sends it to your Loopback Server:
 - Structured activity segments from WorkoutKit compositions
 - Workout events (pause, resume, lap, segment, marker)
 - A workout's page shows its heart rate over time and how long it spent in each of the five zones: your own zones from Apple Health on iOS 27, an estimate where it has none
+- The earlier times you ran the same route, on a run's page: date, time, pace and heart rate, with this run among them and the fastest marked
 - The temperature and humidity your watch noted with an outdoor workout, on its page
 - A run done from a structured session shows it step by step: warm-up, each rep, recovery and cooldown, with what was planned beside the pace, time or distance and heart rate you ran
 - Plan workout linking: completed workouts matched to their originating plan by time proximity

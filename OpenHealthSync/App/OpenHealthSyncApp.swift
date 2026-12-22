@@ -126,6 +126,7 @@ struct LoopbackApp: App {
             // First: until the new account's plans are read, the widgets
             // and the run reminders go by what is written here.
             NextRunStore.clear()
+            SameRouteStore.shared.clear()
             await sm.forgetAccount()
             shoes.reset()
             setbacks.reset()
