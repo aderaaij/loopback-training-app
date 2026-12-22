@@ -174,6 +174,48 @@ actor WorkoutExtractor {
             .quantity.doubleValue(for: HKUnit(from: "ml/kg*min"))
     }
 
+    // MARK: - Heart Rate Zones
+
+    /// A workout's heart rate against its zones, for the screen only. Health
+    /// keeps the zones a workout was recorded with from iOS 27 on; an older
+    /// workout gets the zones the athlete has now, and a phone that knows
+    /// neither an estimate.
+    func heartRateProfile(of workout: HKWorkout, detailed: DetailedWorkout) async -> HeartRateProfile? {
+        guard let samples = detailed.heartRate,
+              let highest = samples.map(\.value).max() else { return nil }
+        let type = HKQuantityType(.heartRate)
+        var zones: HeartRateZones?
+        var times: [TimeInterval]?
+
+        if #available(iOS 27.0, *) {
+            if let group = workout.zoneGroup(for: type), let own = Self.zones(group.configuration) {
+                zones = own
+                times = group.zoneDurations
+                    .sorted { $0.zone.index < $1.zone.index }
+                    .map(\.duration)
+            } else if let current = try? await healthStore.preferredWorkoutZoneConfiguration(for: type) {
+                zones = Self.zones(current)
+            }
+        }
+
+        return HeartRateProfile(
+            samples: samples, start: workout.startDate, end: workout.endDate,
+            pauses: pauseIntervals(events: detailed.events, workoutEnd: workout.endDate),
+            zones: zones ?? .estimated(highestReading: highest), recordedTimes: times
+        )
+    }
+
+    /// Nil when they aren't five, which is what the app has colours and names for.
+    @available(iOS 27.0, *)
+    private static func zones(_ configuration: HKWorkoutZoneConfiguration) -> HeartRateZones? {
+        let bpm = HKUnit.count().unitDivided(by: .minute())
+        let sorted = configuration.zones.sorted { $0.index < $1.index }
+        return HeartRateZones(
+            lowerBounds: sorted.dropFirst().compactMap { $0.minimum?.doubleValue(for: bpm) },
+            basis: .health
+        )
+    }
+
     // MARK: - Effort Score
 
     /// Reads the most recent effort score sample linked to this workout via

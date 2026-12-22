@@ -23745,6 +23745,29 @@
         }
       }
     },
+    "Zones estimated from a maximum heart rate of %lld bpm." : {
+      "comment" : "Under the time in each heart-rate zone of a workout, when Apple Health has no zones for the athlete.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zonas estimadas a partir de una frecuencia cardiaca máxima de %lld ppm."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zones geschat op basis van een maximale hartslag van %lld bpm."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zonas estimadas a partir de uma frequência cardíaca máxima de %lld bpm."
+          }
+        }
+      }
+    },
     "achilles" : {
       "comment" : "An injury, on a chip in onboarding: the achilles tendon.",
       "localizations" : {

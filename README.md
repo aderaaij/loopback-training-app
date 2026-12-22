@@ -49,6 +49,7 @@ Pulls detailed workout data from HealthKit and sends it to your Loopback Server:
 - Auto-computed 1km splits with elevation gain/loss and average metrics
 - Structured activity segments from WorkoutKit compositions
 - Workout events (pause, resume, lap, segment, marker)
+- A workout's page shows its heart rate over time and how long it spent in each of the five zones: your own zones from Apple Health on iOS 27, an estimate where it has none
 - Plan workout linking: completed workouts matched to their originating plan by time proximity
 - All workout types synced (running, cycling, strength, flexibility, yoga, HIIT, 30+ types)
 - Background sync via HealthKit observers — workouts upload automatically after completion

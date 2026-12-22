@@ -68,6 +68,17 @@ enum LB {
     static var zone4: Color { colors.zone4 }
     static var zone5: Color { colors.zone5 }
 
+    /// A zone's colour by its number, 1 to 5.
+    static func zone(_ number: Int) -> Color {
+        switch number {
+        case ...1: zone1
+        case 2: zone2
+        case 3: zone3
+        case 4: zone4
+        default: zone5
+        }
+    }
+
     // MARK: Hairlines / borders (the text's hue at low alpha)
     static var line: Color { colors.line }
     static var lineSoft: Color { colors.lineSoft }

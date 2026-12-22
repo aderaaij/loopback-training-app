@@ -321,97 +321,173 @@ private final class RouteEndpoint: NSObject, MKAnnotation {
     }
 }
 
-// MARK: - Heart-rate zone chart
+// MARK: - Heart rate and its zones
 
-struct LBHeartRateChart: View {
-    let series: [TimeSeries]
-    @Environment(\.colorScheme) private var colorScheme
+/// The heart rate over the workout, and under it how long was spent in each
+/// zone. The line takes the colour of the zone it is in, the lines behind it
+/// are where one zone becomes the next, and the rows run the way the chart
+/// does: the hardest zone on top.
+struct LBHeartRateZones: View {
+    let profile: HeartRateProfile
 
-    private struct Zone { let name: String; let lo: Double; let hi: Double; let color: Color }
-    private let zones: [Zone] = [
-        Zone(name: "Z1", lo: 0.50, hi: 0.60, color: LB.zone1),
-        Zone(name: "Z2", lo: 0.60, hi: 0.70, color: LB.zone2),
-        Zone(name: "Z3", lo: 0.70, hi: 0.80, color: LB.zone3),
-        Zone(name: "Z4", lo: 0.80, hi: 0.90, color: LB.zone4),
-        Zone(name: "Z5", lo: 0.90, hi: 1.05, color: LB.zone5),
-    ]
-
-    private var values: [Double] { series.map(\.value).filter { $0 > 0 } }
-    private var yMax: Double { max((values.max() ?? 0) + 5, 1) }
-    private var yMin: Double { max((values.min() ?? 0) - 5, 0) }
-    private var maxHR: Double { max(values.max() ?? 0, 185) }
-    private var span: Double { max(yMax - yMin, 1) }
-
-    private func mapY(_ v: Double, _ h: CGFloat) -> CGFloat { h * (1 - CGFloat((v - yMin) / span)) }
-    private func clampY(_ y: CGFloat, _ h: CGFloat) -> CGFloat { min(max(y, 0), h) }
-
-    private func points(_ size: CGSize) -> [CGPoint] {
-        let w = size.width, count = values.count
-        guard count > 0 else { return [] }
-        return values.enumerated().map { i, v in
-            let x = count == 1 ? w / 2 : w * CGFloat(i) / CGFloat(count - 1)
-            return CGPoint(x: x, y: mapY(v, size.height))
+    var body: some View {
+        VStack(alignment: .leading, spacing: LB.Space.lg) {
+            if !profile.trace.isEmpty {
+                LBHeartRateTrace(profile: profile)
+            }
+            Grid(alignment: .leading, horizontalSpacing: LB.Space.md, verticalSpacing: LB.Space.md) {
+                ForEach((1...HeartRateZones.count).reversed(), id: \.self) { row($0) }
+            }
+            if case .estimated(let maximum) = profile.zones.basis {
+                Text("Zones estimated from a maximum heart rate of \(maximum) bpm.",
+                     comment: "Under the time in each heart-rate zone of a workout, when Apple Health has no zones for the athlete.")
+                    .font(.lbBody(.caption))
+                    .foregroundStyle(LB.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
+    }
+
+    private func row(_ zone: Int) -> some View {
+        let share = profile.share(zone: zone)
+        let time = profile.timeInZones[zone - 1]
+        return GridRow {
+            HStack(spacing: LB.Space.sm) {
+                RoundedRectangle(cornerRadius: LB.Radius.bar)
+                    .fill(LB.zone(zone))
+                    .frame(width: LB.Space.xs)
+                VStack(alignment: .leading, spacing: LB.Space.xxs) {
+                    HStack(spacing: LB.Space.xs) {
+                        Text(verbatim: "Z\(zone)").font(.lbMono(.value, .semibold))
+                        Text(verbatim: HeartRateZones.name(zone: zone)).font(.lbBody(.secondary))
+                    }
+                    .foregroundStyle(LB.textPrimary)
+                    Text(verbatim: "\(profile.zones.rangeText(zone: zone)) \(UnitLabel.bpm)")
+                        .font(.lbMono(.caption))
+                        .foregroundStyle(LB.textTertiary)
+                }
+                .lineLimit(1)
+            }
+            .fixedSize()
+
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: LB.Radius.bar).fill(LB.surfaceTile)
+                    if share > 0 {
+                        RoundedRectangle(cornerRadius: LB.Radius.bar)
+                            .fill(LB.zone(zone))
+                            .frame(width: max(geo.size.width * share, LB.Space.xxs))
+                    }
+                }
+            }
+            .frame(height: LB.Space.md)
+
+            VStack(alignment: .trailing, spacing: LB.Space.xxs) {
+                Text(verbatim: DurationText.stopwatch(time))
+                    .font(.lbMono(.value, .semibold))
+                    .foregroundStyle(time > 0 ? LB.textPrimary : LB.textTertiary)
+                Text(verbatim: share.formatted(.percent.precision(.fractionLength(0))))
+                    .font(.lbMono(.caption))
+                    .foregroundStyle(LB.textTertiary)
+            }
+            .fixedSize()
+            .gridColumnAlignment(.trailing)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct LBHeartRateTrace: View {
+    let profile: HeartRateProfile
+
+    private static let height: CGFloat = 140
+
+    private func y(_ bpm: Double) -> CGFloat {
+        let range = profile.bpmRange
+        return Self.height * (1 - (bpm - range.lowerBound) / (range.upperBound - range.lowerBound))
+    }
+
+    /// The bounds between zones that the chart reaches, clear of its edges.
+    private var bounds: [Int] {
+        profile.zones.lowerBounds.filter { (LB.Space.xs...(Self.height - LB.Space.xs)).contains(y(Double($0))) }
     }
 
     var body: some View {
-        VStack(spacing: LB.Space.md) {
-            GeometryReader { geo in
-                let pts = points(geo.size)
-                ZStack(alignment: .topLeading) {
-                    ForEach(zones, id: \.name) { z in
-                        zoneLayer(z, in: geo.size)
+        Grid(horizontalSpacing: LB.Space.sm, verticalSpacing: LB.Space.xs) {
+            GridRow {
+                GeometryReader { geo in
+                    ForEach(bounds, id: \.self) { bound in
+                        Rectangle()
+                            .fill(LB.lineStrong)
+                            .frame(width: geo.size.width, height: 1)
+                            .position(x: geo.size.width / 2, y: y(Double(bound)))
                     }
-                    if pts.count > 1 {
-                        areaPath(pts, height: geo.size.height)
-                            // Over the zones' bands, which it muddies on a light card.
-                            .fill(LB.accent.opacity(colorScheme == .dark ? 0.12 : 0.05))
-                        linePath(pts)
-                            .stroke(LB.accent,
-                                    style: StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round))
-                    }
+                    zoneColours
+                        .mask {
+                            line(width: geo.size.width)
+                                .stroke(style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                        }
                 }
-            }
-            .frame(height: 132)
+                .frame(height: Self.height)
 
-            HStack(spacing: LB.Space.lg) {
-                ForEach(zones, id: \.name) { z in
-                    HStack(spacing: LB.Space.xs) {
-                        RoundedRectangle(cornerRadius: LB.Radius.bar).fill(z.color).frame(width: 9, height: 9)
-                        Text(z.name).font(.lbMono(.caption)).foregroundStyle(LB.textSecondary)
+                ZStack(alignment: .topTrailing) {
+                    // As wide as its widest label, which none of the placed ones can say.
+                    Text(verbatim: "000").hidden()
+                    ForEach(bounds, id: \.self) { bound in
+                        Text(verbatim: "\(bound)")
+                            .alignmentGuide(.top) { $0[VerticalAlignment.center] - y(Double(bound)) }
                     }
                 }
+                .frame(height: Self.height, alignment: .top)
+            }
+            GridRow {
+                GeometryReader { geo in
+                    ForEach(profile.timeMarks, id: \.self) { mark in
+                        let x = geo.size.width * mark / profile.activeDuration
+                        Text(verbatim: DurationText.stopwatch(mark))
+                            .fixedSize()
+                            .alignmentGuide(.leading) { size in
+                                // Centred under its time, and inside the chart at either end.
+                                -min(max(x - size.width / 2, 0), geo.size.width - size.width)
+                            }
+                            .frame(width: geo.size.width, alignment: .leading)
+                    }
+                }
+                .frame(height: LB.Space.lg)
+                Color.clear.frame(width: 0, height: 0)
             }
         }
+        .font(.lbMono(.caption))
+        .foregroundStyle(LB.textTertiary)
+        // The rows under it and the card's header say the same in words.
+        .accessibilityHidden(true)
     }
 
-    /// One zone's faded band with a crisp boundary line at its upper edge.
-    @ViewBuilder
-    private func zoneLayer(_ z: Zone, in size: CGSize) -> some View {
-        let top = clampY(mapY(z.hi * maxHR, size.height), size.height)
-        let bot = clampY(mapY(z.lo * maxHR, size.height), size.height)
-        Rectangle()
-            .fill(z.color.opacity(0.16))
-            .frame(width: size.width, height: max(0, bot - top))
-            .position(x: size.width / 2, y: (top + bot) / 2)
-        Rectangle()
-            .fill(z.color.opacity(0.28))
-            .frame(width: size.width, height: 1)
-            .position(x: size.width / 2, y: top)
+    /// Each zone's colour over the heights that are that zone.
+    private var zoneColours: some View {
+        ZStack(alignment: .top) {
+            ForEach(1...HeartRateZones.count, id: \.self) { zone in
+                let lower = profile.zones.lowerBounds
+                let top = zone == HeartRateZones.count ? 0 : clamped(y(Double(lower[zone - 1])))
+                let bottom = zone == 1 ? Self.height : clamped(y(Double(lower[zone - 2])))
+                LB.zone(zone)
+                    .frame(height: max(bottom - top, 0))
+                    .offset(y: top)
+            }
+        }
+        .frame(height: Self.height, alignment: .top)
     }
 
-    private func linePath(_ pts: [CGPoint]) -> Path {
-        var p = Path(); p.addLines(pts); return p
-    }
+    private func clamped(_ y: CGFloat) -> CGFloat { min(max(y, 0), Self.height) }
 
-    private func areaPath(_ pts: [CGPoint], height: CGFloat) -> Path {
-        var p = Path()
-        guard let first = pts.first, let last = pts.last else { return p }
-        p.move(to: CGPoint(x: first.x, y: height))
-        p.addLines(pts)
-        p.addLine(to: CGPoint(x: last.x, y: height))
-        p.closeSubpath()
-        return p
+    private func line(width: CGFloat) -> Path {
+        Path { path in
+            for piece in profile.trace {
+                path.addLines(piece.map {
+                    CGPoint(x: width * $0.elapsed / profile.activeDuration, y: y($0.bpm))
+                })
+            }
+        }
     }
 }
 
