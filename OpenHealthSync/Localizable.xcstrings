@@ -19801,6 +19801,29 @@
         }
       }
     },
+    "This isn't a complete address, so it isn't used." : {
+      "comment" : "Under the field for the fallback server's address, once the athlete is done typing.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta dirección no está completa, así que no se usa."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit is geen volledig adres, dus het wordt niet gebruikt."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este endereço não está completo, por isso não é usado."
+          }
+        }
+      }
+    },
     "This pair goes on the run when it syncs." : {
       "comment" : "Under the pair of shoes chosen for a planned run.",
       "localizations" : {

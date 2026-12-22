@@ -423,13 +423,41 @@ final class SessionStore {
         await configureClients(serverURL: creds.serverURL, token: creds.token)
     }
 
-    /// The optional fallback URL, normalized; nil when unset. The Settings
-    /// field stores the raw text as typed (so editing round-trips), which is
-    /// why normalization happens here at read time.
+    /// The optional fallback URL, normalized; nil when unset or not a
+    /// complete address. The Settings field stores the raw text as typed (so
+    /// editing round-trips), which is why this happens here at read time.
     static var storedAlternativeURL: URL? {
-        guard let raw = UserDefaults.standard.string(forKey: alternativeURLKey) else { return nil }
-        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? nil : normalizedURL(trimmed)
+        UserDefaults.standard.string(forKey: alternativeURLKey).flatMap(fallbackURL)
+    }
+
+    /// The address typed as the fallback, or nil when it can't be one yet.
+    /// Without a scheme it is taken as https, as at sign-in, but then it needs
+    /// a dot or a port: "htt" is the start of a scheme, not a server.
+    nonisolated static func fallbackURL(from raw: String) -> URL? {
+        let typed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        let hasScheme = ["http://", "https://"].contains { typed.lowercased().hasPrefix($0) }
+        guard hasScheme || (!typed.contains("://") && typed.contains(where: { $0 == "." || $0 == ":" })),
+              !typed.contains(where: \.isWhitespace),
+              let address = (hasScheme ? typed.split(separator: "/").dropFirst() : typed.split(separator: "/")[...]).first,
+              let components = URLComponents(string: hasScheme ? typed : "https://\(typed)"),
+              components.user == nil, components.password == nil,
+              components.query == nil, components.fragment == nil,
+              let host = components.host, isCompleteHost(host),
+              // "http:" without its slashes, and a colon with no port yet.
+              hasScheme || !["http", "https"].contains(host.lowercased()),
+              components.port.map({ (1...65535).contains($0) }) ?? !address.hasSuffix(":")
+        else { return nil }
+        return components.url
+    }
+
+    /// A name, or an IP address with all of its parts: "192.168.1" would be
+    /// read as another machine's address.
+    private nonisolated static func isCompleteHost(_ host: String) -> Bool {
+        if host.hasPrefix("[") { return host.hasSuffix("]") }
+        let labels = host.split(separator: ".", omittingEmptySubsequences: false)
+        guard labels.allSatisfy({ !$0.isEmpty }) else { return false }
+        guard labels.allSatisfy({ $0.allSatisfy(\.isNumber) }) else { return true }
+        return labels.count == 4 && labels.allSatisfy { Int($0).map { $0 <= 255 } ?? false }
     }
 
     // MARK: - Credential resolution (also runs one-time migration)
