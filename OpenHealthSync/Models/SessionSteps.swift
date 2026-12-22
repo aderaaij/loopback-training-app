@@ -80,6 +80,12 @@ struct StepWording {
         return formatter.string(from: measurement)
     }
 
+    /// WorkoutKit counts heart rate and cadence in a unit of its own, which
+    /// a formatter writes as "count/min".
+    private func perMinute(_ measurement: Measurement<UnitFrequency>) -> String {
+        measurement.converted(to: WorkoutAlertMetric.countPerMinute).value.formatted(upTo: 0)
+    }
+
     func alert(_ alert: any WorkoutAlert) -> String {
         if let speedAlert = alert as? SpeedRangeAlert {
             // The watch stores the target as a speed, and m/s means nothing
@@ -90,10 +96,10 @@ struct StepWording {
                 ? String(localized: "Pace: \(units.paceRange(metersPerSecond: lower, upper))")
                 : String(localized: "Speed: \(units.speedRange(metersPerSecond: lower, upper))")
         } else if let hrAlert = alert as? HeartRateRangeAlert {
-            let lower = hrAlert.target.lowerBound
-            let upper = hrAlert.target.upperBound
+            let lower = perMinute(hrAlert.target.lowerBound)
+            let upper = "\(perMinute(hrAlert.target.upperBound)) \(UnitLabel.bpm)"
             return String(
-                localized: "HR: \(measurement(lower)) – \(measurement(upper))",
+                localized: "HR: \(lower) – \(upper)",
                 comment: "A heart rate target on a workout step. HR is short for heart rate; the placeholders are the lowest and highest rate."
             )
         } else if let hrZone = alert as? HeartRateZoneAlert {
@@ -102,10 +108,10 @@ struct StepWording {
                 comment: "A heart rate zone target on a workout step. HR is short for heart rate; the placeholder is the zone's number."
             )
         } else if let cadenceAlert = alert as? CadenceRangeAlert {
-            let lower = cadenceAlert.target.lowerBound
-            let upper = cadenceAlert.target.upperBound
+            let lower = perMinute(cadenceAlert.target.lowerBound)
+            let upper = "\(perMinute(cadenceAlert.target.upperBound))/\(UnitLabel.minutes)"
             return String(
-                localized: "Cadence: \(measurement(lower)) – \(measurement(upper))",
+                localized: "Cadence: \(lower) – \(upper)",
                 comment: "A cadence target on a workout step: the placeholders are the lowest and highest steps per minute."
             )
         } else if let powerAlert = alert as? PowerRangeAlert {
