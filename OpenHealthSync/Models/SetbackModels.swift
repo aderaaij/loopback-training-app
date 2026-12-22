@@ -169,6 +169,9 @@ nonisolated struct Setback: Decodable, Sendable, Identifiable, Hashable {
     let checkins: [SetbackCheckin]
     /// Open setbacks only, and only from a server that computes it.
     let recovery: SetbackRecovery?
+    /// The athlete already chose how their plan goes on, here or with the
+    /// coach.
+    let planReturnChosen: Bool
 
     var kind: SetbackKind { SetbackKind(rawValue: kindText) ?? .illness }
     var severity: SetbackSeverity { SetbackSeverity(rawValue: severityText) ?? .moderate }
@@ -193,7 +196,7 @@ nonisolated struct Setback: Decodable, Sendable, Identifiable, Hashable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, kind, severity, startDate, endDate, bodyPart, note, checkins, recovery
+        case id, kind, severity, startDate, endDate, bodyPart, note, checkins, recovery, planReturn
     }
 
     init(from decoder: Decoder) throws {
@@ -207,6 +210,7 @@ nonisolated struct Setback: Decodable, Sendable, Identifiable, Hashable {
         note = try container.decodeIfPresent(String.self, forKey: .note)
         checkins = try container.decodeIfPresent([SetbackCheckin].self, forKey: .checkins) ?? []
         recovery = try? container.decodeIfPresent(SetbackRecovery.self, forKey: .recovery)
+        planReturnChosen = container.contains(.planReturn) && (try? container.decodeNil(forKey: .planReturn)) == false
     }
 }
 

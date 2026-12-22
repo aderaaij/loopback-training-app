@@ -30,6 +30,15 @@ final class SetbackStore {
 
     /// Still going on.
     var active: [Setback] { setbacks.filter(\.isActive) }
+    /// Just marked over, while its sheet is still open: the sheet belongs to
+    /// its card, which has to stay until the athlete has also chosen how
+    /// their plan goes on.
+    var finishing: Setback?
+    /// The cards on the Training tab.
+    var onTrainingTab: [Setback] {
+        guard let finishing, !active.contains(where: { $0.id == finishing.id }) else { return active }
+        return active + [finishing]
+    }
     var past: [Setback] { setbacks.filter { !$0.isActive } }
 
     /// The open setback a new one of this kind would duplicate. The server
@@ -75,6 +84,24 @@ final class SetbackStore {
     /// Closes a setback on its last affected day.
     func close(_ setback: Setback, lastDay: SetbackDay) async throws {
         _ = try await apiClient.setSetbackEnd(id: setback.id, end: max(lastDay, setback.start))
+        await load()
+    }
+
+    /// How the plan can go on after a closed setback, or nil when there is
+    /// nothing to choose or the server can't say (one that predates it
+    /// answers 404).
+    func planReturn(after setback: Setback) async -> PlanReturnOptions? {
+        do {
+            let options = try await apiClient.fetchPlanReturn(setbackId: setback.id)
+            return options.choices.isEmpty ? nil : options
+        } catch {
+            AppLog.sync.error("Failed to load the ways to go on with the plan: \(String(describing: error), privacy: .public)")
+            return nil
+        }
+    }
+
+    func choosePlanReturn(_ choice: PlanReturnChoice, after setback: Setback) async throws {
+        _ = try await apiClient.choosePlanReturn(setbackId: setback.id, choice: choice)
         await load()
     }
 
@@ -125,6 +152,7 @@ final class SetbackStore {
     /// The signed-in account changed: the list belongs to the previous one.
     func reset() {
         setbacks = []
+        finishing = nil
         loadState = .idle
     }
 }

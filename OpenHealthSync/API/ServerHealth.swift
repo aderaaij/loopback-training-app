@@ -107,16 +107,15 @@ nonisolated enum ServerCompatibility: Sendable, Equatable {
     ///
     /// Raise this in the same change that makes the app need a newer server,
     /// whether for an endpoint or for what the server does with an upload:
-    /// 0.1.52 is the first that says what a plan's races aim for (a goal
-    /// time and pace on each of `races`, which 0.1.51 began listing, each an
-    /// "A" race the plan builds to or a "B" race on the way), which the Race
-    /// Countdown widget counts down to and shows beside the count. It stood at
+    /// 0.1.54 is the first that can move a plan on after an illness or injury
+    /// (`/api/setbacks/{id}/plan-return`), which the athlete is asked about
+    /// when they mark themselves recovered. It stood at
     /// 0.1.14 for three months while the app moved on, and an App Store
     /// update installs itself on phones whose servers have not been updated.
-    static let requiredServerVersion = ServerVersion(0, 1, 52)
+    static let requiredServerVersion = ServerVersion(0, 1, 54)
     /// Newest server line this build was written against. A server minor above
     /// this only earns the soft "app is behind" note.
-    static let latestKnownServerVersion = ServerVersion(0, 1, 52)
+    static let latestKnownServerVersion = ServerVersion(0, 1, 54)
 
     static func evaluate(_ version: ServerVersion?) -> ServerCompatibility {
         guard let version else { return .unknown }

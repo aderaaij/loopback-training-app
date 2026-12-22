@@ -138,7 +138,7 @@ struct TrainingTabView: View {
                     }
 
                     // Open illness or injury: daily status and "I've recovered".
-                    if !setbackStore.active.isEmpty {
+                    if !setbackStore.onTrainingTab.isEmpty {
                         LBSection(bare: true, gap: LB.Space.md) {
                             VStack(spacing: LB.Space.sm) { SetbackBanner() }
                                 .listRowInsets(EdgeInsets())

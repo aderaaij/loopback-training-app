@@ -17,7 +17,7 @@ struct SetbackBanner: View {
     @Environment(SetbackStore.self) private var store
 
     var body: some View {
-        ForEach(store.active) { setback in
+        ForEach(store.onTrainingTab) { setback in
             SetbackCard(setback: setback)
         }
     }
@@ -240,6 +240,9 @@ struct SetbackRecoveredSheet: View {
     @State private var lastDay = Date()
     @State private var isSaving = false
     @State private var errorMessage: String?
+    /// How the plan can go on: set once the setback is closed and there is
+    /// something to choose, and then the sheet moves on to it.
+    @State private var planReturn: PlanReturnOptions?
 
     var body: some View {
         NavigationStack {
@@ -252,7 +255,7 @@ struct SetbackRecoveredSheet: View {
                         displayedComponents: .date
                     )
                 } footer: {
-                    Text("The last day you felt it. Your coach builds your training back up from there.")
+                    Text("The last day you felt it. If a plan is running, you choose next how to go on with it.")
                 }
 
                 if let errorMessage {
@@ -280,8 +283,13 @@ struct SetbackRecoveredSheet: View {
                 let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date()
                 lastDay = max(setback.start.date, yesterday)
             }
+            .navigationDestination(item: $planReturn) { options in
+                PlanReturnView(setback: setback, options: options) { dismiss() }
+                    .navigationBarBackButtonHidden()
+            }
         }
-        .presentationDetents([.medium])
+        .onDisappear { store.finishing = nil }
+        .presentationDetents(planReturn == nil ? [.medium] : [.large])
         .presentationBackground(LB.bg)
     }
 
@@ -290,8 +298,13 @@ struct SetbackRecoveredSheet: View {
         errorMessage = nil
         Task {
             do {
+                store.finishing = setback
                 try await store.close(setback, lastDay: SetbackDay(lastDay))
-                dismiss()
+                if let options = await store.planReturn(after: setback) {
+                    planReturn = options
+                } else {
+                    dismiss()
+                }
             } catch {
                 errorMessage = String(localized: "Couldn't save. Check the connection to your server and try again.")
             }
@@ -494,6 +507,8 @@ struct SetbackFormView: View {
     @State private var isSaving = false
     @State private var errorMessage: String?
     @State private var showingDeleteConfirmation = false
+    /// The way on with the plan, while it is over and nothing was chosen.
+    @State private var planReturn: PlanReturnOptions?
 
     var body: some View {
         Form {
@@ -543,6 +558,16 @@ struct SetbackFormView: View {
                     .lineLimit(2...5)
             } header: {
                 Text("Notes")
+            }
+
+            if let setback, let planReturn {
+                LBSection {
+                    NavigationLink {
+                        PlanReturnView(setback: setback, options: planReturn)
+                    } label: {
+                        Text("Choose how your plan goes on", comment: "Row on the screen of an illness or injury that is over: opens the ways to go on with the training plan.")
+                    }
+                }
             }
 
             if let setback, !setback.checkins.isEmpty {
@@ -604,6 +629,17 @@ struct SetbackFormView: View {
         }
         .disabled(isSaving)
         .onAppear(perform: prefill)
+        .task {
+            // Runs again on the way back from choosing, when the store knows
+            // of a choice that the setback this screen was opened with doesn't.
+            guard let setback else { return }
+            let current = store.setbacks.first { $0.id == setback.id } ?? setback
+            guard !current.isActive, !current.planReturnChosen else {
+                planReturn = nil
+                return
+            }
+            planReturn = await store.planReturn(after: current)
+        }
         .onChange(of: startDate) { _, newStart in
             if endDate < newStart { endDate = newStart }
         }

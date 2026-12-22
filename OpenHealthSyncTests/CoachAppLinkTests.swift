@@ -35,4 +35,22 @@ struct CoachAppLinkTests {
         #expect(CoachAppLink.url(from: "claude") == nil)
         #expect(CoachAppLink.url(from: "open the coach") == nil)
     }
+
+    @Test("a listed app's link shows as that app, also one typed before there was a list")
+    func listedApps() {
+        #expect(CoachAppLink.choice(for: "claude://") == .app(.claude))
+        #expect(CoachAppLink.choice(for: " ChatGPT:// ") == .app(.chatGPT))
+        for app in CoachApp.allCases {
+            #expect(CoachAppLink.app(for: app.link) == app)
+            #expect(CoachAppLink.url(from: app.link) != nil)
+        }
+    }
+
+    @Test("any other text is another app, and nothing is no choice")
+    func otherApps() {
+        #expect(CoachAppLink.choice(for: "") == .none)
+        #expect(CoachAppLink.choice(for: "  ") == .none)
+        #expect(CoachAppLink.choice(for: "https://chatgpt.com") == .other)
+        #expect(CoachAppLink.choice(for: "claude") == .other)
+    }
 }

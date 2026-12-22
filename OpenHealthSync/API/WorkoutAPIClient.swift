@@ -902,6 +902,20 @@ actor WorkoutAPIClient {
         )
     }
 
+    /// How the plan this setback interrupted can go on. No choices when there
+    /// is nothing to choose.
+    func fetchPlanReturn(setbackId id: UUID) async throws -> PlanReturnOptions {
+        try await request("GET", "api/setbacks/\(id.uuidString)/plan-return")
+    }
+
+    /// Carries the choice out: the server moves the plan and its sessions.
+    func choosePlanReturn(setbackId id: UUID, choice: PlanReturnChoice) async throws -> Setback {
+        try await request(
+            "POST", "api/setbacks/\(id.uuidString)/plan-return",
+            body: JSONSerialization.data(withJSONObject: ["choice": choice.rawValue])
+        )
+    }
+
     func deleteSetback(id: UUID) async throws {
         try await perform("DELETE", "api/setbacks/\(id.uuidString)")
     }

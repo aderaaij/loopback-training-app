@@ -20,6 +20,9 @@ struct TrainingSettingsView: View {
     @AppStorage(RunCheckInStore.notifyKey) private var runCheckInNotifications = true
     @AppStorage(AnalysisNudge.notifyKey) private var analysisNudges = true
     @AppStorage(CoachAppLink.storageKey) private var coachAppLink = ""
+    /// "Another app" was picked: keeps its field open while the link is still
+    /// empty, or reads like a listed app's on the way to being typed.
+    @State private var typesCoachAppLink = false
     @AppStorage(StrengthApp.storageKey) private var strengthAppRaw = ""
     @State private var showingCalendarAccessAlert = false
     /// The setting the watch's runs were last built for; nil until the
@@ -99,18 +102,29 @@ struct TrainingSettingsView: View {
             }
 
             LBSection {
-                TextField("Coach app link", text: $coachAppLink, prompt: Text(verbatim: "claude://"))
-                    .keyboardType(.URL)
-                    .textContentType(.URL)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
+                Picker("Assistant app", selection: coachAppBinding) {
+                    Text("Not chosen", comment: "Choice of assistant app in Settings: the athlete has not said which app they talk to their coach in.")
+                        .tag(CoachAppChoice.none)
+                    ForEach(CoachApp.allCases) { app in
+                        Text(verbatim: app.name).tag(CoachAppChoice.app(app))
+                    }
+                    Text("Another app", comment: "Last choice of assistant app in Settings: one that isn't listed. A field for its link follows.")
+                        .tag(CoachAppChoice.other)
+                }
+                if coachAppBinding.wrappedValue == .other {
+                    TextField("Coach app link", text: $coachAppLink, prompt: Text(verbatim: "myassistant://"))
+                        .keyboardType(.URL)
+                        .textContentType(.URL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                }
             } header: {
                 Text("AI coach")
             } footer: {
                 if !coachAppLink.isEmpty, CoachAppLink.url(from: coachAppLink) == nil {
                     Text("That isn't a link yet. It starts with the app's name and ://, like claude:// or chatgpt://.")
                 } else {
-                    Text("Optional. The link of the assistant app you ask your coach in, such as claude:// or chatgpt://. When it is set, the cards that give you a sentence to ask your coach also have an Open coach button, which copies the sentence and opens that app. Left empty, nothing changes.")
+                    Text("The app you talk to your coach in. Where Loopback gives you a message for your coach, a button then copies it and opens that app.")
                 }
             }
 
@@ -187,6 +201,21 @@ struct TrainingSettingsView: View {
     /// of the stored value as the units are: adopting the account's choice
     /// must not send it back, since an app that only a newer build knows
     /// reads as none.
+    private var coachAppBinding: Binding<CoachAppChoice> {
+        Binding(
+            get: { typesCoachAppLink ? .other : CoachAppLink.choice(for: coachAppLink) },
+            set: { choice in
+                typesCoachAppLink = choice == .other
+                switch choice {
+                case .none: coachAppLink = ""
+                case .app(let app): coachAppLink = app.link
+                case .other:
+                    if CoachAppLink.choice(for: coachAppLink) != .other { coachAppLink = "" }
+                }
+            }
+        )
+    }
+
     private var strengthAppBinding: Binding<StrengthApp?> {
         Binding(
             get: { StrengthApp(rawValue: strengthAppRaw) },
