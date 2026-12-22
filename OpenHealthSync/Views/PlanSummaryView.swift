@@ -566,18 +566,7 @@ private struct PlanSummaryGoalRow: View {
 
     /// What the workouts say, for a goal they can answer.
     private var result: String? {
-        guard let measured = goal.measured else { return nil }
-        let figure = [measured.actual.formatted(upTo: 1), goal.unit].compactMap { $0 }.joined(separator: " ")
-        if measured.met {
-            return String(
-                localized: "\(figure) in week \(measured.week)",
-                comment: "Under a goal of a finished plan that was reached. First the figure reached, such as '26 km' or '4', then the number of the plan week it was first reached in."
-            )
-        }
-        return String(
-            localized: "Best: \(figure) in week \(measured.week)",
-            comment: "Under a goal of a finished plan that was not reached. First the best figure, such as '22 km' or '3', then the number of the plan week it was in."
-        )
+        goal.measured.map { PlanGoalText.result($0, unit: goal.unit) }
     }
 
     private var icon: String {

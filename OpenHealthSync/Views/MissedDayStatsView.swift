@@ -18,6 +18,7 @@ struct MissedDayStatsView: View {
     @Query(sort: \WorkoutFeedback.scheduledDate, order: .reverse)
     private var allFeedback: [WorkoutFeedback]
 
+    @AppStorage("weekStartsOnMonday") private var weekStartsOnMonday: Bool = true
     @State private var checkInWorkout: MissedWorkoutInfo?
 
     // MARK: - Derived data
@@ -54,16 +55,20 @@ struct MissedDayStatsView: View {
         }
     }
 
-    /// Weekday indices in the user's calendar order (respects firstWeekday).
+    /// Weekday indices from the day the athlete's week starts on, as in the
+    /// calendar.
     private var orderedWeekdays: [Int] {
-        let first = Calendar.current.firstWeekday
+        let first = weekStartsOnMonday ? 2 : 1
         return (0..<7).map { (first - 1 + $0) % 7 + 1 }
     }
 
     /// "Mon": the short name, as the calendar has it for a day standing alone.
     private var mostMissedWeekday: String? {
-        guard let (weekday, count) = countsByWeekday.max(by: { $0.value < $1.value }),
-              count > 0 else { return nil }
+        // The first of the week when two are level, not a different one each
+        // time the screen is drawn.
+        let counts = countsByWeekday
+        guard let weekday = orderedWeekdays.max(by: { counts[$0, default: 0] < counts[$1, default: 0] }),
+              counts[weekday, default: 0] > 0 else { return nil }
         return Calendar.current.shortStandaloneWeekdaySymbols[weekday - 1]
     }
 
