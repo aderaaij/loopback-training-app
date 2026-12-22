@@ -57,7 +57,7 @@ class NotificationManager {
 
     private let center = UNUserNotificationCenter.current()
     private let missedWorkoutCategoryId = "MISSED_WORKOUT"
-    private let missedWorkoutRequestPrefix = "missed-workout-"
+    private let missedWorkoutRequestId = "missed-workout-batch"
     private let planCelebrationRequestPrefix = "plan-celebration-"
     private let runCheckInRequestPrefix = "run-checkin-"
     private let analysisNudgeRequestPrefix = "analysis-nudge-"
@@ -85,16 +85,20 @@ class NotificationManager {
 
     // MARK: - Scheduling
 
-    /// Schedule a local notification for missed workouts, timed to the next morning
-    /// at the user's preferred run time.
+    /// Schedule a local notification for missed workouts, for the next time
+    /// the clock reaches the user's preferred run time. Replaces the one from
+    /// before.
     func scheduleMissedWorkoutNotification(
         workouts: [MissedWorkoutInfo],
         preferredRunTime: PreferredRunTime
     ) async {
         guard isAuthorized, !workouts.isEmpty else { return }
 
-        // Cancel any existing missed workout notifications first
-        await cancelPendingMissedWorkoutNotifications()
+        clearMissedWorkoutNotification()
+
+        let now = Date()
+        guard let fireDate = MissedWorkoutReminder.fireDate(hour: preferredRunTime.notificationHour, after: now)
+        else { return }
 
         let content = UNMutableNotificationContent()
         content.categoryIdentifier = missedWorkoutCategoryId
@@ -103,10 +107,7 @@ class NotificationManager {
         if workouts.count == 1 {
             let workout = workouts[0]
             content.title = String(localized: "Missed workout")
-            content.body = String(
-                localized: "You had \(workout.displayName) scheduled yesterday — want to check in?",
-                comment: "Notification. The placeholder is the name of a workout."
-            )
+            content.body = MissedWorkoutReminder.body(for: workout, firing: fireDate)
         } else {
             content.title = String(localized: "Missed workouts")
             content.body = String(
@@ -115,15 +116,15 @@ class NotificationManager {
             )
         }
 
-        // Schedule for the next occurrence of the preferred time
-        var dateComponents = DateComponents()
-        dateComponents.hour = preferredRunTime.notificationHour
-        dateComponents.minute = 0
-
-        let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponents, repeats: false)
+        // With the day in it: the text names the workout's day as seen from
+        // this one.
+        let trigger = UNCalendarNotificationTrigger(
+            dateMatching: Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate),
+            repeats: false
+        )
 
         let request = UNNotificationRequest(
-            identifier: "\(missedWorkoutRequestPrefix)batch",
+            identifier: missedWorkoutRequestId,
             content: content,
             trigger: trigger
         )
@@ -277,15 +278,11 @@ class NotificationManager {
         if !delivered.isEmpty { center.removeDeliveredNotifications(withIdentifiers: delivered) }
     }
 
-    /// Cancel all pending missed workout notifications.
-    func cancelPendingMissedWorkoutNotifications() async {
-        let pending = await center.pendingNotificationRequests()
-        let missedIds = pending
-            .filter { $0.identifier.hasPrefix(missedWorkoutRequestPrefix) }
-            .map(\.identifier)
-        if !missedIds.isEmpty {
-            center.removePendingNotificationRequests(withIdentifiers: missedIds)
-        }
+    /// Takes the missed-workout notification back, waiting or shown: the
+    /// athlete has checked in, or is looking at the same question in the app.
+    func clearMissedWorkoutNotification() {
+        center.removePendingNotificationRequests(withIdentifiers: [missedWorkoutRequestId])
+        center.removeDeliveredNotifications(withIdentifiers: [missedWorkoutRequestId])
     }
 
     // MARK: - Categories

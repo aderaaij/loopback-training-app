@@ -239,6 +239,11 @@ struct LoopbackApp: App {
             .onChange(of: scheduleManager.sessionLinks) { _, _ in
                 Task { await detectAndNotify() }
             }
+            // Checking in or dismissing takes a session off the list; the
+            // notification that would ask about it goes with it.
+            .onChange(of: missedWorkoutDetector.missedWorkouts) { _, _ in
+                Task { await updateMissedWorkoutReminder() }
+            }
             // Shown anew after every sign-in: whatever the store still holds
             // belongs to the previous account.
             .onAppear {
@@ -439,6 +444,10 @@ struct LoopbackApp: App {
             modelContext: context
         )
 
+        await updateMissedWorkoutReminder()
+    }
+
+    private func updateMissedWorkoutReminder() async {
         if !missedWorkoutDetector.missedWorkouts.isEmpty {
             let runTime = PreferredRunTime(rawValue: preferredRunTime) ?? .morning
             await notificationManager.scheduleMissedWorkoutNotification(
@@ -446,7 +455,7 @@ struct LoopbackApp: App {
                 preferredRunTime: runTime
             )
         } else {
-            await notificationManager.cancelPendingMissedWorkoutNotifications()
+            notificationManager.clearMissedWorkoutNotification()
         }
     }
 }

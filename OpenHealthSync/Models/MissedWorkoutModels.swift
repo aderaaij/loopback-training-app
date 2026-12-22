@@ -198,7 +198,7 @@ struct CheckInQueue {
 /// Non-persisted struct used by the detector to surface missed workouts to the
 /// UI. Also carries a run that isn't due yet into the same sheet, when the
 /// athlete moves or skips it ahead of time.
-struct MissedWorkoutInfo: Identifiable {
+nonisolated struct MissedWorkoutInfo: Identifiable, Equatable {
     let id: UUID          // the workout plan ID
     let displayName: String
     let scheduledDate: Date
