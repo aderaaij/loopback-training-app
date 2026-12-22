@@ -95,6 +95,29 @@
         }
       }
     },
+    "%@ didn't open, but the message is copied. Check that the app is installed." : {
+      "comment" : "Under the button that opens the athlete's assistant app, when it did not open. The placeholder is the app's name, such as Claude.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no se abrió, pero el mensaje está copiado. Comprueba que la app esté instalada."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ging niet open, maar het bericht is gekopieerd. Controleer of de app geïnstalleerd is."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A app %@ não abriu, mas a mensagem foi copiada. Confirma que está instalada."
+          }
+        }
+      }
+    },
     "%@ g carbs" : {
       "comment" : "An amount of carbohydrate, as '30 g carbs'. The placeholder is the number of grams.",
       "localizations" : {
@@ -2145,6 +2168,29 @@
         }
       }
     },
+    "Another app" : {
+      "comment" : "Last choice of assistant app in Settings: one that isn't listed. A field for its link follows.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra app"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een andere app"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outra app"
+          }
+        }
+      }
+    },
     "API Token" : {
       "localizations" : {
         "es-ES" : {
@@ -3157,6 +3203,28 @@
         }
       }
     },
+    "Assistant app" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App de asistente"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistent-app"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App do assistente"
+          }
+        }
+      }
+    },
     "Authentication failed" : {
       "localizations" : {
         "es-ES" : {
@@ -4134,6 +4202,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A procurar treinos…"
+          }
+        }
+      }
+    },
+    "Choose how your plan goes on" : {
+      "comment" : "Row on the screen of an illness or injury that is over: opens the ways to go on with the training plan.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige cómo sigue tu plan"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies hoe je schema verdergaat"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher como o plano continua"
           }
         }
       }
@@ -6526,6 +6617,29 @@
         }
       }
     },
+    "Easy weeks before that: %lld" : {
+      "comment" : "Under a way to go on with the training plan after an illness or injury: how many weeks of easy running come first. The placeholder is 1 or 2.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semanas suaves antes: %lld"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rustige weken daarvoor: %lld"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semanas leves antes disso: %lld"
+          }
+        }
+      }
+    },
     "EFFORT" : {
       "comment" : "Caption under a workout's effort score, in capitals, when the athlete rated it.",
       "localizations" : {
@@ -7625,6 +7739,29 @@
         }
       }
     },
+    "From week %lld of your plan." : {
+      "comment" : "Under a way to go on with the training plan after an illness or injury. The placeholder is a week of the plan.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desde la semana %lld de tu plan."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vanaf week %lld van je schema."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir da semana %lld do teu plano."
+          }
+        }
+      }
+    },
     "From your coach" : {
       "comment" : "Under a text the coach wrote about a workout or a plan, when it is not known when it was written.",
       "localizations" : {
@@ -7941,6 +8078,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dá-te a mensagem que pede ao treinador de IA para analisar contigo a última corrida, para um atalho a copiar e enviar."
+          }
+        }
+      }
+    },
+    "Go back one more week" : {
+      "comment" : "A way to go on with the training plan after an illness or injury: the week before it began comes again too.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retroceder una semana más"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog een week verder terug"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recuar mais uma semana"
           }
         }
       }
@@ -8832,6 +8992,75 @@
         }
       }
     },
+    "I've recovered and I'm keeping my plan's dates. Go through the coming days with me and ease me back in." : {
+      "comment" : "A message the athlete copies and sends to their AI coach after an illness or injury. Written as the athlete speaking to the coach.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me he recuperado y mantengo las fechas de mi plan. Repasa conmigo los próximos días y ayúdame a volver poco a poco."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ik ben hersteld en houd de datums van mijn schema aan. Loop de komende dagen met me door en laat me rustig weer opbouwen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já recuperei e mantenho as datas do meu plano. Vê comigo os próximos dias e ajuda-me a voltar aos poucos."
+          }
+        }
+      }
+    },
+    "I've recovered and want to go on from week %lld of my plan, but my race on %@ can't move. Go through the weeks until then with me and fit the plan to them." : {
+      "comment" : "A message the athlete copies and sends to their AI coach after an illness or injury. The first placeholder is a week of the training plan, the second the day of the race ('Sunday 7 February'). Written as the athlete speaking to the coach.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me he recuperado y quiero seguir desde la semana %1$lld de mi plan, pero mi carrera del %2$@ no se puede mover. Repasa conmigo las semanas que quedan y ajusta el plan a ellas."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ik ben hersteld en wil verder vanaf week %1$lld van mijn schema, maar mijn wedstrijd op %2$@ kan niet opschuiven. Loop de weken tot dan met me door en pas het schema erop aan."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já recuperei e quero continuar a partir da semana %1$lld do meu plano, mas a minha prova de %2$@ não pode mudar de data. Vê comigo as semanas até lá e ajusta o plano a elas."
+          }
+        }
+      }
+    },
+    "I've recovered, and my plan has moved: week %lld starts again on %@. Plan easy runs for me until then, and check that the first weeks back aren't too much." : {
+      "comment" : "A message the athlete copies and sends to their AI coach after an illness or injury. The first placeholder is a week of the training plan, the second a day ('Monday 4 January'). Written as the athlete speaking to the coach.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me he recuperado y mi plan se ha movido: la semana %1$lld vuelve a empezar el %2$@. Planifícame carreras suaves hasta entonces y comprueba que las primeras semanas de vuelta no sean demasiado."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ik ben hersteld en mijn schema is opgeschoven: week %1$lld begint opnieuw op %2$@. Plan tot die tijd rustige runs voor me in en controleer of de eerste weken niet te zwaar zijn."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já recuperei e o meu plano foi adiado: a semana %1$lld recomeça a %2$@. Planeia corridas leves até lá e confirma que as primeiras semanas de regresso não são demasiado."
+          }
+        }
+      }
+    },
     "If you're over it, mark yourself recovered in Loopback." : {
       "localizations" : {
         "es-ES" : {
@@ -9260,6 +9489,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Manter ambas"
+          }
+        }
+      }
+    },
+    "Keep the original dates" : {
+      "comment" : "A way to go on with the training plan after an illness or injury: nothing moves.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener las fechas originales"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De oorspronkelijke datums houden"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manter as datas originais"
           }
         }
       }
@@ -11850,6 +12102,29 @@
         }
       }
     },
+    "Not chosen" : {
+      "comment" : "Choice of assistant app in Settings: the athlete has not said which app they talk to their coach in.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin elegir"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet gekozen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por escolher"
+          }
+        }
+      }
+    },
     "Not extracted" : {
       "localizations" : {
         "es-ES" : {
@@ -12522,6 +12797,29 @@
         }
       }
     },
+    "Open %@" : {
+      "comment" : "Button: copies the sentence above and opens the assistant app the athlete chose in Settings. The placeholder is the app's name, such as Claude.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir %@"
+          }
+        }
+      }
+    },
     "Open Apple Health" : {
       "localizations" : {
         "es-ES" : {
@@ -12745,28 +13043,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir em Treino"
-          }
-        }
-      }
-    },
-    "Optional. The link of the assistant app you ask your coach in, such as claude:// or chatgpt://. When it is set, the cards that give you a sentence to ask your coach also have an Open coach button, which copies the sentence and opens that app. Left empty, nothing changes." : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opcional. El enlace de la app de asistente en la que le preguntas a tu entrenador, como claude:// o chatgpt://. Con el enlace puesto, las tarjetas que te dan una frase para preguntarle a tu entrenador también tienen un botón Abrir entrenador, que copia la frase y abre esa app. Si lo dejas vacío, no cambia nada."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Optioneel. De link van de app waarin je je coach iets vraagt, zoals claude:// of chatgpt://. Als hij is ingevuld, hebben de kaarten met een zin voor je coach ook een knop Open coach, die de zin kopieert en die app opent. Laat je het leeg, dan verandert er niets."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opcional. O link da app do assistente onde falas com o treinador, como claude:// ou chatgpt://. Quando está definido, os cartões que te dão uma frase para enviar ao treinador têm também um botão Abrir treinador, que copia a frase e abre essa app. Se ficar em branco, nada muda."
           }
         }
       }
@@ -13281,6 +13557,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escolhe o treino que conta para %@. Não tem de ser no mesmo dia nem do mesmo tipo."
+          }
+        }
+      }
+    },
+    "Pick up where I left off" : {
+      "comment" : "A way to go on with the training plan after an illness or injury: the week it began in comes again.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir donde lo dejé"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verdergaan waar ik was gebleven"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar de onde parei"
           }
         }
       }
@@ -18236,6 +18535,28 @@
         }
       }
     },
+    "The app you talk to your coach in. Where Loopback gives you a message for your coach, a button then copies it and opens that app." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app en la que hablas con tu entrenador. Donde Loopback te da un mensaje para tu entrenador, un botón lo copia y abre esa app."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De app waarin je met je coach praat. Waar Loopback je een bericht voor je coach geeft, staat dan een knop die het kopieert en die app opent."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A app onde falas com o treinador. Quando o Loopback te dá uma mensagem para o treinador, um botão copia-a e abre essa app."
+          }
+        }
+      }
+    },
     "The days left until the race in your plan." : {
       "comment" : "Describes the Race Countdown widget where widgets are picked.",
       "localizations" : {
@@ -18310,24 +18631,24 @@
         }
       }
     },
-    "The last day you felt it. Your coach builds your training back up from there." : {
+    "The last day you felt it. If a plan is running, you choose next how to go on with it." : {
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El último día que lo notaste. Tu entrenador reconstruye tu entrenamiento a partir de ahí."
+            "value" : "El último día que lo notaste. Si tienes un plan en marcha, después eliges cómo seguir con él."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De laatste dag dat je het voelde. Vanaf daar bouwt je coach je training weer op."
+            "value" : "De laatste dag dat je het voelde. Loopt er een schema, dan kies je hierna hoe je ermee verdergaat."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O último dia em que o sentiste. É a partir daí que o treinador volta a aumentar o treino."
+            "value" : "O último dia em que o sentiste. Se houver um plano a decorrer, escolhes a seguir como continuar."
           }
         }
       }
@@ -18841,6 +19162,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O total que bebeste durante a corrida."
+          }
+        }
+      }
+    },
+    "The weeks you missed are skipped." : {
+      "comment" : "Under 'Keep the original dates': what that means for the training plan.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las semanas que perdiste se saltan."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De weken die je hebt gemist, sla je over."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As semanas perdidas ficam para trás."
           }
         }
       }
@@ -20452,6 +20796,29 @@
         }
       }
     },
+    "Week %lld starts again on %@." : {
+      "comment" : "Under a way to go on with the training plan after an illness or injury. The first placeholder is a week of the plan, the second a day, as 'Mon 4 Jan'.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La semana %1$lld vuelve a empezar el %2$@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week %1$lld begint opnieuw op %2$@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A semana %1$lld recomeça a %2$@."
+          }
+        }
+      }
+    },
     "Week %lld/%lld" : {
       "comment" : "How far into a plan the athlete is: the current week, then how many weeks the plan has.",
       "localizations" : {
@@ -21069,6 +21436,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A que horas costumas correr?"
+          }
+        }
+      }
+    },
+    "When the plan moves, the runs on your watch move with it. You can't undo that here." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando el plan se mueve, las carreras de tu reloj se mueven con él. Aquí no se puede deshacer."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als het schema opschuift, schuiven de runs op je horloge mee. Dat kun je hier niet ongedaan maken."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando o plano é adiado, as corridas no relógio também são. Não dá para anular aqui."
           }
         }
       }
@@ -22174,6 +22563,29 @@
         }
       }
     },
+    "Send this to your coach to go through what comes next together:" : {
+      "comment" : "After choosing how to go on with the training plan after an illness or injury, when the plan itself did not move. A message to copy follows.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envía esto a tu entrenador para repasar juntos lo que viene:"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuur dit naar je coach om samen door te nemen wat er nu komt:"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envia isto ao treinador para verem juntos o que vem a seguir:"
+          }
+        }
+      }
+    },
     "Your coach has already written an analysis of your last run." : {
       "localizations" : {
         "es-ES" : {
@@ -22547,6 +22959,75 @@
         }
       }
     },
+    "Your plan" : {
+      "comment" : "Title of the screen where the athlete chooses how their training plan goes on after an illness or injury.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je schema"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu plano"
+          }
+        }
+      }
+    },
+    "Your plan has moved. The days before it goes on are still empty: your coach can fill them with easy runs. Send this to ask for them:" : {
+      "comment" : "After the training plan was moved on because of an illness or injury. A message to copy follows.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan se ha movido. Los días antes de que continúe siguen vacíos: tu entrenador puede llenarlos con carreras suaves. Envíale esto para pedírselas:"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je schema is opgeschoven. De dagen voordat het verdergaat zijn nog leeg: je coach kan ze vullen met rustige runs. Stuur dit om erom te vragen:"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu plano foi adiado. Os dias até ele continuar ainda estão vazios: o treinador pode preenchê-los com corridas leves. Envia isto para as pedir:"
+          }
+        }
+      }
+    },
+    "Your plan then ends on %@." : {
+      "comment" : "Under a way to go on with the training plan after an illness or injury. The placeholder is a day, as 'Sun 14 Mar'.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan termina entonces el %@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je schema eindigt dan op %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu plano termina então a %@."
+          }
+        }
+      }
+    },
     "Your plan's upcoming runs are scheduled again on the next sync. To drop runs for good, change the plan." : {
       "localizations" : {
         "es-ES" : {
@@ -22565,6 +23046,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "As próximas corridas do plano voltam a ser agendadas na sincronização seguinte. Para tirar corridas de vez, é preciso alterar o plano."
+          }
+        }
+      }
+    },
+    "Your plan's weeks kept counting while you were out. How do you want to go on?" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las semanas de tu plan siguieron contando mientras no podías entrenar. ¿Cómo quieres seguir?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De weken van je schema liepen door terwijl je niet kon trainen. Hoe wil je verder?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As semanas do teu plano continuaram a contar durante a paragem. Como queres continuar?"
           }
         }
       }
@@ -22588,6 +23091,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A tua prova"
+          }
+        }
+      }
+    },
+    "Your race on %@ can't move, so nothing changes yet. Your coach can fit the plan to the race with you." : {
+      "comment" : "Under the ways to go on with a training plan after an illness or injury, when the plan has a race ahead. The placeholder is the day of the race.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu carrera del %@ no se puede mover, así que de momento no cambia nada. Tu entrenador puede ajustar contigo el plan a la carrera."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je wedstrijd op %@ kan niet opschuiven, dus er verandert nog niets. Je coach kan het schema samen met jou op de wedstrijd afstemmen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua prova de %@ não pode mudar de data, por isso ainda nada muda. O treinador pode ajustar contigo o plano à prova."
           }
         }
       }

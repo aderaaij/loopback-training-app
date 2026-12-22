@@ -67,18 +67,7 @@ struct WorkoutAnalysisAsk: View {
 // MARK: - Card (asking for a text)
 
 /// In the place of a text the coach has not written yet: says the coach can
-/// write one and gives a sentence that asks for it, to copy. The app cannot
-/// ask the coach itself; the athlete does, in whichever assistant and
-/// whichever chat they use. The sentence, on the clipboard, is all that
-/// leaves the app.
-///
-/// Copy is the only button until the athlete names their assistant app in
-/// Settings; "Open coach" then joins it, copying the sentence and opening
-/// that app, and saying so under the buttons when nothing answers to the
-/// link. Sharing the sentence to the assistant is not offered: a button for
-/// the share sheet was here too, and an assistant's app puts what is shared
-/// to it in a new chat, away from the one the athlete already has with their
-/// coach.
+/// write one and gives a sentence that asks for it.
 struct CoachAskSection: View {
     let title: String
     /// What the coach can do here, ending where the sentence begins.
@@ -86,81 +75,132 @@ struct CoachAskSection: View {
     /// The request, written as the athlete speaking to the coach.
     let sentence: String
 
+    var body: some View {
+        LBDetailSection(title: title) {
+            CoachMessage(lead: lead, sentence: sentence)
+        }
+    }
+}
+
+/// A sentence for the coach, to copy. The app cannot ask the coach itself;
+/// the athlete does, in whichever assistant and whichever chat they use. The
+/// sentence is all that leaves the app.
+///
+/// Copy is the only button until the athlete picks their assistant app in
+/// Settings; one that opens the app then joins it, copying the sentence
+/// first, and says so under the buttons when nothing opened.
+///
+/// Sharing is offered only where asked for (`canShare`). An assistant's app
+/// puts what is shared to it in a new chat. For a workout that is away from
+/// the chat the athlete already has about their training; for going on with
+/// a plan a new chat does as well, since the coach reads all it needs from
+/// the server.
+struct CoachMessage: View {
+    let lead: String
+    let sentence: String
+    var canShare = false
+
     @State private var copied = false
-    /// Nothing answered to the link the athlete typed: said under the
-    /// buttons, since a button that does nothing looks broken.
+    /// Nothing answered to the link: said under the buttons, since a button
+    /// that does nothing looks broken.
     @State private var linkDidNotOpen = false
-    /// The assistant app the athlete asks in, when they have said which
-    /// (Settings → Training). Empty by default, and then the card is as it
-    /// always was.
     @AppStorage(CoachAppLink.storageKey) private var coachAppLink = ""
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        LBDetailSection(title: title) {
-            VStack(alignment: .leading, spacing: LB.Space.md) {
-                Text(lead)
-                    .font(.lbBody(.body))
-                    .foregroundStyle(LB.textBright)
-                    .lineSpacing(LB.Space.xs)
+        VStack(alignment: .leading, spacing: LB.Space.md) {
+            Text(lead)
+                .font(.lbBody(.body))
+                .foregroundStyle(LB.textBright)
+                .lineSpacing(LB.Space.xs)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text(sentence)
+                .font(.lbBody(.body, .medium))
+                .foregroundStyle(LB.textPrimary)
+                .lineSpacing(LB.Space.xs)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(LB.Space.md)
+                .lbCard(fill: LB.surfaceSunken, radius: LB.Radius.inner)
+                .textSelection(.enabled)
+
+            // Three buttons don't fit beside each other in every language or
+            // text size.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: LB.Space.sm) { buttons }
+                VStack(alignment: .leading, spacing: LB.Space.sm) { buttons }
+            }
+
+            if linkDidNotOpen {
+                notOpened
+                    .font(.lbBody(.secondary))
+                    .foregroundStyle(LB.amber)
                     .fixedSize(horizontal: false, vertical: true)
-
-                Text(sentence)
-                    .font(.lbBody(.body, .medium))
-                    .foregroundStyle(LB.textPrimary)
-                    .lineSpacing(LB.Space.xs)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(LB.Space.md)
-                    .lbCard(fill: LB.surfaceSunken, radius: LB.Radius.inner)
-                    .textSelection(.enabled)
-
-                HStack(spacing: LB.Space.sm) {
-                    Button(action: copy) {
-                        actionLabel(systemImage: copied ? "checkmark" : "doc.on.doc") {
-                            if copied {
-                                Text("Copied", comment: "On a button, for a moment after it copied a text to the clipboard.")
-                            } else {
-                                Text("Copy")
-                            }
-                        }
-                    }
-                    .buttonStyle(.plain)
-
-                    if let link = CoachAppLink.url(from: coachAppLink) {
-                        Button {
-                            copy()
-                            linkDidNotOpen = false
-                            openURL(link) { opened in
-                                linkDidNotOpen = !opened
-                            }
-                        } label: {
-                            actionLabel(systemImage: "arrow.up.forward.app") {
-                                Text("Open coach", comment: "Button: copies the sentence above and opens the assistant app the athlete chose in Settings.")
-                            }
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-
-                if linkDidNotOpen {
-                    Text(
-                        "Nothing opened for that link, but the sentence is copied. Check the link under Settings → Training.",
-                        comment: "Under the Open coach button, when no app answered to the link the athlete typed in Settings."
-                    )
-                        .font(.lbBody(.secondary))
-                        .foregroundStyle(LB.amber)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
             }
         }
         .onChange(of: coachAppLink) { linkDidNotOpen = false }
+    }
+
+    @ViewBuilder
+    private var buttons: some View {
+        if let link = CoachAppLink.url(from: coachAppLink) {
+            Button {
+                copy()
+                linkDidNotOpen = false
+                openURL(link) { opened in
+                    linkDidNotOpen = !opened
+                }
+            } label: {
+                actionLabel(systemImage: "arrow.up.forward.app") {
+                    if let app = CoachAppLink.app(for: coachAppLink) {
+                        Text("Open \(app.name)", comment: "Button: copies the sentence above and opens the assistant app the athlete chose in Settings. The placeholder is the app's name, such as Claude.")
+                    } else {
+                        Text("Open coach", comment: "Button: copies the sentence above and opens the assistant app the athlete chose in Settings.")
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+        }
+
+        Button(action: copy) {
+            actionLabel(systemImage: copied ? "checkmark" : "doc.on.doc") {
+                if copied {
+                    Text("Copied", comment: "On a button, for a moment after it copied a text to the clipboard.")
+                } else {
+                    Text("Copy")
+                }
+            }
+        }
+        .buttonStyle(.plain)
+
+        if canShare {
+            ShareLink(item: sentence) {
+                actionLabel(systemImage: "square.and.arrow.up") { Text("Share") }
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var notOpened: Text {
+        if let app = CoachAppLink.app(for: coachAppLink) {
+            Text(
+                "\(app.name) didn't open, but the message is copied. Check that the app is installed.",
+                comment: "Under the button that opens the athlete's assistant app, when it did not open. The placeholder is the app's name, such as Claude."
+            )
+        } else {
+            Text(
+                "Nothing opened for that link, but the sentence is copied. Check the link under Settings → Training.",
+                comment: "Under the Open coach button, when no app answered to the link the athlete typed in Settings."
+            )
+        }
     }
 
     private func actionLabel(systemImage: String, @ViewBuilder text: () -> some View) -> some View {
         HStack(spacing: LB.Space.sm) {
             Image(systemName: systemImage)
             text()
+                .lineLimit(1)
         }
         .font(.lbBody(.body, .semibold))
         .foregroundStyle(LB.accent)
