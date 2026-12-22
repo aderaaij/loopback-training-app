@@ -285,6 +285,13 @@ final class SessionStore {
         if previousURL != serverURL || (user != nil && previousUsername != user?.username) {
             await apiClient.clearCache()
         }
+        if SyncPositions.belongElsewhere(
+            previousURL: previousURL, previousUsername: previousUsername,
+            url: serverURL, username: user?.username
+        ) {
+            SyncPositions.forget()
+            workoutManager?.extractionStatuses.removeAll()
+        }
 
         forgetFallbackUnlessSameServer(as: serverURL)
         await configureClients(serverURL: serverURL, token: token)
@@ -342,7 +349,7 @@ final class SessionStore {
 
     /// Whether two base addresses name the same place, whatever the case of
     /// the host and with or without a trailing slash.
-    static func sameAddress(_ a: String, _ b: String) -> Bool {
+    nonisolated static func sameAddress(_ a: String, _ b: String) -> Bool {
         func parts(_ text: String) -> [String] {
             let url = normalizedURL(text)
             let scheme = url.scheme?.lowercased() ?? ""
@@ -452,7 +459,7 @@ final class SessionStore {
         return (serverURL, Keychain.get(tokenKey) ?? "")
     }
 
-    static func normalizedURL(_ raw: String) -> URL {
+    nonisolated static func normalizedURL(_ raw: String) -> URL {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         let withScheme = (trimmed.hasPrefix("http://") || trimmed.hasPrefix("https://"))
             ? trimmed

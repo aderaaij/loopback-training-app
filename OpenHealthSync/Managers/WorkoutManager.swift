@@ -259,6 +259,11 @@ class WorkoutManager {
             extractionStatuses[workoutID] = .sent(Date())
         } catch {
             extractionStatuses[workoutID] = .failed(error.localizedDescription)
+            if case WorkoutAPIError.serverError(409) = error {
+                // It is on this server under another account, which keeps it.
+                // Not to be offered again on every pass.
+                markAsSent(workoutID)
+            }
         }
     }
 
