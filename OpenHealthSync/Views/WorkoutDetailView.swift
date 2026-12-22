@@ -244,6 +244,8 @@ struct WorkoutDetailView: View {
 
     @AppStorage(DisplayUnits.storageKey) private var units: DisplayUnits = .deviceDefault
     @State private var detailed: DetailedWorkout?
+    /// Its heart rate against the zones; nil without heart rate.
+    @State private var heartRate: HeartRateProfile?
     @State private var context: WorkoutContext?
     /// What the coach wrote about this workout; nil hides the Analysis card.
     /// Kept apart from the context, which is replaced when the plan link
@@ -376,7 +378,9 @@ struct WorkoutDetailView: View {
             // and any other failure just means no Plan card.
             async let detailedTask = workoutManager.getDetailedWorkout(for: summary.id)
             async let contextTask = workoutManager.apiClient.fetchWorkoutContext(id: summary.id)
-            detailed = await detailedTask
+            let read = await detailedTask
+            if let read { heartRate = await workoutManager.getHeartRateProfile(for: read) }
+            detailed = read
             context = (try? await contextTask) ?? nil
             analysis = context?.analysis
             loading = false
@@ -694,9 +698,9 @@ struct WorkoutDetailView: View {
             }
         }
 
-        if let hr = d.heartRate, hr.count > 1 {
-            LBDetailSection(title: "Heart rate", trailing: hrTrailing(hr), fill: LB.surfaceSunken) {
-                LBHeartRateChart(series: hr)
+        if let hr = d.heartRate, let heartRate {
+            LBDetailSection(title: "Heart rate", trailing: hrTrailing(hr)) {
+                LBHeartRateZones(profile: heartRate)
             }
         }
 
@@ -854,41 +858,18 @@ struct WorkoutDetailView: View {
         return Int((vals.reduce(0, +) / Double(vals.count)).rounded())
     }
 
-    /// Average heart-rate zone, estimated from avg HR vs an assumed max HR
-    /// (we don't have the athlete's true max, so this is approximate).
+    /// The zone the average heart rate falls in, by the same zones as the
+    /// heart-rate card.
     private func effortZone(_ d: DetailedWorkout) -> LBEffortZone? {
-        guard let hr = d.heartRate else { return nil }
-        let vals = hr.map(\.value).filter { $0 > 0 }
-        guard !vals.isEmpty else { return nil }
-        let avg = vals.reduce(0, +) / Double(vals.count)
-        let maxHR = max(vals.max() ?? 0, 190)
-        let pct = avg / maxHR
-        let zone: Int
-        switch pct {
-        case ..<0.60: zone = 1
-        case ..<0.70: zone = 2
-        case ..<0.80: zone = 3
-        case ..<0.90: zone = 4
-        default:      zone = 5
-        }
-        // "Recovery" and "Moderate" have their own keys: elsewhere the words
-        // name a kind of health data and how bad a setback is.
-        let names   = [
-            "",
-            String(localized: "zone.recovery", defaultValue: "Recovery", comment: "Name of heart-rate zone 1, the lightest."),
-            String(localized: "Easy", comment: "How hard a workout was: light. Also the name of heart-rate zone 2."),
-            String(localized: "effort.moderate", defaultValue: "Moderate", comment: "How hard a workout was: in the middle. Also the name of heart-rate zone 3."),
-            String(localized: "Threshold", comment: "Name of heart-rate zone 4, around the lactate threshold."),
-            String(localized: "Max", comment: "How hard a workout was: all out. Also the name of heart-rate zone 5."),
-        ]
-        let colors  = [LB.zone1, LB.zone1, LB.zone2, LB.zone3, LB.zone4, LB.zone5]
+        guard let heartRate, let avg = avgHR(d) else { return nil }
+        let zone = heartRate.zones.zone(for: Double(avg))
         let zoneNumber = String(localized: "Zone \(zone)", comment: "A heart-rate zone by its number, 1 to 5.")
         return LBEffortZone(
             type: zone <= 3
                 ? String(localized: "Aerobic", comment: "Kind of effort a workout mostly was, by heart rate.")
                 : String(localized: "Anaerobic", comment: "Kind of effort a workout mostly was, by heart rate."),
-            detail: "\(zoneNumber) · \(names[zone])",
-            color: colors[zone]
+            detail: "\(zoneNumber) · \(HeartRateZones.name(zone: zone))",
+            color: LB.zone(zone)
         )
     }
 

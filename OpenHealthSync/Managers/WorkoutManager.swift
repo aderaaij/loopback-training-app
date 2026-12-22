@@ -851,6 +851,13 @@ class WorkoutManager {
         return try? await extractor.extractWorkout(workout)
     }
 
+    /// The heart rate of a workout already read, against its zones. Nil when
+    /// it has none.
+    func getHeartRateProfile(for detailed: DetailedWorkout) async -> HeartRateProfile? {
+        guard let workout = await fetchHKWorkout(id: detailed.id) else { return nil }
+        return await extractor.heartRateProfile(of: workout, detailed: detailed)
+    }
+
     nonisolated static func activityTypeName(_ type: HKWorkoutActivityType) -> String {
         // Returns a machine-readable identifier for the JSON payload
         activityMap[type]?.0 ?? "other(\(type.rawValue))"
