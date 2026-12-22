@@ -3,8 +3,8 @@
 //  OpenHealthSync
 //
 //  Training preferences: preferred run time, week start, the iOS Calendar
-//  mirror, the check-in after a run, the reminder to ask for its analysis,
-//  distance alerts on the watch, the coach app link, the strength app and
+//  mirror, the reminder of a planned session, the check-in after a run, the
+//  reminder to ask for its analysis, distance alerts on the watch, the coach app link, the strength app and
 //  display units.
 //
 
@@ -18,6 +18,10 @@ struct TrainingSettingsView: View {
     @AppStorage(DistanceAlert.storageKey) private var distanceAlert: DistanceAlert = .off
     @AppStorage(DistanceAlert.customValueKey) private var distanceAlertCustomValue = DistanceAlert.defaultCustomValue
     @AppStorage(RunCheckInStore.notifyKey) private var runCheckInNotifications = true
+    @AppStorage(RunReminder.storageKey) private var runReminder: RunReminder = .off
+    /// Notifications are switched off for the app in iOS Settings.
+    @State private var notificationsRefused = false
+    @State private var showingNotificationsAlert = false
     @AppStorage(AnalysisNudge.notifyKey) private var analysisNudges = true
     @AppStorage(CoachAppLink.storageKey) private var coachAppLink = ""
     /// "Another app" was picked: keeps its field open while the link is still
@@ -31,6 +35,7 @@ struct TrainingSettingsView: View {
     @Environment(WorkoutScheduleManager.self) private var scheduleManager
     @Environment(WorkoutManager.self) private var workoutManager
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Form {
@@ -61,6 +66,25 @@ struct TrainingSettingsView: View {
                 Text("Calendar")
             } footer: {
                 Text("Adds your upcoming runs and strength sessions to a Loopback calendar in the Calendar app and keeps them up to date. Turning this off removes them again.")
+            }
+
+            LBSection {
+                Picker("Reminder", selection: runReminderBinding) {
+                    ForEach(RunReminder.allCases) { choice in
+                        Text(choice.label).tag(choice)
+                    }
+                }
+            } header: {
+                Text("Before a run")
+            } footer: {
+                if runReminder != .off, notificationsRefused {
+                    Text("Notifications are off for Loopback, so no reminder is sent. Allow them in iOS Settings.")
+                } else {
+                    Text(
+                        "A notification with the run or strength session you have planned: at \(Self.clock(RunReminder.eveningHour)) the evening before, or at \(Self.clock(RunReminder.morningHour)) on the day. A session you have done or skipped gets none.",
+                        comment: "Under the setting for the reminder of planned sessions. The placeholders are times of day, as in 20:00 and 07:00."
+                    )
+                }
             }
 
             LBSection {
@@ -172,6 +196,19 @@ struct TrainingSettingsView: View {
         .onDisappear {
             Task { await applyDistanceAlertSetting() }
         }
+        // Also after a visit to iOS Settings.
+        .task(id: scenePhase) {
+            guard let reminders = scheduleManager.runReminders else { return }
+            notificationsRefused = !(await reminders.isAllowed())
+        }
+        .alert("Notifications are off", isPresented: $showingNotificationsAlert) {
+            Button("Open Settings") {
+                if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Allow notifications for Loopback in iOS Settings, then choose a reminder again.")
+        }
         .alert("Calendar access is off", isPresented: $showingCalendarAccessAlert) {
             Button("Open Settings") {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
@@ -180,6 +217,34 @@ struct TrainingSettingsView: View {
         } message: {
             Text("Allow Loopback full access to Calendar in iOS Settings, then switch this on again.")
         }
+    }
+
+    /// Chosen only once iOS lets the app send notifications: a reminder
+    /// that never comes shouldn't read as set.
+    private var runReminderBinding: Binding<RunReminder> {
+        Binding(
+            get: { runReminder },
+            set: { choice in
+                Task {
+                    let reminders = scheduleManager.runReminders
+                    if choice != .off {
+                        guard await reminders?.requestPermission() == true else {
+                            showingNotificationsAlert = true
+                            return
+                        }
+                        notificationsRefused = false
+                    }
+                    runReminder = choice
+                    reminders?.refresh()
+                }
+            }
+        )
+    }
+
+    /// "8 PM", or "20:00" where the clock runs to 24.
+    private static func clock(_ hour: Int) -> String {
+        (Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: Date()) ?? Date())
+            .formatted(date: .omitted, time: .shortened)
     }
 
     /// Everything the alert distance depends on. Units count only for the

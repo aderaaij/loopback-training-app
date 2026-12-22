@@ -435,29 +435,33 @@ final class OnboardingModel {
 
         writeState = .writing
         do {
-            let existing = try await apiClient.fetchPlanNotes(conversationId: "ios-onboarding")
-            for note in pending {
-                if let match = existing.first(where: note.matches) {
-                    try await apiClient.updatePlanNote(
-                        id: match.id,
-                        PlanNoteUpdate(summary: note.summary, body: note.body)
-                    )
-                } else {
-                    try await apiClient.createPlanNote(PlanNoteCreate(
-                        kind: note.kind,
-                        summary: note.summary,
-                        body: note.body,
-                        importance: note.importance,
-                        conversationId: "ios-onboarding"
-                    ))
-                }
-            }
+            try await SyncPositions.asOnePass { try await write(pending) }
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             writeState = .success
         } catch {
             // A 401 is handled globally (→ login); everything else surfaces the
             // Retry / Skip UI so the user is never trapped.
             writeState = .failed
+        }
+    }
+
+    private func write(_ pending: [PendingNote]) async throws {
+        let existing = try await apiClient.fetchPlanNotes(conversationId: "ios-onboarding")
+        for note in pending {
+            if let match = existing.first(where: note.matches) {
+                try await apiClient.updatePlanNote(
+                    id: match.id,
+                    PlanNoteUpdate(summary: note.summary, body: note.body)
+                )
+            } else {
+                try await apiClient.createPlanNote(PlanNoteCreate(
+                    kind: note.kind,
+                    summary: note.summary,
+                    body: note.body,
+                    importance: note.importance,
+                    conversationId: "ios-onboarding"
+                ))
+            }
         }
     }
 }

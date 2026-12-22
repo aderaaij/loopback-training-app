@@ -55,7 +55,9 @@ struct ThemedRoot: ViewModifier {
     }
 }
 
-/// Makes the window light or dark, and with it every sheet and alert in it.
+/// Makes the window light or dark, and with it every sheet and alert in it,
+/// and says how far its type follows the text size set in iOS. SwiftUI's own
+/// limit, `dynamicTypeSize`, stops at a sheet.
 /// `preferredColorScheme` fixes a sheet's mode when it opens, so the Settings
 /// sheet stayed dark while the app behind it turned light.
 private struct WindowMode: UIViewRepresentable {
@@ -72,10 +74,32 @@ private struct WindowMode: UIViewRepresentable {
             didSet { window?.overrideUserInterfaceStyle = style }
         }
 
+        /// The second of the five accessibility sizes, about twice the
+        /// standard one. Beyond it a run's figures no longer fit beside each
+        /// other on a phone.
+        private static let largestText = UIContentSizeCategory.accessibilityLarge
+        private var textSizeChanges: (any UITraitChangeRegistration)?
+
         // Before anything is drawn, so the first frame has it too.
         override func willMove(toWindow window: UIWindow?) {
             super.willMove(toWindow: window)
             window?.overrideUserInterfaceStyle = style
+            guard let window, let scene = window.windowScene else { return }
+            Self.limitText(in: window, to: scene)
+            guard textSizeChanges == nil else { return }
+            textSizeChanges = scene.registerForTraitChanges(
+                [UITraitPreferredContentSizeCategory.self]
+            ) { [weak window] (scene: UIWindowScene, _) in
+                if let window { Self.limitText(in: window, to: scene) }
+            }
+        }
+
+        private static func limitText(in window: UIWindow, to scene: UIWindowScene) {
+            if scene.traitCollection.preferredContentSizeCategory > largestText {
+                window.traitOverrides.preferredContentSizeCategory = largestText
+            } else {
+                window.traitOverrides.remove(UITraitPreferredContentSizeCategory.self)
+            }
         }
     }
 }

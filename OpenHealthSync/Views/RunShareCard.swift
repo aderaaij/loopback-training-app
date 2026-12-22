@@ -145,6 +145,7 @@ struct RunShareCard: View {
         .frame(width: format.canvas.width, height: format.canvas.height, alignment: .topLeading)
         .background { backdrop }
         .environment(\.colorScheme, isDark ? .dark : .light)
+        .lbFixedTextSize()
     }
 
     // MARK: Behind

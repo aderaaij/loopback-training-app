@@ -19,32 +19,24 @@ actor WorkoutExtractor {
 
     // MARK: - Main Extraction
 
+    /// Throws when Health can't be read, as on a locked phone: a workout
+    /// without its heart rate must not pass for one that has none.
     func extractWorkout(_ workout: HKWorkout, planWorkoutId: UUID? = nil) async throws -> DetailedWorkout {
         let bpm = HKUnit.count().unitDivided(by: .minute())
         let mps = HKUnit.meter().unitDivided(by: .second())
 
         // Fetch all data concurrently
-        async let routePoints = fetchRoute(workout)
-        async let heartRateData = fetchTimeSeries(
-            workout, type: HKQuantityType(.heartRate), unit: bpm
+        async let routePoints = TryAgainLater.unlessClosed { try await self.fetchRoute(workout) }
+        async let heartRateData = readTimeSeries(workout, .heartRate, unit: bpm)
+        async let cadenceData = TryAgainLater.unlessClosed { try await self.fetchCadence(workout) }
+        async let powerData = readTimeSeries(workout, .runningPower, unit: .watt())
+        async let speedData = readTimeSeries(workout, .runningSpeed, unit: mps)
+        async let strideLengthData = readTimeSeries(workout, .runningStrideLength, unit: .meter())
+        async let vertOscData = readTimeSeries(
+            workout, .runningVerticalOscillation, unit: .meterUnit(with: .centi)
         )
-        async let cadenceData = fetchCadence(workout)
-        async let powerData = fetchTimeSeries(
-            workout, type: HKQuantityType(.runningPower), unit: .watt()
-        )
-        async let speedData = fetchTimeSeries(
-            workout, type: HKQuantityType(.runningSpeed), unit: mps
-        )
-        async let strideLengthData = fetchTimeSeries(
-            workout, type: HKQuantityType(.runningStrideLength), unit: .meter()
-        )
-        async let vertOscData = fetchTimeSeries(
-            workout, type: HKQuantityType(.runningVerticalOscillation),
-            unit: .meterUnit(with: .centi)
-        )
-        async let gctData = fetchTimeSeries(
-            workout, type: HKQuantityType(.runningGroundContactTime),
-            unit: .secondUnit(with: .milli)
+        async let gctData = readTimeSeries(
+            workout, .runningGroundContactTime, unit: .secondUnit(with: .milli)
         )
         async let effortScore = fetchEffortScore(
             workout, type: HKQuantityType(.workoutEffortScore)
@@ -53,24 +45,26 @@ actor WorkoutExtractor {
             workout, type: HKQuantityType(.estimatedWorkoutEffortScore)
         )
 
-        async let aroundEndHeartRate = fetchHeartRate(
-            from: workout.endDate.addingTimeInterval(-30),
-            to: workout.endDate.addingTimeInterval(150), unit: bpm
-        )
+        async let aroundEndHeartRate = TryAgainLater.unlessClosed {
+            try await self.fetchHeartRate(
+                from: workout.endDate.addingTimeInterval(-30),
+                to: workout.endDate.addingTimeInterval(150), unit: bpm
+            )
+        }
         async let vo2MaxEstimate = fetchVO2Max(for: workout)
 
-        let route = try? await routePoints
-        let hr = try? await heartRateData
-        let cad = try? await cadenceData
-        let pwr = try? await powerData
-        let spd = try? await speedData
-        let stride = try? await strideLengthData
-        let vertOsc = try? await vertOscData
-        let gct = try? await gctData
-        let rpe = await effortScore
-        let estRpe = await estimatedEffortScore
-        let endHr = (try? await aroundEndHeartRate) ?? []
-        let vo2Max = await vo2MaxEstimate
+        let route = try await routePoints
+        let hr = try await heartRateData
+        let cad = try await cadenceData
+        let pwr = try await powerData
+        let spd = try await speedData
+        let stride = try await strideLengthData
+        let vertOsc = try await vertOscData
+        let gct = try await gctData
+        let rpe = try await effortScore
+        let estRpe = try await estimatedEffortScore
+        let endHr = try await aroundEndHeartRate ?? []
+        let vo2Max = try await vo2MaxEstimate
 
         let activities = extractActivities(workout)
         let events = extractEvents(workout)
@@ -82,6 +76,10 @@ actor WorkoutExtractor {
         let splits = computeSplits(
             route: route ?? [], heartRate: hr, cadence: cad, power: pwr,
             pauses: pauses
+        )
+        let mileSplits = computeSplits(
+            route: route ?? [], heartRate: hr, cadence: cad, power: pwr,
+            pauses: pauses, every: 1609.344
         )
 
         let recovery = HeartRateRecovery.measure(
@@ -106,7 +104,7 @@ actor WorkoutExtractor {
             }
         }
 
-        let activityType = activityTypeName(workout.workoutActivityType)
+        let activityType = WorkoutManager.activityTypeName(workout.workoutActivityType)
 
         return DetailedWorkout(
             id: workout.uuid,
@@ -115,7 +113,11 @@ actor WorkoutExtractor {
             startDate: workout.startDate,
             endDate: workout.endDate,
             duration: workout.duration,
-            totalDistance: workout.statistics(for: HKQuantityType(.distanceWalkingRunning))?.sumQuantity()?.doubleValue(for: .meter()),
+            // Health keeps the distance of a ride and a swim apart from that
+            // of a run. The total covers a kind of distance the app may not
+            // read by itself, and is what the workout lists show.
+            totalDistance: (workout.statistics(for: RecordedRun.distanceType(for: workout.workoutActivityType))?.sumQuantity()
+                ?? workout.totalDistance)?.doubleValue(for: .meter()),
             totalEnergyBurned: workout.statistics(for: HKQuantityType(.activeEnergyBurned))?.sumQuantity()?.doubleValue(for: .kilocalorie()),
             source: workout.sourceRevision.source.bundleIdentifier,
             sourceName: workout.sourceRevision.source.name,
@@ -136,8 +138,21 @@ actor WorkoutExtractor {
             endHeartRate: recovery?.atEnd,
             heartRateAfter1Min: recovery?.afterOneMinute,
             heartRateAfter2Min: recovery?.afterTwoMinutes,
-            vo2Max: vo2Max
+            vo2Max: vo2Max,
+            mileSplits: mileSplits?.isEmpty == true ? nil : mileSplits
         )
+    }
+
+    /// The workout as the server is sent it. Encoded here and not by the
+    /// caller, because a workout is thousands of samples and the caller is on
+    /// the main actor.
+    func encodedWorkout(_ workout: HKWorkout, planWorkoutId: UUID?) async throws -> Data {
+        let detailed = try await extractWorkout(workout, planWorkoutId: planWorkoutId)
+        return try autoreleasepool {
+            let encoder = JSONEncoder()
+            encoder.dateEncodingStrategy = .iso8601
+            return try encoder.encode(detailed)
+        }
     }
 
     // MARK: - After the Workout
@@ -162,14 +177,16 @@ actor WorkoutExtractor {
     ///
     /// VO2 max is a `body` figure. An athlete who keeps that category to
     /// themselves does not have it read or sent here either.
-    private func fetchVO2Max(for workout: HKWorkout) async -> Double? {
+    private func fetchVO2Max(for workout: HKWorkout) async throws -> Double? {
         guard DataConsent.current.contains(.body) else { return nil }
         let predicate = HKQuery.predicateForSamples(
             withStart: workout.startDate,
             end: workout.endDate.addingTimeInterval(5 * 60),
             options: .strictStartDate
         )
-        let samples = try? await fetchSamples(type: HKQuantityType(.vo2Max), predicate: predicate)
+        let samples = try await TryAgainLater.unlessClosed {
+            try await self.fetchSamples(type: HKQuantityType(.vo2Max), predicate: predicate)
+        }
         return (samples?.last as? HKQuantitySample)?
             .quantity.doubleValue(for: HKUnit(from: "ml/kg*min"))
     }
@@ -221,16 +238,20 @@ actor WorkoutExtractor {
     /// Reads the most recent effort score sample linked to this workout via
     /// HKWorkoutEffortRelationship. Returns nil when no rating exists (user
     /// skipped the watchOS prompt, or for workouts predating iOS 18).
-    private func fetchEffortScore(_ workout: HKWorkout, type: HKQuantityType) async -> Double? {
+    private func fetchEffortScore(_ workout: HKWorkout, type: HKQuantityType) async throws -> Double? {
         let predicate = HKQuery.predicateForWorkoutEffortSamplesRelated(workout: workout, activity: nil)
-        return await withCheckedContinuation { continuation in
+        return try await withCheckedThrowingContinuation { continuation in
             let sort = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)
             let query = HKSampleQuery(
                 sampleType: type,
                 predicate: predicate,
                 limit: 1,
                 sortDescriptors: [sort]
-            ) { _, samples, _ in
+            ) { _, samples, error in
+                if let error, TryAgainLater.healthWasClosed(error) {
+                    continuation.resume(throwing: error)
+                    return
+                }
                 let value = (samples?.first as? HKQuantitySample)?
                     .quantity.doubleValue(for: .appleEffortScore())
                 continuation.resume(returning: value)
@@ -283,27 +304,42 @@ actor WorkoutExtractor {
         let routeType = HKSeriesType.workoutRoute()
         let samples = try await fetchSamples(for: workout, type: routeType)
 
-        guard let route = samples.first as? HKWorkoutRoute else {
-            return []
+        // Oldest first. A workout can have its route in more than one piece.
+        var pieces: [[RoutePoint]] = []
+        for case let route as HKWorkoutRoute in samples {
+            let descriptor = HKWorkoutRouteQueryDescriptor(route)
+            var points: [RoutePoint] = []
+
+            for try await location in descriptor.results(for: healthStore) {
+                points.append(RoutePoint(
+                    timestamp: location.timestamp,
+                    latitude: location.coordinate.latitude,
+                    longitude: location.coordinate.longitude,
+                    altitude: location.altitude,
+                    speed: location.speed,
+                    course: location.course,
+                    horizontalAccuracy: location.horizontalAccuracy,
+                    verticalAccuracy: location.verticalAccuracy
+                ))
+            }
+            pieces.append(points)
         }
 
-        let descriptor = HKWorkoutRouteQueryDescriptor(route)
-        var points: [RoutePoint] = []
+        return Self.joined(pieces)
+    }
 
-        for try await location in descriptor.results(for: healthStore) {
-            points.append(RoutePoint(
-                timestamp: location.timestamp,
-                latitude: location.coordinate.latitude,
-                longitude: location.coordinate.longitude,
-                altitude: location.altitude,
-                speed: location.speed,
-                course: location.course,
-                horizontalAccuracy: location.horizontalAccuracy,
-                verticalAccuracy: location.verticalAccuracy
-            ))
+    /// One line out of the pieces of a route, oldest first. Two pieces that
+    /// cover the same minutes would have the line jump back and forth and
+    /// count that stretch twice, so a later piece only adds what comes after
+    /// the ones before it.
+    static func joined(_ pieces: [[RoutePoint]]) -> [RoutePoint] {
+        pieces.reduce(into: []) { route, piece in
+            guard let end = route.last?.timestamp else {
+                route = piece
+                return
+            }
+            route.append(contentsOf: piece.drop { $0.timestamp <= end })
         }
-
-        return points
     }
 
     // MARK: - Cadence (steps/min from stepCount)
@@ -329,6 +365,17 @@ actor WorkoutExtractor {
     }
 
     // MARK: - Time Series
+
+    /// One of the workout's series, or nil when Health has none to give.
+    private func readTimeSeries(
+        _ workout: HKWorkout,
+        _ type: HKQuantityTypeIdentifier,
+        unit: HKUnit
+    ) async throws -> [TimeSeries]? {
+        try await TryAgainLater.unlessClosed {
+            try await self.fetchTimeSeries(workout, type: HKQuantityType(type), unit: unit)
+        }
+    }
 
     private func fetchTimeSeries(
         _ workout: HKWorkout,
@@ -469,14 +516,14 @@ actor WorkoutExtractor {
         heartRate: [TimeSeries]?,
         cadence: [TimeSeries]?,
         power: [TimeSeries]?,
-        pauses: [DateInterval] = []
+        pauses: [DateInterval] = [],
+        every splitDistance: Double = 1000 // meters
     ) -> [Split]? {
         guard route.count >= 2 else { return nil }
 
         var splits: [Split] = []
         var splitStartIndex = 0
         var accumulatedDistance: Double = 0
-        let splitDistance: Double = 1000 // meters
 
         for i in 1..<route.count {
             let prev = CLLocation(latitude: route[i - 1].latitude, longitude: route[i - 1].longitude)
@@ -592,14 +639,14 @@ actor WorkoutExtractor {
         return activities.compactMap { activity in
             guard let endDate = activity.endDate else { return nil }
 
-            let distance = activity.statistics(for: HKQuantityType(.distanceWalkingRunning))?
+            let distance = activity.statistics(for: RecordedRun.distanceType(for: activity.workoutConfiguration.activityType))?
                 .sumQuantity()?.doubleValue(for: .meter())
             let energy = activity.statistics(for: HKQuantityType(.activeEnergyBurned))?
                 .sumQuantity()?.doubleValue(for: .kilocalorie())
             let avgHR = activity.statistics(for: HKQuantityType(.heartRate))?
                 .averageQuantity()?.doubleValue(for: bpm)
 
-            let activityType = activityTypeName(activity.workoutConfiguration.activityType)
+            let activityType = WorkoutManager.activityTypeName(activity.workoutConfiguration.activityType)
 
             // Extract events scoped to this activity
             let activityEvents: [WorkoutEventData]? = activity.workoutEvents.isEmpty ? nil :
@@ -711,49 +758,6 @@ actor WorkoutExtractor {
                 }
             }
             self.healthStore.execute(query)
-        }
-    }
-
-    private func activityTypeName(_ type: HKWorkoutActivityType) -> String {
-        switch type {
-        case .running: return "running"
-        case .walking: return "walking"
-        case .cycling: return "cycling"
-        case .hiking: return "hiking"
-        case .swimming: return "swimming"
-        case .crossTraining: return "crossTraining"
-        case .functionalStrengthTraining: return "functionalStrength"
-        case .traditionalStrengthTraining: return "traditionalStrength"
-        case .yoga: return "yoga"
-        case .pilates: return "pilates"
-        case .elliptical: return "elliptical"
-        case .rowing: return "rowing"
-        case .stairClimbing: return "stairClimbing"
-        case .highIntensityIntervalTraining: return "hiit"
-        case .coreTraining: return "coreTraining"
-        case .flexibility: return "flexibility"
-        case .cooldown: return "cooldown"
-        case .mixedCardio: return "mixedCardio"
-        case .cardioDance: return "cardioDance"
-        case .mindAndBody: return "mindAndBody"
-        case .play: return "play"
-        case .other: return "other"
-        case .socialDance: return "socialDance"
-        case .fitnessGaming: return "fitnessGaming"
-        case .downhillSkiing: return "downhillSkiing"
-        case .crossCountrySkiing: return "crossCountrySkiing"
-        case .snowboarding: return "snowboarding"
-        case .surfingSports: return "surfing"
-        case .tennis: return "tennis"
-        case .soccer: return "soccer"
-        case .basketball: return "basketball"
-        case .boxing: return "boxing"
-        case .kickboxing: return "kickboxing"
-        case .martialArts: return "martialArts"
-        case .climbing: return "climbing"
-        case .jumpRope: return "jumpRope"
-        case .golf: return "golf"
-        default: return "other(\(type.rawValue))"
         }
     }
 }

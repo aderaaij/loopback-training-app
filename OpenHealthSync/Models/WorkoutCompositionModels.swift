@@ -11,7 +11,7 @@ import Foundation
 
 // MARK: - Queue Response
 
-struct QueuedWorkoutComposition: Codable, Sendable, Identifiable {
+nonisolated struct QueuedWorkoutComposition: Codable, Sendable, Identifiable {
     let id: UUID
     let displayName: String
     let activityType: String        // "running", "cycling", etc.
@@ -24,25 +24,25 @@ struct QueuedWorkoutComposition: Codable, Sendable, Identifiable {
 
 // MARK: - Block & Step
 
-struct CompositionBlock: Codable, Sendable {
+nonisolated struct CompositionBlock: Codable, Sendable {
     let iterations: Int
     let steps: [CompositionIntervalStep]
 }
 
-struct CompositionIntervalStep: Codable, Sendable {
+nonisolated struct CompositionIntervalStep: Codable, Sendable {
     let purpose: String             // "work" or "recovery"
     let goal: CompositionGoal
     let alert: CompositionAlert?
 }
 
-struct CompositionStep: Codable, Sendable {
+nonisolated struct CompositionStep: Codable, Sendable {
     let goal: CompositionGoal
     let alert: CompositionAlert?
 }
 
 // MARK: - Goal
 
-struct CompositionGoal: Codable, Sendable {
+nonisolated struct CompositionGoal: Codable, Sendable {
     let type: String                // "open", "distance", "time", "energy"
     let value: Double?
     let unit: String?               // "meters", "kilometers", "miles", "seconds", "minutes", "kilocalories"
@@ -50,7 +50,7 @@ struct CompositionGoal: Codable, Sendable {
 
 // MARK: - Alert
 
-struct CompositionAlert: Codable, Sendable {
+nonisolated struct CompositionAlert: Codable, Sendable {
     let type: String                // "speed", "heartRate", "heartRateZone", "cadence", "power", "powerZone"
     let min: Double?
     let max: Double?
@@ -60,7 +60,7 @@ struct CompositionAlert: Codable, Sendable {
 
 // MARK: - Pending Actions (edit/delete from server)
 
-struct PendingWorkoutAction: Codable, Sendable, Identifiable {
+nonisolated struct PendingWorkoutAction: Codable, Sendable, Identifiable {
     let id: UUID                    // Action ID (for acknowledgement)
     let workoutId: UUID             // The workout plan UUID to act on
     let action: String              // "edit" or "delete"

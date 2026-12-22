@@ -357,6 +357,24 @@ nonisolated extension PlanSummary.Goal {
 
 /// The line a goal is shown as, on the plan and on its summary.
 nonisolated enum PlanGoalText {
+    /// What the workouts say about a goal they can answer. The week of a goal
+    /// that was reached is the first one that got there, while the figure is
+    /// the plan's best, which may be from a later week: the two are kept
+    /// apart.
+    static func result(_ measured: PlanSummary.Measured, unit: String?) -> String {
+        let figure = [measured.actual.formatted(upTo: 1), unit].compactMap { $0 }.joined(separator: " ")
+        if measured.met {
+            return String(
+                localized: "Reached in week \(measured.week) · best: \(figure)",
+                comment: "Under a goal of a finished plan that was reached. First the number of the plan week it was first reached in, then the best figure of the whole plan, such as '26 km' or '4', which may be from a later week."
+            )
+        }
+        return String(
+            localized: "Best: \(figure) in week \(measured.week)",
+            comment: "Under a goal of a finished plan that was not reached. First the best figure, such as '22 km' or '3', then the number of the plan week it was in."
+        )
+    }
+
     /// The coach's own sentence when there is one. Otherwise what kind of
     /// goal it is and its target, as in "Weekly distance · 26 km".
     static func title(type: String, target: PlanGoalTarget?, unit: String?, description: String?) -> String {

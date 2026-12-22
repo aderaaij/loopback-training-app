@@ -65,7 +65,9 @@ actor WorkoutAPIClient {
         return "Loopback-iOS/\(version)"
     }()
 
-    var isConfigured: Bool { true }
+    /// Whether there is a session to send with. Without one nothing goes out:
+    /// Health keeps waking the app after a sign-out.
+    var isConfigured: Bool { !apiKey.isEmpty }
 
     // The API speaks ISO-8601 dates in both directions; every endpoint goes
     // through these shared coders so no method can drift to a different
@@ -95,6 +97,14 @@ actor WorkoutAPIClient {
         self.apiKey = apiKey
     }
 
+    /// The session ended: forgets the token and what the server answered with
+    /// it. A request still under way belongs to that session, so its answer
+    /// is dropped when it comes in (`performReachingBase`).
+    func endSession() {
+        apiKey = ""
+        clearCache()
+    }
+
     // MARK: - Request Engine
 
     /// Builds, sends, and validates every request. A 401 posts
@@ -115,7 +125,8 @@ actor WorkoutAPIClient {
         signalsUnauthorized: Bool = true,
         timeout: TimeInterval? = nil,
         on overrideURL: URL? = nil,
-        authenticated: Bool = true
+        authenticated: Bool = true,
+        repeatable: Bool = true
     ) async throws -> (data: Data, status: Int) {
         let (data, status, _) = try await performReachingBase(
             method, path,
@@ -125,7 +136,8 @@ actor WorkoutAPIClient {
             signalsUnauthorized: signalsUnauthorized,
             timeout: timeout,
             on: overrideURL,
-            authenticated: authenticated
+            authenticated: authenticated,
+            repeatable: repeatable
         )
         return (data, status)
     }
@@ -137,6 +149,18 @@ actor WorkoutAPIClient {
     /// A 401 that comes back from another address than the one asked is not
     /// a dead session either: it throws `.redirected` and leaves the session
     /// alone, whatever `signalsUnauthorized` says.
+    ///
+    /// `repeatable` is false for a write that counts twice when it arrives
+    /// twice: a new pair of shoes, a note. The usual retry on the other
+    /// address could do that, because a request that timed out or lost its
+    /// connection may have been carried out with only the answer missing. So
+    /// the address is chosen beforehand, with a health check, and the write
+    /// is tried on the other one only when it can't have left the phone.
+    ///
+    /// A signed-in request belongs to the token it went out with. When that
+    /// is no longer the one in use by the time the answer is here, the
+    /// request counts as cancelled: its data is another account's, and its
+    /// 401 must not end the session that came after.
     @discardableResult
     private func performReachingBase(
         _ method: String,
@@ -147,8 +171,13 @@ actor WorkoutAPIClient {
         signalsUnauthorized: Bool = true,
         timeout: TimeInterval? = nil,
         on overrideURL: URL? = nil,
-        authenticated: Bool = true
+        authenticated: Bool = true,
+        repeatable: Bool = true
     ) async throws -> (data: Data, status: Int, baseURL: URL) {
+        if SyncPositions.passIsOver { throw CancellationError() }
+        let sentKey = apiKey
+        if authenticated, sentKey.isEmpty { throw WorkoutAPIError.notConfigured }
+
         func makeRequest(on base: URL) -> URLRequest {
             var url = base.appendingPathComponent(path)
             if !query.isEmpty {
@@ -160,7 +189,7 @@ actor WorkoutAPIClient {
             request.httpMethod = method
             request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
             if authenticated {
-                request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
+                request.setValue("Bearer \(sentKey)", forHTTPHeaderField: "Authorization")
             }
             if let body {
                 request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -170,6 +199,22 @@ actor WorkoutAPIClient {
                 request.timeoutInterval = timeout
             }
             return request
+        }
+
+        if !repeatable, overrideURL == nil, alternativeURL != nil {
+            do {
+                try await perform(
+                    "GET", "api/health",
+                    signalsUnauthorized: false,
+                    timeout: 8,
+                    authenticated: false
+                )
+            } catch WorkoutAPIError.serverError {
+                // It answered, which is all this asks.
+            }
+            // Another account may have signed in during that check, and the
+            // addresses below would be its server's.
+            if authenticated, sentKey != apiKey { throw CancellationError() }
         }
 
         // Route selection: an explicit override (login probing a candidate
@@ -196,7 +241,7 @@ actor WorkoutAPIClient {
         do {
             do {
                 (data, response) = try await Self.session.data(for: makeRequest(on: first))
-            } catch let error where second != nil && Self.shouldFailover(on: error) {
+            } catch let error where second != nil && Self.shouldFailover(on: error, repeatable: repeatable) {
                 let fallback = second!
                 AppLog.sync.warning("Request to \(first.absoluteString, privacy: .public) failed (\(error.localizedDescription, privacy: .public)); retrying on \(fallback.absoluteString, privacy: .public)")
                 (data, response) = try await Self.session.data(for: makeRequest(on: fallback))
@@ -206,9 +251,15 @@ actor WorkoutAPIClient {
                 AppLog.sync.info("Failover succeeded; preferring \(fallback.absoluteString, privacy: .public) until the network path changes")
             }
         } catch {
-            Self.reportStatus(.connectionError)
+            if authenticated, sentKey != apiKey { throw CancellationError() }
+            // A screen that closed took its request back. That says nothing
+            // about the server.
+            if (error as? URLError)?.code != .cancelled, !(error is CancellationError) {
+                Self.reportStatus(.connectionError)
+            }
             throw error
         }
+        if authenticated, sentKey != apiKey { throw CancellationError() }
 
         guard var http = response as? HTTPURLResponse else {
             Self.reportStatus(.connectionError)
@@ -236,6 +287,7 @@ actor WorkoutAPIClient {
                     Self.reportStatus(.connectionError)
                     throw error
                 }
+                if sentKey != apiKey { throw CancellationError() }
                 guard let retried = response as? HTTPURLResponse else {
                     Self.reportStatus(.connectionError)
                     throw WorkoutAPIError.invalidResponse
@@ -308,12 +360,16 @@ actor WorkoutAPIClient {
 
     /// Transport failures that can plausibly be route-specific — a hostname
     /// that only resolves on one network, a VPN that's down — and therefore
-    /// worth one retry on the other URL. Anything else fails as usual.
-    private nonisolated static func shouldFailover(on error: Error) -> Bool {
+    /// worth one retry on the other URL. Anything else fails as usual. After
+    /// a timeout or a lost connection the server may have done what was asked,
+    /// so only a request that is safe to repeat goes out again.
+    private nonisolated static func shouldFailover(on error: Error, repeatable: Bool) -> Bool {
         switch (error as? URLError)?.code {
-        case .timedOut, .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed,
-             .networkConnectionLost, .notConnectedToInternet, .secureConnectionFailed:
+        case .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed,
+             .notConnectedToInternet, .secureConnectionFailed:
             return true
+        case .timedOut, .networkConnectionLost:
+            return repeatable
         default:
             return false
         }
@@ -400,19 +456,43 @@ actor WorkoutAPIClient {
         query: [URLQueryItem] = [],
         body: Data? = nil,
         signalsUnauthorized: Bool = true,
+        repeatable: Bool = true,
         cacheKey: String? = nil
     ) async throws -> T {
         let (data, _) = try await perform(
             method, path,
             query: query,
             body: body,
-            signalsUnauthorized: signalsUnauthorized
+            signalsUnauthorized: signalsUnauthorized,
+            repeatable: repeatable
         )
         let value = try Self.decoder.decode(T.self, from: data)
         if let cacheKey {
             storeCached(data, for: cacheKey)
         }
         return value
+    }
+
+    /// A list whose items the coach wrote, or that stand on their own: one
+    /// that can't be read is logged and left out, and the rest arrive.
+    /// `waiting` is for what waits to be fetched, the queue and the edits:
+    /// what was delivered has left it, so an unreadable one is soon the only
+    /// one there, and must not stop the sync that comes after it. Any other
+    /// list with nothing readable in it is an error, not an empty list.
+    private func requestItems<T: Decodable & Sendable>(
+        _ path: String, query: [URLQueryItem] = [], waiting: Bool = false, cacheKey: String? = nil
+    ) async throws -> [T] {
+        let list: ReadableItems<T>
+        if waiting {
+            list = try await request("GET", path, query: query, cacheKey: cacheKey)
+        } else {
+            let replacing: ReplacingItems<T> = try await request("GET", path, query: query, cacheKey: cacheKey)
+            list = replacing.list
+        }
+        for problem in list.problems {
+            AppLog.sync.error("Left out an item of \(path, privacy: .public) that can't be read: \(problem, privacy: .public)")
+        }
+        return list.items
     }
 
     // MARK: - Response Cache (offline-first rendering)
@@ -464,7 +544,10 @@ actor WorkoutAPIClient {
     func cachedAllPlans() -> [TrainingPlan]? { cachedPlans(for: CacheKey.allPlans) }
     func cachedScheduleCalendar() -> CalendarResponse? { cached(CacheKey.scheduleCalendar) }
     func cachedWorkoutPlanLinks() -> [WorkoutPlanLink]? { cached(CacheKey.workoutPlanLinks) }
-    func cachedPlanWorkouts(planId: UUID) -> [PlanWorkout]? { cached(CacheKey.planWorkouts(planId)) }
+    func cachedPlanWorkouts(planId: UUID) -> [PlanWorkout]? {
+        let kept: ReplacingItems<PlanWorkout>? = cached(CacheKey.planWorkouts(planId))
+        return kept?.list.items
+    }
     func cachedSessionFuel(sessionId: UUID) -> SessionFuel? { cached(CacheKey.sessionFuel(sessionId)) }
     func cachedPlanSummary(planId: UUID) -> PlanSummary? { cached(CacheKey.planSummary(planId)) }
 
@@ -702,7 +785,7 @@ actor WorkoutAPIClient {
     }
 
     func createShoe(_ draft: ShoeDraft) async throws -> Shoe {
-        try await request("POST", "api/shoes", body: Self.shoeBody(draft))
+        try await request("POST", "api/shoes", body: Self.shoeBody(draft), repeatable: false)
     }
 
     /// Replaces everything the athlete can edit on a pair.
@@ -797,7 +880,7 @@ actor WorkoutAPIClient {
     }
 
     func createFuelProduct(_ draft: FuelProductDraft) async throws -> FuelProduct {
-        try await request("POST", "api/fuel/products", body: Self.fuelProductBody(draft))
+        try await request("POST", "api/fuel/products", body: Self.fuelProductBody(draft), repeatable: false)
     }
 
     /// Replaces everything the athlete can edit on a product.
@@ -912,7 +995,8 @@ actor WorkoutAPIClient {
     func choosePlanReturn(setbackId id: UUID, choice: PlanReturnChoice) async throws -> Setback {
         try await request(
             "POST", "api/setbacks/\(id.uuidString)/plan-return",
-            body: JSONSerialization.data(withJSONObject: ["choice": choice.rawValue])
+            body: JSONSerialization.data(withJSONObject: ["choice": choice.rawValue]),
+            repeatable: false
         )
     }
 
@@ -950,7 +1034,7 @@ actor WorkoutAPIClient {
     // MARK: - Workout Queue
 
     func fetchQueue() async throws -> [QueuedWorkoutComposition] {
-        try await request("GET", "api/workouts/queue")
+        try await requestItems("api/workouts/queue", waiting: true)
     }
 
     /// Delivered workouts that are still due on or after `from` (server
@@ -962,7 +1046,7 @@ actor WorkoutAPIClient {
         // ISO8601DateFormatter emits UTC with a "Z"; an offset's "+" would
         // reach the server as a space (URLComponents leaves "+" unescaped).
         let since = ISO8601DateFormatter().string(from: from)
-        return try await request("GET", "api/workouts/queue/scheduled", query: [URLQueryItem(name: "from", value: since)])
+        return try await requestItems("api/workouts/queue/scheduled", query: [URLQueryItem(name: "from", value: since)])
     }
 
     func updateQueueItemStatus(id: UUID, status: String) async throws {
@@ -988,7 +1072,7 @@ actor WorkoutAPIClient {
     // MARK: - Pending Actions (edit/delete)
 
     func fetchPendingActions() async throws -> [PendingWorkoutAction] {
-        try await request("GET", "api/workouts/actions")
+        try await requestItems("api/workouts/actions", waiting: true)
     }
 
     func acknowledgePendingAction(id: UUID) async throws {
@@ -1120,7 +1204,7 @@ actor WorkoutAPIClient {
     /// camelCase aliases (`conversationId`).
     @discardableResult
     func createPlanNote(_ note: PlanNoteCreate) async throws -> PlanNote {
-        try await request("POST", "api/plan-notes", body: Self.encoder.encode(note))
+        try await request("POST", "api/plan-notes", body: Self.encoder.encode(note), repeatable: false)
     }
 
     /// Partial-updates an existing note by id (used to patch onboarding notes
@@ -1174,7 +1258,8 @@ actor WorkoutAPIClient {
         let (data, status) = try await perform(
             "POST", "api/plans/\(id.uuidString)/complete",
             body: JSONSerialization.data(withJSONObject: body),
-            accepting: [400]
+            accepting: [400],
+            repeatable: false
         )
         if status == 400 { throw WorkoutAPIError.planNotActive }
         return try Self.decoder.decode(PlanCompletionResponse.self, from: data)
@@ -1236,8 +1321,8 @@ actor WorkoutAPIClient {
     }
 
     func fetchPlanWorkouts(planId: UUID) async throws -> [PlanWorkout] {
-        try await request(
-            "GET", "api/plans/\(planId.uuidString)/workouts",
+        try await requestItems(
+            "api/plans/\(planId.uuidString)/workouts",
             cacheKey: CacheKey.planWorkouts(planId)
         )
     }
@@ -1273,6 +1358,8 @@ enum WorkoutAPIError: LocalizedError {
     case pairingUnsupported
     /// The code signed in to another account than the link named.
     case pairingAccountMismatch
+    /// A pasted token works, but the server didn't say whose it is.
+    case accountUnknown
     case planNotActive
     case notLoopbackServer(service: String)
     case databaseUnavailable
@@ -1307,6 +1394,11 @@ enum WorkoutAPIError: LocalizedError {
             return String(localized: "This server is too old to connect with a QR code. Update it, or sign in with your username and password.")
         case .pairingAccountMismatch:
             return String(localized: "That code belongs to a different account than it says, so this phone was not connected. Show a new code in your own dashboard and scan again.")
+        case .accountUnknown:
+            return String(
+                localized: "The server didn't say which account this token belongs to, so nothing was changed. Try again, or sign in with your username and password.",
+                comment: "Error after pasting an access token."
+            )
         case .planNotActive:
             return String(localized: "This plan was already completed on another device.")
         case .serverError(let code):

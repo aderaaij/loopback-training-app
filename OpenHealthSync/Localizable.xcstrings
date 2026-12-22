@@ -244,35 +244,6 @@
         }
       }
     },
-    "%@ in week %lld" : {
-      "comment" : "Under a goal of a finished plan that was reached. First the figure reached, such as '26 km' or '4', then the number of the plan week it was first reached in.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ in week %2$lld"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ en la semana %2$lld"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ in week %2$lld"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ na semana %2$lld"
-          }
-        }
-      }
-    },
     "%@ is already planned for today." : {
       "localizations" : {
         "es-ES" : {
@@ -637,6 +608,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ de cerca de %2$@ planeados"
+          }
+        }
+      }
+    },
+    "%@ out of 10" : {
+      "comment" : "Read aloud for a workout's effort score, as in: 6 out of 10.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ de 10"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ van de 10"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ em 10"
           }
         }
       }
@@ -1330,6 +1324,314 @@
         }
       }
     },
+    "%lld sessions done" : {
+      "comment" : "Read aloud for the bar of a plan's sessions.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld session done"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sessions done"
+                }
+              }
+            }
+          }
+        },
+        "es-ES" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sesión hecha"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sesiones hechas"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sessie gedaan"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sessies gedaan"
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sessão feita"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sessões feitas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld sessions missed" : {
+      "comment" : "Read aloud for the bar of a plan's sessions.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld session missed"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sessions missed"
+                }
+              }
+            }
+          }
+        },
+        "es-ES" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sesión no realizada"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sesiones no realizadas"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sessie gemist"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sessies gemist"
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sessão falhada"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sessões falhadas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld sessions skipped" : {
+      "comment" : "Read aloud for the bar of a plan's sessions.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld session skipped"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sessions skipped"
+                }
+              }
+            }
+          }
+        },
+        "es-ES" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sesión omitida"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sesiones omitidas"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sessie overgeslagen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sessies overgeslagen"
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sessão saltada"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sessões saltadas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld sessions to go" : {
+      "comment" : "Read aloud for the bar of a plan's sessions: those still to come.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld session to go"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sessions to go"
+                }
+              }
+            }
+          }
+        },
+        "es-ES" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sesión por hacer"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sesiones por hacer"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "nog %lld sessie"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "nog %lld sessies"
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sessão por fazer"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sessões por fazer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld steps" : {
       "comment" : "A block in a workout's outline: how many steps it has.",
       "localizations" : {
@@ -1831,6 +2133,28 @@
         }
       }
     },
+    "1 mile splits" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parciales de 1 milla"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tussentijden per mijl"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parciais de 1 milha"
+          }
+        }
+      }
+    },
     "1 year" : {
       "localizations" : {
         "es-ES" : {
@@ -1988,6 +2312,29 @@
         }
       }
     },
+    "%@ humidity" : {
+      "comment" : "On a finished workout, beside the temperature: how humid the air was. The placeholder is a percentage with its sign, as in 56% humidity.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ de humedad"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ luchtvochtigheid"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ de humidade"
+          }
+        }
+      }
+    },
     "A 10K" : {
       "comment" : "An answer to “What are you working toward?” in onboarding.",
       "localizations" : {
@@ -2124,6 +2471,35 @@
         }
       }
     },
+    "A notification with the run or strength session you have planned: at %@ the evening before, or at %@ on the day. A session you have done or skipped gets none." : {
+      "comment" : "Under the setting for the reminder of planned sessions. The placeholders are times of day, as in 20:00 and 07:00.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A notification with the run or strength session you have planned: at %1$@ the evening before, or at %2$@ on the day. A session you have done or skipped gets none."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una notificación con la carrera o la sesión de fuerza que tienes prevista: a las %1$@ la noche anterior, o a las %2$@ el mismo día. Una sesión que ya has hecho u omitido no recibe ninguna."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een melding met de run of krachttraining die je gepland hebt: om %1$@ de avond ervoor, of om %2$@ op de dag zelf. Een training die je hebt gedaan of overgeslagen krijgt er geen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma notificação com a corrida ou o treino de força planeado: às %1$@ na noite anterior, ou às %2$@ no próprio dia. Uma sessão já feita ou saltada não recebe nenhuma."
+          }
+        }
+      }
+    },
     "A retired pair keeps its workouts and mileage. Deleting a pair leaves its workouts without one." : {
       "localizations" : {
         "es-ES" : {
@@ -2164,6 +2540,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Treinador de IA"
+          }
+        }
+      }
+    },
+    "Allow notifications for Loopback in iOS Settings, then choose a reminder again." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite las notificaciones de Loopback en los Ajustes de iOS y vuelve a elegir un recordatorio."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sta meldingen voor Loopback toe in Instellingen van iOS en kies daarna opnieuw een herinnering."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite as notificações do Loopback nas Definições do iOS e depois volta a escolher um lembrete."
           }
         }
       }
@@ -3450,6 +3848,28 @@
         }
       }
     },
+    "Before a run" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de correr"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor een run"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de uma corrida"
+          }
+        }
+      }
+    },
     "Beside the count" : {
       "localizations" : {
         "es-ES" : {
@@ -4386,6 +4806,29 @@
         }
       }
     },
+    "Collapsed" : {
+      "comment" : "Read aloud for a heading that opens and closes a text: the text is hidden.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contraído"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingeklapt"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recolhido"
+          }
+        }
+      }
+    },
     "Complete Plan" : {
       "localizations" : {
         "es-ES" : {
@@ -4968,6 +5411,28 @@
         }
       }
     },
+    "Couldn't load your plans. Check the connection to your server." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron cargar tus planes. Comprueba la conexión con tu servidor."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je schema's laden lukte niet. Controleer de verbinding met je server."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível carregar os planos. Confirma a ligação ao servidor."
+          }
+        }
+      }
+    },
     "Couldn't load your products. Check the connection to your server." : {
       "localizations" : {
         "es-ES" : {
@@ -5527,6 +5992,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Treino personalizado"
+          }
+        }
+      }
+    },
+    "Cut short" : {
+      "comment" : "On a step of an interval workout that ended before its planned distance or time.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acortado"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingekort"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encurtada"
           }
         }
       }
@@ -7320,6 +7808,29 @@
         }
       }
     },
+    "Expanded" : {
+      "comment" : "Read aloud for a heading that opens and closes a text: the text is showing.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desplegado"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uitgeklapt"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expandido"
+          }
+        }
+      }
+    },
     "Extract & send" : {
       "localizations" : {
         "es-ES" : {
@@ -7847,6 +8358,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desde %@"
+          }
+        }
+      }
+    },
+    "From now on, this phone sends its workouts and health data to the account %@. Should what it recorded before you signed in go there too? That replaces the daily values the account already has for those days." : {
+      "comment" : "Message of the question “Send earlier data too?”. The placeholder is the account's user name. Daily values: steps, resting heart rate and so on, one figure for each day.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de ahora, este teléfono envía los entrenamientos y los datos de salud a la cuenta %@. ¿Quieres enviar también lo registrado antes de iniciar sesión? Eso sustituye los valores diarios que la cuenta ya tenga de esos días."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vanaf nu stuurt deze telefoon trainingen en gezondheidsgegevens naar het account %@. Wil je ook versturen wat van vóór het inloggen is? Dat vervangt de dagwaarden die het account voor die dagen al heeft."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de agora, este telemóvel envia os treinos e os dados de saúde para a conta %@. Queres enviar também o que foi registado antes de iniciares sessão? Isso substitui os valores diários que a conta já tem para esses dias."
           }
         }
       }
@@ -9346,7 +9880,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In het dashboard van je server: Settings en dan 'Connect the iPhone app'."
+            "value" : "In het dashboard van je server: Instellingen en dan 'De iPhone-app verbinden'."
           }
         },
         "pt-PT" : {
@@ -9830,6 +10364,29 @@
         }
       }
     },
+    "Leave It Out" : {
+      "comment" : "Button beside “Send Earlier Data”: the data from before the sign-in is not sent.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No enviar"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet versturen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não enviar"
+          }
+        }
+      }
+    },
     "Left %@ where it was." : {
       "localizations" : {
         "es-ES" : {
@@ -9937,6 +10494,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Associado por ti"
+          }
+        }
+      }
+    },
+    "List" : {
+      "comment" : "Read aloud for the button that shows the training as a list instead of a calendar.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lijst"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista"
           }
         }
       }
@@ -11166,6 +11746,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mudar para outro dia"
+          }
+        }
+      }
+    },
+    "Moved, but not on your watch yet" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movida, pero aún no está en tu reloj"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaatst, maar nog niet op je horloge"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudou de dia, mas ainda não está no relógio"
           }
         }
       }
@@ -12438,6 +13040,29 @@
         }
       }
     },
+    "Not run" : {
+      "comment" : "On a step of an interval workout that the run never got to.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin hacer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet gelopen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não feita"
+          }
+        }
+      }
+    },
     "Not run as planned" : {
       "comment" : "How a run differed from its planned session: it has none of the session's steps. A heading.",
       "localizations" : {
@@ -12457,6 +13082,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi feita como planeado"
+          }
+        }
+      }
+    },
+    "Not sent" : {
+      "comment" : "Read aloud for a mark on a workout in a list: sending it to the server failed.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No enviado"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet verstuurd"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não enviado"
           }
         }
       }
@@ -12643,6 +13291,29 @@
         }
       }
     },
+    "Nothing logged" : {
+      "comment" : "Read aloud for a day in the chart of calories eaten: the food diary has nothing on it.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada registrado"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niets gelogd"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada registado"
+          }
+        }
+      }
+    },
     "Nothing logged for this workout. Add what you drank and ate, and your coach can read how it was fuelled." : {
       "localizations" : {
         "es-ES" : {
@@ -12776,6 +13447,50 @@
         }
       }
     },
+    "Notifications are off" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones están desactivadas"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meldingen staan uit"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As notificações estão desligadas"
+          }
+        }
+      }
+    },
+    "Notifications are off for Loopback, so no reminder is sent. Allow them in iOS Settings." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones de Loopback están desactivadas, así que no se envía ningún recordatorio. Permítelas en los Ajustes de iOS."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meldingen staan uit voor Loopback, dus er komt geen herinnering. Sta ze toe in Instellingen van iOS."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As notificações do Loopback estão desligadas, por isso não é enviado nenhum lembrete. Permite-as nas Definições do iOS."
+          }
+        }
+      }
+    },
     "Now" : {
       "comment" : "Heading over the illnesses and injuries that are still going on.",
       "localizations" : {
@@ -12884,6 +13599,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desligados"
+          }
+        }
+      }
+    },
+    "On the morning" : {
+      "comment" : "A choice for the reminder of planned sessions: in the morning of the day itself.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por la mañana"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In de ochtend"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na manhã do próprio dia"
           }
         }
       }
@@ -14374,6 +15112,28 @@
         }
       }
     },
+    "Pull down to fetch your plans, or complete a workout to see it here." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desliza hacia abajo para traer tus planes, o completa un entrenamiento para verlo aquí."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trek omlaag om je schema's op te halen, of rond een training af om hem hier te zien."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puxa para baixo para ir buscar os planos, ou conclui um treino para o veres aqui."
+          }
+        }
+      }
+    },
     "Put ${shoe} on the last run" : {
       "localizations" : {
         "es-ES" : {
@@ -14874,6 +15634,35 @@
         }
       }
     },
+    "Reached in week %lld · best: %@" : {
+      "comment" : "Under a goal of a finished plan that was reached. First the number of the plan week it was first reached in, then the best figure of the whole plan, such as '26 km' or '4', which may be from a later week.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Reached in week %1$lld · best: %2$@"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcanzado en la semana %1$lld · mejor: %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gehaald in week %1$lld · beste: %2$@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcançado na semana %1$lld · melhor: %2$@"
+          }
+        }
+      }
+    },
     "Ready when you are" : {
       "localizations" : {
         "es-ES" : {
@@ -15048,6 +15837,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lembrar-me de pedir uma análise"
+          }
+        }
+      }
+    },
+    "Reminder" : {
+      "comment" : "Setting: when to be reminded of the next planned session.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatorio"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herinnering"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lembrete"
+          }
+        }
+      }
+    },
+    "reminder.off" : {
+      "comment" : "A choice for the reminder of planned sessions: none.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Off"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivado"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uit"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desligado"
           }
         }
       }
@@ -15620,7 +16462,7 @@
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Carreras, rutas, frecuencia cardiaca y esfuerzo"
+            "value" : "Carreras, rutas, frecuencia cardiaca, velocidad, potencia, técnica de carrera y esfuerzo"
           }
         },
         "nl" : {
@@ -16043,6 +16885,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Treino em servidor próprio"
+          }
+        }
+      }
+    },
+    "Send Earlier Data" : {
+      "comment" : "Button: sends the workouts and health data from before the sign-in to the account as well.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar datos anteriores"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eerdere gegevens versturen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar dados anteriores"
+          }
+        }
+      }
+    },
+    "Send earlier data too?" : {
+      "comment" : "Title of a question after signing in to another account. Earlier data: workouts and health data from before the sign-in.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Enviar también los datos anteriores?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eerdere gegevens ook versturen?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar também os dados anteriores?"
           }
         }
       }
@@ -17638,6 +18526,29 @@
         }
       }
     },
+    "Step by step" : {
+      "comment" : "Section title on a finished run: each step of its planned session, planned against run.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paso a paso"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stap voor stap"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etapa a etapa"
+          }
+        }
+      }
+    },
     "Steps and energy burned across the day" : {
       "localizations" : {
         "es-ES" : {
@@ -18221,28 +19132,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tira-a do relógio"
-          }
-        }
-      }
-    },
-    "Tap \"Sync Workouts\" to fetch plans, or complete a workout to see it here." : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca «Sincronizar entrenamientos» para traer los planes, o completa un entrenamiento para verlo aquí."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tik op 'Synchroniseer trainingen' om schema's op te halen, of rond een training af om hem hier te zien."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca em \"Sincronizar treinos\" para ir buscar os planos, ou conclui um treino para o veres aqui."
           }
         }
       }
@@ -18852,6 +19741,29 @@
         }
       }
     },
+    "The evening before" : {
+      "comment" : "A choice for the reminder of planned sessions: the evening before the day of the session.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La noche anterior"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De avond ervoor"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na noite anterior"
+          }
+        }
+      }
+    },
     "The fallback URL redirects to %@, and your sign-in doesn't travel with a redirect. Change it under Settings → Sync." : {
       "localizations" : {
         "es-ES" : {
@@ -18965,6 +19877,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O mapa mostra a zona onde correste, com os nomes das ruas e dos lugares: quem vir a imagem fica a saber onde corres. O primeiro e o último troço do percurso continuam a ficar de fora."
+          }
+        }
+      }
+    },
+    "The new day is saved, but %@ couldn't be put on your watch. Loopback tries again when it syncs with your server." : {
+      "comment" : "After moving a run to another day. The placeholder is the run's name.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El nuevo día está guardado, pero no se pudo poner %@ en tu reloj. Loopback volverá a intentarlo cuando se sincronice con tu servidor."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De nieuwe dag is opgeslagen, maar %@ kon niet op je horloge worden gezet. Loopback probeert het opnieuw bij de volgende synchronisatie met je server."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O novo dia ficou guardado, mas não foi possível pôr %@ no relógio. O Loopback tenta de novo quando sincronizar com o servidor."
           }
         }
       }
@@ -19092,7 +20027,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De snelle manier. Open het dashboard van je server op een computer, ga naar Settings en kies 'Connect the iPhone app'. Of log hieronder in."
+            "value" : "De snelle manier. Open het dashboard van je server op een computer, ga naar Instellingen en kies 'De iPhone-app verbinden'. Of log hieronder in."
           }
         },
         "pt-PT" : {
@@ -19323,6 +20258,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O endereço do servidor redireciona para %@, e a tua sessão não acompanha um redirecionamento. Termina a sessão e volta a iniciá-la com esse endereço."
+          }
+        }
+      }
+    },
+    "The server didn't say which account this token belongs to, so nothing was changed. Try again, or sign in with your username and password." : {
+      "comment" : "Error after pasting an access token.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor no ha indicado a qué cuenta pertenece este token, así que no se ha cambiado nada. Inténtalo de nuevo o inicia sesión con tu nombre de usuario y contraseña."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De server gaf niet door bij welk account deze token hoort, dus er is niets gewijzigd. Probeer het opnieuw of log in met je gebruikersnaam en wachtwoord."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor não indicou a que conta pertence este token, por isso nada foi alterado. Tenta novamente ou inicia sessão com o teu nome de utilizador e a tua palavra-passe."
           }
         }
       }
@@ -19801,6 +20759,29 @@
         }
       }
     },
+    "This isn't a complete address, so it isn't used." : {
+      "comment" : "Under the field for the fallback server's address, once the athlete is done typing.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta dirección no está completa, así que no se usa."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit is geen volledig adres, dus het wordt niet gebruikt."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este endereço não está completo, por isso não é usado."
+          }
+        }
+      }
+    },
     "This pair goes on the run when it syncs." : {
       "comment" : "Under the pair of shoes chosen for a planned run.",
       "localizations" : {
@@ -19960,7 +20941,7 @@
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este servidor usa la v%1$@. La sincronización de nutrición y los controles para compartir datos necesitan la v%2$@ o posterior — actualiza el servidor, o esas funciones fallarán sin avisar."
+            "value" : "Este servidor usa la v%1$@. La app necesita la v%2$@ o posterior para todas sus funciones: actualiza el servidor, o algunas faltarán o fallarán sin avisar."
           }
         },
         "nl" : {
@@ -20152,6 +21133,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cansaço / pouca energia"
+          }
+        }
+      }
+    },
+    "Today: %@" : {
+      "comment" : "Title of a notification on the morning of a planned session. The placeholder is the session's name, as in Today: Easy Run.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vandaag: %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoje: %@"
+          }
+        }
+      }
+    },
+    "Tomorrow: %@" : {
+      "comment" : "Title of a notification the evening before a planned session. The placeholder is the session's name, as in Tomorrow: Easy Run.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mañana: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgen: %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amanhã: %@"
           }
         }
       }
@@ -22047,6 +23074,35 @@
         }
       }
     },
+    "Work %lld of %lld" : {
+      "comment" : "A step in an interval workout, the hard part: which one it is and how many there are, as in Work 3 of 6.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Work %1$lld of %2$lld"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trabajo %1$lld de %2$lld"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werk %1$lld van %2$lld"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trabalho %1$lld de %2$lld"
+          }
+        }
+      }
+    },
     "Work out" : {
       "comment" : "Heading over the choice of which number to calculate: pace, time or distance. A verb, as in working out an answer; not a workout.",
       "localizations" : {
@@ -22612,25 +23668,31 @@
         }
       }
     },
-    "You had %@ scheduled yesterday — want to check in?" : {
-      "comment" : "Notification. The placeholder is the name of a workout.",
+    "You had %@ scheduled %@ — want to check in?" : {
+      "comment" : "Notification. First placeholder: the name of a workout. Second: the day it was planned for, as 'yesterday' or 'on Thursday'.",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You had %1$@ scheduled %2$@ — want to check in?"
+          }
+        },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ayer tenías programado %@ — ¿quieres contar qué tal?"
+            "value" : "Tenías programado %1$@ %2$@ — ¿quieres contar qué tal?"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gisteren stond %@ gepland. Even inchecken?"
+            "value" : "%1$@ stond %2$@ gepland. Even inchecken?"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinhas %@ na agenda de ontem — queres fazer o ponto de situação?"
+            "value" : "Tinhas %1$@ na agenda de %2$@ — queres fazer o ponto de situação?"
           }
         }
       }
@@ -23822,7 +24884,7 @@
       }
     },
     "avg %@" : {
-      "comment" : "Beside a workout's 1 km splits: their average pace, kept short, as in: avg 5:42.",
+      "comment" : "Beside a workout's splits, per kilometer or per mile: their average pace, kept short, as in: avg 5:42.",
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {
@@ -23840,35 +24902,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "média %@"
-          }
-        }
-      }
-    },
-    "avg %@ %@" : {
-      "comment" : "Beside a workout's 1 km splits: their average pace and its unit, kept short, as in: avg 9:10 /mi.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "avg %1$@ %2$@"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "media %1$@ %2$@"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "gem. %1$@ %2$@"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "média %1$@ %2$@"
           }
         }
       }
@@ -23945,6 +24978,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moderado"
+          }
+        }
+      }
+    },
+    "estimated" : {
+      "comment" : "Read aloud after a workout's effort score, as in: 6 out of 10, estimated. The watch estimated it; the athlete did not rate it.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "estimado"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "geschat"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "estimado"
           }
         }
       }
@@ -24686,6 +25742,29 @@
         }
       }
     },
+    "planned session done" : {
+      "comment" : "Read aloud after a day in the calendar on which a planned run or strength session was done.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sesión planificada hecha"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "geplande sessie gedaan"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sessão planeada feita"
+          }
+        }
+      }
+    },
     "plans.archived" : {
       "comment" : "Heading on the Plans screen: the training plans that were retired, as a group.",
       "extractionState" : "extracted_with_value",
@@ -24829,6 +25908,29 @@
         }
       }
     },
+    "run planned" : {
+      "comment" : "Read aloud after a day in the calendar, as in: Tuesday 22 December, run planned.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "carrera planificada"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "run gepland"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "corrida planeada"
+          }
+        }
+      }
+    },
     "s" : {
       "comment" : "Unit beside a field or figure: seconds, abbreviated.",
       "localizations" : {
@@ -24931,6 +26033,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recuperação"
+          }
+        }
+      }
+    },
+    "strength session planned" : {
+      "comment" : "Read aloud after a day in the calendar, as in: Tuesday 22 December, strength session planned.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sesión de fuerza planificada"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "krachttraining gepland"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sessão de força planeada"
           }
         }
       }
@@ -25136,6 +26261,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Falhados"
+          }
+        }
+      }
+    },
+    "workout recorded" : {
+      "comment" : "Read aloud after a day in the calendar on which the watch recorded a workout.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "entrenamiento registrado"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "training opgenomen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "treino gravado"
           }
         }
       }

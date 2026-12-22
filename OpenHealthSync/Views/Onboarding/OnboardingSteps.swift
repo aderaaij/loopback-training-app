@@ -460,6 +460,7 @@ extension OnboardingView {
                     .onTapGesture {
                         withAnimation(.easeInOut(duration: 0.12)) { model.toggleDay(day) }
                     }
+                    .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
             }
         }
     }
@@ -472,7 +473,7 @@ extension OnboardingView {
                     .font(.lbBody(.secondary, .medium))
                     .foregroundStyle(on ? LB.accent : LB.textSecondary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.5)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, LB.Space.md)
                     .background(
@@ -489,6 +490,7 @@ extension OnboardingView {
                             model.trainTime = on ? nil : time
                         }
                     }
+                    .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
             }
         }
     }
@@ -632,5 +634,6 @@ private struct FlowChips: View {
             )
             .contentShape(Rectangle())
             .onTapGesture(perform: action)
+            .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }
 }
