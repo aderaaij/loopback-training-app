@@ -903,7 +903,8 @@ class WorkoutScheduleManager {
     private func watchPlan(for composition: QueuedWorkoutComposition) throws -> WorkoutPlan {
         let workout = try WorkoutCompositionBuilder.buildCustomWorkout(
             from: composition.asRun(onTreadmill: treadmill.ids),
-            alertEvery: DistanceAlert.currentInterval()
+            alertEvery: DistanceAlert.currentInterval(),
+            paceAlert: PaceAlert.stored()
         )
         return WorkoutPlan(.custom(workout), id: composition.id)
     }
@@ -1017,35 +1018,37 @@ class WorkoutScheduleManager {
         return furthest.map { ($0.session, false) }
     }
 
-    // MARK: - Distance Alerts
+    // MARK: - Alert Settings
 
-    /// Rebuilds the runs already on the watch after the distance alert
+    /// Rebuilds the runs already on the watch after the distance or pace alert
     /// setting changed; new ones pick it up as they are scheduled. Each run
     /// keeps the day the watch has it on. Best-effort: a run the server can't
     /// describe right now keeps its old alerts.
-    func reapplyDistanceAlerts() async {
-        await SyncPositions.asOnePass { await rebuildForDistanceAlerts() }
+    func reapplyAlertSettings() async {
+        await SyncPositions.asOnePass { await rebuildForAlertSettings() }
     }
 
-    private func rebuildForDistanceAlerts() async {
+    private func rebuildForAlertSettings() async {
         guard await WorkoutScheduler.shared.authorizationState == .authorized else { return }
 
         let expected: [QueuedWorkoutComposition]
         do {
             expected = try await apiClient.fetchScheduledQueue(from: Calendar.current.startOfDay(for: Date()))
         } catch {
-            AppLog.sync.error("Failed to fetch scheduled workouts to reapply distance alerts: \(String(describing: error), privacy: .public)")
+            AppLog.sync.error("Failed to fetch scheduled workouts to reapply the alert settings: \(String(describing: error), privacy: .public)")
             return
         }
 
         let alertEvery = DistanceAlert.currentInterval()
+        let paceAlert = PaceAlert.stored()
         let onDevice = await WorkoutScheduler.shared.scheduledWorkouts
         var rebuilt = 0
         for composition in expected {
             guard !SyncPositions.passIsOver else { return }
             guard let current = onDevice.first(where: { $0.plan.id == composition.id }), !current.complete,
                   let workout = try? WorkoutCompositionBuilder.buildCustomWorkout(
-                      from: composition.asRun(onTreadmill: treadmill.ids), alertEvery: alertEvery
+                      from: composition.asRun(onTreadmill: treadmill.ids),
+                      alertEvery: alertEvery, paceAlert: paceAlert
                   )
             else { continue }
             if case .custom(let existing) = current.plan.workout, existing == workout { continue }
@@ -1056,7 +1059,7 @@ class WorkoutScheduleManager {
             rebuilt += 1
         }
         guard rebuilt > 0 else { return }
-        AppLog.scheduling.info("Rebuilt \(rebuilt) runs for the distance alert setting")
+        AppLog.scheduling.info("Rebuilt \(rebuilt) runs for the alert settings")
         await loadScheduledWorkouts()
     }
 
