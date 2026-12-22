@@ -101,6 +101,15 @@ actor HealthMetricsSyncer {
         }
     }
 
+    /// Whether `requestAuthorization` has something to ask the athlete.
+    func wouldAskPermission(for domains: DataDomains) async -> Bool {
+        guard HKHealthStore.isHealthDataAvailable() else { return false }
+        let status = try? await healthStore.statusForAuthorizationRequest(
+            toShare: [], read: domains.healthKitReadTypes
+        )
+        return status == .shouldRequest
+    }
+
     // MARK: - Evidence
 
     /// When each domain last produced a sample, or nil if it never has within

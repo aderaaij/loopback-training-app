@@ -20,7 +20,7 @@ class WorkoutManager {
     var activeFilter: HKWorkoutActivityType? = .running
 
     let extractor = WorkoutExtractor()
-    let apiClient = WorkoutAPIClient()
+    let apiClient: WorkoutAPIClient
     weak var scheduleManager: WorkoutScheduleManager?
     /// Compares a run with its session once the run is on the server.
     weak var runCheckIns: RunCheckInStore?
@@ -39,6 +39,10 @@ class WorkoutManager {
     private let awaitingLateFiguresKey = "workoutsAwaitingLateFigures"
     /// How long after a workout's end its late figures can be counted on.
     private static let lateFiguresSettleTime: TimeInterval = 15 * 60
+
+    init(apiClient: WorkoutAPIClient = WorkoutAPIClient()) {
+        self.apiClient = apiClient
+    }
 
     // MARK: - Configuration
 
