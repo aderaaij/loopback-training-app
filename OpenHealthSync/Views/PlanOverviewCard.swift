@@ -57,6 +57,8 @@ struct PlanOverviewCard: View {
 
             if progress.total > 0 {
                 segmentedProgress(progress.marks)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(verbatim: Self.spoken(progress.marks)))
                     .padding(.bottom, LB.Space.lg)
             }
 
@@ -119,6 +121,8 @@ struct PlanOverviewCard: View {
                         Text(verbatim: "/\(progress.total)").foregroundStyle(LB.textMuted)
                     }
                     .font(.lbMono(.metric, .semibold))
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(progress.done) of \(progress.total)")
                 }
                 // A plan that is over or has not begun is not in any week: it
                 // shows how long it is.
@@ -204,6 +208,27 @@ struct PlanOverviewCard: View {
         }
     }
 
+    /// What the bar says in colour: "7 done, 1 skipped, 10 to go".
+    private static func spoken(_ marks: [PlanSessionMark]) -> String {
+        let count = { (kinds: Set<PlanSessionMark>) in marks.count { kinds.contains($0) } }
+        let done = count([.done]), skipped = count([.skipped]), missed = count([.missed])
+        let ahead = count([.next, .upcoming])
+        var spoken: [String] = []
+        if done > 0 {
+            spoken.append(String(localized: "\(done) sessions done", comment: "Read aloud for the bar of a plan's sessions."))
+        }
+        if skipped > 0 {
+            spoken.append(String(localized: "\(skipped) sessions skipped", comment: "Read aloud for the bar of a plan's sessions."))
+        }
+        if missed > 0 {
+            spoken.append(String(localized: "\(missed) sessions missed", comment: "Read aloud for the bar of a plan's sessions."))
+        }
+        if ahead > 0 {
+            spoken.append(String(localized: "\(ahead) sessions to go", comment: "Read aloud for the bar of a plan's sessions: those still to come."))
+        }
+        return spoken.joined(separator: ", ")
+    }
+
     /// Neighbouring marks of one kind, counted.
     private static func runs(of marks: [PlanSessionMark]) -> [(mark: PlanSessionMark, count: Int)] {
         var runs: [(mark: PlanSessionMark, count: Int)] = []
@@ -272,6 +297,7 @@ struct PlanOverviewCard: View {
                         )
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
     }
@@ -327,6 +353,8 @@ struct PlanOverviewCard: View {
                             Image(systemName: PlanWorkoutStatus.icon(for: workout.status))
                                 .font(.system(size: 12))
                                 .foregroundStyle(workout.status == "completed" ? LB.green : LB.textMuted)
+                                .accessibilityLabel(workout.status == "skipped" ? "Skipped" : "Completed")
+                                .accessibilityHidden(!["completed", "skipped"].contains(workout.status))
                             Text(workout.title)
                                 .font(.lbBody(.secondary))
                                 .foregroundStyle(workout.status == "completed" ? LB.textPrimary : LB.textSecondary)

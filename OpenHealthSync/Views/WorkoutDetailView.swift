@@ -131,6 +131,7 @@ struct WorkoutRow: View {
     @AppStorage(DisplayUnits.storageKey) private var units: DisplayUnits = .deviceDefault
     @Environment(ShoeStore.self) private var shoeStore
     @Environment(WorkoutScheduleManager.self) private var scheduleManager
+    @Environment(\.dynamicTypeSize) private var textSize
     var status: WorkoutExtractionStatus?
 
     var body: some View {
@@ -148,7 +149,10 @@ struct WorkoutRow: View {
                     .font(.lbDisplay(.subheadline, .semibold))
                     .foregroundStyle(LB.textPrimary)
 
-                HStack(spacing: LB.Space.sm) {
+                let figures = textSize > .large
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: LB.Space.xs))
+                    : AnyLayout(HStackLayout(spacing: LB.Space.sm))
+                figures {
                     Text(summary.startDate, style: .date)
                     if let distance = summary.distance {
                         Text(formatDistance(distance))
@@ -158,6 +162,7 @@ struct WorkoutRow: View {
                         WorkoutAnalysisMark()
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 .font(.lbMono(.caption))
                 .foregroundStyle(LB.textTertiary)
 
@@ -214,6 +219,7 @@ struct WorkoutRow: View {
             Image(systemName: "checkmark.circle.fill")
                 .foregroundStyle(LB.green)
                 .font(.lbBody(.secondary))
+                .accessibilityLabel("Synced")
         case .extracting, .sending:
             ProgressView()
                 .controlSize(.small)
@@ -222,6 +228,7 @@ struct WorkoutRow: View {
             Image(systemName: "exclamationmark.circle.fill")
                 .foregroundStyle(LB.red)
                 .font(.lbBody(.secondary))
+                .accessibilityLabel(Text("Not sent", comment: "Read aloud for a mark on a workout in a list: sending it to the server failed."))
         default:
             EmptyView()
         }
@@ -285,6 +292,8 @@ struct WorkoutDetailView: View {
             awaitsAnalysis: context?.awaitsAnalysis == true
         )
     }
+
+    @Environment(\.dynamicTypeSize) private var textSize
 
     private var status: WorkoutExtractionStatus {
         workoutManager.extractionStatuses[summary.id] ?? .notExtracted
@@ -775,12 +784,18 @@ struct WorkoutDetailView: View {
     private func statSection(_ d: DetailedWorkout) -> some View {
         let specs = statSpecs(d)
         if let effort = d.effortScore ?? d.estimatedEffortScore {
-            // Stat rows stretch to match the (taller) gauge so the bottoms align.
-            HStack(alignment: .top, spacing: LB.Space.md) {
-                statColumn(specs, stretch: true)
+            // Stat rows stretch to match the (taller) gauge so the bottoms
+            // align. In large type the two need a row each.
+            let wide = textSize > .large
+            let layout = wide
+                ? AnyLayout(VStackLayout(spacing: LB.Space.md))
+                : AnyLayout(HStackLayout(alignment: .top, spacing: LB.Space.md))
+            layout {
+                statColumn(specs, stretch: !wide)
                 LBEffortGauge(score: effort,
                               estimated: d.effortScore == nil,
-                              zone: effortZone(d))
+                              zone: effortZone(d),
+                              wide: wide)
             }
             .fixedSize(horizontal: false, vertical: true)
         } else {

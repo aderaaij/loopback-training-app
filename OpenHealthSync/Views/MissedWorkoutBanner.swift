@@ -50,8 +50,10 @@ struct MissedWorkoutBanner: View {
                         Image(systemName: "xmark")
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(LB.textMuted)
+                            .lbTapTarget(14)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel("Dismiss")
                 }
 
                 Button {

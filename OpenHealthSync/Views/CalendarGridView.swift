@@ -7,6 +7,7 @@ struct WeekStripView: View {
     @Binding var selectedDate: Date
 
     @State private var scrolledWeek: Date?
+    @ScaledMetric(relativeTo: .title3) private var stripHeight: CGFloat = 88
     @AppStorage("weekStartsOnMonday") private var weekStartsOnMonday: Bool = true
 
     private var calendar: Calendar {
@@ -51,8 +52,11 @@ struct WeekStripView: View {
             }
             .scrollTargetBehavior(.paging)
             .scrollPosition(id: $scrolledWeek)
-            .frame(height: 88)
+            // The metric is read outside the limit below, so it needs its own.
+            .frame(height: min(stripHeight, 136))
         }
+        // Seven days across: past this size the day numbers run together.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .onAppear {
             scrolledWeek = startOfWeek(containing: selectedDate)
         }
@@ -63,15 +67,19 @@ struct WeekStripView: View {
     private func weekRow(for weekStart: Date) -> some View {
         HStack(spacing: LB.Space.sm) {
             ForEach(daysInWeek(from: weekStart), id: \.self) { date in
-                WeekDayCell(
-                    date: date,
-                    isToday: calendar.isDateInToday(date),
-                    isSelected: calendar.isDate(date, inSameDayAs: selectedDate),
-                    dotCategories: dotCategories(for: date)
-                )
-                .onTapGesture {
+                let isSelected = calendar.isDate(date, inSameDayAs: selectedDate)
+                Button {
                     selectedDate = date
+                } label: {
+                    WeekDayCell(
+                        date: date,
+                        isToday: calendar.isDateInToday(date),
+                        isSelected: isSelected,
+                        dotCategories: dotCategories(for: date)
+                    )
                 }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
                 .frame(maxWidth: .infinity)
             }
         }
@@ -104,6 +112,7 @@ struct WeekDayCell: View {
     let isToday: Bool
     let isSelected: Bool
     let dotCategories: Set<TrainingTimelineItem.DotCategory>
+    @ScaledMetric(relativeTo: .title3) private var tileHeight: CGFloat = 60
 
     var body: some View {
         VStack(spacing: LB.Space.sm) {
@@ -121,6 +130,8 @@ struct WeekDayCell: View {
             VStack(spacing: LB.Space.xs) {
                 Text(verbatim: "\(Calendar.current.component(.day, from: date))")
                     .font(.lbDisplay(.headline, .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .foregroundStyle(isSelected ? LB.onAccent : LB.textPrimary)
 
                 HStack(spacing: LB.Space.xs) {
@@ -140,7 +151,7 @@ struct WeekDayCell: View {
                 .frame(height: 5)
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 60)
+            .frame(height: tileHeight)
             // Only the selected day and today are drawn as shapes. Seven
             // boxed days read as seven buttons of equal weight.
             .background(
@@ -151,7 +162,40 @@ struct WeekDayCell: View {
                 RoundedRectangle(cornerRadius: LB.Radius.inner, style: .continuous)
                     .strokeBorder(isToday && !isSelected ? LB.accent : .clear, lineWidth: 1.5)
             )
-            .contentShape(Rectangle())
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(DaySpeech.label(
+            for: date,
+            isToday: isToday,
+            contents: [.upcomingPlan, .strengthSession, .completedPlan, .pastWorkout]
+                .filter(dotCategories.contains)
+                .map(DaySpeech.name)
+        ))
+    }
+}
+
+// MARK: - A day in words
+
+/// A day of the calendar as VoiceOver reads it: the whole date, and in words
+/// what its dots say in colour.
+enum DaySpeech {
+    static func label(for date: Date, isToday: Bool, contents: [String]) -> String {
+        var spoken = [date.formatted(.dateTime.weekday(.wide).day().month(.wide))]
+        if isToday { spoken.append(String(localized: "today")) }
+        return (spoken + contents).joined(separator: ", ")
+    }
+
+    static func name(of dot: TrainingTimelineItem.DotCategory) -> String {
+        switch dot {
+        case .upcomingPlan:
+            String(localized: "run planned", comment: "Read aloud after a day in the calendar, as in: Tuesday 22 December, run planned.")
+        case .strengthSession:
+            String(localized: "strength session planned", comment: "Read aloud after a day in the calendar, as in: Tuesday 22 December, strength session planned.")
+        case .completedPlan:
+            String(localized: "planned session done", comment: "Read aloud after a day in the calendar on which a planned run or strength session was done.")
+        case .pastWorkout:
+            String(localized: "workout recorded", comment: "Read aloud after a day in the calendar on which the watch recorded a workout.")
         }
     }
 }

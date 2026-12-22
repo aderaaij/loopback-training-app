@@ -229,6 +229,8 @@ struct NutritionTrendsView: View {
                 let kcal = [carbs * 4, protein * 4, fat * 9]
                 let total = kcal.reduce(0, +)
                 macroBar(shares: total > 0 ? kcal.map { $0 / total } : [0, 0, 0])
+                    // The rows under it say the same in words.
+                    .accessibilityHidden(true)
                 VStack(spacing: LB.Space.sm) {
                     macroRow(label: String(localized: "Carbs", comment: "Carbohydrates in food, kept short."),
                              grams: carbs, share: total > 0 ? kcal[0] / total : nil, color: LB.amber)
@@ -285,6 +287,7 @@ struct NutritionTrendsView: View {
                 .foregroundStyle(LB.textPrimary)
                 .frame(minWidth: 58, alignment: .trailing)
         }
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Daily energy chart
@@ -309,6 +312,7 @@ struct NutritionTrendsView: View {
                     energyBar(date: entry.date, row: entry.row, maxKcal: maxKcal)
                 }
             }
+            .lbCompactText()
             if let peak = values.max() {
                 Text("Peak \(formatInt(peak)) kcal. Gaps are days with nothing logged — not days with nothing eaten.")
                     .font(.lbBody(.secondary))
@@ -342,6 +346,10 @@ struct NutritionTrendsView: View {
                 .foregroundStyle(LB.textTertiary)
         }
         .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: date.formatted(.dateTime.weekday(.wide).day().month(.wide))))
+        .accessibilityValue(kcal.map { Text(verbatim: "\(formatInt($0)) kcal") }
+            ?? Text("Nothing logged", comment: "Read aloud for a day in the chart of calories eaten: the food diary has nothing on it."))
     }
 
     // MARK: - Logging adherence

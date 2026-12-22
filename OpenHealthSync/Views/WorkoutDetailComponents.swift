@@ -69,6 +69,7 @@ struct LBStatTile: View {
                maxHeight: stretch ? .infinity : nil,
                alignment: stretch ? .topLeading : .leading)
         .padding(LB.Space.lg)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -140,6 +141,9 @@ struct LBEffortGauge: View {
     var estimated: Bool = false
     /// Average HR-zone summary, when heart-rate data is available.
     var zone: LBEffortZone? = nil
+    /// As wide as it is offered, for a gauge with a row to itself.
+    var wide: Bool = false
+    @ScaledMetric(relativeTo: .title) private var ringSize: CGFloat = 104
 
     private var fraction: CGFloat { CGFloat(min(max(score / 10, 0), 1)) }
 
@@ -184,9 +188,16 @@ struct LBEffortGauge: View {
                         .font(.lbBody(.caption))
                         .tracking(0.6)
                         .foregroundStyle(LB.textTertiary)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                        // The ring grows less than type does. The words are
+                        // spoken, and under the ring in full size.
+                        .dynamicTypeSize(...DynamicTypeSize.large)
                 }
+                .padding(.horizontal, LB.Space.md)
             }
-            .frame(width: 104, height: 104)
+            .frame(width: ringSize, height: ringSize)
 
             VStack(spacing: LB.Space.xxs) {
                 if let zone {
@@ -210,9 +221,27 @@ struct LBEffortGauge: View {
                 }
             }
         }
-        .frame(width: 128)
+        .frame(width: wide ? nil : ringSize + LB.Space.xl)
+        .frame(maxWidth: wide ? .infinity : nil)
         .padding(LB.Space.lg)
         .lbCard()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Effort")
+        .accessibilityValue(spokenValue)
+    }
+
+    /// "6 out of 10, estimated, Aerobic, Zone 3 · Moderate".
+    private var spokenValue: String {
+        var spoken = [String(localized: "\(scoreText) out of 10", comment: "Read aloud for a workout's effort score, as in: 6 out of 10.")]
+        if estimated {
+            spoken.append(String(localized: "estimated", comment: "Read aloud after a workout's effort score, as in: 6 out of 10, estimated. The watch estimated it; the athlete did not rate it."))
+        }
+        if let zone {
+            spoken += [zone.type, zone.detail]
+        } else {
+            spoken.append(descriptor.label)
+        }
+        return spoken.joined(separator: ", ")
     }
 }
 
@@ -232,6 +261,9 @@ struct LBRouteMap: View {
             RoundedRectangle(cornerRadius: LB.Radius.inner, style: .continuous).strokeBorder(LB.line, lineWidth: 1)
         )
         .allowsHitTesting(false)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("The route on a map")
+        .accessibilityAddTraits(.isImage)
     }
 }
 
@@ -459,6 +491,7 @@ private struct LBHeartRateTrace: View {
         }
         .font(.lbMono(.caption))
         .foregroundStyle(LB.textTertiary)
+        .lbCompactText()
         // The rows under it and the card's header say the same in words.
         .accessibilityHidden(true)
     }
@@ -505,6 +538,12 @@ struct LBSplitsList: View {
         }
     }
 
+    @Environment(\.dynamicTypeSize) private var textSize
+    /// The columns' widths, which grow with the figures in them.
+    @ScaledMetric(relativeTo: .footnote) private var numberWidth: CGFloat = 30
+    @ScaledMetric(relativeTo: .footnote) private var paceWidth: CGFloat = 46
+    @ScaledMetric(relativeTo: .footnote) private var heartRateWidth: CGFloat = 58
+
     private func row(i: Int, split: Split) -> some View {
         let isFast = table.isFastest(split)
 
@@ -512,12 +551,12 @@ struct LBSplitsList: View {
             Text(verbatim: table.label(at: i))
                 .font(.lbMono(.value))
                 .foregroundStyle(LB.textTertiary)
-                .frame(width: 30, alignment: .leading)
+                .frame(width: numberWidth, alignment: .leading)
 
             Text(paceText(split.pace))
                 .font(.lbMono(.value, .semibold))
                 .foregroundStyle(isFast ? LB.accent : LB.textBright)
-                .frame(width: 46, alignment: .leading)
+                .frame(width: paceWidth, alignment: .leading)
 
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
@@ -528,6 +567,8 @@ struct LBSplitsList: View {
                 }
             }
             .frame(height: 8)
+            // The largest sizes leave the bar a stub; the figures say it too.
+            .opacity(textSize.isAccessibilitySize ? 0 : 1)
 
             if let hr = split.averageHeartRate, hr > 0 {
                 HStack(spacing: 0) {
@@ -535,12 +576,14 @@ struct LBSplitsList: View {
                     Text(verbatim: " \(UnitLabel.bpm)").foregroundStyle(LB.textMuted)
                 }
                 .font(.lbMono(.value))
-                .frame(width: 58, alignment: .trailing)
+                .frame(width: heartRateWidth, alignment: .trailing)
             } else {
-                Spacer().frame(width: 58)
+                Spacer().frame(width: heartRateWidth)
             }
         }
+        .lineLimit(1)
         .padding(.vertical, LB.Space.sm)
+        .accessibilityElement(children: .combine)
     }
 
     private func paceText(_ secPerKm: Double) -> String {
