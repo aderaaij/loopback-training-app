@@ -19,7 +19,10 @@ enum WorkoutExtractionStatus: Equatable {
 
 // MARK: - Detailed Workout
 
-struct DetailedWorkout: Codable, Sendable {
+// `nonisolated`, with everything in it, because the extractor's actor puts
+// one together and encodes it.
+
+nonisolated struct DetailedWorkout: Codable, Sendable {
     let id: UUID
     let planWorkoutId: UUID?
     let activityType: String
@@ -62,7 +65,7 @@ struct DetailedWorkout: Codable, Sendable {
 /// Heart rate as a workout ended and in the two minutes after it. The watch
 /// keeps measuring for a few minutes once a workout is over; the drop from the
 /// end reading is the recovery figure Fitness shows.
-struct HeartRateRecovery: Sendable, Equatable {
+nonisolated struct HeartRateRecovery: Sendable, Equatable {
     let atEnd: Double
     let afterOneMinute: Double
     let afterTwoMinutes: Double?
@@ -111,7 +114,7 @@ struct HeartRateRecovery: Sendable, Equatable {
 
 // MARK: - Route
 
-struct RoutePoint: Codable, Sendable {
+nonisolated struct RoutePoint: Codable, Sendable {
     let timestamp: Date
     let latitude: Double
     let longitude: Double
@@ -124,14 +127,14 @@ struct RoutePoint: Codable, Sendable {
 
 // MARK: - Time Series
 
-struct TimeSeries: Codable, Sendable {
+nonisolated struct TimeSeries: Codable, Sendable {
     let timestamp: Date
     let value: Double
 }
 
 // MARK: - Splits
 
-struct Split: Codable, Sendable {
+nonisolated struct Split: Codable, Sendable {
     let index: Int
     let distance: Double                  // meters
     let duration: TimeInterval            // seconds
@@ -147,7 +150,7 @@ struct Split: Codable, Sendable {
 
 // MARK: - Workout Activities (intervals, multisport segments)
 
-struct WorkoutActivityData: Codable, Sendable {
+nonisolated struct WorkoutActivityData: Codable, Sendable {
     let activityType: String              // e.g. "running", "transition"
     let startDate: Date
     let endDate: Date
@@ -161,7 +164,7 @@ struct WorkoutActivityData: Codable, Sendable {
 
 // MARK: - Workout Events
 
-struct WorkoutEventData: Codable, Sendable {
+nonisolated struct WorkoutEventData: Codable, Sendable {
     let type: String
     let startDate: Date
     let endDate: Date
