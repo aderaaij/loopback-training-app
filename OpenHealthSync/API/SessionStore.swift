@@ -367,6 +367,8 @@ final class SessionStore {
         NextRunStore.clear()
         WidgetCenter.shared.reloadTimelines(ofKind: NextRunStore.widgetKind)
         WatchLink.shared.send()
+        // Nor a reminder name one of them.
+        RunReminderScheduler.removeAll()
 
         Keychain.delete(Self.tokenKey)
         let defaults = UserDefaults.standard

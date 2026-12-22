@@ -76,6 +76,7 @@ Detects past-due incomplete workouts and collects structured feedback:
 ### Also in the app
 
 - **Move, skip or do it today**: change a planned run before it lapses, with a reason the coach can read; the watch follows
+- **A reminder of what's next**: a notification with your next planned run or strength session, the evening before or on the morning itself. A tap opens the run. Off until you choose it in Settings
 - **Link a run to its session**: tie a run you did to the planned session it belongs to when the app did not match them
 - **Why a run differed**: when a run comes out shorter or longer than its planned session, or isn't run the way it was planned, the app asks why and the coach reads your answer with the run
 - **A reminder to ask for the analysis**: shortly after a run reaches your server, a notification reminds you to go through it with your coach while it's fresh, and a tap opens the run with the message to send. Strength sessions from your strength app get one too. Not sent once your coach has written about the run, and it can be switched off in Settings

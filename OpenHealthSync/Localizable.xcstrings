@@ -2124,6 +2124,35 @@
         }
       }
     },
+    "A notification with the run or strength session you have planned: at %@ the evening before, or at %@ on the day. A session you have done or skipped gets none." : {
+      "comment" : "Under the setting for the reminder of planned sessions. The placeholders are times of day, as in 20:00 and 07:00.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A notification with the run or strength session you have planned: at %1$@ the evening before, or at %2$@ on the day. A session you have done or skipped gets none."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una notificación con la carrera o la sesión de fuerza que tienes prevista: a las %1$@ la noche anterior, o a las %2$@ el mismo día. Una sesión que ya has hecho u omitido no recibe ninguna."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een melding met de run of krachttraining die je gepland hebt: om %1$@ de avond ervoor, of om %2$@ op de dag zelf. Een training die je hebt gedaan of overgeslagen krijgt er geen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma notificação com a corrida ou o treino de força planeado: às %1$@ na noite anterior, ou às %2$@ no próprio dia. Uma sessão já feita ou saltada não recebe nenhuma."
+          }
+        }
+      }
+    },
     "A retired pair keeps its workouts and mileage. Deleting a pair leaves its workouts without one." : {
       "localizations" : {
         "es-ES" : {
@@ -2164,6 +2193,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Treinador de IA"
+          }
+        }
+      }
+    },
+    "Allow notifications for Loopback in iOS Settings, then choose a reminder again." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite las notificaciones de Loopback en los Ajustes de iOS y vuelve a elegir un recordatorio."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sta meldingen voor Loopback toe in Instellingen van iOS en kies daarna opnieuw een herinnering."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite as notificações do Loopback nas Definições do iOS e depois volta a escolher um lembrete."
           }
         }
       }
@@ -3446,6 +3497,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Basquetebol"
+          }
+        }
+      }
+    },
+    "Before a run" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de correr"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor een run"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de uma corrida"
           }
         }
       }
@@ -12776,6 +12849,50 @@
         }
       }
     },
+    "Notifications are off" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones están desactivadas"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meldingen staan uit"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As notificações estão desligadas"
+          }
+        }
+      }
+    },
+    "Notifications are off for Loopback, so no reminder is sent. Allow them in iOS Settings." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones de Loopback están desactivadas, así que no se envía ningún recordatorio. Permítelas en los Ajustes de iOS."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meldingen staan uit voor Loopback, dus er komt geen herinnering. Sta ze toe in Instellingen van iOS."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As notificações do Loopback estão desligadas, por isso não é enviado nenhum lembrete. Permite-as nas Definições do iOS."
+          }
+        }
+      }
+    },
     "Now" : {
       "comment" : "Heading over the illnesses and injuries that are still going on.",
       "localizations" : {
@@ -12884,6 +13001,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desligados"
+          }
+        }
+      }
+    },
+    "On the morning" : {
+      "comment" : "A choice for the reminder of planned sessions: in the morning of the day itself.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por la mañana"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In de ochtend"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na manhã do próprio dia"
           }
         }
       }
@@ -15048,6 +15188,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lembrar-me de pedir uma análise"
+          }
+        }
+      }
+    },
+    "Reminder" : {
+      "comment" : "Setting: when to be reminded of the next planned session.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatorio"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herinnering"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lembrete"
+          }
+        }
+      }
+    },
+    "reminder.off" : {
+      "comment" : "A choice for the reminder of planned sessions: none.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Off"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivado"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uit"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desligado"
           }
         }
       }
@@ -18852,6 +19045,29 @@
         }
       }
     },
+    "The evening before" : {
+      "comment" : "A choice for the reminder of planned sessions: the evening before the day of the session.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La noche anterior"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De avond ervoor"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na noite anterior"
+          }
+        }
+      }
+    },
     "The fallback URL redirects to %@, and your sign-in doesn't travel with a redirect. Change it under Settings → Sync." : {
       "localizations" : {
         "es-ES" : {
@@ -20152,6 +20368,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cansaço / pouca energia"
+          }
+        }
+      }
+    },
+    "Today: %@" : {
+      "comment" : "Title of a notification on the morning of a planned session. The placeholder is the session's name, as in Today: Easy Run.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vandaag: %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoje: %@"
+          }
+        }
+      }
+    },
+    "Tomorrow: %@" : {
+      "comment" : "Title of a notification the evening before a planned session. The placeholder is the session's name, as in Tomorrow: Easy Run.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mañana: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgen: %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amanhã: %@"
           }
         }
       }
