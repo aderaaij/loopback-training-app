@@ -1007,29 +1007,30 @@ class WorkoutScheduleManager {
 
     // MARK: - Alert Settings
 
-    /// Rebuilds the runs already on the watch after the distance or pace alert
-    /// setting changed; new ones pick it up as they are scheduled. Each run
-    /// keeps the day the watch has it on. Best-effort: a run the server can't
-    /// describe right now keeps its old alerts.
+    /// The distance or pace alert setting changed (`AlertRebuild`), and the
+    /// runs already on the watch are to follow; new ones pick it up as they
+    /// are scheduled. The restore pass does it, now or, when the server
+    /// can't be reached, with a later sync. Waits its turn behind a sync,
+    /// which may do it first.
     func reapplyAlertSettings() async {
-        await SyncPositions.asOnePass { await rebuildForAlertSettings() }
+        await SyncPositions.asOnePass {
+            await passes.run {
+                guard AlertRebuild.owed() != nil else { return }
+                await self.restoreMissingWorkouts()
+            }
+        }
     }
 
-    private func rebuildForAlertSettings() async {
-        guard await WorkoutScheduler.shared.authorizationState == .authorized else { return }
-
-        let expected: [QueuedWorkoutComposition]
-        do {
-            expected = try await apiClient.fetchScheduledQueue(from: Calendar.current.startOfDay(for: Date()))
-        } catch {
-            AppLog.sync.error("Failed to fetch scheduled workouts to reapply the alert settings: \(String(describing: error), privacy: .public)")
-            return
-        }
-
+    /// Rebuilds the runs on the watch if a changed alert setting asks for
+    /// it, from what the server just gave. Each run keeps the day the watch
+    /// has it on. Asked for until every run was done.
+    private func rebuildForAlertSettings(_ expected: [QueuedWorkoutComposition]) async {
+        guard let change = AlertRebuild.owed() else { return }
         let alertEvery = DistanceAlert.currentInterval()
         let paceAlert = PaceAlert.stored()
         let onDevice = await WorkoutScheduler.shared.scheduledWorkouts
         var rebuilt = 0
+        var isComplete = true
         for composition in expected {
             guard !SyncPositions.passIsOver else { return }
             guard let current = onDevice.first(where: { $0.plan.id == composition.id }), !current.complete,
@@ -1041,9 +1042,14 @@ class WorkoutScheduleManager {
 
             let date = scheduledDateMap[composition.id] ?? current.date
             await WorkoutScheduler.shared.remove(current.plan, at: date)
-            guard await putOnWatch(WorkoutPlan(.custom(workout), id: composition.id), at: date) else { continue }
+            guard await putOnWatch(WorkoutPlan(.custom(workout), id: composition.id), at: date) else {
+                isComplete = false
+                continue
+            }
             rebuilt += 1
         }
+        guard !SyncPositions.passIsOver else { return }
+        if isComplete { AlertRebuild.settle(change) }
         guard rebuilt > 0 else { return }
         AppLog.scheduling.info("Rebuilt \(rebuilt) runs for the alert settings")
         await loadScheduledWorkouts()
@@ -1074,6 +1080,7 @@ class WorkoutScheduleManager {
             AppLog.sync.error("Failed to fetch scheduled workouts for restore: \(String(describing: error), privacy: .public)")
             return 0
         }
+        await rebuildForAlertSettings(expected)
 
         let onDevice = await WorkoutScheduler.shared.scheduledWorkouts
         let missing = Self.workoutsToRestore(
@@ -1166,6 +1173,9 @@ class WorkoutScheduleManager {
     /// Calendar. The new account's own come with its first sync.
     func forgetAccount() async {
         reset()
+        // None of the runs on the watch stay, and the next account's are
+        // built with the settings as they are.
+        AlertRebuild.forget()
         await removeAll()
     }
 
