@@ -76,8 +76,10 @@ struct IntervalResults: Equatable {
     /// `ranAsPlanned` says that this is the plan the watch kept with the
     /// workout. Any other version can have been edited since, so its goals
     /// have to agree with the records too.
-    init?(plan: CustomWorkout, records: [Record], ranAsPlanned: Bool) {
-        let steps = Self.steps(of: plan)
+    ///
+    /// `alertEvery` is the distance the app is set to tap at now, in meters.
+    init?(plan: CustomWorkout, records: [Record], ranAsPlanned: Bool, alertEvery: Double?) {
+        let steps = Self.steps(of: plan, alertEvery: alertEvery)
         let records = Self.joined(records)
         guard steps.count > 1, !records.isEmpty else { return nil }
 
@@ -206,7 +208,7 @@ struct IntervalResults: Equatable {
     }
 
     /// The session's steps in the order they are run, pieces put together.
-    private static func steps(of plan: CustomWorkout) -> [Step] {
+    private static func steps(of plan: CustomWorkout, alertEvery: Double?) -> [Step] {
         var steps: [Step] = []
         // Counts what the watch counts; a warmup or cooldown the plan lacks
         // takes no number.
@@ -222,7 +224,7 @@ struct IntervalResults: Equatable {
 
         once(.warmup, plan.warmup)
         let blocks = plan.blocks
-        let every = alertDistance(in: blocks)
+        let every = alertDistance(in: blocks, current: alertEvery)
         var index = 0
         while index < blocks.count {
             let block = blocks[index]
@@ -278,6 +280,13 @@ struct IntervalResults: Equatable {
 
     // MARK: - Distance alerts
 
+    /// A distance long steps may have been cut at.
+    private struct Cut {
+        var meters: Double
+        /// It is the distance the app is set to tap at now.
+        var isCurrent: Bool
+    }
+
     /// Every distance the app can tap at, in meters (`DistanceAlert`).
     private static let alertDistances: [Double] = {
         let numbers = [1] + Array(DistanceAlert.customRange)
@@ -292,10 +301,12 @@ struct IntervalResults: Equatable {
     /// cut by it. Steps the coach wrote just like that, one kilometer after
     /// another at one target with no rest between, can't be told from pieces
     /// and are taken for one stretch, which is how they are run.
-    private static func alertDistance(in blocks: [IntervalBlock]) -> Double? {
+    private static func alertDistance(in blocks: [IntervalBlock], current: Double?) -> Cut? {
         let all = blocks.flatMap(\.steps).compactMap(meters)
-        return alertDistances.first { every in
-            guard all.allSatisfy({ DistanceAlert.cut(total: $0, every: every) == nil }) else { return false }
+        let cuts = (current.map { [Cut(meters: $0, isCurrent: true)] } ?? [])
+            + alertDistances.map { Cut(meters: $0, isCurrent: false) }
+        return cuts.first { every in
+            guard all.allSatisfy({ DistanceAlert.cut(total: $0, every: every.meters) == nil }) else { return false }
             return blocks.indices.contains { index in
                 wholeRun(blocks[index...], every: every) != nil
                     || grouped(blocks[index].steps, every: every).contains { $0.meters != nil }
@@ -305,9 +316,9 @@ struct IntervalResults: Equatable {
 
     /// The length of the one long step these blocks begin with, and how many
     /// of them it takes up. Nil when they don't begin with one that was cut.
-    private static func wholeRun(_ blocks: ArraySlice<IntervalBlock>, every: Double) -> (meters: Double, blocks: Int)? {
+    private static func wholeRun(_ blocks: ArraySlice<IntervalBlock>, every: Cut) -> (meters: Double, blocks: Int)? {
         guard let first = blocks.first, first.steps.count == 1, first.iterations >= 1,
-              isLength(first.steps[0], every)
+              isLength(first.steps[0], every.meters)
         else { return nil }
         if let second = blocks.dropFirst().first, second.steps.count == 1, second.iterations == 1,
            isAlike(first.steps[0], second.steps[0]), let last = meters(second.steps[0]),
@@ -319,14 +330,14 @@ struct IntervalResults: Equatable {
 
     /// A block's steps with the pieces of a cut one together: the range they
     /// take up, and the length of the whole when there is more than one.
-    private static func grouped(_ steps: [IntervalStep], every: Double?) -> [(range: Range<Int>, meters: Double?)] {
+    private static func grouped(_ steps: [IntervalStep], every: Cut?) -> [(range: Range<Int>, meters: Double?)] {
         var groups: [(range: Range<Int>, meters: Double?)] = []
         var start = 0
         while start < steps.count {
             var end = start + 1
             var whole: Double?
-            if let every, isLength(steps[start], every) {
-                while end < steps.count, isAlike(steps[start], steps[end]), isLength(steps[end], every) { end += 1 }
+            if let every, isLength(steps[start], every.meters) {
+                while end < steps.count, isAlike(steps[start], steps[end]), isLength(steps[end], every.meters) { end += 1 }
                 if end < steps.count, isAlike(steps[start], steps[end]), let last = meters(steps[end]),
                    let withLast = length(full: end - start, last: last, every: every) {
                     whole = withLast
@@ -342,10 +353,14 @@ struct IntervalResults: Equatable {
     }
 
     /// What these pieces add up to, when the app cuts that length into just
-    /// these pieces.
-    private static func length(full: Int, last: Double?, every: Double) -> Double? {
-        let total = Double(full) * every + (last ?? 0)
-        guard let cut = DistanceAlert.cut(total: total, every: every),
+    /// these pieces. One full piece and a rest is too little to go by: 5 km
+    /// easy and then 3 km steady look the same. It counts only at the
+    /// distance the app taps at now; after a change of that setting such a
+    /// step shows as its two pieces, each with its own figures.
+    private static func length(full: Int, last: Double?, every: Cut) -> Double? {
+        guard full > 1 || every.isCurrent else { return nil }
+        let total = Double(full) * every.meters + (last ?? 0)
+        guard let cut = DistanceAlert.cut(total: total, every: every.meters),
               cut.full == full, (cut.last == nil) == (last == nil),
               abs((cut.last ?? 0) - (last ?? 0)) < 0.5
         else { return nil }

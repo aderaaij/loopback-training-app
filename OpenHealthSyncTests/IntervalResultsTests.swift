@@ -64,8 +64,10 @@ import WorkoutKit
         return out + (cooldown ? records(("\(part + 1).0.0", 1500, 600, 140)) : [])
     }
 
-    private func results(_ plan: CustomWorkout, _ records: [Record], ranAsPlanned: Bool = true) -> [IntervalResults.Row]? {
-        IntervalResults(plan: plan, records: records, ranAsPlanned: ranAsPlanned)?.rows
+    private func results(
+        _ plan: CustomWorkout, _ records: [Record], ranAsPlanned: Bool = true, alertEvery: DistanceAlert.Interval? = nil
+    ) -> [IntervalResults.Row]? {
+        IntervalResults(plan: plan, records: records, ranAsPlanned: ranAsPlanned, alertEvery: alertEvery?.meters)?.rows
     }
 
     // MARK: - Which record is which step
@@ -166,7 +168,7 @@ import WorkoutKit
         // Per mile it is cut elsewhere, and still one step.
         let miles = try #require(results(session(alertEvery: mile, run), records(
             ("0.0.0", 2300, 900, nil), ("1.0.0", 1612, 530, nil), ("2.0.0", 1793, 590, nil), ("3.0.0", 1500, 600, nil)
-        )))
+        ), alertEvery: mile))
         #expect(miles.count == 3 && miles[1].result?.distance == 3405)
 
         // On its own it is one step, and there is nothing to list.
@@ -200,13 +202,24 @@ import WorkoutKit
                     [reps(2, meters: meters)],
                 ] {
                     let plan = try session(alertEvery: alert, blocks)
-                    let rows = try #require(results(plan, records(("0.0.0", 2300, 900, nil))))
+                    let rows = try #require(results(plan, records(("0.0.0", 2300, 900, nil)), alertEvery: alert))
                     #expect(rows.count == (blocks[0].iterations == 1 ? 3 : 6), "\(meters) m, a tap every \(alert.meters) m")
                     let goal = try #require(rows.count > 1 ? rows[1].goal : nil)
                     guard case .distance(let length, _) = goal else { Issue.record("no distance"); continue }
                     #expect(abs(length - meters) <= 1)
                 }
             }
+        }
+    }
+
+    /// One length and then another, without a rest and without targets, looks
+    /// like a step that was cut once. Each keeps its own figures.
+    @Test(arguments: [[5.0, 3], [2, 3, 1], [1, 2, 3, 2, 1]])
+    func stretchesOfTheirOwnLengthStayApart(kilometers: [Double]) throws {
+        let steps = kilometers.map { step("distance", $0, "kilometers") }
+        for blocks in [[CompositionBlock(iterations: 1, steps: steps)], steps.map { CompositionBlock(iterations: 1, steps: [$0]) }] {
+            let rows = try #require(results(session(blocks), records(("0.0.0", 2300, 900, nil))))
+            #expect(rows.filter { $0.role == .work }.map(\.goal) == kilometers.map { .distance($0, .kilometers) })
         }
     }
 

@@ -872,7 +872,10 @@ class WorkoutManager {
         guard case .custom(let custom)? = plan?.workout,
               custom.activity == workout.workoutActivityType, StepWording.isOnFoot(custom.activity)
         else { return nil }
-        return IntervalResults(plan: custom, records: records, ranAsPlanned: kept != nil)
+        return IntervalResults(
+            plan: custom, records: records, ranAsPlanned: kept != nil,
+            alertEvery: DistanceAlert.currentInterval()?.meters
+        )
     }
 
     nonisolated static func activityTypeName(_ type: HKWorkoutActivityType) -> String {
