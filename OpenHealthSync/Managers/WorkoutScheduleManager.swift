@@ -159,9 +159,13 @@ class WorkoutScheduleManager {
 
     // MARK: - Authorization
 
-    func requestAuthorization() async {
+    /// Returns whether the athlete allowed it just now, so that nothing
+    /// could go to the watch until this moment.
+    func requestAuthorization() async -> Bool {
+        let before = await WorkoutScheduler.shared.authorizationState
         let state = await WorkoutScheduler.shared.requestAuthorization()
         authorizationState = state
+        return before == .notDetermined && state == .authorized
     }
 
     // MARK: - Load Scheduled Workouts
