@@ -126,8 +126,9 @@ final class SessionStore {
         isAuthenticated = true
     }
 
-    /// Asks the server once for the id of an account that signed in with a
-    /// build that didn't keep it, so that a later sign-in can be compared.
+    /// Asks the server for the id of an account that signed in with a build
+    /// that didn't keep it, so that a later sign-in can be compared. Tried
+    /// whenever the app comes to the front, until it is known.
     func rememberAccountId() async {
         let defaults = UserDefaults.standard
         guard isAuthenticated, defaults.string(forKey: Self.userIdKey) == nil,
@@ -264,8 +265,9 @@ final class SessionStore {
     }
 
     /// Advanced path: apply a pasted token directly (same Bearer credential as a
-    /// logged-in token). Verifies it before persisting; best-effort fetches the
-    /// user for display.
+    /// logged-in token). Verifies it before persisting, and has to learn whose
+    /// it is: taken on without that, another account's token would pass for the
+    /// one from before and get its check-ins and runs.
     func applyManualToken(serverURL rawURL: String, token: String) async throws {
         // Handshake first: reject a non-Loopback or DB-down address before
         // adopting the token, and record the server version. A warning here is
@@ -282,7 +284,12 @@ final class SessionStore {
         let candidate = WorkoutAPIClient(baseURL: serverURL, apiKey: token)
         try await candidate.checkConnection()
 
-        let user = (try? await candidate.fetchMe())?.user
+        let user: AuthUser
+        do {
+            user = try await candidate.fetchMe().user
+        } catch {
+            throw WorkoutAPIError.accountUnknown
+        }
         await establish(serverURL: serverURL, token: token, tokenId: nil, user: user)
     }
 
@@ -334,7 +341,7 @@ final class SessionStore {
         }
     }
 
-    private func establish(serverURL: String, token: String, tokenId: String?, user: AuthUser?) async {
+    private func establish(serverURL: String, token: String, tokenId: String?, user: AuthUser) async {
         // A different server or account invalidates cached responses from the
         // previous one — clear before any fetch below can warm the cache.
         let defaultsBefore = UserDefaults.standard
@@ -348,16 +355,16 @@ final class SessionStore {
                     serverURL: $0
                 )
             },
-            to: AccountChange.Account(id: user?.id, username: user?.username ?? "", serverURL: serverURL)
+            to: AccountChange.Account(id: user.id, username: user.username, serverURL: serverURL)
         )
         if change != .same {
             // Nothing goes out while the old account's things are cleared
             // away: with a token swapped under Settings it is still signed in.
             for client in [apiClient, workoutManager?.apiClient] { await client?.endSession() }
             SyncPositions.startOver(change)
-            await onAccountChange?()
+            if change.isAnotherAccount { await onAccountChange?() }
         }
-        if previousURL != serverURL || (user != nil && previousUsername != user?.username) {
+        if previousURL != serverURL || previousUsername != user.username {
             await apiClient.clearCache()
         }
 
@@ -372,23 +379,13 @@ final class SessionStore {
         } else {
             defaults.removeObject(forKey: Self.tokenIdKey)
         }
-        if let user {
-            defaults.set(user.id, forKey: Self.userIdKey)
-            defaults.set(user.username, forKey: Self.usernameKey)
-            defaults.set(user.displayName, forKey: Self.displayNameKey)
-            defaults.set(user.role, forKey: Self.roleKey)
-            username = user.username
-            displayName = user.displayName
-            role = user.role
-        } else if change != .same {
-            // Not the previous account's name for one that couldn't be read.
-            for key in [Self.userIdKey, Self.usernameKey, Self.displayNameKey, Self.roleKey] {
-                defaults.removeObject(forKey: key)
-            }
-            username = ""
-            displayName = ""
-            role = ""
-        }
+        defaults.set(user.id, forKey: Self.userIdKey)
+        defaults.set(user.username, forKey: Self.usernameKey)
+        defaults.set(user.displayName, forKey: Self.displayNameKey)
+        defaults.set(user.role, forKey: Self.roleKey)
+        username = user.username
+        displayName = user.displayName
+        role = user.role
 
         // An account that already has training plans is established — skip the
         // first-athlete onboarding for it. Decided before `isAuthenticated`

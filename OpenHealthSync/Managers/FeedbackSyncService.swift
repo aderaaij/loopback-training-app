@@ -34,6 +34,10 @@ final class FeedbackSyncService {
     /// Retry uploading any feedback entries that haven't been synced yet.
     /// Called during the refresh flow to catch entries that failed on first attempt.
     func syncUnsyncedFeedback(modelContext: ModelContext) async {
+        await SyncPositions.asOnePass { await sendUnsynced(modelContext) }
+    }
+
+    private func sendUnsynced(_ modelContext: ModelContext) async {
         let descriptor = FetchDescriptor<WorkoutFeedback>(
             predicate: #Predicate<WorkoutFeedback> { $0.synced == false }
         )
@@ -44,8 +48,12 @@ final class FeedbackSyncService {
         for feedback in unsynced {
             do {
                 try await apiClient.submitFeedback(feedback.payload)
+                // Another account signed in meanwhile: these are deleted,
+                // and the ones left are not for its coach.
+                guard !SyncPositions.passIsOver else { return }
                 feedback.synced = true
             } catch {
+                guard !SyncPositions.passIsOver else { return }
                 AppLog.sync.error("Retry sync failed for feedback \(feedback.id, privacy: .public): \(error.localizedDescription, privacy: .public)")
             }
         }

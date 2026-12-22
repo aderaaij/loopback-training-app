@@ -1295,6 +1295,8 @@ enum WorkoutAPIError: LocalizedError {
     case pairingUnsupported
     /// The code signed in to another account than the link named.
     case pairingAccountMismatch
+    /// A pasted token works, but the server didn't say whose it is.
+    case accountUnknown
     case planNotActive
     case notLoopbackServer(service: String)
     case databaseUnavailable
@@ -1329,6 +1331,11 @@ enum WorkoutAPIError: LocalizedError {
             return String(localized: "This server is too old to connect with a QR code. Update it, or sign in with your username and password.")
         case .pairingAccountMismatch:
             return String(localized: "That code belongs to a different account than it says, so this phone was not connected. Show a new code in your own dashboard and scan again.")
+        case .accountUnknown:
+            return String(
+                localized: "The server didn't say which account this token belongs to, so nothing was changed. Try again, or sign in with your username and password.",
+                comment: "Error after pasting an access token."
+            )
         case .planNotActive:
             return String(localized: "This plan was already completed on another device.")
         case .serverError(let code):

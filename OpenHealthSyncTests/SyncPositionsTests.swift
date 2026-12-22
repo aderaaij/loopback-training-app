@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import SwiftData
 import Testing
 @testable import OpenHealthSync
 
@@ -111,5 +112,80 @@ struct SyncPositionsTests {
             SyncPositions.write("new", forKey: "sleepSamplesAnchor", in: defaults)
         }
         #expect(defaults.string(forKey: "sleepSamplesAnchor") == "new")
+    }
+
+    /// The account changes while the server still owes the answer to the
+    /// first request with `method`, the way signing in does it.
+    private func changeAccount(of client: WorkoutAPIClient, on server: LocalHTTPServer, during method: String) async throws {
+        while !server.requests.contains(where: { $0.method == method }) { try await Task.sleep(for: .milliseconds(10)) }
+        await client.endSession()
+        SyncPositions.startOver(.otherAccount, now: signIn, in: used())
+        await client.configure(baseURL: URL(string: server.url)!, alternativeURL: nil, apiKey: "second")
+    }
+
+    @MainActor
+    @Test("Check-ins that wait to be sent don't go to the next account's coach")
+    func lateCheckIns() async throws {
+        let server = try await LocalHTTPServer { _ in .respond(status: 200, body: "{}", after: .milliseconds(400)) }
+        defer { server.stop() }
+        let client = WorkoutAPIClient(baseURL: server.url, apiKey: "first")
+        let container = try ModelContainer(
+            for: WorkoutFeedback.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        for name in ["Easy", "Long"] {
+            container.mainContext.insert(WorkoutFeedback(
+                workoutId: UUID(), workoutName: name, scheduledDate: signIn, reason: .other, action: .skip
+            ))
+        }
+
+        let service = FeedbackSyncService(apiClient: client)
+        let sync = Task { await service.syncUnsyncedFeedback(modelContext: container.mainContext) }
+        try await changeAccount(of: client, on: server, during: "POST")
+        await sync.value
+
+        #expect(server.requests.map(\.token) == ["first"])
+    }
+
+    @MainActor
+    @Test("Runs that wait to go to the watch stop when another account signs in")
+    func lateRuns() async throws {
+        func run(_ name: String) -> String {
+            let distance = #"{"type":"distance","value":5,"unit":"kilometers"}"#
+            return """
+            {"id":"\(UUID().uuidString)","displayName":"\(name)","activityType":"running","location":"outdoor",
+             "scheduledDate":"2027-03-12T07:00:00Z",
+             "blocks":[{"iterations":1,"steps":[{"purpose":"work","goal":\(distance)}]}]}
+            """
+        }
+        let queue = "[\(run("Easy")),\(run("Long"))]"
+        let server = try await LocalHTTPServer { request in
+            switch (request.method, request.path) {
+            case ("GET", "/api/workouts/queue"): .respond(status: 200, body: queue)
+            case ("PATCH", _): .respond(status: 200, body: "{}", after: .milliseconds(400))
+            default: .respond(status: 200, body: "[]")
+            }
+        }
+        defer { server.stop() }
+        let client = WorkoutAPIClient(baseURL: server.url, apiKey: "first")
+        let manager = WorkoutScheduleManager(apiClient: client)
+
+        let sync = Task { await manager.autoSync() }
+        try await changeAccount(of: client, on: server, during: "PATCH")
+        manager.reset()
+        await sync.value
+
+        #expect(server.requests.filter { $0.method == "PATCH" }.count == 1)
+        #expect(server.requests.allSatisfy { $0.token == "first" })
+        // Left as it was, or the new account's sync would not start.
+        #expect(manager.refreshState == .idle)
+    }
+
+    @Test("What may be another server gets everything, without a question")
+    func sameNameElsewhere() {
+        let defaults = used()
+        SyncPositions.startOver(.sameNameElsewhere, now: signIn, in: defaults)
+        #expect(defaults.object(forKey: "sentWorkoutUUIDs") == nil)
+        #expect(SyncPositions.workoutMayGo(started: .distantPast, in: defaults))
+        #expect(!defaults.bool(forKey: SyncPositions.questionKey))
     }
 }

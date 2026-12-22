@@ -10,6 +10,8 @@
 import SwiftUI
 
 struct EarlierDataQuestion: ViewModifier {
+    /// The name the account signs in with, which only it has on its server.
+    let account: String
     /// Sends everything, now that it may go.
     let onSend: () -> Void
     @AppStorage(SyncPositions.questionKey) private var isOpen = false
@@ -29,7 +31,7 @@ struct EarlierDataQuestion: ViewModifier {
                 Text("Leave It Out", comment: "Button beside “Send Earlier Data”: the data from before the sign-in is not sent.")
             }
         } message: {
-            Text("From now on, this phone sends its workouts and health data to this account. What it recorded before you signed in hasn't been sent. Sending it replaces the daily values this account already has for those days.", comment: "Message of the question “Send earlier data too?”. Daily values: steps, resting heart rate and so on, one figure for each day.")
+            Text("From now on, this phone sends its workouts and health data to the account \(account). Should what it recorded before you signed in go there too? That replaces the daily values the account already has for those days.", comment: "Message of the question “Send earlier data too?”. The placeholder is the account's user name. Daily values: steps, resting heart rate and so on, one figure for each day.")
         }
     }
 }

@@ -538,7 +538,8 @@ class WorkoutManager {
     /// and wakes the app for it when it sees fit.
     ///
     /// Only a workout that pass would send is sent here: one inside the
-    /// history window, and the copy the list keeps of a workout that is in
+    /// history window, not one from before the sign-in that the athlete left
+    /// out, and the copy the list keeps of a workout that is in
     /// Health twice. A send that is already under way is waited for, not
     /// doubled.
     func sendNow(_ id: UUID) async -> Bool {
@@ -551,7 +552,8 @@ class WorkoutManager {
         // The list is also what the match with a planned session weighs the
         // workout against, so it is read first, as the pass above does.
         await fetchAllRecentWorkoutsAsync()
-        guard allWorkouts.contains(where: { $0.id == id }) else { return false }
+        guard let workout = allWorkouts.first(where: { $0.id == id }),
+              SyncPositions.workoutMayGo(started: workout.startDate) else { return false }
 
         if isBeingSent(id) {
             AppLog.health.info("An action waits for a workout that is being sent")

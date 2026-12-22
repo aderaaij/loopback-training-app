@@ -159,8 +159,13 @@ class WorkoutScheduleManager {
     // MARK: - Load Scheduled Workouts
 
     func loadScheduledWorkouts() async {
+        await SyncPositions.asOnePass { await readSchedule() }
+    }
+
+    private func readSchedule() async {
         await reconcileWatchWithLinks()
         let current = await WorkoutScheduler.shared.scheduledWorkouts
+        guard !SyncPositions.passIsOver else { return }
         deviceScheduledWorkouts = current
         completionLog.note(current)
         applySessionLinks()
@@ -678,6 +683,10 @@ class WorkoutScheduleManager {
     /// Reports all locally-scheduled workout IDs to the server so the LLM can
     /// target them for edit/delete actions, even if they predate the queue system.
     func syncWorkoutInventory() async {
+        await SyncPositions.asOnePass { await sendInventory() }
+    }
+
+    private func sendInventory() async {
         let workouts = await WorkoutScheduler.shared.scheduledWorkouts
         let inventory = workouts.map { scheduled in
             return WorkoutInventoryItem(
@@ -695,6 +704,7 @@ class WorkoutScheduleManager {
             // The primary completion signal is per-ingest in WorkoutManager.extractAndSend;
             // the server stamps completed_at idempotently so this double-write is safe.
             for item in inventory where item.complete {
+                guard !SyncPositions.passIsOver else { return }
                 try? await apiClient.markPlanWorkoutCompleted(id: item.id)
             }
         } catch {
@@ -707,6 +717,10 @@ class WorkoutScheduleManager {
     /// Lightweight check for pending queue items and actions.
     /// Runs the full refresh silently if there's work to do.
     func autoSync(modelContext: ModelContext? = nil) async {
+        await SyncPositions.asOnePass { await autoSyncOnce(modelContext) }
+    }
+
+    private func autoSyncOnce(_ modelContext: ModelContext?) async {
         // Don't auto-sync if a manual refresh is in progress
         switch refreshState {
         case .idle, .done:
@@ -743,18 +757,31 @@ class WorkoutScheduleManager {
     // MARK: - Refresh from Server
 
     func refreshFromServer(modelContext: ModelContext? = nil) async {
+        await SyncPositions.asOnePass { await refreshOnce(modelContext) }
+    }
+
+    /// Shows how far a refresh is. One whose account is gone has nothing to
+    /// say, and a state it left behind would hold up the next one.
+    private func show(_ state: RefreshState) {
+        guard !SyncPositions.passIsOver else { return }
+        refreshState = state
+    }
+
+    /// Every loop in here and in what it calls stops once another account
+    /// signs in: what it still had to do is the previous one's.
+    private func refreshOnce(_ modelContext: ModelContext?) async {
         // Sync any unsynced feedback entries first
         if let modelContext {
             await feedbackSync.syncUnsyncedFeedback(modelContext: modelContext)
         }
 
-        refreshState = .syncing(step: .inventory)
+        show(.syncing(step: .inventory))
         await syncWorkoutInventory()
 
-        refreshState = .syncing(step: .actions)
+        show(.syncing(step: .actions))
         await syncEditsAndDeletes()
 
-        refreshState = .syncing(step: .fetching)
+        show(.syncing(step: .fetching))
         do {
             // Soonest first: of more sessions than the watch holds, the
             // nearest are the ones to get on.
@@ -763,7 +790,8 @@ class WorkoutScheduleManager {
 
             var scheduled = 0
             for (index, composition) in queue.enumerated() {
-                refreshState = .scheduling(current: index + 1, total: queue.count)
+                guard !SyncPositions.passIsOver else { return }
+                show(.scheduling(current: index + 1, total: queue.count))
 
                 do {
                     let onWatch = try await scheduleOnWatch(composition)
@@ -789,10 +817,10 @@ class WorkoutScheduleManager {
             }
 
             await loadScheduledWorkouts()
-            refreshState = .done(count: scheduled + restored)
+            show(.done(count: scheduled + restored))
 
         } catch {
-            refreshState = .failed(message: error.localizedDescription)
+            show(.failed(message: error.localizedDescription))
         }
     }
 
@@ -852,6 +880,9 @@ class WorkoutScheduleManager {
 
     /// `putOnWatch`, once it is its turn.
     private func putOnWatchInTurn(_ plan: WorkoutPlan, at date: DateComponents) async -> Bool {
+        // Waited its turn behind another change, or on the server's answer,
+        // while another account signed in.
+        guard !SyncPositions.passIsOver else { return false }
         let scheduler = WorkoutScheduler.shared
         // Until the athlete allows it, scheduling does nothing and the
         // schedule reads as empty.
@@ -885,6 +916,7 @@ class WorkoutScheduleManager {
             }
         }
 
+        guard !SyncPositions.passIsOver else { return false }
         await scheduler.schedule(plan, at: date)
         scheduledDateMap[plan.id] = date
         return true
@@ -926,6 +958,10 @@ class WorkoutScheduleManager {
     /// keeps the day the watch has it on. Best-effort: a run the server can't
     /// describe right now keeps its old alerts.
     func reapplyDistanceAlerts() async {
+        await SyncPositions.asOnePass { await rebuildForDistanceAlerts() }
+    }
+
+    private func rebuildForDistanceAlerts() async {
         guard await WorkoutScheduler.shared.authorizationState == .authorized else { return }
 
         let expected: [QueuedWorkoutComposition]
@@ -940,6 +976,7 @@ class WorkoutScheduleManager {
         let onDevice = await WorkoutScheduler.shared.scheduledWorkouts
         var rebuilt = 0
         for composition in expected {
+            guard !SyncPositions.passIsOver else { return }
             guard let current = onDevice.first(where: { $0.plan.id == composition.id }), !current.complete,
                   let workout = try? WorkoutCompositionBuilder.buildCustomWorkout(from: composition, alertEvery: alertEvery)
             else { continue }
@@ -992,6 +1029,7 @@ class WorkoutScheduleManager {
 
         var restored = 0
         for composition in missing {
+            guard !SyncPositions.passIsOver else { return 0 }
             do {
                 // Soonest first, so the first with no room ends it: the
                 // watch is full of nearer sessions, and the rest wait for a
@@ -1024,6 +1062,8 @@ class WorkoutScheduleManager {
     // MARK: - Remove All
 
     func removeAll() async {
+        // One on its way to the watch lands first, or it would stay.
+        await lastWatchChange?.value
         await WorkoutScheduler.shared.removeAllWorkouts()
         scheduledDateMap = [:]
         retired.removeAll()
@@ -1252,8 +1292,17 @@ class WorkoutScheduleManager {
         for moved: MissedWorkoutInfo,
         modelContext: ModelContext
     ) async -> [MissedWorkoutInfo] {
+        await SyncPositions.asOnePass { await skip(others, for: moved, modelContext: modelContext) }
+    }
+
+    private func skip(
+        _ others: [MissedWorkoutInfo],
+        for moved: MissedWorkoutInfo,
+        modelContext: ModelContext
+    ) async -> [MissedWorkoutInfo] {
         var stillOn: [MissedWorkoutInfo] = []
         for other in others {
+            guard !SyncPositions.passIsOver else { return stillOn }
             do {
                 let note = String(
                     localized: "Made room for \(moved.displayName)",
@@ -1306,6 +1355,7 @@ class WorkoutScheduleManager {
             let actions = try await apiClient.fetchPendingActions()
 
             for action in actions {
+                guard !SyncPositions.passIsOver else { return }
                 switch action.action {
                 case "delete":
                     var success = await removeWorkout(id: action.workoutId)

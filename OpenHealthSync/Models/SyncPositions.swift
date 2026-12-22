@@ -33,8 +33,8 @@ nonisolated enum SyncPositions {
 
     // MARK: - Another account
 
-    /// Another account signed in. On another server the uploads start over,
-    /// the history included: it has none of it.
+    /// Another account signed in. On another server, or on one that may be
+    /// another, the uploads start over, the history included.
     ///
     /// On the same server the account may be somebody else's, with days of
     /// its own that an upload from this phone would replace. It gets what is

@@ -170,12 +170,13 @@ struct LoopbackApp: App {
                         incomingPairingLink = link
                     }
                 }
-                // Run check-ins are kept on the phone between launches, so
-                // unlike the stores that reload they have to be dropped when
-                // the account goes: the next one to sign in didn't run them.
+                // What the screens show of the session goes with it. What
+                // the phone keeps for the account, unsent check-ins among
+                // it, waits for its return and only goes when another
+                // account signs in (`onAccountChange`).
                 .onChange(of: session.isAuthenticated) { _, isAuthenticated in
                     if !isAuthenticated {
-                        runCheckIns.reset()
+                        runCheckIns.presented = nil
                         notificationManager.clearAll()
                         workoutManager.requestedWorkoutId = nil
                     }
@@ -186,7 +187,10 @@ struct LoopbackApp: App {
                 }
                 .onChange(of: scenePhase, initial: true) { _, phase in
                     guard phase == .active else { return }
-                    Task { await session.restoreAfterUnlock() }
+                    Task {
+                        await session.restoreAfterUnlock()
+                        await session.rememberAccountId()
+                    }
                 }
                 .alert("Already signed in", isPresented: $showAlreadySignedIn) {
                     Button("OK", role: .cancel) {}
@@ -235,7 +239,7 @@ struct LoopbackApp: App {
                     await reloadAll()
                 }
             )
-            .modifier(EarlierDataQuestion {
+            .modifier(EarlierDataQuestion(account: session.username) {
                 Task {
                     await workoutManager.extractNewWorkouts()
                     try? await healthMetricsSyncer.syncMetrics()
@@ -310,7 +314,6 @@ struct LoopbackApp: App {
                 // permission prompts never fire on the way to the login screen.
                 guard session.isAuthenticated else { return }
 
-                await session.rememberAccountId()
                 await UnitsSync.reconcile(with: apiClient)
                 await StrengthAppSync.reconcile(with: apiClient)
                 await shoeStore.load()

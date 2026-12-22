@@ -200,8 +200,11 @@ final class RunCheckInStore {
     /// Whatever the server was out of reach for: a difference it never
     /// received, or an answer given since.
     func sendUnsent() async {
-        for entry in entries.values where !entry.recorded || (entry.isAnswered && !entry.answerSent) {
-            await send(entry.workoutId)
+        await SyncPositions.asOnePass {
+            for entry in entries.values where !entry.recorded || (entry.isAnswered && !entry.answerSent) {
+                guard !SyncPositions.passIsOver else { return }
+                await send(entry.workoutId)
+            }
         }
     }
 

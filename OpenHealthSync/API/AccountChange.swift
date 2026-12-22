@@ -20,6 +20,15 @@ nonisolated enum AccountChange: Equatable {
     /// The athlete's account on another server, which holds nothing this
     /// phone sent.
     case otherServer
+    /// The same name at another address, after a build that didn't keep the
+    /// id: a second way to the same server, or another one. The uploads
+    /// start over, which costs time and nothing else.
+    case sameNameElsewhere
+
+    /// Whether what the phone keeps for the account has to go: its runs on
+    /// the watch, and check-ins that may not have been sent yet. Only when
+    /// it is certain that the account is another one.
+    var isAnotherAccount: Bool { self == .otherAccount || self == .otherServer }
 
     /// An account as the phone remembers it.
     struct Account: Equatable {
@@ -46,7 +55,7 @@ nonisolated enum AccountChange: Equatable {
             return sameAddress ? .same : .otherAccount
         }
         guard previous.username.caseInsensitiveCompare(next.username) == .orderedSame else { return .otherAccount }
-        let bothIds = previous.id != nil && next.id != nil
-        return sameAddress && !bothIds ? .same : .otherServer
+        if previous.id != nil, next.id != nil { return .otherServer }
+        return sameAddress ? .same : .sameNameElsewhere
     }
 }

@@ -53,15 +53,58 @@ struct AccountChangeTests {
         let before = account(nil, "robin")
         #expect(AccountChange.from(before, to: account("a", "Robin")) == .same)
         #expect(AccountChange.from(before, to: account("a", "robin", "https://RUNS.example.com/")) == .same)
-        #expect(AccountChange.from(before, to: account("a", "robin", "https://new.example.com")) == .otherServer)
         #expect(AccountChange.from(before, to: account("a", "kim")) == .otherAccount)
     }
 
-    @Test("A pasted token whose account can't be read goes by the address")
-    func unknownAccount() {
-        let before = account("a", "robin")
-        #expect(AccountChange.from(before, to: account(nil, "")) == .same)
-        #expect(AccountChange.from(before, to: account(nil, "", "https://new.example.com")) == .otherAccount)
+    @Test("Without the old id, another address costs no check-ins and no runs on the watch")
+    func sameNameElsewhere() {
+        // From the address at home to the one through a tunnel, on the
+        // first day with a build that keeps the id.
+        let change = AccountChange.from(account(nil, "robin", "http://192.168.1.20:8001"), to: account("a", "robin"))
+        #expect(change == .sameNameElsewhere)
+        #expect(!change.isAnotherAccount)
+        // Certain to be another one, these do clear the phone.
+        #expect(AccountChange.otherAccount.isAnotherAccount)
+        #expect(AccountChange.otherServer.isAnotherAccount)
+    }
+
+    @Test("An account from before that was never read goes by the address")
+    func unknownBefore() {
+        let before = account(nil, "")
+        #expect(AccountChange.from(before, to: account("a", "robin")) == .same)
+        #expect(AccountChange.from(before, to: account("a", "robin", "https://new.example.com")) == .otherAccount)
+    }
+
+    @MainActor
+    @Test("A pasted token whose account can't be read is not taken on")
+    func unreadableAccount() async throws {
+        let server = try await LocalHTTPServer { request in
+            switch request.path {
+            case "/api/health":
+                .respond(status: 200, body: #"{"service":"training-api","version":"9.0.0","database":"ok"}"#)
+            case "/api/auth/me": .respond(status: 500, body: "{}")
+            default: .respond(status: 200, body: "[]")
+            }
+        }
+        defer { server.stop() }
+        let versionBefore = UserDefaults.standard.string(forKey: SessionStore.serverVersionKey)
+        defer { UserDefaults.standard.set(versionBefore, forKey: SessionStore.serverVersionKey) }
+
+        let live = WorkoutAPIClient(baseURL: server.url, apiKey: "")
+        let manager = WorkoutManager()
+        let session = SessionStore(apiClient: live, workoutManager: manager)
+        var error: WorkoutAPIError?
+        do {
+            try await session.applyManualToken(serverURL: server.url, token: "made-up")
+        } catch let thrown as WorkoutAPIError {
+            error = thrown
+        }
+        guard case .accountUnknown = error else {
+            Issue.record("Taken on, or refused for another reason: \(String(describing: error))")
+            return
+        }
+        #expect(!session.isAuthenticated)
+        #expect(await !live.isConfigured)
     }
 }
 
