@@ -664,6 +664,12 @@ struct WorkoutDetailView: View {
             Text(metaLine)
                 .font(.lbMono(.caption))
                 .foregroundStyle(LB.textTertiary)
+            if let weather = RunWeather(metadata: detailed?.metadata) {
+                Text(weather.line())
+                    .textCase(.uppercase)
+                    .font(.lbMono(.caption))
+                    .foregroundStyle(LB.textTertiary)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

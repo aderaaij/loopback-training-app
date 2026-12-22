@@ -1988,6 +1988,29 @@
         }
       }
     },
+    "%@ humidity" : {
+      "comment" : "On a finished workout, beside the temperature: how humid the air was. The placeholder is a percentage with its sign, as in 56% humidity.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ de humedad"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ luchtvochtigheid"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ de humidade"
+          }
+        }
+      }
+    },
     "A 10K" : {
       "comment" : "An answer to “What are you working toward?” in onboarding.",
       "localizations" : {
