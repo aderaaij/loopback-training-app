@@ -858,6 +858,23 @@ class WorkoutManager {
         return await extractor.heartRateProfile(of: workout, detailed: detailed)
     }
 
+    /// What each step of its session came to in a run already read. Nil when
+    /// it wasn't run from a structured session, or its records don't fit one.
+    func getIntervalResults(for detailed: DetailedWorkout) async -> IntervalResults? {
+        let records = IntervalResults.Record.all(in: detailed)
+        guard !records.isEmpty, let workout = await fetchHKWorkout(id: detailed.id) else { return nil }
+        // The plan the Workout app kept is the one it ran. The session as
+        // this phone has it is the next best, when it fits.
+        let kept = try? await workout.workoutPlan
+        let plan = kept ?? scheduleManager?.sessionCounted(for: workout.uuid).flatMap { session in
+            scheduleManager?.scheduledWorkouts.first { $0.plan.id == session }?.plan
+        }
+        guard case .custom(let custom)? = plan?.workout,
+              custom.activity == workout.workoutActivityType, StepWording.isOnFoot(custom.activity)
+        else { return nil }
+        return IntervalResults(plan: custom, records: records, ranAsPlanned: kept != nil)
+    }
+
     nonisolated static func activityTypeName(_ type: HKWorkoutActivityType) -> String {
         // Returns a machine-readable identifier for the JSON payload
         activityMap[type]?.0 ?? "other(\(type.rawValue))"

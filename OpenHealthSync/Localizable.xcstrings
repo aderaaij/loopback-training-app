@@ -5531,6 +5531,29 @@
         }
       }
     },
+    "Cut short" : {
+      "comment" : "On a step of an interval workout that ended before its planned distance or time.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acortado"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingekort"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encurtada"
+          }
+        }
+      }
+    },
     "Cycle" : {
       "comment" : "A kind of workout, as a noun: a bike ride.\nKind of workout, a noun: one bike ride.",
       "localizations" : {
@@ -12438,6 +12461,29 @@
         }
       }
     },
+    "Not run" : {
+      "comment" : "On a step of an interval workout that the run never got to.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin hacer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet gelopen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não feita"
+          }
+        }
+      }
+    },
     "Not run as planned" : {
       "comment" : "How a run differed from its planned session: it has none of the session's steps. A heading.",
       "localizations" : {
@@ -17638,6 +17684,29 @@
         }
       }
     },
+    "Step by step" : {
+      "comment" : "Section title on a finished run: each step of its planned session, planned against run.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paso a paso"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stap voor stap"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etapa a etapa"
+          }
+        }
+      }
+    },
     "Steps and energy burned across the day" : {
       "localizations" : {
         "es-ES" : {
@@ -22043,6 +22112,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trabalho"
+          }
+        }
+      }
+    },
+    "Work %lld of %lld" : {
+      "comment" : "A step in an interval workout, the hard part: which one it is and how many there are, as in Work 3 of 6.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Work %1$lld of %2$lld"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trabajo %1$lld de %2$lld"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werk %1$lld van %2$lld"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trabalho %1$lld de %2$lld"
           }
         }
       }

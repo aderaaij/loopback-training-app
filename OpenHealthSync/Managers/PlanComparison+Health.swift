@@ -66,9 +66,25 @@ extension PlannedSession {
     }
 }
 
+extension IntervalResults.Record {
+    /// The step records of a workout already read, in the order they were
+    /// run. A record without a step's key was not run from a session.
+    static func all(in workout: DetailedWorkout) -> [IntervalResults.Record] {
+        (workout.activities ?? [])
+            .sorted { $0.startDate < $1.startDate }
+            .compactMap { activity in
+                guard let key = activity.metadata?[RecordedRun.stepKeyPath] else { return nil }
+                return IntervalResults.Record(
+                    keyPath: key, distance: activity.totalDistance,
+                    duration: activity.duration, heartRate: activity.averageHeartRate
+                )
+            }
+    }
+}
+
 extension RecordedRun {
     /// The key the watch's Workout app puts on each step's record.
-    private nonisolated static let stepKeyPath = "WOIntervalStepKeyPath"
+    nonisolated static let stepKeyPath = "WOIntervalStepKeyPath"
 
     nonisolated init(_ workout: HKWorkout) {
         let distanceType = Self.distanceType(for: workout.workoutActivityType)

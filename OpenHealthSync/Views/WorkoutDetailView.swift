@@ -246,6 +246,8 @@ struct WorkoutDetailView: View {
     @State private var detailed: DetailedWorkout?
     /// Its heart rate against the zones; nil without heart rate.
     @State private var heartRate: HeartRateProfile?
+    /// Its session step by step; nil for a run without one.
+    @State private var intervals: IntervalResults?
     @State private var context: WorkoutContext?
     /// What the coach wrote about this workout; nil hides the Analysis card.
     /// Kept apart from the context, which is replaced when the plan link
@@ -380,6 +382,7 @@ struct WorkoutDetailView: View {
             async let contextTask = workoutManager.apiClient.fetchWorkoutContext(id: summary.id)
             let read = await detailedTask
             if let read { heartRate = await workoutManager.getHeartRateProfile(for: read) }
+            if let read { intervals = await workoutManager.getIntervalResults(for: read) }
             detailed = read
             context = (try? await contextTask) ?? nil
             analysis = context?.analysis
@@ -701,6 +704,15 @@ struct WorkoutDetailView: View {
         if let hr = d.heartRate, let heartRate {
             LBDetailSection(title: "Heart rate", trailing: hrTrailing(hr)) {
                 LBHeartRateZones(profile: heartRate)
+            }
+        }
+
+        if let intervals {
+            LBDetailSection(title: String(
+                localized: "Step by step",
+                comment: "Section title on a finished run: each step of its planned session, planned against run."
+            )) {
+                LBIntervalResults(results: intervals)
             }
         }
 
