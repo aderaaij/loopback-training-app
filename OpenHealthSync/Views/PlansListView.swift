@@ -133,7 +133,6 @@ struct PlanRow: View {
                 Text(plan.name)
                     .font(.lbDisplay(.subheadline, .semibold))
                     .foregroundStyle(LB.textPrimary)
-                    .lineLimit(isLargeType ? nil : 1)
                 HStack(spacing: LB.Space.sm) {
                     if let dateRange = PlanFormat.dateRange(plan) {
                         Text(dateRange)
