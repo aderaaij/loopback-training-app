@@ -68,13 +68,10 @@ struct TrainingCalendarView: View {
                             planWorkouts: scheduleManager.planWorkouts,
                             scheduledWorkouts: scheduledWorkouts
                         )
-                        .transition(.opacity.combined(with: .scale(scale: 0.98)))
                     } else if scheduleManager.isLoadingPlan {
                         PlanLoadingPlaceholder()
-                            .transition(.opacity)
                     }
                 }
-                .animation(.easeInOut(duration: 0.3), value: scheduleManager.activePlan != nil)
                 .lbScreenEdge()
                 .padding(.bottom, LB.Space.md)
 
@@ -109,6 +106,9 @@ struct TrainingCalendarView: View {
                 }
             }
             .padding(.bottom, LB.Space.lg)
+            // A card that comes or goes makes room, instead of the days under
+            // it being somewhere else at once.
+            .animation(LB.Motion.settle, value: cards)
             // The page is exactly as wide as the screen, whatever a child
             // asks for, and has nowhere to go sideways. Only the week strip
             // scrolls that way, inside its own frame.
@@ -124,6 +124,20 @@ struct TrainingCalendarView: View {
         .onChange(of: resolvedSelectedDate) { _, newValue in
             selectedDate = newValue
         }
+    }
+
+    /// Which cards stand on the page around the days.
+    private var cards: [String] {
+        var cards = runCheckIns.pending.map(\.workoutId.uuidString)
+        if !missedWorkoutDetector.missedWorkouts.isEmpty { cards.append("missed") }
+        cards += setbackStore.onTrainingTab.map { "setback-\($0.id)" }
+        if let injury = walking.injury(in: setbackStore.setbacks, sharing: DataDomains(rawValue: domainsRaw)) {
+            cards.append("walking-\(injury.id)")
+        }
+        let plans = [scheduleManager.finishablePlan, scheduleManager.activePlan, scheduleManager.activeStrengthPlan]
+        cards += plans.map { $0?.id.uuidString ?? "none" }
+        if TimeAwayCard.isShown(scheduleManager, timeAway) { cards.append("away") }
+        return cards
     }
 
     // MARK: - Merged Data
@@ -186,6 +200,12 @@ private struct DayDetailSection: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .lbScreenEdge()
+            // Another day fades in where the last one was. The last one goes
+            // at once: two days through each other can't be read.
+            .id(date)
+            .transition(.asymmetric(insertion: .opacity, removal: .identity))
+            // On the day itself, a session that was moved, skipped or done.
+            .animation(LB.Motion.settle, value: items.map(\.id))
         }
         .sheet(item: $feedbackWorkout) { workout in
             MissedWorkoutFeedbackFlow(

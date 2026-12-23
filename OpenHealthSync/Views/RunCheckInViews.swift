@@ -228,7 +228,7 @@ struct RunCheckInBanner: View {
                 Spacer()
 
                 Button {
-                    withAnimation { store.dismiss(workoutId: checkIn.workoutId) }
+                    withAnimation(LB.Motion.settle) { store.dismiss(workoutId: checkIn.workoutId) }
                 } label: {
                     Image(systemName: "xmark")
                         .font(.system(size: 13, weight: .semibold))
