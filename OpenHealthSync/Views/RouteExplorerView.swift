@@ -19,6 +19,7 @@ struct RouteExplorerLink: View {
     let route: [RoutePoint]
     let workoutManager: WorkoutManager
     @State private var isOpen = false
+    @Namespace private var place
 
     var body: some View {
         if ["running", "walking", "hiking"].contains(workout.activityType) {
@@ -33,6 +34,7 @@ struct RouteExplorerLink: View {
                             .padding(LB.Space.sm)
                     }
                     .contentShape(Rectangle())
+                    .matchedTransitionSource(id: "route", in: place)
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)
@@ -43,6 +45,10 @@ struct RouteExplorerLink: View {
                                     comment: "Read aloud after the name of the map on a run's page."))
             .fullScreenCover(isPresented: $isOpen) {
                 RouteExplorerView(workout: workout, workoutManager: workoutManager)
+                    .navigationTransition(.zoom(sourceID: "route", in: place))
+                    // The zoom brings a swipe that closes the page, and it
+                    // took the finger dragging along the chart for one.
+                    .interactiveDismissDisabled()
             }
         } else {
             LBRouteMap(route: route)
