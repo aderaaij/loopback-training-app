@@ -552,6 +552,43 @@ nonisolated enum NextRunContent: Equatable, Sendable {
         return next.isToday(at: now, calendar: calendar) ? 1 : 0.25
     }
 
+    /// When the Apple Watch's Smart Stack is to bring the widget up: around
+    /// the planned time of each run ahead, from an hour before it to an hour
+    /// after it, or in the morning of its day, from 6 to 10, for a run
+    /// without a time. All the runs ahead and not the next one alone, because
+    /// the watch asks when it suits it. A strength session has no moment of
+    /// its own. A run that was done is not in the snapshot, and a time that
+    /// has gone by is left out.
+    static func smartStackTimes(
+        for snapshot: NextRunSnapshot?, from now: Date, calendar: Calendar
+    ) -> [SmartStackTime] {
+        (snapshot?.runs ?? []).compactMap { run in
+            let time: SmartStackTime
+            if let planned = run.time(in: calendar) {
+                let hour: TimeInterval = 3600
+                time = SmartStackTime(
+                    interval: DateInterval(start: planned.addingTimeInterval(-hour), end: planned.addingTimeInterval(hour)),
+                    isPlannedTime: true
+                )
+            } else {
+                guard let day = run.startOfDay(in: calendar),
+                      let from = calendar.date(bySettingHour: 6, minute: 0, second: 0, of: day),
+                      let to = calendar.date(bySettingHour: 10, minute: 0, second: 0, of: day),
+                      from < to else { return nil }
+                time = SmartStackTime(interval: DateInterval(start: from, end: to), isPlannedTime: false)
+            }
+            return time.interval.end > now ? time : nil
+        }
+    }
+
+    /// A stretch of time in which the widget is worth bringing up.
+    struct SmartStackTime: Equatable, Sendable {
+        let interval: DateInterval
+        /// Around a time the run is planned at, and not just some time on its
+        /// day.
+        let isPlannedTime: Bool
+    }
+
     /// One of the seven days from today on.
     enum DayAhead: Equatable, Sendable {
         /// The day of the next run.
