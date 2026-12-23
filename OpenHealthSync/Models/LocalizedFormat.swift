@@ -33,6 +33,23 @@ nonisolated extension Double {
     }
 }
 
+// MARK: - Days
+
+/// The day of something that has been, as a row in a list writes it.
+nonisolated enum DayText {
+    /// "Wed 23 Dec", and "23 Dec 2025" for a day in another year: far back,
+    /// the year says more than the weekday.
+    static func inList(
+        _ date: Date, now: Date = Date(), calendar: Calendar = .autoupdatingCurrent, locale: Locale = .autoupdatingCurrent
+    ) -> String {
+        let style = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone)
+            .day().month(.abbreviated)
+        return date.formatted(
+            calendar.isDate(date, equalTo: now, toGranularity: .year) ? style.weekday(.abbreviated) : style.year()
+        )
+    }
+}
+
 // MARK: - Durations
 
 /// A length of time as the app writes it: a stopwatch face under an hour,

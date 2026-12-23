@@ -131,7 +131,6 @@ struct WorkoutRow: View {
     @AppStorage(DisplayUnits.storageKey) private var units: DisplayUnits = .deviceDefault
     @Environment(ShoeStore.self) private var shoeStore
     @Environment(WorkoutScheduleManager.self) private var scheduleManager
-    @Environment(\.dynamicTypeSize) private var textSize
     var status: WorkoutExtractionStatus?
 
     var body: some View {
@@ -145,24 +144,24 @@ struct WorkoutRow: View {
                 )
 
             VStack(alignment: .leading, spacing: LB.Space.xs) {
-                Text(summary.activityName)
-                    .font(.lbDisplay(.subheadline, .semibold))
-                    .foregroundStyle(LB.textPrimary)
-
-                let figures = textSize > .large
-                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: LB.Space.xs))
-                    : AnyLayout(HStackLayout(spacing: LB.Space.sm))
-                figures {
-                    Text(summary.startDate, style: .date)
-                    if let distance = summary.distance {
-                        Text(formatDistance(distance))
+                // The distance is what tells one run from the next, so it
+                // stands as large as the name, in a column of its own.
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: LB.Space.sm) {
+                        name
+                        Spacer(minLength: 0)
+                        distance
                     }
-                    Text(formatDuration(summary.duration))
-                    if scheduleManager.analysedWorkoutIds.contains(summary.id) {
-                        WorkoutAnalysisMark()
+                    VStack(alignment: .leading, spacing: LB.Space.xs) {
+                        name
+                        distance
                     }
                 }
-                .fixedSize(horizontal: false, vertical: true)
+
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: LB.Space.md) { figures }
+                    VStack(alignment: .leading, spacing: LB.Space.xs) { figures }
+                }
                 .font(.lbMono(.caption))
                 .foregroundStyle(LB.textTertiary)
 
@@ -173,10 +172,49 @@ struct WorkoutRow: View {
                 }
             }
 
-            Spacer()
+            Spacer(minLength: 0)
 
             statusIndicator
         }
+    }
+
+    private var name: some View {
+        HStack(spacing: LB.Space.sm) {
+            Text(summary.activityName)
+                .font(.lbDisplay(.subheadline, .semibold))
+                .foregroundStyle(LB.textPrimary)
+            if scheduleManager.analysedWorkoutIds.contains(summary.id) {
+                WorkoutAnalysisMark()
+                    .font(.lbMono(.caption))
+                    .foregroundStyle(LB.textTertiary)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var distance: some View {
+        if let distance = summary.distance, distance > 0 {
+            Text(verbatim: units.distance(meters: distance))
+                .font(.lbDisplay(.subheadline, .semibold))
+                .foregroundStyle(LB.textPrimary)
+        }
+    }
+
+    @ViewBuilder
+    private var figures: some View {
+        Text(verbatim: DayText.inList(summary.startDate))
+        Text(verbatim: DurationText.compact(summary.duration))
+        if let pace {
+            Text(verbatim: pace)
+        }
+    }
+
+    /// Only for what is done on foot: nobody reads a bike ride or a swim in
+    /// minutes per kilometer.
+    private var pace: String? {
+        guard ["running", "walking", "hiking"].contains(summary.activityType),
+              let distance = summary.distance, distance > 0 else { return nil }
+        return units.pace(duration: summary.duration, meters: distance)
     }
 
     private var iconName: String {
@@ -232,14 +270,6 @@ struct WorkoutRow: View {
         default:
             EmptyView()
         }
-    }
-
-    private func formatDistance(_ meters: Double) -> String {
-        units.distance(meters: meters)
-    }
-
-    private func formatDuration(_ seconds: TimeInterval) -> String {
-        DurationText.compact(seconds)
     }
 }
 

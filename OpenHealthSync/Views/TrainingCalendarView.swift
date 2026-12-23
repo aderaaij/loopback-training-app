@@ -388,14 +388,10 @@ private struct DayDetailSection: View {
                 )
             } label: {
                 HStack {
-                    VStack(alignment: .leading, spacing: LB.Space.xs) {
-                        WorkoutRow(
-                            summary: summary,
-                            status: workoutManager.extractionStatuses[summary.id]
-                        )
-                        pastWorkoutMetrics(summary)
-                    }
-                    Spacer()
+                    WorkoutRow(
+                        summary: summary,
+                        status: workoutManager.extractionStatuses[summary.id]
+                    )
                     Image(systemName: "chevron.right")
                         .font(.lbBody(.secondary))
                         .foregroundStyle(LB.textTertiary)
@@ -519,23 +515,6 @@ private struct DayDetailSection: View {
 
     private func formatDuration(_ seconds: TimeInterval) -> String {
         DurationText.compact(seconds)
-    }
-
-    // MARK: - Past Workout Metrics
-
-    @ViewBuilder
-    private func pastWorkoutMetrics(_ summary: WorkoutSummary) -> some View {
-        if let distance = summary.distance, distance > 0 {
-            HStack(spacing: LB.Space.xs) {
-                Image(systemName: "speedometer")
-                    .font(.lbBody(.caption))
-                    .foregroundStyle(LB.textTertiary)
-                Text("Pace: \(formatPace(duration: summary.duration, distance: distance))")
-                    .font(.lbBody(.secondary))
-                    .foregroundStyle(LB.textTertiary)
-            }
-            .padding(.leading, 40)
-        }
     }
 
     private func formatPace(duration: TimeInterval, distance: Double) -> String {
