@@ -731,7 +731,7 @@ struct WorkoutDetailView: View {
     private func traces(_ d: DetailedWorkout) -> some View {
         if let route = d.route, route.count > 1 {
             LBDetailSection(title: "Route", trailing: routeTrailing(d), fill: LB.surfaceSunken) {
-                LBRouteMap(route: route)
+                RouteExplorerLink(workout: d, route: route, workoutManager: workoutManager)
             }
         }
 
