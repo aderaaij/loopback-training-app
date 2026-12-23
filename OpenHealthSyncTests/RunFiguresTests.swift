@@ -10,6 +10,24 @@ import Foundation
 import Testing
 @testable import OpenHealthSync
 
+@Suite struct ListDays {
+    /// A day this year has its weekday; one in another year, its year.
+    @Test func theYearComesOnlyWithAnotherYear() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Europe/Lisbon"))
+        let now = try Date("2027-01-02T09:00:00Z", strategy: .iso8601)
+        let newYear = try Date("2027-01-01T08:00:00Z", strategy: .iso8601)
+        let lastYear = try Date("2026-12-23T08:00:00Z", strategy: .iso8601)
+
+        func text(_ date: Date, _ language: String) -> String {
+            DayText.inList(date, now: now, calendar: calendar, locale: Locale(identifier: language))
+        }
+        #expect(text(newYear, "nl_NL") == "vr 1 jan")
+        #expect(text(lastYear, "en_GB") == "23 Dec 2026")
+        #expect(text(lastYear, "nl_NL") == "23 dec 2026")
+    }
+}
+
 @Suite struct PaceFigures {
     /// A target pace reaches the watch as a speed. Read back, it is the pace
     /// the coach wrote.
