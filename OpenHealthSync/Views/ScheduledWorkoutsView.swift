@@ -521,8 +521,14 @@ private struct LinkedWorkout: Hashable {
 struct ScheduledWorkoutRow: View {
     let scheduled: ScheduledWorkoutPlan
     var isMissed: Bool = false
+    /// Under a heading that names the day, the row has the time and what the
+    /// session consists of instead of the date.
+    var isUnderItsDay: Bool = false
+    /// Off for a session that has its run beside it.
+    var showsPlan: Bool = true
 
     @Environment(WorkoutScheduleManager.self) private var scheduleManager
+    @AppStorage(DisplayUnits.storageKey) private var units: DisplayUnits = .deviceDefault
 
     /// The run's plan, when it is not the one whose card heads the Training
     /// tab. The next block is queued before the current one ends, and its
@@ -547,10 +553,16 @@ struct ScheduledWorkoutRow: View {
                 Text(workoutName)
                     .font(.lbDisplay(.subheadline, .semibold))
                     .foregroundStyle(LB.textPrimary)
-                if let dateString = formattedDate {
-                    Text(dateString)
+                if let when {
+                    Text(when)
                         .font(.lbMono(.caption))
                         .foregroundStyle(LB.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if isUnderItsDay, showsPlan, let outline = wording.outline(scheduled.plan.workout) {
+                    Text(outline)
+                        .font(.lbBody(.secondary))
+                        .foregroundStyle(LB.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let otherPlanName {
@@ -588,6 +600,30 @@ struct ScheduledWorkoutRow: View {
         @unknown default:
             return String(localized: "Workout")
         }
+    }
+
+    private var wording: StepWording {
+        let isOnFoot = switch scheduled.plan.workout {
+        case .custom(let custom): StepWording.isOnFoot(custom.activity)
+        default: true
+        }
+        return StepWording(units: units, isOnFoot: isOnFoot)
+    }
+
+    /// "26 Dec 2026 at 06:30", or under its day "06:30 · ≈ 57 min total".
+    private var when: String? {
+        guard isUnderItsDay else { return formattedDate }
+        var parts: [String] = []
+        if scheduled.date.hour != nil, let date = Calendar.current.date(from: scheduled.date) {
+            parts.append(date.formatted(date: .omitted, time: .shortened))
+        }
+        if showsPlan, let time = wording.wholeLength(scheduled.plan.workout) {
+            parts.append(String(
+                localized: "\(time) total",
+                comment: "The planned time of a whole workout, in its heading. The placeholder is a duration such as 45 min, with ≈ in front when it is an estimate and ≥ when it is a lower bound."
+            ))
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     private var formattedDate: String? {

@@ -131,6 +131,47 @@ struct StepWording {
     }
 }
 
+// MARK: - In one line
+
+extension StepWording {
+    /// What a session consists of, in one line: "Warmup · 6 × 3 min ·
+    /// Cooldown". The recoveries between the reps are left to the session's
+    /// own screen, unless a block has nothing else. Nil when there is nothing
+    /// to say, or for a kind of workout the app doesn't take apart.
+    func outline(_ workout: WorkoutPlan.Workout) -> String? {
+        switch workout {
+        case .custom(let custom):
+            var parts: [String] = []
+            if custom.warmup != nil { parts.append(String(localized: "Warmup")) }
+            for block in custom.blocks where !block.steps.isEmpty {
+                let work = block.steps.filter { $0.purpose == .work }
+                let steps = work.isEmpty ? block.steps : work
+                let round = steps.map { goal($0.step.goal) }.joined(separator: " + ")
+                parts.append(block.iterations > 1
+                    ? "\(block.iterations) × " + (steps.count > 1 ? "(\(round))" : round)
+                    : round)
+            }
+            if custom.cooldown != nil { parts.append(String(localized: "Cooldown")) }
+            return parts.isEmpty ? nil : parts.joined(separator: " · ")
+        case .goal(let single):
+            return goal(single.goal)
+        case .pacer:
+            return workout.snapshotPacer(units: units)
+        default:
+            return nil
+        }
+    }
+
+    /// The time the whole session takes, where it can be told. The least a
+    /// session takes is left out: beside "Warmup · 8 km · Cooldown", "≥ 15
+    /// min" reads as the length of the run.
+    func wholeLength(_ workout: WorkoutPlan.Workout) -> String? {
+        guard case .custom(let custom) = workout, let length = SessionLength(custom),
+              length.certainty != .atLeast else { return nil }
+        return self.length(length)
+    }
+}
+
 // MARK: - For the snapshot
 
 extension WorkoutPlan.Workout {
