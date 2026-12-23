@@ -47,7 +47,7 @@ Fetches planned workouts from your Loopback Server and schedules them on Apple W
 Pulls detailed workout data from HealthKit and sends it to your Loopback Server:
 
 - GPS routes with altitude, speed, and course data
-- Heart rate, cadence, power, speed, stride length, vertical oscillation, and ground contact time series
+- Heart rate, cadence, power, speed, stride length, vertical oscillation, and ground contact time series. Cadence is made of your steps, so it is read and sent only while you share Daily activity
 - Auto-computed 1km splits with elevation gain/loss and average metrics; a workout's page shows them per mile if you read in miles
 - Structured activity segments from WorkoutKit compositions
 - Workout events (pause, resume, lap, segment, marker)

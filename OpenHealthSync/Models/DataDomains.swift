@@ -278,6 +278,16 @@ nonisolated extension DataDomains {
         Set(healthKitReadTypes.compactMap { $0 as? HKSampleType })
     }
 
+    /// The sample types that go with a workout: those of Training, and the two
+    /// from another domain while that one is shared.
+    var workoutSampleTypes: Set<HKSampleType> {
+        var types = DataDomains.training.sampleTypes
+        if contains(.body) { types.insert(HKQuantityType(.vo2Max)) }
+        // The cadence is made of them.
+        if contains(.activity) { types.insert(HKQuantityType(.stepCount)) }
+        return types
+    }
+
     /// The type whose newest sample stands in for the whole domain when
     /// measuring evidence. Each is the one an athlete sharing that domain would
     /// certainly have: no sample here means the domain isn't flowing, whatever

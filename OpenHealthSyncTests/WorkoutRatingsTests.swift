@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import HealthKit
 import Testing
 @testable import OpenHealthSync
 
@@ -135,17 +136,46 @@ struct WorkoutRatingsTests {
     @Test("A workout whose heart rate is no longer shared doesn't go again")
     func neverWithLess() throws {
         let there = try #require(WorkoutOnServer(answer: answer(data: #"{"heartRate": [{"value": 140}]}"#)))
-        #expect(!there.isKept(by: upload([.distance]), sharesBody: true))
-        #expect(there.isKept(by: upload([.distance, .heartRate]), sharesBody: true))
+        #expect(!there.isKept(by: upload([.distance]), sharing: .all))
+        #expect(there.isKept(by: upload([.distance, .heartRate]), sharing: .all))
         // More than the server has is fine.
-        #expect(there.isKept(by: upload([.distance, .heartRate, .route]), sharesBody: true))
+        #expect(there.isKept(by: upload([.distance, .heartRate, .route]), sharing: .all))
     }
 
     @Test("The VO2 max is only missed while Body is shared")
     func bodyNotShared() throws {
         let there = try #require(WorkoutOnServer(answer: answer(data: "{}", vo2Max: "48.5")))
-        #expect(!there.isKept(by: upload([.distance]), sharesBody: true))
-        #expect(there.isKept(by: upload([.distance]), sharesBody: false))
+        #expect(!there.isKept(by: upload([.distance]), sharing: .all))
+        #expect(there.isKept(by: upload([.distance]), sharing: [.training, .activity]))
+    }
+
+    @Test("The cadence is only missed while Daily activity is shared")
+    func activityNotShared() throws {
+        let there = try #require(WorkoutOnServer(answer: answer(
+            data: #"{"cadence": [{"value": 170}], "heartRate": [{"value": 140}]}"#
+        )))
+        let without = upload([.distance, .heartRate])
+        #expect(!there.isKept(by: without, sharing: .all))
+        #expect(!there.isKept(by: without, sharing: [.training, .activity]))
+        #expect(there.isKept(by: without, sharing: [.training, .body]))
+        // Anything else that would go missing still holds it back.
+        #expect(!there.isKept(by: upload([.distance]), sharing: .required))
+    }
+
+    @Test("A workout that went without its cadence can go again with it")
+    func activitySharedLater() throws {
+        let there = try #require(WorkoutOnServer(answer: answer(data: "{}")))
+        #expect(there.isKept(by: upload([.distance, .cadence]), sharing: .all))
+    }
+
+    @Test("What is read for a workout from another domain, only while that one is shared")
+    func readForAWorkout() {
+        let steps = HKQuantityType(.stepCount), vo2Max = HKQuantityType(.vo2Max)
+        let training = DataDomains.training.sampleTypes
+        #expect(DataDomains.required.workoutSampleTypes == training)
+        #expect(DataDomains([.training, .activity]).workoutSampleTypes == training.union([steps]))
+        #expect(DataDomains([.training, .body]).workoutSampleTypes == training.union([vo2Max]))
+        #expect(DataDomains.all.workoutSampleTypes == training.union([steps, vo2Max]))
     }
 
     @Test("What an upload carries, by the names the server keeps it under")
