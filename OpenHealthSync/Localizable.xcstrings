@@ -3699,7 +3699,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gelijkmatig lopen betekent niet dat de blessure genezen is. Deze cijfers beschrijven hoe je loopt en zeggen niet of je kunt hardlopen."
+            "value" : "Gelijkmatig wandelen betekent niet dat de blessure genezen is. Deze cijfers beschrijven hoe je wandelt en zeggen niet of je kunt hardlopen."
           }
         },
         "pt-PT" : {
@@ -5073,7 +5073,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Draag je je iPhone bij je middel, dan meet hij hoe gelijkmatig je stappen zijn en hoe snel je loopt. Loopback kan de laatste week naast de weken vóór je blessure laten zien. Daarvoor vraagt het Apple Health om twee extra metingen: asymmetrie en wandelsnelheid."
+            "value" : "Draag je je iPhone bij je middel, dan meet hij hoe gelijkmatig je stappen zijn en hoe snel je wandelt. Loopback kan de laatste week naast de weken vóór je blessure laten zien. Daarvoor vraagt het Apple Health om twee extra metingen: asymmetrie en wandelsnelheid."
           }
         },
         "pt-PT" : {
@@ -10775,7 +10775,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hoe je loopt"
+            "value" : "Hoe je wandelt"
           }
         },
         "pt-PT" : {
@@ -20272,7 +20272,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toon hoe ik loop"
+            "value" : "Toon hoe ik wandel"
           }
         },
         "pt-PT" : {
@@ -25326,7 +25326,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Asymmetrie is het deel van je lopen waarin de ene voet sneller of langzamer beweegt dan de andere. Hoe lager, hoe gelijkmatiger je stappen."
+            "value" : "Asymmetrie is het deel van je wandelen waarin de ene voet sneller of langzamer beweegt dan de andere. Hoe lager, hoe gelijkmatiger je stappen."
           }
         },
         "pt-PT" : {
@@ -27874,7 +27874,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je iPhone meet dit vanzelf op dagen dat je loopt met de telefoon bij je middel, bijvoorbeeld in je broekzak."
+            "value" : "Je iPhone meet dit vanzelf op dagen dat je wandelt met de telefoon bij je middel, bijvoorbeeld in je broekzak."
           }
         },
         "pt-PT" : {
