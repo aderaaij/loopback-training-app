@@ -275,10 +275,7 @@ private struct DayDetailSection: View {
                     CheckedInRow(feedback: feedback) {
                         feedbackWorkout = info(for: plan)
                     } content: {
-                        VStack(alignment: .leading, spacing: LB.Space.xs) {
-                            ScheduledWorkoutRow(scheduled: plan, isMissed: true)
-                            workoutStructureHint(plan)
-                        }
+                        ScheduledWorkoutRow(scheduled: plan, isMissed: true, isUnderItsDay: true)
                     }
                     .padding(LB.Space.lg)
                     .cardStyle(tint: LB.amber)
@@ -289,10 +286,7 @@ private struct DayDetailSection: View {
                         feedbackWorkout = missedInfo
                     } label: {
                         HStack {
-                            VStack(alignment: .leading, spacing: LB.Space.xs) {
-                                ScheduledWorkoutRow(scheduled: plan, isMissed: true)
-                                workoutStructureHint(plan)
-                            }
+                            ScheduledWorkoutRow(scheduled: plan, isMissed: true, isUnderItsDay: true)
                             Spacer()
                             Text("Check in", comment: "On a missed run: opens the questions about why it was missed.")
                                 .font(.lbBody(.secondary, .medium))
@@ -318,12 +312,11 @@ private struct DayDetailSection: View {
                 } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: LB.Space.xs) {
-                            ScheduledWorkoutRow(scheduled: plan)
+                            // What was run says more than what was planned.
+                            ScheduledWorkoutRow(scheduled: plan, isUnderItsDay: true, showsPlan: matched == nil)
                             if let summary = matched {
                                 completedWorkoutMetrics(summary)
                                 doneOnAnotherDayHint(summary, plan: plan)
-                            } else {
-                                workoutStructureHint(plan)
                             }
                         }
                         Spacer()
@@ -341,10 +334,7 @@ private struct DayDetailSection: View {
                     ScheduledWorkoutDetailView(scheduled: plan)
                 } label: {
                     HStack {
-                        VStack(alignment: .leading, spacing: LB.Space.xs) {
-                            ScheduledWorkoutRow(scheduled: plan)
-                            workoutStructureHint(plan)
-                        }
+                        ScheduledWorkoutRow(scheduled: plan, isUnderItsDay: true)
                         Spacer()
                         Image(systemName: "chevron.right")
                             .font(.lbBody(.secondary))
@@ -449,46 +439,8 @@ private struct DayDetailSection: View {
         }
     }
 
-    // MARK: - Scheduled Workout Hint
-
-    @ViewBuilder
-    private func workoutStructureHint(_ plan: ScheduledWorkoutPlan) -> some View {
-        if case .custom(let custom) = plan.plan.workout {
-            let parts = buildStructureParts(custom)
-            if !parts.isEmpty {
-                HStack(spacing: LB.Space.xs) {
-                    Image(systemName: "list.bullet")
-                        .font(.lbBody(.caption))
-                        .foregroundStyle(LB.textTertiary)
-                    Text(parts.joined(separator: " · "))
-                        .font(.lbBody(.secondary))
-                        .foregroundStyle(LB.textTertiary)
-                }
-                .padding(.leading, 40)
-            }
-        }
-    }
-
-    private func buildStructureParts(_ custom: CustomWorkout) -> [String] {
-        var parts: [String] = []
-        if custom.warmup != nil { parts.append(String(localized: "Warmup")) }
-        for block in custom.blocks {
-            let stepCount = block.steps.count
-            if block.iterations > 1 {
-                parts.append(String(
-                    localized: "\(block.iterations)x \(stepCount) steps",
-                    comment: "A repeated block in a workout's outline: how many times it repeats, then how many steps it has, as in 4x 2 steps."
-                ))
-            } else {
-                parts.append(String(
-                    localized: "\(stepCount) steps",
-                    comment: "A block in a workout's outline: how many steps it has."
-                ))
-            }
-        }
-        if custom.cooldown != nil { parts.append(String(localized: "Cooldown")) }
-        return parts
-    }
+    /// Where a row's text begins: past its icon and the space beside it.
+    private static let textInset: CGFloat = 40 + LB.Space.md
 
     // MARK: - Completed Plan Metrics
 
@@ -511,7 +463,7 @@ private struct DayDetailSection: View {
                     .foregroundStyle(LB.textSecondary)
             }
         }
-        .padding(.leading, 40)
+        .padding(.leading, Self.textInset)
     }
 
     /// "Done Wed 18 Nov" under a session whose workout was linked from
@@ -526,7 +478,7 @@ private struct DayDetailSection: View {
             )
             .font(.lbBody(.secondary))
             .foregroundStyle(LB.textTertiary)
-            .padding(.leading, 40)
+            .padding(.leading, Self.textInset)
         }
     }
 
@@ -556,7 +508,7 @@ private struct DayDetailSection: View {
                     .font(.lbBody(.secondary))
                     .foregroundStyle(LB.textTertiary)
             }
-            .padding(.leading, 40)
+            .padding(.leading, Self.textInset)
         }
     }
 

@@ -207,6 +207,36 @@ struct IntervalResults: Equatable {
         var pieces: [Piece]
     }
 
+    /// The session's blocks as the coach wrote them, with the pieces a long
+    /// step was cut into for the distance alerts put together again.
+    /// - Parameter alertEvery: The distance the app taps at now, in meters.
+    static func wholeBlocks(of plan: CustomWorkout, alertEvery: Double?) -> [IntervalBlock] {
+        let blocks = plan.blocks
+        guard let every = alertDistance(in: blocks, current: alertEvery) else { return blocks }
+        func step(_ source: IntervalStep, _ meters: Double) -> IntervalStep {
+            var whole = source
+            whole.step.goal = .distance(meters, .meters)
+            return whole
+        }
+        var result: [IntervalBlock] = []
+        var index = 0
+        while index < blocks.count {
+            let block = blocks[index]
+            if let run = wholeRun(blocks[index...], every: every) {
+                result.append(IntervalBlock(steps: [step(block.steps[0], run.meters)], iterations: 1))
+                index += run.blocks
+            } else {
+                let steps = grouped(block.steps, every: every).map { group in
+                    let source = block.steps[group.range.lowerBound]
+                    return group.meters.map { step(source, $0) } ?? source
+                }
+                result.append(IntervalBlock(steps: steps, iterations: block.iterations))
+                index += 1
+            }
+        }
+        return result
+    }
+
     /// The session's steps in the order they are run, pieces put together.
     private static func steps(of plan: CustomWorkout, alertEvery: Double?) -> [Step] {
         var steps: [Step] = []
