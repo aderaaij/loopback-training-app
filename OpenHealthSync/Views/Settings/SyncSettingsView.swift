@@ -242,7 +242,7 @@ struct SyncSettingsView: View {
                     Text("Always", comment: "Shown in place of a switch on the one kind of data that is always shared with the coach.")
                         .font(.lbMono(.caption))
                         .tracking(0.8)
-                        .foregroundStyle(LB.textMuted)
+                        .foregroundStyle(LB.textTertiary)
                 } else {
                     // No label: an empty title would be an empty entry in
                     // the string catalog.
@@ -255,7 +255,7 @@ struct SyncSettingsView: View {
             if let note = evidenceNote(for: domain) {
                 Text(note.text)
                     .font(.lbBody(.caption))
-                    .foregroundStyle(note.isWarning ? LB.amber : LB.textMuted)
+                    .foregroundStyle(note.isWarning ? LB.amber : LB.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
 
                 if note.isWarning {
@@ -271,7 +271,7 @@ struct SyncSettingsView: View {
             if domains.contains(domain), let notice = historyNotices[domain] {
                 Text(HealthHistoryNotice.text(notice))
                     .font(.lbBody(.caption))
-                    .foregroundStyle(LB.textMuted)
+                    .foregroundStyle(LB.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -281,7 +281,7 @@ struct SyncSettingsView: View {
                 ForEach(sleepSyncNotes, id: \.text) { note in
                     Text(note.text)
                         .font(.lbBody(.caption))
-                        .foregroundStyle(note.isWarning ? LB.amber : LB.textMuted)
+                        .foregroundStyle(note.isWarning ? LB.amber : LB.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

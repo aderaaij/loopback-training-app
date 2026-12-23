@@ -266,7 +266,7 @@ struct MissedDayStatsView: View {
             if dismissedCount > 0 {
                 Text("\(dismissedCount) dismissed without a reason")
                     .font(.lbBody(.secondary))
-                    .foregroundStyle(LB.textMuted)
+                    .foregroundStyle(LB.textTertiary)
             }
 
             if !actionCounts.isEmpty {
