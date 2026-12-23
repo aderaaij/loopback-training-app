@@ -213,8 +213,9 @@ private struct UsualRow: View {
     }
 }
 
-/// The usual range as a band, and the last week's average as a marker.
-private struct UsualBar: View {
+/// The usual range as a band, and the last week's average as a marker. On a
+/// run's page the marker is the run (`RunFormSection`).
+struct UsualBar: View {
     let track: UsualTrack
 
     var body: some View {

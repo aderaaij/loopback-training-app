@@ -2650,6 +2650,29 @@
         }
       }
     },
+    "Above your usual %@" : {
+      "comment" : "Under a figure of a run that is higher than the athlete's own usual range. It states where the figure lies, neither good nor bad. The placeholder is a range with its unit, as in 165 – 171 spm.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por encima de tu rango habitual: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boven je gebruikelijke %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acima do teu intervalo habitual: %@"
+          }
+        }
+      }
+    },
     "AI coach" : {
       "localizations" : {
         "es-ES" : {
@@ -3595,6 +3618,29 @@
         }
       }
     },
+    "An estimate of the work you do to run, in watts." : {
+      "comment" : "Explains running power.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una estimación del trabajo que haces para correr, en vatios."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een schatting van de arbeid die je levert om te lopen, in watt."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma estimativa do trabalho que fazes para correr, em watts."
+          }
+        }
+      }
+    },
     "Anaerobic" : {
       "comment" : "Kind of effort a workout mostly was, by heart rate.",
       "localizations" : {
@@ -4269,6 +4315,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Antes de uma corrida"
+          }
+        }
+      }
+    },
+    "Below your usual %@" : {
+      "comment" : "Under a figure of a run that is lower than the athlete's own usual range. It states where the figure lies, neither good nor bad. The placeholder is a range with its unit, as in 165 – 171 spm.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por debajo de tu rango habitual: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onder je gebruikelijke %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abaixo do teu intervalo habitual: %@"
           }
         }
       }
@@ -9011,6 +9080,29 @@
         }
       }
     },
+    "Form changes with pace, hills and ground. A run outside your usual is no better or worse than one inside it." : {
+      "comment" : "Under the running form of a run. Neither a judgement nor advice.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La técnica cambia con el ritmo, las cuestas y el terreno. Una carrera fuera de tu rango habitual no es ni mejor ni peor que una dentro de él."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je looptechniek verandert met tempo, heuvels en ondergrond. Een run buiten je gebruikelijke bereik is niet beter of slechter dan een erbinnen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A técnica muda com o ritmo, as subidas e o piso. Uma corrida fora do teu intervalo habitual não é melhor nem pior do que uma dentro dele."
+          }
+        }
+      }
+    },
     "Format" : {
       "comment" : "Name of a choice between two shapes of a picture to share: tall for a story, or less tall for a post.",
       "localizations" : {
@@ -9353,6 +9445,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ficheiro GPX"
+          }
+        }
+      }
+    },
+    "Ground contact time" : {
+      "comment" : "The name of a measurement of running form, as Apple's Fitness app has it.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo de contacto con el suelo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grondcontacttijd"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo de contacto com o solo"
           }
         }
       }
@@ -10098,6 +10213,29 @@
         }
       }
     },
+    "How many steps you take in a minute, counting both feet. Walking in the run counts too." : {
+      "comment" : "Explains cadence.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuántos pasos das por minuto, contando los dos pies. También cuenta lo que camines durante la carrera."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoeveel stappen je per minuut zet, met beide voeten geteld. Wandelen tijdens de run telt ook mee."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quantos passos dás por minuto, contando os dois pés. Também conta o que caminhares durante a corrida."
+          }
+        }
+      }
+    },
     "How You Feel" : {
       "localizations" : {
         "es-ES" : {
@@ -10293,6 +10431,75 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A que altura da corrida o tomaste. Deixa em branco se não te lembrares. Adiciona uma entrada para cada um."
+          }
+        }
+      }
+    },
+    "How far you get from one step to the next." : {
+      "comment" : "Explains stride length.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué distancia avanzas de un paso al siguiente."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoe ver je komt van de ene stap naar de volgende."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que distância avanças de um passo para o seguinte."
+          }
+        }
+      }
+    },
+    "How far your body moves up and down with each step." : {
+      "comment" : "Explains vertical oscillation.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuánto sube y baja tu cuerpo en cada paso."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoe ver je lichaam bij elke stap op en neer beweegt."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quanto o teu corpo sobe e desce em cada passo."
+          }
+        }
+      }
+    },
+    "How long a foot stays on the ground with each step." : {
+      "comment" : "Explains ground contact time.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuánto tiempo está el pie en el suelo en cada paso."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoelang een voet bij elke stap de grond raakt."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quanto tempo o pé fica no chão em cada passo."
           }
         }
       }
@@ -13188,6 +13395,110 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ainda sem tendências"
+          }
+        }
+      }
+    },
+    "No usual range: that takes %lld outdoor runs at %@ from %@ up to this run. Found: %lld." : {
+      "comment" : "Under the running form of a run outdoors. The placeholders are the number 5, a pace range as in 5:14 – 5:46 /km, a date written out, and how many such runs there are.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "No usual range: that takes %1$lld outdoor runs at %2$@ from %3$@ up to this run. Found: %4$lld."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin rango habitual: hacen falta %1$lld carreras al aire libre a %2$@, desde el %3$@ hasta esta carrera. Encontradas: %4$lld."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen gebruikelijk bereik: daarvoor zijn %1$lld runs buiten met een tempo van %2$@ nodig, vanaf %3$@ tot deze run. Gevonden: %4$lld."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem intervalo habitual: são precisas %1$lld corridas ao ar livre a %2$@, a contar de %3$@ até esta corrida. Encontradas: %4$lld."
+          }
+        }
+      }
+    },
+    "No usual range: that takes %lld treadmill runs at %@ from %@ up to this run. Found: %lld." : {
+      "comment" : "Under the running form of a run on a treadmill. The placeholders are the number 5, a pace range as in 5:14 – 5:46 /km, a date written out, and how many such runs there are.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "No usual range: that takes %1$lld treadmill runs at %2$@ from %3$@ up to this run. Found: %4$lld."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin rango habitual: hacen falta %1$lld carreras en cinta a %2$@, desde el %3$@ hasta esta carrera. Encontradas: %4$lld."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen gebruikelijk bereik: daarvoor zijn %1$lld runs op de loopband met een tempo van %2$@ nodig, vanaf %3$@ tot deze run. Gevonden: %4$lld."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem intervalo habitual: são precisas %1$lld corridas na passadeira a %2$@, a contar de %3$@ até esta corrida. Encontradas: %4$lld."
+          }
+        }
+      }
+    },
+    "No usual range: this run was done in steps at different paces, so its averages say little next to those of other runs." : {
+      "comment" : "Under the running form of an interval session.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin rango habitual: esta carrera tuvo pasos a ritmos distintos, así que sus medias dicen poco junto a las de otras carreras."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen gebruikelijk bereik: deze run had stappen met verschillende tempo's, dus de gemiddelden zeggen weinig naast die van andere runs."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem intervalo habitual: esta corrida teve etapas a ritmos diferentes, por isso as suas médias dizem pouco ao lado das de outras corridas."
+          }
+        }
+      }
+    },
+    "No usual range: without a distance there is no pace to find similar runs by." : {
+      "comment" : "Under the running form of a run that has no distance.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin rango habitual: sin distancia no hay un ritmo con el que buscar carreras parecidas."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen gebruikelijk bereik: zonder afstand is er geen tempo om vergelijkbare runs mee te vinden."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem intervalo habitual: sem distância não há ritmo para encontrar corridas parecidas."
           }
         }
       }
@@ -18316,6 +18627,52 @@
         }
       }
     },
+    "Running form" : {
+      "comment" : "Section title on a finished run: its cadence, ground contact time, vertical oscillation, stride length and power.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Técnica de carrera"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looptechniek"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Técnica de corrida"
+          }
+        }
+      }
+    },
+    "Running power" : {
+      "comment" : "The name of a measurement, as Apple's Fitness app has it.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potencia en carrera"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hardloopvermogen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potência de corrida"
+          }
+        }
+      }
+    },
     "Runs" : {
       "comment" : "Label under a number, a noun: how many runs were done in a year or in a plan.",
       "localizations" : {
@@ -20428,6 +20785,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Parciais"
+          }
+        }
+      }
+    },
+    "spm" : {
+      "comment" : "Unit after a cadence: steps per minute, abbreviated as in Apple's Fitness app.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ppm"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "spm"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ppm"
           }
         }
       }
@@ -23448,6 +23828,29 @@
         }
       }
     },
+    "Too few of those runs have this figure for a usual range" : {
+      "comment" : "Under a figure of a run, where the other figures have a usual range from earlier runs.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muy pocas de esas carreras tienen este dato para un rango habitual"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te weinig van die runs hebben dit gegeven voor een gebruikelijk bereik"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poucas dessas corridas têm este dado para um intervalo habitual"
+          }
+        }
+      }
+    },
     "Too hard today" : {
       "comment" : "A reason a run was cut short: the session was too hard that day.",
       "localizations" : {
@@ -24086,6 +24489,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versão"
+          }
+        }
+      }
+    },
+    "Vertical oscillation" : {
+      "comment" : "The name of a measurement of running form, as Apple's Fitness app has it.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oscilación vertical"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verticale oscillatie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oscilação vertical"
           }
         }
       }
@@ -24940,6 +25366,29 @@
         }
       }
     },
+    "What these figures are" : {
+      "comment" : "Button under a run's running form: shows a sentence about each measurement.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué son estos datos"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat deze gegevens zijn"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que são estes dados"
+          }
+        }
+      }
+    },
     "What worked, what didn't? Your coach reads this when shaping the next block." : {
       "localizations" : {
         "es-ES" : {
@@ -25493,6 +25942,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Com o %@ ligado ao teu assistente, o treinador pode analisar contigo esta sessão de força, série a série, e guardar aqui a análise. Pede por palavras tuas, ou começa com isto:"
+          }
+        }
+      }
+    },
+    "Within your usual %@" : {
+      "comment" : "Under a figure of a run that lies in the athlete's own usual range. The placeholder is a range with its unit, as in 165 – 171 spm.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dentro de tu rango habitual: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Binnen je gebruikelijke %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dentro do teu intervalo habitual: %@"
           }
         }
       }
@@ -27326,6 +27798,64 @@
         }
       }
     },
+    "Your usual is where most of your last %lld outdoor runs at %@ lay, counted from %@ up to this run." : {
+      "comment" : "Under the running form of a run outdoors. The placeholders are a number of at least 5, a pace range as in 5:14 – 5:46 /km, and a date written out.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your usual is where most of your last %1$lld outdoor runs at %2$@ lay, counted from %3$@ up to this run."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo habitual es donde quedó la mayoría de tus últimas %1$lld carreras al aire libre a %2$@, contando desde el %3$@ hasta esta carrera."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruikelijk is waar de meeste van je laatste %1$lld runs buiten met een tempo van %2$@ lagen, geteld vanaf %3$@ tot deze run."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O habitual é onde ficou a maioria das tuas últimas %1$lld corridas ao ar livre a %2$@, a contar de %3$@ até esta corrida."
+          }
+        }
+      }
+    },
+    "Your usual is where most of your last %lld treadmill runs at %@ lay, counted from %@ up to this run." : {
+      "comment" : "Under the running form of a run on a treadmill. The placeholders are a number of at least 5, a pace range as in 5:14 – 5:46 /km, and a date written out.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your usual is where most of your last %1$lld treadmill runs at %2$@ lay, counted from %3$@ up to this run."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo habitual es donde quedó la mayoría de tus últimas %1$lld carreras en cinta a %2$@, contando desde el %3$@ hasta esta carrera."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruikelijk is waar de meeste van je laatste %1$lld runs op de loopband met een tempo van %2$@ lagen, geteld vanaf %3$@ tot deze run."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O habitual é onde ficou a maioria das tuas últimas %1$lld corridas na passadeira a %2$@, a contar de %3$@ até esta corrida."
+          }
+        }
+      }
+    },
     "Your widgets and the Apple Watch app take the theme too. On the watch it is always dark." : {
       "localizations" : {
         "es-ES" : {
@@ -27558,6 +28088,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "até à semana %lld"
+          }
+        }
+      }
+    },
+    "Cadence" : {
+      "comment" : "The name of a measurement: steps per minute while running.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cadencia"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cadans"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cadência"
           }
         }
       }
@@ -28802,6 +29355,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "fratura de stress"
+          }
+        }
+      }
+    },
+    "Stride length" : {
+      "comment" : "The name of a measurement of running form, as Apple's Fitness app has it.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longitud de zancada"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Staplengte"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprimento da passada"
           }
         }
       }

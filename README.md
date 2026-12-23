@@ -54,6 +54,7 @@ Pulls detailed workout data from HealthKit and sends it to your Loopback Server:
 - A workout's page shows its heart rate over time and how long it spent in each of the five zones: your own zones from Apple Health on iOS 27, an estimate where it has none
 - A run's route full screen: tap the map on its page to move and zoom it, with the route coloured by pace. Drag along the chart of pace and heart rate under it, and a dot on the map shows where you were, with the time, distance, pace and heart rate of that moment
 - The earlier times you ran the same route, on a run's page: date, time, pace and heart rate, with this run among them and the fastest marked
+- Running form on a run's page: cadence, ground contact time, vertical oscillation, stride length and running power, each next to your own usual range on runs at about the same pace in the three months before. It describes and gives no score, and the comparison is made on your phone
 - The temperature and humidity your watch noted with an outdoor workout, on its page
 - A run done from a structured session shows it step by step: warm-up, each rep, recovery and cooldown, with what was planned beside the pace, time or distance and heart rate you ran
 - Plan workout linking: completed workouts matched to their originating plan by time proximity

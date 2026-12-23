@@ -257,6 +257,8 @@ struct WorkoutDetailView: View {
     @State private var intervals: IntervalResults?
     /// The earlier runs on its route; nil until they were looked for.
     @State private var sameRoute: SameRouteRuns?
+    /// Its running form; nil until it was read, and for a run without any.
+    @State private var form: RunForm?
     @State private var context: WorkoutContext?
     /// What the coach wrote about this workout; nil hides the Analysis card.
     /// Kept apart from the context, which is replaced when the plan link
@@ -385,6 +387,10 @@ struct WorkoutDetailView: View {
         .task(id: detailed?.route?.last?.timestamp) {
             guard let detailed, let found = await workoutManager.getSameRouteRuns(for: detailed) else { return }
             sameRoute = found
+        }
+        .task(id: detailed?.id) {
+            guard let detailed, let found = await workoutManager.getRunForm(for: detailed) else { return }
+            form = found
         }
         .task {
             // HealthKit detail and server plan-linkage load in parallel; the
@@ -753,6 +759,10 @@ struct WorkoutDetailView: View {
             LBDetailSection(title: units == .imperial ? "1 mile splits" : "1 km splits", trailing: splitsTrailing(splits)) {
                 LBSplitsList(table: splits, units: units)
             }
+        }
+
+        if let form {
+            RunFormSection(form: form, units: units)
         }
     }
 

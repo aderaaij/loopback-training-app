@@ -74,6 +74,12 @@ final class DebugWorkoutSeeder {
         .dietaryFatTotal, .dietaryFiber,
     ]
 
+    /// What the watch measures of how a run was run. The cadence is the
+    /// run's steps.
+    private static let formTypes: [HKQuantityTypeIdentifier] = [
+        .stepCount, .runningGroundContactTime, .runningVerticalOscillation, .runningStrideLength, .runningPower,
+    ]
+
     private static let shareTypes: Set<HKSampleType> = {
         var types: Set<HKSampleType> = [
             HKWorkoutType.workoutType(),
@@ -83,7 +89,7 @@ final class DebugWorkoutSeeder {
             HKSeriesType.workoutRoute(),
             HKCategoryType(.sleepAnalysis),
         ]
-        for id in healthQuantityTypes { types.insert(HKQuantityType(id)) }
+        for id in healthQuantityTypes + formTypes { types.insert(HKQuantityType(id)) }
         return types
     }()
 
@@ -275,6 +281,10 @@ final class DebugWorkoutSeeder {
                 start: wallStart(t),
                 end: wallPoint(sliceEnd)
             ))
+            samples.append(contentsOf: formSamples(
+                speed: speed, day: (start.timeIntervalSinceReferenceDate / 86_400).rounded(.down),
+                seconds: sliceEnd - t, from: wallStart(t), to: wallPoint(sliceEnd)
+            ))
             t = sliceEnd
         }
 
@@ -350,6 +360,26 @@ final class DebugWorkoutSeeder {
         try await healthStore.save(after.filter { $0.endDate <= Date() })
 
         return workout.uuid
+    }
+
+    /// Made-up running form over one slice: it follows the speed, as form
+    /// does, and is a little different every day. No random numbers, so the
+    /// rest of the seed stays what it was.
+    private func formSamples(speed: Double, day: Double, seconds: TimeInterval,
+                             from start: Date, to end: Date) -> [HKSample] {
+        let cadence = 148 + speed * 7 + 2 * sin(day * 1.7)
+        let watt = HKUnit.watt()
+        let values: [(HKQuantityTypeIdentifier, HKUnit, Double)] = [
+            (.stepCount, .count(), (cadence * seconds / 60).rounded()),
+            (.runningGroundContactTime, .secondUnit(with: .milli), 325 - speed * 25 + 5 * sin(day * 2.3)),
+            (.runningVerticalOscillation, .meterUnit(with: .centi), 8.6 + 0.35 * sin(day * 0.9)),
+            (.runningStrideLength, .meter(), speed * 60 / cadence),
+            (.runningPower, watt, speed * 78 + 6 * sin(day * 3.1)),
+        ]
+        return values.map { id, unit, value in
+            HKQuantitySample(type: HKQuantityType(id), quantity: HKQuantity(unit: unit, doubleValue: value),
+                             start: start, end: end)
+        }
     }
 
     /// One indoor strength session: energy + HR only, no distance/route.

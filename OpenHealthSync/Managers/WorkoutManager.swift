@@ -22,6 +22,8 @@ class WorkoutManager {
     let extractor = WorkoutExtractor()
     @ObservationIgnored
     private lazy var sameRouteFinder = SameRouteFinder(source: .health(extractor), store: .shared)
+    @ObservationIgnored
+    private lazy var runFormReader = RunFormReader(source: .health())
     let apiClient: WorkoutAPIClient
     weak var scheduleManager: WorkoutScheduleManager?
     /// Compares a run with its session once the run is on the server.
@@ -960,6 +962,13 @@ class WorkoutManager {
     func getSameRouteRuns(for detailed: DetailedWorkout) async -> SameRouteRuns? {
         guard detailed.activityType == Self.activityTypeName(.running), detailed.route != nil else { return nil }
         return try? await sameRouteFinder.runs(like: detailed)
+    }
+
+    /// A run's form next to the athlete's usual. Nil when none of it was
+    /// measured, or Health can't be read now.
+    func getRunForm(for detailed: DetailedWorkout) async -> RunForm? {
+        guard detailed.activityType == Self.activityTypeName(.running) else { return nil }
+        return try? await runFormReader.form(of: detailed.id)
     }
 
     /// What each step of its session came to in a run already read. Nil when
