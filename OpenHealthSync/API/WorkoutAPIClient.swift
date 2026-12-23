@@ -1214,8 +1214,11 @@ actor WorkoutAPIClient {
 
     // MARK: - Health Metrics
 
-    func sendHealthMetrics(_ payload: HealthMetricsBulkPayload) async throws {
-        try await perform("POST", "api/health/metrics", body: Self.encoder.encode(payload))
+    /// Nil when the answer to an upload that went well can't be read.
+    @discardableResult
+    func sendHealthMetrics(_ payload: HealthMetricsBulkPayload) async throws -> HealthMetricsSyncResponse? {
+        let (data, _) = try await perform("POST", "api/health/metrics", body: Self.encoder.encode(payload))
+        return try? Self.decoder.decode(HealthMetricsSyncResponse.self, from: data)
     }
 
     /// Ships raw sleep samples. The server dedupes (`ON CONFLICT DO NOTHING`)
@@ -1225,6 +1228,17 @@ actor WorkoutAPIClient {
     func sendSleepSamples(_ payload: SleepSamplesUploadPayload) async throws -> SleepSamplesUploadResponse {
         let (data, _) = try await perform("POST", "api/health/sleep/samples", body: Self.encoder.encode(payload))
         return try Self.decoder.decode(SleepSamplesUploadResponse.self, from: data)
+    }
+
+    /// Tells the server which samples are gone, with no new ones beside them.
+    /// Returns how many it removed, or nil when it doesn't know deletions: a
+    /// server from before them refuses a request without samples.
+    func sendSleepDeletions(_ payload: SleepSamplesUploadPayload) async throws -> Int? {
+        let (data, status) = try await perform(
+            "POST", "api/health/sleep/samples", body: Self.encoder.encode(payload), accepting: [422]
+        )
+        guard status != 422 else { return nil }
+        return try Self.decoder.decode(SleepSamplesUploadResponse.self, from: data).deleted
     }
 
     // MARK: - Recovery trends

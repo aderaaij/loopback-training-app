@@ -35,7 +35,12 @@ class WorkoutManager {
     var requestedWorkoutId: UUID?
 
     private let healthStore = HKHealthStore()
-    private let sentKey = "sentWorkoutUUIDs"
+    private nonisolated static let sentKey = "sentWorkoutUUIDs"
+    private var sentKey: String { Self.sentKey }
+    /// Workouts known to be on the server whatever `sentKey` says: that list
+    /// is empty after a reinstall and is cleared to send everything again.
+    /// Not there until the server has been asked.
+    private nonisolated static let onServerKey = "workoutsOnServer"
     /// Workouts sent soon after they ended, by id, with the end date. The
     /// watch hands the heart rate of the minutes after a workout, the VO2 max
     /// estimate and the effort rating to the phone late, so such a workout is
@@ -533,7 +538,10 @@ class WorkoutManager {
 
     func extractNewWorkouts() async {
         try? await passes.run { [weak self] in
-            await SyncPositions.asOnePass { await self?.extractNewWorkoutsOnce() }
+            await SyncPositions.asOnePass {
+                await self?.learnWhatTheServerHas()
+                await self?.extractNewWorkoutsOnce()
+            }
         }
     }
 
@@ -830,6 +838,8 @@ class WorkoutManager {
         #endif
         guard await apiClient.isConfigured else { return false }
 
+        await learnWhatTheServerHas()
+
         // The list is also what the match with a planned session weighs the
         // workout against, so it is read first, as the pass above does.
         await fetchAllRecentWorkoutsAsync()
@@ -900,6 +910,9 @@ class WorkoutManager {
     // MARK: - Re-sync All
 
     func resyncAll() async {
+        // They stay the ones to go by: sending the other copy of a session
+        // now would put it on the server a second time.
+        SyncPositions.write(Self.workoutsOnServer().map(\.uuidString), forKey: Self.onServerKey)
         // Clear sent tracking so every workout is treated as new
         UserDefaults.standard.removeObject(forKey: sentKey)
         UserDefaults.standard.removeObject(forKey: awaitingLateFiguresKey)
@@ -963,6 +976,23 @@ class WorkoutManager {
         }
     }
 
+    /// The workouts the server has, as far as this phone knows. Of two copies
+    /// of a session the one in here stays (`deduplicateWorkouts`).
+    nonisolated static func workoutsOnServer(in defaults: UserDefaults = .standard) -> Set<UUID> {
+        let ids = [sentKey, onServerKey].flatMap { defaults.stringArray(forKey: $0) ?? [] }
+        return Set(ids.compactMap(UUID.init(uuidString:)))
+    }
+
+    /// Asks the server once which workouts it has, before the first are sent:
+    /// after a reinstall it can have the other copy of a session. It names its
+    /// latest 200. Without an answer the workouts go all the same, and it is
+    /// asked again next time.
+    private func learnWhatTheServerHas() async {
+        guard UserDefaults.standard.object(forKey: Self.onServerKey) == nil, await apiClient.isConfigured,
+              let there = try? await apiClient.fetchWorkoutPlanLinks() else { return }
+        SyncPositions.write(there.map(\.id.uuidString), forKey: Self.onServerKey)
+    }
+
     func hasSentWorkout(_ id: UUID) -> Bool {
         let sent = UserDefaults.standard.stringArray(forKey: sentKey) ?? []
         return sent.contains(id.uuidString)
@@ -978,52 +1008,23 @@ class WorkoutManager {
 
     // MARK: - Deduplication
 
-    /// When multiple sources record the same workout session (e.g. Apple Watch +
-    /// Strava), keep the one with the more specific activity type. Two workouts
-    /// are considered duplicates when their time windows overlap by > 90%.
-    nonisolated static func deduplicateWorkouts(_ workouts: [HKWorkout]) -> [HKWorkout] {
-        var keep: [HKWorkout] = []
-
-        for workout in workouts {
-            // Callers pass workouts newest first, so anything kept that
-            // starts at or after this one's end cannot overlap it, and
-            // neither can whatever was kept before that. Stopping there
-            // keeps this linear when the history window is years long.
-            var existingIdx: Int?
-            for idx in keep.indices.reversed() {
-                if keep[idx].startDate >= workout.endDate { break }
-                if overlapFraction(keep[idx], workout) > 0.9 {
-                    existingIdx = idx
-                    break
-                }
-            }
-            if let existingIdx {
-                // Prefer the one with a more specific activity type
-                if workout.workoutActivityType != .other && keep[existingIdx].workoutActivityType == .other {
-                    keep[existingIdx] = workout
-                }
-                // Otherwise keep the existing one (it's already more specific or equal)
-            } else {
-                keep.append(workout)
-            }
-        }
-
-        return keep
-    }
-
-    /// Returns the fraction of overlap between two workouts' time intervals (0...1).
-    nonisolated private static func overlapFraction(_ a: HKWorkout, _ b: HKWorkout) -> Double {
-        let overlapStart = max(a.startDate, b.startDate)
-        let overlapEnd = min(a.endDate, b.endDate)
-        let overlap = overlapEnd.timeIntervalSince(overlapStart)
-        guard overlap > 0 else { return 0 }
-
-        let shorter = min(
-            a.endDate.timeIntervalSince(a.startDate),
-            b.endDate.timeIntervalSince(b.startDate)
-        )
-        guard shorter > 0 else { return 0 }
-        return overlap / shorter
+    /// The workouts without the copies: a session that the watch and another
+    /// app both recorded is in Health twice, and one of the two stays. Which
+    /// one is decided in Models/WorkoutCopies.swift; `onServer` are the ones
+    /// sent before. The order stays as it was.
+    nonisolated static func deduplicateWorkouts(
+        _ workouts: [HKWorkout], onServer: Set<UUID> = workoutsOnServer()
+    ) -> [HKWorkout] {
+        let kept = WorkoutCopies.kept(of: workouts.map { workout in
+            WorkoutCopy(
+                id: workout.uuid,
+                activity: workout.workoutActivityType == .other ? nil : "\(workout.workoutActivityType.rawValue)",
+                start: workout.startDate,
+                end: workout.endDate,
+                source: workout.sourceRevision.source.bundleIdentifier
+            )
+        }, onServer: onServer)
+        return workouts.filter { kept.contains($0.uuid) }
     }
 
     // MARK: - Helpers

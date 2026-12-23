@@ -370,6 +370,9 @@ final class SessionStore {
             // away: with a token swapped under Settings it is still signed in.
             for client in [apiClient, workoutManager?.apiClient] { await client?.endSession() }
             SyncPositions.startOver(change)
+            // What was deleted before is not this account's business, and
+            // another server gets the history as Health has it now.
+            HealthRecordStore.shared.clear()
             if change.isAnotherAccount { await onAccountChange?() }
         }
         if previousURL != serverURL || previousUsername != user.username {
@@ -477,6 +480,8 @@ final class SessionStore {
         AppIconBadge.shared.show([])
         // Nor the paths of its runs stay on the phone.
         SameRouteStore.shared.clear()
+        // Nor what its health readings were.
+        HealthRecordStore.shared.clear()
 
         Keychain.delete(Self.tokenKey)
         let defaults = UserDefaults.standard

@@ -6,13 +6,14 @@
 //
 
 import Foundation
+import HealthKit
 
 // MARK: - Daily Health Metrics
 
 // Sleep is deliberately absent here: it ships as raw samples (below), never
 // as app-computed daily totals — the server owns night attribution and stage
 // merging, and ignores legacy sleep fields once it holds samples.
-struct DailyHealthMetrics: Codable, Sendable {
+nonisolated struct DailyHealthMetrics: Codable, Sendable {
     let date: String                        // "2026-04-04" (ISO date, no time)
     let restingHeartRate: Double?           // bpm
     let hrvSdnn: Double?                    // ms
@@ -31,6 +32,10 @@ struct DailyHealthMetrics: Codable, Sendable {
     // Sleeping wrist temperature, on the day the athlete woke up. Servers
     // older than 0.1.25 ignore the field.
     let wristTemperature: Double?           // °C
+    // Columns the server should empty: nil above means "nothing to say", this
+    // means "known to be gone". A name in here has no value above. Left out
+    // when nil; servers that don't know it ignore it.
+    var clear: [String]? = nil
 
     enum CodingKeys: String, CodingKey {
         case date
@@ -46,13 +51,43 @@ struct DailyHealthMetrics: Codable, Sendable {
         case respiratoryRate = "respiratory_rate"
         case spo2
         case wristTemperature = "wrist_temperature"
+        case clear
+    }
+}
+
+nonisolated extension DailyHealthMetrics {
+    /// Rows for days that lost a reading in Apple Health: the figure as it is
+    /// now, or the column to empty. Everything else stays as the server has it.
+    static func corrections(
+        sent: [HealthRecordIndex.Figure: Double], cleared: Set<HealthRecordIndex.Figure>
+    ) -> [DailyHealthMetrics] {
+        Set(sent.keys.map(\.date) + cleared.map(\.date)).sorted().map { date in
+            func value(_ value: HealthRecordIndex.Value) -> Double? { sent[.init(value: value, date: date)] }
+            let clear = cleared.filter { $0.date == date }.map(\.value.rawValue).sorted()
+            return DailyHealthMetrics(
+                date: date,
+                restingHeartRate: nil,
+                hrvSdnn: nil,
+                weight: value(.weight),
+                vo2Max: value(.vo2Max),
+                steps: nil,
+                activeEnergyBurned: nil,
+                basalEnergyBurned: nil,
+                bodyFatPercentage: value(.bodyFat),
+                leanBodyMass: value(.leanMass),
+                respiratoryRate: nil,
+                spo2: nil,
+                wristTemperature: nil,
+                clear: clear.isEmpty ? nil : clear
+            )
+        }
     }
 }
 
 // MARK: - Raw Sleep Samples
 
 // Marked `nonisolated` like the bulk payload below, for the same reason.
-nonisolated struct SleepSamplePayload: Codable, Sendable {
+nonisolated struct SleepSamplePayload: Codable, Hashable, Sendable {
     let start: Date
     let end: Date
     let stage: String                       // rem | core | deep | awake | unspecified | in_bed
@@ -73,6 +108,27 @@ nonisolated extension SleepSamplePayload {
         let end = Date(timeIntervalSince1970: sampleEnd.timeIntervalSince1970.rounded(.down))
         guard end > start else { return nil }
         self.init(start: start, end: end, stage: stage, source: source)
+    }
+
+    init?(sample: HKCategorySample) {
+        let stage: String
+        switch sample.value {
+        case HKCategoryValueSleepAnalysis.asleepREM.rawValue: stage = "rem"
+        case HKCategoryValueSleepAnalysis.asleepCore.rawValue: stage = "core"
+        case HKCategoryValueSleepAnalysis.asleepDeep.rawValue: stage = "deep"
+        case HKCategoryValueSleepAnalysis.awake.rawValue: stage = "awake"
+        case HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue: stage = "unspecified"
+        case HKCategoryValueSleepAnalysis.inBed.rawValue: stage = "in_bed"
+        default: return nil
+        }
+        // Failable: a sample with no length once cut to whole seconds would
+        // have the server reject the whole request it travels in.
+        self.init(
+            sampleStart: sample.startDate,
+            sampleEnd: sample.endDate,
+            stage: stage,
+            source: sample.sourceRevision.source.bundleIdentifier
+        )
     }
 }
 
@@ -102,15 +158,21 @@ extension Notification.Name {
 nonisolated struct SleepSamplesUploadPayload: Codable, Sendable {
     let timezone: String                    // IANA identifier, e.g. Europe/Amsterdam
     let samples: [SleepSamplePayload]
+    /// Samples that are no longer in Apple Health, exactly as they were sent.
+    var deleted: [SleepSamplePayload]? = nil
 }
 
 nonisolated struct SleepSamplesUploadResponse: Codable, Sendable {
     let stored: Int
     let daysUpdated: [String]               // "yyyy-MM-dd" days whose rollups re-derived
+    /// How many stored samples went. Nil from a server that doesn't know
+    /// deletions.
+    let deleted: Int?
 
     enum CodingKeys: String, CodingKey {
         case stored
         case daysUpdated = "days_updated"
+        case deleted
     }
 }
 
@@ -129,4 +191,7 @@ nonisolated struct HealthMetricsBulkPayload: Codable, Sendable {
 // the nutrition upload decodes this from inside the WorkoutAPIClient actor.
 nonisolated struct HealthMetricsSyncResponse: Codable, Sendable {
     let upserted: Int
+    /// How many figures were emptied. Nil from a server that doesn't know
+    /// `clear`, and from the nutrition upsert.
+    let cleared: Int?
 }
