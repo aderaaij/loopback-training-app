@@ -76,8 +76,12 @@ actor HealthMetricsSyncer {
     /// What was deleted in Apple Health, on its way to the server.
     private let deletions: HealthDeletionSync
 
-    init(apiClient: WorkoutAPIClient) {
+    /// What the athlete shares at this moment.
+    private let shared: @Sendable () -> DataDomains
+
+    init(apiClient: WorkoutAPIClient, shared: @escaping @Sendable () -> DataDomains = { DataConsent.current }) {
         self.apiClient = apiClient
+        self.shared = shared
         deletions = HealthDeletionSync(source: .health, store: .shared, apiClient: apiClient)
     }
 
@@ -180,8 +184,16 @@ actor HealthMetricsSyncer {
         }
     }
 
+    /// Asked before every upload. A pass goes by what was shared when it
+    /// began, and with a year of history to send it can take minutes: what is
+    /// switched off meanwhile must not go. The pass ends there, and the change
+    /// starts one of its own for the rest.
+    private func checkStillShared(_ domains: DataDomains) throws {
+        guard shared().isSuperset(of: domains) else { throw CancellationError() }
+    }
+
     private func syncMetricsOnce() async throws {
-        let domains = DataConsent.current
+        let domains = shared()
 
         // Training-only athletes never reach HealthKit here: their workouts
         // arrive through WorkoutManager's own path, and every leg below reads
@@ -247,7 +259,7 @@ actor HealthMetricsSyncer {
         // takes away.
         if !historyBackfillInFlight {
             do {
-                try await deletions.run(domains: domains, limits: limits)
+                try await deletions.run(domains: domains.intersection(shared()), limits: limits)
             } catch {
                 AppLog.health.error("Passing on deletions failed: \(String(describing: error), privacy: .public)")
             }
@@ -366,6 +378,7 @@ actor HealthMetricsSyncer {
         }
         guard !metrics.isEmpty else { return }
 
+        try checkStillShared(domains.intersection([.recovery, .body, .activity]))
         let payload = HealthMetricsBulkPayload(metrics: metrics)
         try await apiClient.sendHealthMetrics(payload)
 
@@ -512,12 +525,13 @@ actor HealthMetricsSyncer {
     /// 12-month backfill about 365, so the chunk only ever bites if
     /// `backfillMonths` grows a lot — it's here to bound the body, not because
     /// today's payloads are large.
-    private func uploadNutrition(_ all: [DailyNutrition]) async throws {
+    func uploadNutrition(_ all: [DailyNutrition]) async throws {
         let firstDay = SyncPositions.firstDay(calendar: calendar)
         let days = all.filter { $0.date >= firstDay }
         var index = 0
         while index < days.count {
             let chunk = Array(days[index ..< min(index + nutritionChunkSize, days.count)])
+            try checkStillShared(.nutrition)
             try await apiClient.sendNutrition(NutritionBulkPayload(days: chunk))
             index += nutritionChunkSize
         }
@@ -1130,6 +1144,7 @@ actor HealthMetricsSyncer {
         let firstDay = SyncPositions.firstDay(calendar: calendar)
         let metrics = try await fetchMetrics(from: start, to: end, domains: domains).filter { $0.date >= firstDay }
         if !metrics.isEmpty {
+            try checkStillShared(domains.intersection([.recovery, .body, .activity]))
             try await apiClient.sendHealthMetrics(HealthMetricsBulkPayload(metrics: metrics))
         }
 
@@ -1181,7 +1196,8 @@ actor HealthMetricsSyncer {
         )
     }
 
-    private func uploadSleepSamples(_ all: [SleepSamplePayload]) async throws -> (stored: Int, daysUpdated: Int) {
+    @discardableResult
+    func uploadSleepSamples(_ all: [SleepSamplePayload]) async throws -> (stored: Int, daysUpdated: Int) {
         // The night the athlete's limit cuts stays out: the server would
         // store what is left of it as the whole night.
         let firstNight = limits[HKCategoryType(.sleepAnalysis).identifier].map {
@@ -1194,6 +1210,7 @@ actor HealthMetricsSyncer {
         var index = 0
         while index < samples.count {
             let chunk = Array(samples[index ..< min(index + uploadChunkSize, samples.count)])
+            try checkStillShared(.recovery)
             let response = try await apiClient.sendSleepSamples(
                 SleepSamplesUploadPayload(timezone: timezone, samples: chunk)
             )

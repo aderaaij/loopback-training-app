@@ -27,6 +27,9 @@ struct LoopbackApp: App {
     @State private var refreshRun = SharedRun()
     /// `startHealthPipeline` has synced Health once since the app started.
     @State private var didStartHealthPipeline = false
+    /// One report of what is shared at a time, so that an older one can't
+    /// arrive after a newer one.
+    @State private var consentReports = SyncTurns()
     @State private var notificationManager: NotificationManager
     @State private var backgroundSyncManager: BackgroundSyncManager
     @State private var nextRunWidget: NextRunWidgetWriter
@@ -456,6 +459,9 @@ struct LoopbackApp: App {
     /// athlete had something to answer.
     private func startHealthPipeline() async {
         let domains = self.domains
+        // First, and beside the rest: the sync can take minutes, and the
+        // coach is not to read what was just switched off for as long.
+        async let report: Void = reportWhatIsShared()
         let asks = await healthMetricsSyncer.wouldAskPermission(for: domains)
         await healthMetricsSyncer.requestAuthorization(for: domains)
         try? await healthMetricsSyncer.syncMetrics()
@@ -464,13 +470,18 @@ struct LoopbackApp: App {
         didStartHealthPipeline = true
         // The domains may have changed too, and a newer call dealt with it.
         backgroundSyncManager.setUp(domains: self.domains, restart: asks)
+        await report
+    }
 
-        // Best-effort: a server that predates the endpoint 404s, and the app
-        // stays fully usable — the coach just sees the tools it saw before.
-        do {
-            try await apiClient.sendDataConsent(DataConsentPayload(domains))
-        } catch {
-            AppLog.health.error("Data-consent push failed: \(String(describing: error), privacy: .public)")
+    /// Best-effort: a server that predates the endpoint 404s, and the app
+    /// stays fully usable — the coach just sees the tools it saw before.
+    private func reportWhatIsShared() async {
+        await consentReports.run {
+            do {
+                try await apiClient.sendDataConsent(DataConsentPayload(DataConsent.current))
+            } catch {
+                AppLog.health.error("Data-consent push failed: \(String(describing: error), privacy: .public)")
+            }
         }
     }
 
