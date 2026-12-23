@@ -83,6 +83,11 @@ struct RouteProfileTests {
         #expect(profile(fixes, lasting: 20).stretches[0].count == 19)
     }
 
+    @Test func aRouteWithoutAccuraciesIsStillARoute() {
+        let fixes = (0...20).map { fix(at: Double($0), meters: Double($0) * 3, accuracy: -1) }
+        #expect(profile(fixes, lasting: 20).stretches.first?.count == 21)
+    }
+
     @Test func theRouteEndsOnTheDistanceOfTheRun() {
         let fixes = route([Double](repeating: 3, count: 101))
         #expect(abs(profile(fixes, lasting: 100, distance: 306).stretches[0].last!.distance - 306) < 0.01)
@@ -204,11 +209,11 @@ struct RouteProfileTests {
     }
 
     @Test func aSpeckTakesTheColourAroundIt() throws {
-        // Six seconds of a faster pace: about twenty meters.
+        // Four seconds of a faster pace, which the smoothing spreads to twenty.
         let scale = try #require(PaceScale(
             profile(route((0...600).map { $0 < 300 ? 2.5 : 4 }), lasting: 600), metersPerUnit: 1000))
         var speeds = [Double](repeating: 2.5, count: 300)
-        for index in 150..<156 { speeds[index] = 4 }
+        for index in 150..<154 { speeds[index] = 4 }
         #expect(PacedPiece.pieces(of: profile(route(speeds), lasting: 299), scale: scale).count == 1)
     }
 

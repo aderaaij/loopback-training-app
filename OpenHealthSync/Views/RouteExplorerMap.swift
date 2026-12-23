@@ -66,11 +66,13 @@ struct RouteExplorerMap: UIViewRepresentable {
         private var strokes: [ObjectIdentifier: Stroke] = [:]
         private var bounds = MKMapRect.null
         private let dot = RouteMark(kind: .moment)
+        private var shown: RouteProfile.Place?
 
         private struct Stroke {
             let color: UIColor
             let width: CGFloat
             var dash: [NSNumber]?
+            var cap = CGLineCap.round
         }
 
         private var palette: LBPalette {
@@ -95,18 +97,23 @@ struct RouteExplorerMap: UIViewRepresentable {
             let links = zip(lines, lines.dropFirst()).map { [$0[$0.count - 1], $1[0]] }
             add(links, Stroke(color: color(palette.textTertiary), width: 2, dash: [2, 6]), to: map)
 
-            // An edge in the page's colour under the route: it sets the line
-            // off from any map, and its passes from each other.
-            let widest = LB.PaceLine.width(level: PaceScale.count)
-            add(lines, Stroke(color: color(palette.bg), width: widest + 3), to: map)
+            // An edge in the page's colour under the route sets it off from
+            // any map.
+            let edge = Stroke(color: color(palette.bg), width: LB.PaceLine.width(level: PaceScale.count) + 3, cap: .butt)
 
             if drawing.pieces.isEmpty {
+                add(lines, edge, to: map)
                 add(lines, Stroke(color: color(palette.accent), width: LB.PaceLine.width(level: 3)), to: map)
             } else {
                 let colors = drawing.theme.paceColors(dark: drawing.isDark)
-                for level in 1...PaceScale.count {
-                    add(drawing.pieces.filter { $0.level == level }.map { $0.places.map(coordinate) },
-                        Stroke(color: color(colors[level - 1]), width: LB.PaceLine.width(level: level)), to: map)
+                // As they were run: on a road taken twice, the way back lies
+                // on top, with an edge of its own that covers the way out.
+                for piece in drawing.pieces {
+                    let line = [piece.places.map(coordinate)]
+                    add(line, edge, to: map)
+                    add(line,
+                        Stroke(color: color(colors[piece.level - 1]), width: LB.PaceLine.width(level: piece.level)),
+                        to: map)
                 }
             }
 
@@ -141,7 +148,7 @@ struct RouteExplorerMap: UIViewRepresentable {
             renderer.strokeColor = stroke.color
             renderer.lineWidth = stroke.width
             renderer.lineDashPattern = stroke.dash
-            renderer.lineCap = .round
+            renderer.lineCap = stroke.cap
             renderer.lineJoin = .round
             return renderer
         }
@@ -149,15 +156,18 @@ struct RouteExplorerMap: UIViewRepresentable {
         // MARK: The dot
 
         func show(_ place: RouteProfile.Place?, on map: MKMapView) {
+            let hasMoved = place != shown
+            shown = place
             guard let place else {
                 map.removeAnnotation(dot)
                 return
             }
             dot.coordinate = coordinate(place)
             if !map.annotations.contains(where: { $0 === dot }) { map.addAnnotation(dot) }
-            // Zoomed in, the map comes along when the dot runs off it.
+            // Zoomed in, the map comes along when the dot runs off it. It
+            // stays where it was moved to while the dot stands still.
             let onScreen = map.convert(dot.coordinate, toPointTo: map)
-            if !map.bounds.isEmpty, !map.bounds.insetBy(dx: LB.Space.xl, dy: LB.Space.xl).contains(onScreen) {
+            if hasMoved, !map.bounds.isEmpty, !map.bounds.insetBy(dx: LB.Space.xl, dy: LB.Space.xl).contains(onScreen) {
                 map.setCenter(dot.coordinate, animated: false)
             }
         }

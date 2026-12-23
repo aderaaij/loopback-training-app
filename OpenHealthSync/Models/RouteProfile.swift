@@ -159,16 +159,18 @@ nonisolated struct RouteProfile: Sendable {
     /// without the odd one that lies far off and is back a second later.
     private static func clean(_ route: [RoutePoint], clock: WorkoutClock, end: Date) -> [RoutePoint] {
         var fixes: [RoutePoint] = []
-        let usable = route
+        let running = route
             .filter {
                 abs($0.latitude) <= 90 && abs($0.longitude) <= 180
                     && !($0.latitude == 0 && $0.longitude == 0)
-                    && (0...worstAccuracy).contains($0.horizontalAccuracy)
                     && $0.timestamp >= clock.start && $0.timestamp <= end
                     && !clock.isPaused(at: $0.timestamp)
             }
             .sorted { $0.timestamp < $1.timestamp }
-        for fix in usable where fixes.last.map({ $0.timestamp < fix.timestamp }) ?? true {
+        // An app that doesn't write down how sure a fix is calls all of them
+        // unsure. The run's page draws those too.
+        let sure = running.filter { (0...worstAccuracy).contains($0.horizontalAccuracy) }
+        for fix in sure.count * 2 >= running.count ? sure : running where fixes.last.map({ $0.timestamp < fix.timestamp }) ?? true {
             fixes.append(fix)
         }
         guard fixes.count > 2 else { return fixes }
@@ -398,13 +400,16 @@ nonisolated struct PacedPiece: Equatable, Sendable {
     let places: [RouteProfile.Place]
 
     /// Shorter than this many meters, a colour is a speck: the piece takes
-    /// that of the one before it.
-    private static let shortest = 40.0
+    /// that of the one before it. On a long run it is a speck sooner, which
+    /// also keeps the map to some hundreds of pieces.
+    private static func shortest(over distance: Double) -> Double { max(60, distance / 300) }
 
-    /// The route cut where its colour changes. Pieces of one stretch share
+    /// The route cut where its colour changes, in the order it was run.
+    /// Pieces of one stretch share
     /// the point they meet at; between stretches there is nothing.
     static func pieces(of profile: RouteProfile, scale: PaceScale) -> [PacedPiece] {
-        profile.stretches.flatMap { stretch -> [PacedPiece] in
+        let shortest = shortest(over: profile.stretches.last?.last?.distance ?? 0)
+        return profile.stretches.flatMap { stretch -> [PacedPiece] in
             // Each cut is the first point of a run of one level.
             var cuts: [(level: Int, from: Int)] = []
             for (index, (a, b)) in zip(stretch, stretch.dropFirst()).enumerated() {

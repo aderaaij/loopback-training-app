@@ -5206,6 +5206,29 @@
         }
       }
     },
+    "Colours of the route" : {
+      "comment" : "Read aloud as the name of the legend of a map: what the route's colours stand for.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colores de la ruta"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kleuren van de route"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cores do percurso"
+          }
+        }
+      }
+    },
     "Complete Plan" : {
       "localizations" : {
         "es-ES" : {
@@ -7550,6 +7573,28 @@
         }
       }
     },
+    "Drag along the chart to follow the run on the map." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrastra por el gráfico para seguir la carrera en el mapa."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sleep over de grafiek om de run op de kaart te volgen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrasta ao longo do gráfico para seguir a corrida no mapa."
+          }
+        }
+      }
+    },
     "Drink" : {
       "comment" : "A kind of thing taken on a run: something to drink. A noun, one of three choices beside Gel and Other.",
       "localizations" : {
@@ -8405,6 +8450,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "URL alternativo (opcional)"
+          }
+        }
+      }
+    },
+    "Faster" : {
+      "comment" : "At the fast end of a row of colours that stand for paces.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más rápido"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sneller"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais rápido"
           }
         }
       }
@@ -9422,6 +9490,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Percebido"
+          }
+        }
+      }
+    },
+    "Heart rate from %lld to %lld bpm." : {
+      "comment" : "Read aloud for the chart of a run: the lowest and the highest heart rate in beats per minute.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Heart rate from %1$lld to %2$lld bpm."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardiaca de %1$lld a %2$lld ppm."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hartslag van %1$lld tot %2$lld bpm."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequência cardíaca de %1$lld a %2$lld bpm."
           }
         }
       }
@@ -12777,6 +12874,29 @@
         }
       }
     },
+    "no GPS" : {
+      "comment" : "Read aloud among the figures of one moment of a run: the watch did not know where it was.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sin GPS"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "geen gps"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sem GPS"
+          }
+        }
+      }
+    },
     "No Missed Days" : {
       "localizations" : {
         "es-ES" : {
@@ -14882,6 +15002,29 @@
         }
       }
     },
+    "Opens the route full screen, with the pace and heart rate along it." : {
+      "comment" : "Read aloud after the name of the map on a run's page.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre la ruta a pantalla completa, con el ritmo y la frecuencia cardiaca a lo largo de ella."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opent de route op het hele scherm, met het tempo en de hartslag erbij."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre o percurso em ecrã inteiro, com o ritmo e a frequência cardíaca ao longo dele."
+          }
+        }
+      }
+    },
     "Other" : {
       "comment" : "A reason a run was missed or went differently than planned: none of the ones listed.\nThe last choice in a list: none of the above.",
       "localizations" : {
@@ -15107,6 +15250,35 @@
         }
       }
     },
+    "Pace mostly between %@ and %@ %@." : {
+      "comment" : "Read aloud for the chart of a run. First the slower pace, then the faster one, then the unit, as in: Pace mostly between 6:10 and 5:20 /km.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pace mostly between %1$@ and %2$@ %3$@."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ritmo casi siempre entre %1$@ y %2$@ %3$@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo meestal tussen %1$@ en %2$@ %3$@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ritmo quase sempre entre %1$@ e %2$@ %3$@."
+          }
+        }
+      }
+    },
     "Pace: %@" : {
       "localizations" : {
         "es-ES" : {
@@ -15327,6 +15499,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Colar um token em vez de iniciar sessão. Um token funciona exatamente como uma sessão iniciada."
+          }
+        }
+      }
+    },
+    "Pauses: %lld." : {
+      "comment" : "Read aloud for the chart of a run: how many times it was paused, as in: Pauses: 2.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausas: %lld."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauzes: %lld."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausas: %lld."
           }
         }
       }
@@ -16872,6 +17067,66 @@
         }
       }
     },
+    "route.finish" : {
+      "comment" : "Read aloud for the mark on a map where a run ended.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Finish"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta"
+          }
+        }
+      }
+    },
+    "route.start" : {
+      "comment" : "Read aloud for the mark on a map where a run began.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Start"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salida"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partida"
+          }
+        }
+      }
+    },
     "Saved, but your watch still has the earlier version. Loopback tries again when it syncs with your server." : {
       "localizations" : {
         "es-ES" : {
@@ -16894,6 +17149,104 @@
         }
       }
     },
+    "Show the whole route" : {
+      "comment" : "Button on a map that was moved or zoomed: back to all of the run's route.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar toda la ruta"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon de hele route"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar o percurso inteiro"
+          }
+        }
+      }
+    },
+    "Slower" : {
+      "comment" : "At the slow end of a row of colours that stand for paces.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más lento"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langzamer"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais lento"
+          }
+        }
+      }
+    },
+    "Slower than %@ to faster than %@ %@. The faster, the wider the line." : {
+      "comment" : "Read aloud for the legend of a map of a run. First the slower pace, then the faster one, then the unit, as in: Slower than 6:10 to faster than 5:20 /km.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Slower than %1$@ to faster than %2$@ %3$@. The faster, the wider the line."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De más lento de %1$@ a más rápido de %2$@ %3$@. Cuanto más rápido, más ancha la línea."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Van langzamer dan %1$@ tot sneller dan %2$@ %3$@. Hoe sneller, hoe breder de lijn."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De mais lento do que %1$@ a mais rápido do que %2$@ %3$@. Quanto mais rápido, mais larga a linha."
+          }
+        }
+      }
+    },
+    "The run over time" : {
+      "comment" : "Read aloud as the name of the chart of a run's pace and heart rate. What it shows is read after it.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La carrera a lo largo del tiempo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De run in de tijd"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A corrida ao longo do tempo"
+          }
+        }
+      }
+    },
     "The watch has no cadence or power targets indoors, so this run goes without them." : {
       "localizations" : {
         "es-ES" : {
@@ -16912,6 +17265,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Em interior, o relógio não tem objetivos de cadência nem de potência, por isso esta corrida fica sem eles."
+          }
+        }
+      }
+    },
+    "There is too little GPS in this run to tell the pace along the route." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay muy poco GPS en esta carrera para mostrar el ritmo a lo largo de la ruta."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is te weinig gps in deze run om het tempo langs de route te laten zien."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Há GPS a menos nesta corrida para mostrar o ritmo ao longo do percurso."
           }
         }
       }
