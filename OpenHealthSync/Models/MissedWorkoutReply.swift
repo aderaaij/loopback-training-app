@@ -287,6 +287,12 @@ extension WorkoutFeedback {
     }
 }
 
+/// A workout missed on a day. Moved and missed again, it is another one.
+private nonisolated struct Miss: Hashable {
+    let workoutId: UUID
+    let day: Date
+}
+
 extension Sequence where Element == WorkoutFeedback {
     /// The check-in that holds for the workout scheduled on `date`: the last,
     /// since one with only a reason can be followed by one that moves or
@@ -298,10 +304,6 @@ extension Sequence where Element == WorkoutFeedback {
     /// One check-in per missed workout, the last of each, in the order they
     /// were in: a reason and the decision after it are one missed workout.
     func lastOfEach(calendar: Calendar = .current) -> [WorkoutFeedback] {
-        struct Miss: Hashable {
-            let workoutId: UUID
-            let day: Date
-        }
         var last: [Miss: WorkoutFeedback] = [:]
         for entry in self {
             let miss = Miss(workoutId: entry.workoutId, day: calendar.startOfDay(for: entry.scheduledDate))
