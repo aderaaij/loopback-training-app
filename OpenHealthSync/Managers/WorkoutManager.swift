@@ -531,12 +531,15 @@ class WorkoutManager {
     /// Sends what an earlier pass could not: a run that came in while the
     /// phone was locked or the server out of reach, or one that is due to go
     /// again for its late figures. Health reports a workout once, so without
-    /// this it would wait for the next workout. Costs nothing when nothing is
+    /// this it would wait for the next workout. Also when the athlete has come
+    /// to share more of the past. Costs next to nothing when nothing is
     /// waiting.
     /// Returns whether there was.
     @discardableResult
     func finishInterruptedUploads() async -> Bool {
-        guard leftUnfinished || !owedAgain().isEmpty || !workoutsDueForResend().isEmpty else { return false }
+        if !leftUnfinished, owedAgain().isEmpty, workoutsDueForResend().isEmpty {
+            guard let history = await sharedHistory(), history.hasMore else { return false }
+        }
         await extractNewWorkouts()
         return true
     }
@@ -555,6 +558,11 @@ class WorkoutManager {
         #endif
         guard await apiClient.isConfigured else { return }
 
+        guard let history = await sharedHistory() else {
+            leftUnfinished = true
+            return
+        }
+
         // Fetch all workout types (not just the UI filter) so strength,
         // flexibility, etc. are also extracted and sent to the Training API.
         guard await fetchAllRecentWorkoutsAsync() else {
@@ -569,21 +577,31 @@ class WorkoutManager {
         let pending = allWorkouts.filter { summary in
             !sent.contains(summary.id.uuidString) &&
             SyncPositions.workoutMayGo(started: summary.startDate) &&
+            // Under way at the moment the athlete's limit falls: Health hands
+            // over the workout, with its samples from that moment on.
+            summary.startDate >= history.workoutsFrom &&
             !beingSent.contains(summary.id)
         }
 
         // Plus the ones sent before their late figures could have arrived,
-        // before the watch's tick for their session had, or without the
-        // session they were run as. The last two are found only once, so they
-        // are written down until they have gone.
+        // before the watch's tick for their session had, without the session
+        // they were run as, or without samples that weren't shared then. The
+        // last three are found only once, so they are written down until they
+        // have gone.
         let due = workoutsDueForResend()
         let tickedLate = await workoutsTickedOffSinceSent()
         let ranAs = await workoutsRunAsASessionSinceSent()
+        let sharedLate = allWorkouts.filter { summary in
+            summary.startDate < history.sharedLateBefore &&
+            sent.contains(summary.id.uuidString) &&
+            SyncPositions.workoutMayGo(started: summary.startDate)
+        }.map(\.id)
         noteOwedAgain {
-            $0.formUnion(tickedLate.union(ranAs).map(\.uuidString))
+            $0.formUnion(tickedLate.union(ranAs).union(sharedLate).map(\.uuidString))
             // One that is no longer in Health, or in the window, can't go.
             $0.formIntersection(allWorkouts.map(\.id.uuidString))
         }
+        history.save()
         let again = due.union(owedAgain())
         let resend = allWorkouts.filter { summary in
             again.contains(summary.id.uuidString) &&
@@ -598,6 +616,46 @@ class WorkoutManager {
 
         // Process concurrently in batches
         await extractInBatches(ready)
+    }
+
+    // MARK: - History Shared Later
+
+    private static let historySentKey = "workoutHistorySent"
+
+    /// How far back Health shares workouts and what was recorded in them,
+    /// against how far back it did when they were sent.
+    private struct SharedHistory {
+        /// Workouts that began earlier are not to be sent.
+        var workoutsFrom = Date.distantPast
+        /// Workouts that began earlier were sent without samples that can be
+        /// read now, and are to go once more.
+        var sharedLateBefore = Date.distantPast
+        /// Health holds more than when the workouts were sent.
+        var hasMore = false
+        var sent: HealthHistorySent
+
+        func save() { sent.save(key: WorkoutManager.historySentKey) }
+    }
+
+    /// Nil when Health is closed.
+    private func sharedHistory() async -> SharedHistory? {
+        let access = HealthHistoryAccess(healthStore: healthStore)
+        let types = DataDomains.training.sampleTypes
+        let names = Set(types.map(\.identifier))
+        var sent = HealthHistorySent(key: Self.historySentKey)
+        guard let limits = try? await access.limits(on: types, noted: sent) else { return nil }
+        sent.note(limits)
+
+        let stretches = sent.toLookInto(
+            names, now: limits, from: WorkoutHistoryWindow.current.startDate() ?? .distantPast, calendar: .current
+        )
+        let readable = await access.readable(types, in: stretches)
+        var history = SharedHistory(sent: sent)
+        history.workoutsFrom = limits[HKObjectType.workoutType().identifier] ?? .distantPast
+        history.sharedLateBefore = readable.compactMap { sent.back[$0] }.max() ?? .distantPast
+        history.hasMore = !readable.isEmpty
+        history.sent.sent(names, now: limits, readable: readable)
+        return history
     }
 
     private func owedAgain() -> Set<String> {

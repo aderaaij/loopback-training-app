@@ -68,6 +68,7 @@ Syncs daily health metrics directly from HealthKit to your Loopback Server, givi
 - VO2 Max, respiratory rate, SpO2
 - Daily steps and active energy burned
 - Syncs on app launch, foreground, and incrementally
+- Works when you share only the past 30 days with it, a choice Apple Health offers on iOS 27: the day the limit falls in is left out rather than sent as half a day, Settings → Sync says from which day your data is shared, and the older data follows by itself once you share it
 
 ### Missed Workout Detection
 

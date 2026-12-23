@@ -3729,6 +3729,75 @@
         }
       }
     },
+    "Apple Health shares some of this only from %@ on." : {
+      "comment" : "Under a kind of health data that is made up of several readings, some of which can only be read from that day on. The placeholder is a date written out, as in “23 November 2026”.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health comparte parte de esto solo desde el %@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health deelt een deel hiervan pas vanaf %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Apple Health só partilha parte disto a partir de %@."
+          }
+        }
+      }
+    },
+    "Apple Health shares some of your data only from %@ on." : {
+      "comment" : "At the end of onboarding, before “To share older data as well…”. The placeholder is a date written out, as in “23 November 2026”.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health comparte parte de tus datos solo desde el %@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health deelt een deel van je gegevens pas vanaf %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Apple Health só partilha parte dos teus dados a partir de %@."
+          }
+        }
+      }
+    },
+    "Apple Health shares this from %@ on, nothing older." : {
+      "comment" : "Under a kind of health data. The placeholder is a date written out, as in “23 November 2026”.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health comparte esto desde el %@, nada anterior."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health deelt dit vanaf %@, niets van daarvoor."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Apple Health partilha isto a partir de %@, nada anterior."
+          }
+        }
+      }
+    },
     "Archived" : {
       "comment" : "Status chip on a training plan that was retired.",
       "localizations" : {
@@ -14475,6 +14544,29 @@
         }
       }
     },
+    "Older data" : {
+      "comment" : "Header above a text on how to share data from further back in Apple Health than the app can read now.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datos más antiguos"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oudere gegevens"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dados mais antigos"
+          }
+        }
+      }
+    },
     "On a treadmill" : {
       "comment" : "Switch on a planned run's page: the athlete will do this run on a treadmill.",
       "localizations" : {
@@ -16912,6 +17004,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Em interior, o relógio não tem objetivos de cadência nem de potência, por isso esta corrida fica sem eles."
+          }
+        }
+      }
+    },
+    "To share older data as well, open the Settings app, go to Privacy & Security → Health → Loopback, tap Manage Access, and choose All Recorded Data and Future Data. Loopback then sends the older data by itself." : {
+      "comment" : "“Privacy & Security”, “Health”, “Manage Access” and “All Recorded Data and Future Data” are in Apple's Settings app: use the names it shows in your language.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para compartir también datos más antiguos, abre la app Ajustes, ve a Privacidad y seguridad → Salud → Loopback, toca Gestionar acceso y elige Todo lo registrado y datos futuros. Loopback envía entonces los datos más antiguos por sí solo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wil je ook oudere gegevens delen? Open de app Instellingen, ga naar Privacy en beveiliging → Gezondheid → Loopback, tik op Beheer toegang en kies Alle vastgelegde en toekomstige gegevens. Loopback verstuurt de oudere gegevens dan vanzelf."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para partilhares também dados mais antigos, abre a app Definições, vai a Privacidade e segurança → Saúde → Loopback, toca em Gerir acesso e escolhe Todos os dados registados e dados futuros. O Loopback envia depois os dados mais antigos sozinho."
           }
         }
       }

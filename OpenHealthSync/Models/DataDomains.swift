@@ -262,6 +262,12 @@ nonisolated extension DataDomains {
         elements.reduce(into: Set<HKObjectType>()) { $0.formUnion($1.ownReadTypes) }
     }
 
+    /// The read types that have samples, which are the ones the athlete can
+    /// share only the recent part of.
+    var sampleTypes: Set<HKSampleType> {
+        Set(healthKitReadTypes.compactMap { $0 as? HKSampleType })
+    }
+
     /// The type whose newest sample stands in for the whole domain when
     /// measuring evidence. Each is the one an athlete sharing that domain would
     /// certainly have: no sample here means the domain isn't flowing, whatever

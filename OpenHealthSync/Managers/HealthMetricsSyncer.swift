@@ -32,6 +32,12 @@ actor HealthMetricsSyncer {
     /// on for a watch that records none.
     private let wristTemperatureBackfillKey = "wristTemperatureBackfillAttempts"
     private let wristTemperatureBackfillDone = 3
+    /// How far back each kind of data was shared when its history was sent
+    /// (`HealthHistorySent`).
+    private let historySentKey = "healthHistorySent"
+    /// From when on Health lets the app read, as every pass finds it before it
+    /// reads anything else.
+    private var limits = HealthHistoryLimits()
     /// Asked for anew each time. The app can live on for days, and a calendar
     /// kept from its start would go on cutting days at the midnights of the
     /// zone the athlete has since left.
@@ -178,6 +184,8 @@ actor HealthMetricsSyncer {
         // data they've declined to share.
         guard !domains.intersection([.recovery, .body, .activity, .nutrition]).isEmpty else { return }
 
+        try await readLimits(for: domains)
+
         // One-shot history push, retried on every sync trigger until it lands,
         // and idempotent server-side so a half-finished attempt costs nothing.
         // It sits here rather than on the sleep path because it covers every
@@ -189,6 +197,8 @@ actor HealthMetricsSyncer {
             } catch {
                 AppLog.health.error("History backfill failed: \(String(describing: error), privacy: .public)")
             }
+        } else if !historyBackfillInFlight {
+            await sendNewlySharedHistory(domains: domains)
         }
 
         // Sleep ships as raw samples on its own path; its errors are recorded
@@ -228,6 +238,71 @@ actor HealthMetricsSyncer {
         }
 
         if let quantityError { throw quantityError }
+    }
+
+    // MARK: - Limited history
+    //
+    // On iOS 27 the athlete can share only the recent part of a kind of data,
+    // and the rest later (`Models/HealthHistoryLimits.swift`).
+
+    private var historyAccess: HealthHistoryAccess { HealthHistoryAccess(healthStore: healthStore) }
+
+    /// Finds out from when on the consented data can be read, and notes the
+    /// limits that are new.
+    private func readLimits(for domains: DataDomains) async throws {
+        let types = Self.dailyTypes(domains)
+        var sent = HealthHistorySent(key: historySentKey)
+        let found = try await historyAccess.limits(on: types, noted: sent)
+        limits.update(Set(types.map(\.identifier)), with: found)
+        sent.note(found)
+        sent.save(key: historySentKey)
+    }
+
+    /// What this syncer reads. Workouts and what is recorded during them are
+    /// `WorkoutManager`'s.
+    private static func dailyTypes(_ domains: DataDomains) -> Set<HKSampleType> {
+        domains.subtracting(.training).sampleTypes
+    }
+
+    /// The kinds of data that turn out to be readable from before what was
+    /// sent of them. Empty without a query for whoever never set a limit.
+    private func newlyReadable(in domains: DataDomains, from start: Date) async -> Set<String> {
+        let types = Self.dailyTypes(domains)
+        let stretches = HealthHistorySent(key: historySentKey).toLookInto(
+            Set(types.map(\.identifier)), now: limits, from: start, calendar: calendar
+        )
+        return await historyAccess.readable(types, in: stretches)
+    }
+
+    /// The athlete shares more of the past than when it was sent: it goes
+    /// again, once, for the domains it is about.
+    private func sendNewlySharedHistory(domains: DataDomains) async {
+        // After signing in to another account, what was recorded before is
+        // not to be sent, whatever Health shares of it.
+        let start = max(historyStart(Date()), SyncPositions.healthBegins() ?? .distantPast)
+        let readable = await newlyReadable(in: domains, from: start)
+        let widened = domains.elements.filter { domain in
+            Self.dailyTypes(domain).contains { readable.contains($0.identifier) }
+        }
+        guard !widened.isEmpty else { return }
+        AppLog.health.info("Health shares older data now, sending the history again")
+        do {
+            _ = try await backfillOnce(domains: DataDomains(widened))
+        } catch {
+            AppLog.health.error("Sending newly shared history failed: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    /// The domains of which Health holds an older part back, for the athlete
+    /// to see. Empty when it tells of no limit, which is not the same as
+    /// sharing everything.
+    func historyNotices(for domains: DataDomains) async -> [DataDomains: HealthHistoryLimits.Notice] {
+        guard let found = try? await historyAccess.limits(
+            on: domains.sampleTypes, noted: HealthHistorySent(key: historySentKey)
+        ) else { return [:] }
+        return domains.elements.reduce(into: [:]) { notices, domain in
+            notices[domain] = found.notice(for: Set(domain.sampleTypes.map(\.identifier)), calendar: calendar)
+        }
     }
 
     private func syncQuantityMetrics(now: Date, domains: DataDomains) async throws {
@@ -294,6 +369,12 @@ actor HealthMetricsSyncer {
     }
 
     // MARK: - Fetch All Metrics
+
+    /// Every reading by day begins here: not on the day the athlete's limit
+    /// cuts, whose total would be its tail.
+    private func firstDay(of type: HKSampleType, from start: Date) -> Date {
+        limits.firstDay(of: type.identifier, from: start, calendar: calendar)
+    }
 
     /// Nil for a kind of data that can't be had, which leaves it out of the
     /// day. Throws when Health is closed: days would come out empty or with
@@ -594,6 +675,8 @@ actor HealthMetricsSyncer {
         from startDate: Date,
         to endDate: Date
     ) async throws -> (counts: [Date: Int], sources: [Date: [String]]) {
+        let startDate = firstDay(of: HKQuantityType(.dietaryEnergyConsumed), from: startDate)
+        guard startDate < endDate else { return ([:], [:]) }
         let predicate = HKQuery.predicateForSamples(withStart: startDate, end: endDate, options: .strictStartDate)
 
         return try await withCheckedThrowingContinuation { continuation in
@@ -631,6 +714,8 @@ actor HealthMetricsSyncer {
         from startDate: Date,
         to endDate: Date
     ) async throws -> [Date: Int] {
+        let startDate = firstDay(of: HKQuantityType(identifier), from: startDate)
+        guard startDate < endDate else { return [:] }
         let predicate = HKQuery.predicateForSamples(withStart: startDate, end: endDate, options: .strictStartDate)
 
         return try await withCheckedThrowingContinuation { continuation in
@@ -684,6 +769,8 @@ actor HealthMetricsSyncer {
     ) async throws -> [Date: Double] {
         guard enabled else { return [:] }
         let quantityType = HKQuantityType(identifier)
+        let startDate = firstDay(of: quantityType, from: startDate)
+        guard startDate < endDate else { return [:] }
         let interval = DateComponents(day: 1)
         let anchorDate = calendar.startOfDay(for: startDate)
 
@@ -729,6 +816,8 @@ actor HealthMetricsSyncer {
     ) async throws -> [Date: Double] {
         guard enabled else { return [:] }
         let quantityType = HKQuantityType(identifier)
+        let startDate = firstDay(of: quantityType, from: startDate)
+        guard startDate < endDate else { return [:] }
         let interval = DateComponents(day: 1)
         let anchorDate = calendar.startOfDay(for: startDate)
 
@@ -780,6 +869,8 @@ actor HealthMetricsSyncer {
     ) async throws -> [Date: Double] {
         guard enabled else { return [:] }
         let quantityType = HKQuantityType(.appleSleepingWristTemperature)
+        let startDate = firstDay(of: quantityType, from: startDate)
+        guard startDate < endDate else { return [:] }
         // Any sample that ends inside the window, wherever it started.
         let predicate = NSPredicate(
             format: "%K >= %@ AND %K <= %@",
@@ -820,6 +911,8 @@ actor HealthMetricsSyncer {
     ) async throws -> [Date: Double] {
         guard enabled else { return [:] }
         let quantityType = HKQuantityType(identifier)
+        let startDate = firstDay(of: quantityType, from: startDate)
+        guard startDate < endDate else { return [:] }
         let predicate = HKQuery.predicateForSamples(withStart: startDate, end: endDate, options: .strictStartDate)
         let sortDescriptor = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)
 
@@ -999,6 +1092,8 @@ actor HealthMetricsSyncer {
 
         let end = Date()
         let start = historyStart(end)
+        try await readLimits(for: domains)
+        let readable = await newlyReadable(in: domains, from: start)
 
         var samples: [SleepSamplePayload] = []
         var result: (stored: Int, daysUpdated: Int) = (0, 0)
@@ -1014,7 +1109,8 @@ actor HealthMetricsSyncer {
             recordSleepSuccess(.late)
         }
 
-        let metrics = try await fetchMetrics(from: start, to: end, domains: domains)
+        let firstDay = SyncPositions.firstDay(calendar: calendar)
+        let metrics = try await fetchMetrics(from: start, to: end, domains: domains).filter { $0.date >= firstDay }
         if !metrics.isEmpty {
             try await apiClient.sendHealthMetrics(HealthMetricsBulkPayload(metrics: metrics))
         }
@@ -1055,6 +1151,9 @@ actor HealthMetricsSyncer {
         if domains.contains(.recovery), metrics.contains(where: { $0.wristTemperature != nil }) {
             SyncPositions.write(wristTemperatureBackfillDone, forKey: wristTemperatureBackfillKey)
         }
+        var sent = HealthHistorySent(key: historySentKey)
+        sent.sent(Set(Self.dailyTypes(domains).map(\.identifier)), now: limits, readable: readable)
+        sent.save(key: historySentKey)
         AppLog.health.info("History backfill: sent \(samples.count) sleep samples (server stored \(result.stored) across \(result.daysUpdated) day(s)), \(metrics.count) days of metrics, and \(nutritionDays.map(String.init) ?? "no") days of nutrition")
         return HealthHistoryBackfillResult(
             sleepSamplesStored: result.stored,
@@ -1065,7 +1164,12 @@ actor HealthMetricsSyncer {
     }
 
     private func uploadSleepSamples(_ all: [SleepSamplePayload]) async throws -> (stored: Int, daysUpdated: Int) {
-        let samples = all.filter { SyncPositions.sleepMayGo(started: $0.start) }
+        // The night the athlete's limit cuts stays out: the server would
+        // store what is left of it as the whole night.
+        let firstNight = limits[HKCategoryType(.sleepAnalysis).identifier].map {
+            HealthHistoryLimits.firstWholeNight(from: $0, calendar: calendar)
+        } ?? .distantPast
+        let samples = all.filter { $0.start >= firstNight && SyncPositions.sleepMayGo(started: $0.start) }
         var stored = 0
         var daysUpdated = Set<String>()
         let timezone = TimeZone.current.identifier
