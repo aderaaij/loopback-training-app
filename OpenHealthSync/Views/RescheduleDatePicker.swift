@@ -26,10 +26,7 @@ struct RescheduleDatePicker: View {
     init(workout: MissedWorkoutInfo, onConfirm: @escaping (_ newDate: Date, _ skipping: [MissedWorkoutInfo]) -> Void) {
         self.workout = workout
         self.onConfirm = onConfirm
-        // A run that isn't due yet defaults to the day after it; a missed one
-        // to tomorrow.
-        let from = workout.isUpcoming ? workout.scheduledDate : Date()
-        _selectedDate = State(initialValue: Calendar.current.date(byAdding: .day, value: 1, to: from) ?? from)
+        _selectedDate = State(initialValue: workout.suggestedDay())
     }
 
     private var availableDates: [Date] {
@@ -55,6 +52,7 @@ struct RescheduleDatePicker: View {
                 VStack(spacing: LB.Space.xs) {
                     Text("Reschedule \(workout.displayName)")
                         .font(.lbDisplay(.subheadline, .semibold))
+                        .multilineTextAlignment(.center)
                     Text("Pick a new day")
                         .font(.lbBody(.body))
                         .foregroundStyle(LB.textSecondary)
@@ -64,17 +62,21 @@ struct RescheduleDatePicker: View {
                 // Date grid — 2 rows of 7 days
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: LB.Space.xs), count: 7), spacing: LB.Space.sm) {
                     ForEach(availableDates, id: \.self) { date in
-                        RescheduleDayCell(
-                            date: date,
-                            isToday: calendar.isDateInToday(date),
-                            isSelected: calendar.isDate(date, inSameDayAs: selectedDate),
-                            isCurrentDay: isCurrentDay(date),
-                            hasWorkout: workoutsOnDay(date) != nil
-                        )
-                        .onTapGesture {
-                            guard !isCurrentDay(date) else { return }
+                        let isSelected = calendar.isDate(date, inSameDayAs: selectedDate)
+                        Button {
                             selectedDate = date
+                        } label: {
+                            RescheduleDayCell(
+                                date: date,
+                                isToday: calendar.isDateInToday(date),
+                                isSelected: isSelected,
+                                isCurrentDay: isCurrentDay(date),
+                                hasWorkout: workoutsOnDay(date) != nil
+                            )
                         }
+                        .buttonStyle(.plain)
+                        .disabled(isCurrentDay(date))
+                        .accessibilityAddTraits(isSelected ? .isSelected : [])
                     }
                 }
                 .padding(.horizontal, LB.Space.lg)
@@ -133,7 +135,8 @@ struct RescheduleDatePicker: View {
             Text(title)
                 .font(.lbBody(.body, .medium))
                 .foregroundStyle(prominent ? LB.onAccent : LB.accent)
-                .lineLimit(1)
+                .lineLimit(2)
+                .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity)
         }
         .disabled(isCurrentDay(selectedDate))
@@ -194,6 +197,13 @@ private struct RescheduleDayCell: View {
             }
         }
         .opacity(isCurrentDay ? 0.35 : 1)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(DaySpeech.label(
+            for: date,
+            isToday: isToday,
+            contents: hasWorkout ? [DaySpeech.name(of: .upcomingPlan)] : []
+        ))
     }
 }
 

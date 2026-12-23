@@ -411,8 +411,13 @@ struct LoginView: View {
             case .notLoopbackServer: return String(localized: "That address isn't a Loopback server.")
             case .databaseUnavailable: return String(localized: "Server reached, but its database is down. Try again shortly.")
             case .redirected: return apiError.errorDescription ?? String(localized: "This address redirects to another one.")
+            case .accountUnknown: return apiError.localizedDescription
             case .serverError(let code) where code == 401 || code == 403:
                 return String(localized: "Incorrect username or password.")
+            case .serverError:
+                // It was reached: "check the address" would send them looking
+                // in the wrong place.
+                return apiError.errorDescription ?? String(localized: "Invalid response from server")
             default: break
             }
         }

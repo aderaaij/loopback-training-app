@@ -15,6 +15,7 @@ struct TrainingCalendarView: View {
     @AppStorage("weekStartsOnMonday") private var weekStartsOnMonday: Bool = true
     @Environment(SetbackStore.self) private var setbackStore
     @Environment(RunCheckInStore.self) private var runCheckIns
+    @Environment(TimeAwayStore.self) private var timeAway
 
     private var calendar: Calendar {
         var cal = Calendar.current
@@ -23,6 +24,9 @@ struct TrainingCalendarView: View {
     }
 
     var body: some View {
+        // Once per pass: the week strip and the selected day read the same.
+        let itemsByDay = timelineItemsByDay
+
         ScrollView {
             VStack(spacing: 0) {
 
@@ -82,7 +86,7 @@ struct TrainingCalendarView: View {
                 // Week strip. The cards above each end a sibling gap short of
                 // it; this makes up the rest of a section gap.
                 WeekStripView(
-                    timelineItems: timelineItemsByDay,
+                    timelineItems: itemsByDay,
                     selectedDate: $resolvedSelectedDate
                 )
                 .padding(.top, LB.Space.md)
@@ -90,11 +94,17 @@ struct TrainingCalendarView: View {
                 // Selected day's workouts
                 DayDetailSection(
                     date: resolvedSelectedDate,
-                    items: selectedDayItems,
+                    items: itemsByDay[calendar.dateComponents([.year, .month, .day], from: resolvedSelectedDate)] ?? [],
                     workoutManager: workoutManager,
                     missedWorkoutDetector: missedWorkoutDetector
                 )
                 .padding(.top, LB.Space.md)
+
+                if TimeAwayCard.isShown(scheduleManager, timeAway) {
+                    TimeAwayCard()
+                        .lbScreenEdge()
+                        .padding(.top, LB.Space.xl)
+                }
             }
             .padding(.bottom, LB.Space.lg)
             // The page is exactly as wide as the screen, whatever a child
@@ -117,86 +127,13 @@ struct TrainingCalendarView: View {
     // MARK: - Merged Data
 
     private var timelineItemsByDay: [DateComponents: [TrainingTimelineItem]] {
-        var dict: [DateComponents: [TrainingTimelineItem]] = [:]
-
-        // Collect completed plan IDs so we can deduplicate past workouts
-        let completedPlanIds = Set(
-            scheduledWorkouts
-                .filter { $0.complete }
-                .map { $0.plan.id }
+        TrainingTimeline.itemsByDay(
+            scheduled: scheduledWorkouts,
+            calendarEntries: scheduleManager.calendarEntries,
+            workouts: workoutManager.allWorkouts,
+            links: scheduleManager.sessionLinks,
+            calendar: calendar
         )
-
-        for plan in scheduledWorkouts {
-            let item = TrainingTimelineItem.scheduledPlan(plan)
-            dict[item.dayComponents, default: []].append(item)
-        }
-
-        // Strength sessions from the unified schedule calendar (display-only).
-        // Runs from the feed are skipped: they already appear via the
-        // WorkoutKit schedule above.
-        var completedStrengthDays: Set<DateComponents> = []
-        for entry in scheduleManager.calendarEntries where entry.kind == .strength {
-            let item = TrainingTimelineItem.strengthSession(entry)
-            dict[item.dayComponents, default: []].append(item)
-            if entry.completed {
-                completedStrengthDays.insert(item.dayComponents)
-            }
-        }
-
-        for summary in workoutManager.allWorkouts {
-            // Skip past workouts that match a completed scheduled plan —
-            // the plan row already shows the completion status
-            if matchesCompletedPlan(summary, completedPlanIds: completedPlanIds) {
-                continue
-            }
-            // Likewise skip strength workouts on days whose scheduled session
-            // is completed — the session row carries the ✓ and links to it.
-            if summary.activityType == "traditionalStrength",
-               completedStrengthDays.contains(
-                   calendar.dateComponents([.year, .month, .day], from: summary.startDate)
-               ) {
-                continue
-            }
-            let item = TrainingTimelineItem.pastWorkout(summary)
-            dict[item.dayComponents, default: []].append(item)
-        }
-
-        for key in dict.keys {
-            dict[key]?.sort { $0.date < $1.date }
-        }
-
-        return dict
-    }
-
-    /// Check if a past workout corresponds to a completed scheduled plan.
-    private func matchesCompletedPlan(_ summary: WorkoutSummary, completedPlanIds: Set<UUID>) -> Bool {
-        guard !completedPlanIds.isEmpty else { return false }
-
-        // Match by time proximity: if a past workout starts within ±1 hour
-        // of a completed plan's scheduled date, it's the same workout
-        let oneHour: TimeInterval = 3600
-        for plan in scheduledWorkouts where plan.complete {
-            guard let scheduledDate = calendar.date(from: plan.date) else { continue }
-            if let linked = scheduleManager.linkedWorkoutId(forSession: plan.plan.id) {
-                // The server knows which workout counts for this session, so
-                // no guessing. One done on another day keeps its own row
-                // there; the session's row points at it.
-                if linked == summary.id, calendar.isDate(summary.startDate, inSameDayAs: scheduledDate) {
-                    return true
-                }
-                continue
-            }
-            let timeDiff = abs(summary.startDate.timeIntervalSince(scheduledDate))
-            if timeDiff <= oneHour {
-                return true
-            }
-        }
-        return false
-    }
-
-    private var selectedDayItems: [TrainingTimelineItem] {
-        let dc = calendar.dateComponents([.year, .month, .day], from: resolvedSelectedDate)
-        return timelineItemsByDay[dc] ?? []
     }
 }
 

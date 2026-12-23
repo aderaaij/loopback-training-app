@@ -265,6 +265,7 @@ struct CoachTextSection: View {
     private let delete: () async throws -> Void
 
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverOn
+    @Environment(\.dynamicTypeSize) private var textSize
     @State private var isExpanded = false
     @State private var confirmingDelete = false
     @State private var isDeleting = false
@@ -406,14 +407,14 @@ struct CoachTextSection: View {
 
     /// Never cut short with an ellipsis: the fold clips whole lines away.
     private func line(_ text: AttributedString) -> some View {
-        Text(Self.styled(text))
+        Text(Self.styled(text, at: textSize))
             .lineSpacing(LB.Space.xs)
             .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Bold and italic in the app's own face. Left to the system they come
     /// out in a face and weight of its choosing.
-    private static func styled(_ source: AttributedString) -> AttributedString {
+    private static func styled(_ source: AttributedString, at textSize: DynamicTypeSize) -> AttributedString {
         var styled = AttributedString()
         for run in source.runs {
             var piece = AttributedString(source[run.range])
@@ -424,7 +425,7 @@ struct CoachTextSection: View {
                 intent.subtract([.stronglyEmphasized, .emphasized])
                 piece.inlinePresentationIntent = intent.isEmpty ? nil : intent
                 let weight: Font.Weight = strong ? .semibold : .regular
-                piece.font = emphasized ? .lbBodyOblique(.body, weight) : .lbBody(.body, weight)
+                piece.font = emphasized ? .lbBodyOblique(.body, weight, at: textSize) : .lbBody(.body, weight)
                 if strong { piece.foregroundColor = LB.textPrimary }
             }
             styled.append(piece)

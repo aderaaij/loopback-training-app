@@ -131,6 +131,7 @@ struct WorkoutRow: View {
     @AppStorage(DisplayUnits.storageKey) private var units: DisplayUnits = .deviceDefault
     @Environment(ShoeStore.self) private var shoeStore
     @Environment(WorkoutScheduleManager.self) private var scheduleManager
+    @Environment(\.dynamicTypeSize) private var textSize
     var status: WorkoutExtractionStatus?
 
     var body: some View {
@@ -148,7 +149,10 @@ struct WorkoutRow: View {
                     .font(.lbDisplay(.subheadline, .semibold))
                     .foregroundStyle(LB.textPrimary)
 
-                HStack(spacing: LB.Space.sm) {
+                let figures = textSize > .large
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: LB.Space.xs))
+                    : AnyLayout(HStackLayout(spacing: LB.Space.sm))
+                figures {
                     Text(summary.startDate, style: .date)
                     if let distance = summary.distance {
                         Text(formatDistance(distance))
@@ -158,6 +162,7 @@ struct WorkoutRow: View {
                         WorkoutAnalysisMark()
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 .font(.lbMono(.caption))
                 .foregroundStyle(LB.textTertiary)
 
@@ -214,6 +219,7 @@ struct WorkoutRow: View {
             Image(systemName: "checkmark.circle.fill")
                 .foregroundStyle(LB.green)
                 .font(.lbBody(.secondary))
+                .accessibilityLabel("Synced")
         case .extracting, .sending:
             ProgressView()
                 .controlSize(.small)
@@ -222,6 +228,7 @@ struct WorkoutRow: View {
             Image(systemName: "exclamationmark.circle.fill")
                 .foregroundStyle(LB.red)
                 .font(.lbBody(.secondary))
+                .accessibilityLabel(Text("Not sent", comment: "Read aloud for a mark on a workout in a list: sending it to the server failed."))
         default:
             EmptyView()
         }
@@ -246,6 +253,10 @@ struct WorkoutDetailView: View {
     @State private var detailed: DetailedWorkout?
     /// Its heart rate against the zones; nil without heart rate.
     @State private var heartRate: HeartRateProfile?
+    /// Its session step by step; nil for a run without one.
+    @State private var intervals: IntervalResults?
+    /// The earlier runs on its route; nil until they were looked for.
+    @State private var sameRoute: SameRouteRuns?
     @State private var context: WorkoutContext?
     /// What the coach wrote about this workout; nil hides the Analysis card.
     /// Kept apart from the context, which is replaced when the plan link
@@ -283,6 +294,8 @@ struct WorkoutDetailView: View {
             awaitsAnalysis: context?.awaitsAnalysis == true
         )
     }
+
+    @Environment(\.dynamicTypeSize) private var textSize
 
     private var status: WorkoutExtractionStatus {
         workoutManager.extractionStatuses[summary.id] ?? .notExtracted
@@ -372,6 +385,12 @@ struct WorkoutDetailView: View {
             guard phase == .active, offersAnalysisAsk else { return }
             Task { await lookForAnalysis() }
         }
+        // Again when the route has come in, or more of it: the watch can hand
+        // it over after the run itself.
+        .task(id: detailed?.route?.last?.timestamp) {
+            guard let detailed, let found = await workoutManager.getSameRouteRuns(for: detailed) else { return }
+            sameRoute = found
+        }
         .task {
             // HealthKit detail and server plan-linkage load in parallel; the
             // context call 404s (→ nil) for workouts the server never saw,
@@ -379,32 +398,40 @@ struct WorkoutDetailView: View {
             async let detailedTask = workoutManager.getDetailedWorkout(for: summary.id)
             async let contextTask = workoutManager.apiClient.fetchWorkoutContext(id: summary.id)
             let read = await detailedTask
-            if let read { heartRate = await workoutManager.getHeartRateProfile(for: read) }
-            detailed = read
-            context = (try? await contextTask) ?? nil
-            analysis = context?.analysis
-            loading = false
-            // The lists mark a workout that has an analysis from rows read
-            // at launch; this answer is newer.
-            if context != nil {
+            // This runs again each time the page comes back on screen, also
+            // without a connection: what is there already stays then.
+            if let read {
+                heartRate = await workoutManager.getHeartRateProfile(for: read)
+                intervals = await workoutManager.getIntervalResults(for: read)
+                detailed = read
+            }
+            if let answer = try? await contextTask {
+                context = answer
+                analysis = answer.analysis
+                // The lists mark a workout that has an analysis from rows
+                // read at launch; this answer is newer.
                 scheduleManager.noteAnalysis(onWorkout: summary.id, exists: analysis != nil)
             }
+            loading = false
             // A difference the server knows of and this phone doesn't: a new
             // phone, or a reinstall since the run.
             if let record = context?.planDeviation,
                let sessionId = context?.planWorkoutId.flatMap(UUID.init(uuidString:)) {
                 runCheckIns.adopt(record, workout: summary, sessionId: sessionId)
             }
-            workoutShoe = await WorkoutShoeSection.load(
+            if let shoe = await WorkoutShoeSection.load(
                 workoutId: summary.id,
                 activityType: summary.activityType,
                 store: shoeStore
-            )
+            ) {
+                workoutShoe = shoe
+            }
             // The coach reads fuelling under Nutrition, so the card is for
             // athletes who share that. Nil too when the workout isn't on the
             // server yet or the server predates fuelling.
-            if DataConsent.current.contains(.nutrition) {
-                workoutFuel = await fuelStore.workoutFuel(workoutId: summary.id)
+            if DataConsent.current.contains(.nutrition),
+               let fuel = await fuelStore.workoutFuel(workoutId: summary.id) {
+                workoutFuel = fuel
             }
         }
     }
@@ -451,6 +478,10 @@ struct WorkoutDetailView: View {
                     Text(scheduleLine)
                         .font(.lbMono(.caption))
                         .foregroundStyle(LB.textTertiary)
+                }
+
+                if let note = CoachNote.shown(item.description) {
+                    CoachNoteDisclosure(note: note)
                 }
 
                 if let line = feedbackLine(from: context.feedback) {
@@ -664,6 +695,12 @@ struct WorkoutDetailView: View {
             Text(metaLine)
                 .font(.lbMono(.caption))
                 .foregroundStyle(LB.textTertiary)
+            if let weather = RunWeather(metadata: detailed?.metadata) {
+                Text(weather.line())
+                    .textCase(.uppercase)
+                    .font(.lbMono(.caption))
+                    .foregroundStyle(LB.textTertiary)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -698,15 +735,28 @@ struct WorkoutDetailView: View {
             }
         }
 
+        if let sameRoute, !sameRoute.earlier.isEmpty {
+            SameRouteSection(runs: sameRoute, units: units, workoutManager: workoutManager)
+        }
+
         if let hr = d.heartRate, let heartRate {
             LBDetailSection(title: "Heart rate", trailing: hrTrailing(hr)) {
                 LBHeartRateZones(profile: heartRate)
             }
         }
 
-        if let splits = d.splits, !splits.isEmpty {
-            LBDetailSection(title: "1 km splits", trailing: splitsTrailing(splits)) {
-                LBSplitsList(splits: splits)
+        if let intervals {
+            LBDetailSection(title: String(
+                localized: "Step by step",
+                comment: "Section title on a finished run: each step of its planned session, planned against run."
+            )) {
+                LBIntervalResults(results: intervals)
+            }
+        }
+
+        if let splits = SplitTable(d, units: units) {
+            LBDetailSection(title: units == .imperial ? "1 mile splits" : "1 km splits", trailing: splitsTrailing(splits)) {
+                LBSplitsList(table: splits, units: units)
             }
         }
     }
@@ -746,12 +796,18 @@ struct WorkoutDetailView: View {
     private func statSection(_ d: DetailedWorkout) -> some View {
         let specs = statSpecs(d)
         if let effort = d.effortScore ?? d.estimatedEffortScore {
-            // Stat rows stretch to match the (taller) gauge so the bottoms align.
-            HStack(alignment: .top, spacing: LB.Space.md) {
-                statColumn(specs, stretch: true)
+            // Stat rows stretch to match the (taller) gauge so the bottoms
+            // align. In large type the two need a row each.
+            let wide = textSize > .large
+            let layout = wide
+                ? AnyLayout(VStackLayout(spacing: LB.Space.md))
+                : AnyLayout(HStackLayout(alignment: .top, spacing: LB.Space.md))
+            layout {
+                statColumn(specs, stretch: !wide)
                 LBEffortGauge(score: effort,
                               estimated: d.effortScore == nil,
-                              zone: effortZone(d))
+                              zone: effortZone(d),
+                              wide: wide)
             }
             .fixedSize(horizontal: false, vertical: true)
         } else {
@@ -852,10 +908,7 @@ struct WorkoutDetailView: View {
     }
 
     private func avgHR(_ d: DetailedWorkout) -> Int? {
-        guard let hr = d.heartRate else { return nil }
-        let vals = hr.map(\.value).filter { $0 > 0 }
-        guard !vals.isEmpty else { return nil }
-        return Int((vals.reduce(0, +) / Double(vals.count)).rounded())
+        d.heartRate?.averageHeartRate
     }
 
     /// The zone the average heart rate falls in, by the same zones as the
@@ -889,22 +942,11 @@ struct WorkoutDetailView: View {
         )
     }
 
-    private func splitsTrailing(_ splits: [Split]) -> String {
-        let paces = splits.map(\.pace).filter { $0 > 0 }
-        guard !paces.isEmpty else { return "" }
-        let avg = paces.reduce(0, +) / Double(paces.count)
-        // The splits themselves stay 1 km long; only their pace converts, so
-        // say which pace this is when it isn't per km.
-        let pace = units.paceNumber(secondsPerKm: avg)
-        guard units != .metric else {
-            return String(
-                localized: "avg \(pace)",
-                comment: "Beside a workout's 1 km splits: their average pace, kept short, as in: avg 5:42."
-            )
-        }
+    private func splitsTrailing(_ splits: SplitTable) -> String {
+        guard let average = splits.averagePace else { return "" }
         return String(
-            localized: "avg \(pace) \(units.paceUnit)",
-            comment: "Beside a workout's 1 km splits: their average pace and its unit, kept short, as in: avg 9:10 /mi."
+            localized: "avg \(units.paceNumber(secondsPerKm: average))",
+            comment: "Beside a workout's splits, per kilometer or per mile: their average pace, kept short, as in: avg 5:42."
         )
     }
 

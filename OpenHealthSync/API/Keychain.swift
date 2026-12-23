@@ -55,6 +55,20 @@ enum Keychain {
         return String(data: data, encoding: .utf8)
     }
 
+    /// Whether `key` is there but can't be read yet: after a restart, until
+    /// the phone has been unlocked once.
+    static func isLocked(_ key: String) -> Bool {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: key,
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne,
+        ]
+        var result: AnyObject?
+        return SecItemCopyMatching(query as CFDictionary, &result) == errSecInteractionNotAllowed
+    }
+
     static func delete(_ key: String) {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,

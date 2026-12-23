@@ -36,7 +36,8 @@ Fetches planned workouts from your Loopback Server and schedules them on Apple W
 
 - Structured workouts with warm-up, interval blocks, and cooldown
 - Training goals (distance, time, energy, open)
-- Training alerts for heart rate zones, pace, cadence, and power
+- Training alerts for heart rate zones, pace, cadence, and power. Pace alerts go by your current pace, or by your average pace if you choose that in Settings under Training
+- Your coach's note on a session, why it is in the plan and how to run it, on the planned run's page and with the plan on the page of the finished run
 - Auto-sync: new queued workouts are pulled automatically on app launch and foreground
 - Queue lifecycle preserved (pending → synced → completed) for full traceability
 
@@ -46,10 +47,13 @@ Pulls detailed workout data from HealthKit and sends it to your Loopback Server:
 
 - GPS routes with altitude, speed, and course data
 - Heart rate, cadence, power, speed, stride length, vertical oscillation, and ground contact time series
-- Auto-computed 1km splits with elevation gain/loss and average metrics
+- Auto-computed 1km splits with elevation gain/loss and average metrics; a workout's page shows them per mile if you read in miles
 - Structured activity segments from WorkoutKit compositions
 - Workout events (pause, resume, lap, segment, marker)
 - A workout's page shows its heart rate over time and how long it spent in each of the five zones: your own zones from Apple Health on iOS 27, an estimate where it has none
+- The earlier times you ran the same route, on a run's page: date, time, pace and heart rate, with this run among them and the fastest marked
+- The temperature and humidity your watch noted with an outdoor workout, on its page
+- A run done from a structured session shows it step by step: warm-up, each rep, recovery and cooldown, with what was planned beside the pace, time or distance and heart rate you ran
 - Plan workout linking: completed workouts matched to their originating plan by time proximity
 - All workout types synced (running, cycling, strength, flexibility, yoga, HIIT, 30+ types)
 - Background sync via HealthKit observers — workouts upload automatically after completion
@@ -76,6 +80,9 @@ Detects past-due incomplete workouts and collects structured feedback:
 ### Also in the app
 
 - **Move, skip or do it today**: change a planned run before it lapses, with a reason the coach can read; the watch follows
+- **On a treadmill**: switch it on for a planned run, on the run's page, and your watch starts it as an indoor run. The coach sees it too, and you can take it back until you run
+- **Time away**: going on holiday or travelling for work? Give the first and the last day, and settle every run planned in between in one go: keep it, move it to a free day just before or after, or skip it. Your coach reads the days and what you wrote about them, and you can take them back
+- **A reminder of what's next**: a notification with your next planned run or strength session, the evening before or on the morning itself. A tap opens the run. Off until you choose it in Settings
 - **Link a run to its session**: tie a run you did to the planned session it belongs to when the app did not match them
 - **Why a run differed**: when a run comes out shorter or longer than its planned session, or isn't run the way it was planned, the app asks why and the coach reads your answer with the run
 - **A reminder to ask for the analysis**: shortly after a run reaches your server, a notification reminds you to go through it with your coach while it's fresh, and a tap opens the run with the message to send. Strength sessions from your strength app get one too. Not sent once your coach has written about the run, and it can be switched off in Settings
@@ -91,6 +98,7 @@ Detects past-due incomplete workouts and collects structured feedback:
 - **Apple Watch app**: your next planned runs on your wrist, the first one with its day, how long it is, the shoes you planned for it and its steps. A button opens that run in the Workout app, which is where runs are started and recorded. Planned strength sessions are listed among the runs. The iPhone app hands the runs to the watch; the watch app has no sign-in of its own
 - **Apple Watch complication**: your next run on the watch face and in the Smart Stack, with the week ahead drawn around it: seven days from today on, lit where a run is planned. A planned strength session shows when it is what comes next. As a circle, three lines, a corner or one line of text. A tap opens the watch app
 - **Themes**: six colour themes, each with a light and a dark mode, or light and dark with your phone. The widgets, the Apple Watch app and the picture you share of a run take the theme too, and there is an app icon to match each. In Settings under Appearance
+- **Larger text and VoiceOver**: the app's type follows the text size set in iOS, up to about twice the standard size, and VoiceOver reads the calendar, the charts and the effort gauge in words
 - **Trends**: mileage and missed sessions over time, plus nutrition if you share it
 - **Recovery trends**: under Trends, if you share recovery data: resting heart rate, HRV, sleep, breathing rate, blood oxygen and wrist temperature over the last week next to your own usual range, and steps and active energy if you share those; and when you slept, night by night, with your usual times. It describes and gives no score (needs a Loopback Server with `/api/health/metrics/usual` and `/api/health/sleep/nights`)
 - **Pace calculator**: work out pace, distance or finish time from the other two, with splits, in kilometres or miles
@@ -129,11 +137,11 @@ Loopback connects to a self-hosted [Loopback Server](https://github.com/aderaaij
 ```bash
 git clone https://github.com/aderaaij/loopback-training-server.git
 cd loopback-training-server
-cp .env.example .env      # set BOOTSTRAP_ADMIN_PASSWORD
+cp .env.example .env
 docker compose up -d      # pulls a prebuilt image; migrations run automatically
 ```
 
-Open the dashboard at `http://localhost:8001`, sign in as `admin`, and create an account for each athlete — the app signs in with those credentials. The full quick start, multi-user walkthrough, and exposure options are in the [server README](https://github.com/aderaaij/loopback-training-server#quick-start). The API runs on port 8001 by default; expose it over HTTPS using [Tailscale Funnel](https://tailscale.com/kb/1223/funnel/) or a reverse proxy like Caddy/nginx.
+Open the dashboard at `http://localhost:8001`, choose a password for the `admin` account on the setup screen, and create an account for each athlete — the app signs in with those credentials. The full quick start, multi-user walkthrough, and exposure options are in the [server README](https://github.com/aderaaij/loopback-training-server#quick-start). The API runs on port 8001 by default; expose it over HTTPS using [Tailscale Funnel](https://tailscale.com/kb/1223/funnel/) or a reverse proxy like Caddy/nginx.
 
 ### Key Endpoints
 
@@ -142,6 +150,7 @@ Open the dashboard at `http://localhost:8001`, sign in as `admin`, and create an
 | `POST` | `/api/workouts` | Accepts extracted workout JSON (upserts by workout ID) |
 | `GET` | `/api/workouts/queue` | Returns pending workout compositions for Apple Watch |
 | `PATCH` | `/api/workouts/queue/{id}` | Updates queue item status (synced, completed) |
+| `PATCH` | `/api/queue/{id}` | Sets where a planned run is done: outdoors or on a treadmill |
 | `PUT` | `/api/workouts/inventory` | Syncs device workout inventory (completion status) |
 | `POST` | `/api/health/metrics` | Bulk upsert daily health metrics |
 | `GET` | `/api/plans?status=active` | Returns active training plan with phases and goals |

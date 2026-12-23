@@ -9,6 +9,7 @@
 
 import Foundation
 import SwiftData
+import os
 
 // MARK: - Enums
 
@@ -137,6 +138,19 @@ final class WorkoutFeedback {
 }
 
 extension WorkoutFeedback {
+    /// Drops every check-in on this phone. For another account signing in:
+    /// one that hadn't been sent yet would go to that account's coach.
+    @MainActor
+    static func deleteAll() {
+        do {
+            let context = ModelContext(try ModelContainer(for: WorkoutFeedback.self))
+            try context.delete(model: WorkoutFeedback.self)
+            try context.save()
+        } catch {
+            AppLog.sync.error("Couldn't drop the previous account's check-ins: \(String(describing: error), privacy: .public)")
+        }
+    }
+
     /// Whether this check-in settles the run scheduled on `date`. A move
     /// re-dates the run, so its check-in only covers the day it left: a moved
     /// run that's missed on its new day needs a check-in of its own.
@@ -171,12 +185,34 @@ extension WorkoutFeedback {
     }
 }
 
+// MARK: - Several Misses in One Go
+
+/// The missed runs one check-in goes through, as they were when it opened.
+/// The detector's own list gets shorter with every run that is handled, so
+/// counting along in that one would pass over every second run.
+struct CheckInQueue {
+    private let runs: [MissedWorkoutInfo]
+    private var index = 0
+
+    init(_ runs: [MissedWorkoutInfo]) {
+        self.runs = runs
+    }
+
+    var count: Int { runs.count }
+    /// Counted from one, for "2 of 3".
+    var position: Int { index + 1 }
+    /// Nil once every run has been handled.
+    var current: MissedWorkoutInfo? { index < runs.count ? runs[index] : nil }
+
+    mutating func advance() { index += 1 }
+}
+
 // MARK: - Lightweight Info for Detection
 
 /// Non-persisted struct used by the detector to surface missed workouts to the
 /// UI. Also carries a run that isn't due yet into the same sheet, when the
 /// athlete moves or skips it ahead of time.
-struct MissedWorkoutInfo: Identifiable {
+nonisolated struct MissedWorkoutInfo: Identifiable, Equatable {
     let id: UUID          // the workout plan ID
     let displayName: String
     let scheduledDate: Date
@@ -208,6 +244,18 @@ struct MissedWorkoutInfo: Identifiable {
         let calendar = Calendar.current
         return !calendar.isDate(day, inSameDayAs: scheduledDate)
             && Self.movableDays(from: now).contains { calendar.isDate($0, inSameDayAs: day) }
+    }
+
+    /// The day the picker opens on: the one after the run, or tomorrow for a
+    /// missed run. A run planned further ahead than the picker reaches gets
+    /// the last day there is to pick, so that the day about to be confirmed is
+    /// always one that can be seen.
+    func suggestedDay(now: Date = Date()) -> Date {
+        let calendar = Calendar.current
+        let from = max(scheduledDate, now)
+        let next = calendar.date(byAdding: .day, value: 1, to: from) ?? from
+        if canMove(to: next, now: now) { return next }
+        return Self.movableDays(from: now).last { canMove(to: $0, now: now) } ?? next
     }
 
     /// The run's own time of day on `day`. A bare day would be local

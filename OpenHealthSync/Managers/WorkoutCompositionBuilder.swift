@@ -17,44 +17,76 @@ nonisolated enum WorkoutCompositionBuilder {
     /// With `alertEvery`, distance steps in the main part of the workout are
     /// cut into steps of that length, so the watch taps at each one. Warmup
     /// and cooldown can only be one step each, and a step with a time goal
-    /// has no distance to cut, so those stay whole.
+    /// has no distance to cut, so those stay whole. `paceAlert` is what the
+    /// watch holds against a pace target.
     static func buildCustomWorkout(
         from composition: QueuedWorkoutComposition,
-        alertEvery: DistanceAlert.Interval? = nil
+        alertEvery: DistanceAlert.Interval? = nil,
+        paceAlert: PaceAlert = .current
     ) throws -> CustomWorkout {
         let activity = mapActivityType(composition.activityType)
         let location = mapLocation(composition.location)
+        func alert(_ source: CompositionAlert?) -> (any WorkoutAlert)? {
+            mapAlert(source).flatMap { Self.supported($0, by: paceAlert, activity: activity, location: location) }
+        }
 
         let warmup: WorkoutStep? = composition.warmup.map { step in
-            WorkoutStep(goal: mapGoal(step.goal), alert: mapAlert(step.alert))
+            WorkoutStep(goal: mapGoal(step.goal), alert: alert(step.alert))
         }
 
         let blocks: [IntervalBlock] = composition.blocks.flatMap { block in
-            intervalBlocks(for: block, alertEvery: alertEvery)
+            intervalBlocks(for: block, alertEvery: alertEvery, alert: alert)
         }
 
         let cooldown: WorkoutStep? = composition.cooldown.map { step in
-            WorkoutStep(goal: mapGoal(step.goal), alert: mapAlert(step.alert))
+            WorkoutStep(goal: mapGoal(step.goal), alert: alert(step.alert))
         }
 
+        func supported(_ step: WorkoutStep) -> WorkoutStep {
+            Self.supported(step, activity: activity, location: location)
+        }
         return CustomWorkout(
             activity: activity,
             location: location,
             displayName: composition.displayName,
-            warmup: warmup,
-            blocks: blocks,
-            cooldown: cooldown
+            warmup: warmup.map(supported),
+            blocks: blocks.map { block in
+                IntervalBlock(
+                    steps: block.steps.map { IntervalStep($0.purpose, step: supported($0.step)) },
+                    iterations: block.iterations
+                )
+            },
+            cooldown: cooldown.map(supported)
         )
+    }
+
+    /// A step without what the watch can't do for this activity in this
+    /// place: an unsupported goal becomes an open one, an unsupported target
+    /// is left out. Running indoors has no cadence or power targets, and
+    /// running anywhere no energy goals or power zones. With one of the last
+    /// two WorkoutKit stops the app where the workout is built.
+    private static func supported(
+        _ step: WorkoutStep, activity: HKWorkoutActivityType, location: HKWorkoutSessionLocationType
+    ) -> WorkoutStep {
+        var step = step
+        if !CustomWorkout.supportsGoal(step.goal, activity: activity, location: location) {
+            step.goal = .open
+        }
+        if let alert = step.alert, !CustomWorkout.supportsAlert(alert, activity: activity, location: location) {
+            step.alert = nil
+        }
+        return step
     }
 
     // MARK: - Distance Alerts
 
     private static func intervalBlocks(
         for block: CompositionBlock,
-        alertEvery: DistanceAlert.Interval?
+        alertEvery: DistanceAlert.Interval?,
+        alert: (CompositionAlert?) -> (any WorkoutAlert)?
     ) -> [IntervalBlock] {
         func step(_ source: CompositionIntervalStep, goal: WorkoutGoal? = nil) -> IntervalStep {
-            IntervalStep(mapPurpose(source.purpose), goal: goal ?? mapGoal(source.goal), alert: mapAlert(source.alert))
+            IntervalStep(mapPurpose(source.purpose), goal: goal ?? mapGoal(source.goal), alert: alert(source.alert))
         }
         func cut(_ source: CompositionIntervalStep) -> (full: Int, last: Double?)? {
             guard let alertEvery, source.goal.type == "distance", let value = source.goal.value else { return nil }
@@ -90,6 +122,23 @@ nonisolated enum WorkoutCompositionBuilder {
             return result
         }
         return [IntervalBlock(steps: steps, iterations: block.iterations)]
+    }
+
+    // MARK: - What the Watch Takes
+
+    /// The alert, a pace target held against what the athlete chose. Where
+    /// WorkoutKit doesn't take the average it stays on the current pace. One
+    /// it takes in no form is left out, such as a pace on a walk: building
+    /// the workout with it would stop the app.
+    private static func supported(
+        _ alert: any WorkoutAlert, by paceAlert: PaceAlert,
+        activity: HKWorkoutActivityType, location: HKWorkoutSessionLocationType
+    ) -> (any WorkoutAlert)? {
+        var choices = [alert]
+        if let pace = alert as? SpeedRangeAlert {
+            choices.insert(SpeedRangeAlert(target: pace.target, metric: paceAlert.metric), at: 0)
+        }
+        return choices.first { CustomWorkout.supportsAlert($0, activity: activity, location: location) }
     }
 
     // MARK: - Mapping Helpers

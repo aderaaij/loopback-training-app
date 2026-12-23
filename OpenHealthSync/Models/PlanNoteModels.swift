@@ -35,14 +35,15 @@ nonisolated struct PlanNote: Codable, Identifiable, Sendable {
     }
 }
 
-/// POST body — a new global, non-expiring note. Deliberately omits
-/// `planId` / `expiresAt`.
+/// POST body — a new global note. Deliberately omits `planId`.
 nonisolated struct PlanNoteCreate: Encodable, Sendable {
-    let kind: String          // "decision" | "preference" | "constraint" | "observation"
+    let kind: String          // "decision" | "preference" | "constraint" | "observation" | "life_context"
     let summary: String       // server caps at 280 chars — enforced client-side
     let body: String?
     let importance: Int       // 1...3
-    let conversationId: String // always "ios-onboarding" here
+    let conversationId: String // "ios-onboarding", or `TimeAway.id`
+    /// After this the coach no longer gets it. Nil for a note that lasts.
+    var expiresAt: Date? = nil
 }
 
 /// PATCH body — partial update. Only the fields that change on re-run;

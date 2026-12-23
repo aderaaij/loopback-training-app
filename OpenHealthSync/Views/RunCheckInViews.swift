@@ -233,9 +233,7 @@ struct RunCheckInBanner: View {
                     Image(systemName: "xmark")
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(LB.textMuted)
-                        // The mark is small; the place to tap needn't be.
-                        .frame(width: 28, height: 28, alignment: .topTrailing)
-                        .contentShape(Rectangle())
+                        .lbTapTarget(14)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Not now")

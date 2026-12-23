@@ -104,7 +104,10 @@ enum DisplayUnits: String, CaseIterable, Identifiable, Sendable {
     /// "5:42" per km or per mile, from a pace in seconds per km.
     func paceNumber(secondsPerKm: Double) -> String {
         guard secondsPerKm > 0, secondsPerKm.isFinite else { return "--" }
-        let perUnit = Int(secondsPerKm * metersPerUnit / 1000)
+        // Rounded, as the dashboard and the pace calculator do. Cut off, a
+        // target written as 5:00 came out as 4:59: the watch keeps it as a
+        // speed, and the way back ends a hair below the whole second.
+        let perUnit = Int((secondsPerKm * metersPerUnit / 1000).rounded())
         return "\(perUnit / 60):\(String(format: "%02d", perUnit % 60))"
     }
 
