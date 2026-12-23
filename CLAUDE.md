@@ -82,6 +82,7 @@ English is the source. Dutch (`nl`), Spanish (`es-ES`) and Portuguese (`pt-PT`) 
 ### Health data and privacy
 
 - What leaves the phone follows what the athlete chose to share, kept as domains in `Models/DataDomains.swift`. A new kind of health data belongs to a domain: while that domain is off, none of it is asked for, sent or shown.
+- The server puts an upload in place of what it has, so a workout never goes again with less than it went with. One rated later (`Models/WorkoutRatings.swift`) goes only after a look at what the server has of it, and keeps the session it counts for there.
 - The app sends data to the athlete's own server and nowhere else, and `PrivacyInfo.xcprivacy` declares that no data is collected. A package that reports analytics or crashes, or anything from Health or the athlete going to another host, would break that. The one other place anything goes is the athlete's own paired Apple Watch: the Next Run snapshot, for the watch app.
 - On iOS 27 the athlete can share only the recent part of a kind of data (`Models/HealthHistoryLimits.swift`). A daily total is never read for the day that limit cuts: a new read by day begins at `firstDay(of:from:)` in `HealthMetricsSyncer`. A kind of data without a limit is shared in full or not at all, and Health doesn't say which, so neither does the app.
 - A new Health type is added to the permission request of its domain. Check that the purpose strings in `InfoPlist.xcstrings` still describe what is read and written.

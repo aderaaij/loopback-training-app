@@ -708,6 +708,9 @@ class WorkoutManager {
                 return .sent
             }
             let upload = try await extractor.upload(of: workout, planWorkoutId: there.planWorkoutId)
+            // The rating was there a moment ago. A read that failed since must
+            // not pass for one that was taken away.
+            guard upload.effortScore != nil || ratings[workoutID] == nil else { return .later }
             guard there.isKept(by: upload, sharesBody: DataConsent.current.contains(.body)) else {
                 AppLog.sync.info("Workout \(workoutID, privacy: .public) not sent again for its rating: the server has more of it than Health shares now")
                 staysAsItIs.insert(workoutID)
