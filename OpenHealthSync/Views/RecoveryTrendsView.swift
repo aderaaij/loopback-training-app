@@ -71,7 +71,7 @@ struct RecoveryTrendsView: View {
                 }
             }
             .font(.lbBody(.secondary))
-            .foregroundStyle(LB.textMuted)
+            .foregroundStyle(LB.textTertiary)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, LB.Space.xs)
         }
@@ -164,23 +164,18 @@ private struct UsualRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: LB.Space.sm) {
-            HStack(alignment: .firstTextBaseline, spacing: LB.Space.sm) {
-                Text(metric.title)
-                    .font(.lbBody(.body, .semibold))
-                    .foregroundStyle(LB.textPrimary)
-                Spacer(minLength: 0)
-                HStack(alignment: .firstTextBaseline, spacing: LB.Space.xs) {
-                    Text(verbatim: figures.recent.mean.map { metric.number($0, units: units) } ?? "—")
-                        .font(.lbDisplay(.headline, .semibold))
-                        .foregroundStyle(LB.textPrimary)
-                    if figures.recent.mean != nil, let unit = metric.unit(units) {
-                        Text(verbatim: unit)
-                            .font(.lbMono(.caption))
-                            .foregroundStyle(LB.textTertiary)
-                    }
+            // Beside each other where both fit on the line: next to a long
+            // unit in large text the name broke in the middle of the word.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: LB.Space.sm) {
+                    title
+                    Spacer(minLength: 0)
+                    figure
                 }
-                .lineLimit(1)
-                .fixedSize()
+                VStack(alignment: .leading, spacing: LB.Space.xs) {
+                    title
+                    figure
+                }
             }
             if let track = UsualTrack(figures) {
                 UsualBar(track: track)
@@ -193,6 +188,27 @@ private struct UsualRow: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var title: some View {
+        Text(metric.title)
+            .font(.lbBody(.body, .semibold))
+            .foregroundStyle(LB.textPrimary)
+    }
+
+    private var figure: some View {
+        HStack(alignment: .firstTextBaseline, spacing: LB.Space.xs) {
+            Text(verbatim: figures.recent.mean.map { metric.number($0, units: units) } ?? "—")
+                .font(.lbDisplay(.headline, .semibold))
+                .foregroundStyle(LB.textPrimary)
+            if figures.recent.mean != nil, let unit = metric.unit(units) {
+                Text(verbatim: unit)
+                    .font(.lbMono(.caption))
+                    .foregroundStyle(LB.textTertiary)
+            }
+        }
+        .lineLimit(1)
+        .fixedSize()
     }
 
     private var note: String {
@@ -279,7 +295,7 @@ private struct SleepTimesCard: View {
             .lbCard()
             Text(footnote)
                 .font(.lbBody(.secondary))
-                .foregroundStyle(LB.textMuted)
+                .foregroundStyle(LB.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, LB.Space.xs)
         }

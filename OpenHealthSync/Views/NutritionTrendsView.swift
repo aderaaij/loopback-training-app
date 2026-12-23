@@ -185,7 +185,7 @@ struct NutritionTrendsView: View {
                 loggingCard
                 Text("Intake comes from whichever app writes food to Apple Health, and self-reported logging typically runs low. Today is excluded from averages until the day is complete.")
                     .font(.lbBody(.secondary))
-                    .foregroundStyle(LB.textMuted)
+                    .foregroundStyle(LB.textTertiary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, LB.Space.xs)
             }
@@ -211,7 +211,7 @@ struct NutritionTrendsView: View {
             if proteinPerKg == nil, avgProtein != nil {
                 Text("Protein per kilo needs a recent weight in Apple Health.")
                     .font(.lbBody(.secondary))
-                    .foregroundStyle(LB.textMuted)
+                    .foregroundStyle(LB.textTertiary)
                     .padding(.horizontal, LB.Space.xs)
             }
         }
@@ -305,7 +305,7 @@ struct NutritionTrendsView: View {
                 LBSectionHeader(title: String(localized: "Daily energy", comment: "Title over a chart of the calories eaten each day."))
                 Text("\(Self.chartDays) days")
                     .font(.lbMono(.caption))
-                    .foregroundStyle(LB.textMuted)
+                    .foregroundStyle(LB.textTertiary)
             }
             HStack(alignment: .bottom, spacing: LB.Space.xs) {
                 ForEach(series, id: \.date) { entry in
@@ -316,7 +316,7 @@ struct NutritionTrendsView: View {
             if let peak = values.max() {
                 Text("Peak \(formatInt(peak)) kcal. Gaps are days with nothing logged — not days with nothing eaten.")
                     .font(.lbBody(.secondary))
-                    .foregroundStyle(LB.textMuted)
+                    .foregroundStyle(LB.textTertiary)
             }
         }
         .padding(LB.Space.lg)
@@ -373,7 +373,7 @@ struct NutritionTrendsView: View {
                 Text("Logged in \(sources.formatted(.list(type: .and))).",
                      comment: "Which apps the food entries were written in. The placeholder is a list of app names.")
                     .font(.lbBody(.secondary))
-                    .foregroundStyle(LB.textMuted)
+                    .foregroundStyle(LB.textTertiary)
                     .padding(.horizontal, LB.Space.xs)
             }
         }

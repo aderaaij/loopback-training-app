@@ -52,6 +52,7 @@ struct SyncSettingsView: View {
 
     @State private var backfillState: BackfillState = .idle
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var textSize
 
     /// Whether the server can say what has been arriving. The row that opens
     /// that page is there once it can, and never with an older server.
@@ -213,15 +214,19 @@ struct SyncSettingsView: View {
     private func domainRow(_ domain: DataDomains) -> some View {
         VStack(alignment: .leading, spacing: LB.Space.sm) {
             HStack(spacing: LB.Space.md) {
-                RoundedRectangle(cornerRadius: LB.Radius.inner, style: .continuous)
-                    .fill(domain.tint.opacity(0.16))
-                    .frame(width: 36, height: 36)
-                    .overlay(
-                        Image(systemName: domain.symbol)
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(domain.tint)
-                    )
-                    .accessibilityHidden(true)
+                // The largest sizes need its room: beside it and the switch the
+                // name of a kind of data broke in the middle of the word.
+                if !textSize.isAccessibilitySize {
+                    RoundedRectangle(cornerRadius: LB.Radius.inner, style: .continuous)
+                        .fill(domain.tint.opacity(0.16))
+                        .frame(width: 36, height: 36)
+                        .overlay(
+                            Image(systemName: domain.symbol)
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(domain.tint)
+                        )
+                        .accessibilityHidden(true)
+                }
 
                 VStack(alignment: .leading, spacing: LB.Space.xs) {
                     Text(domain.title)
@@ -242,7 +247,7 @@ struct SyncSettingsView: View {
                     Text("Always", comment: "Shown in place of a switch on the one kind of data that is always shared with the coach.")
                         .font(.lbMono(.caption))
                         .tracking(0.8)
-                        .foregroundStyle(LB.textMuted)
+                        .foregroundStyle(LB.textTertiary)
                 } else {
                     // No label: an empty title would be an empty entry in
                     // the string catalog.
@@ -255,7 +260,7 @@ struct SyncSettingsView: View {
             if let note = evidenceNote(for: domain) {
                 Text(note.text)
                     .font(.lbBody(.caption))
-                    .foregroundStyle(note.isWarning ? LB.amber : LB.textMuted)
+                    .foregroundStyle(note.isWarning ? LB.amber : LB.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
 
                 if note.isWarning {
@@ -271,7 +276,7 @@ struct SyncSettingsView: View {
             if domains.contains(domain), let notice = historyNotices[domain] {
                 Text(HealthHistoryNotice.text(notice))
                     .font(.lbBody(.caption))
-                    .foregroundStyle(LB.textMuted)
+                    .foregroundStyle(LB.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -281,7 +286,7 @@ struct SyncSettingsView: View {
                 ForEach(sleepSyncNotes, id: \.text) { note in
                     Text(note.text)
                         .font(.lbBody(.caption))
-                        .foregroundStyle(note.isWarning ? LB.amber : LB.textMuted)
+                        .foregroundStyle(note.isWarning ? LB.amber : LB.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
