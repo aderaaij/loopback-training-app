@@ -81,8 +81,8 @@ nonisolated enum WorkoutCompositionBuilder {
 
     // MARK: - A Step's Name
 
-    /// The longest name a step gets, in characters. The watch shows it on one
-    /// line beside the run's figures, where a longer one would lose its end.
+    /// The longest name a step gets, in characters: about what one line of a
+    /// small watch holds. WorkoutKit sets no limit of its own.
     static let longestStepName = 24
 
     /// The name of the session's main step: the session's title, when there
