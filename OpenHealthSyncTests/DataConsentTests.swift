@@ -92,6 +92,19 @@ struct DataConsentTests {
         #expect(server.requests.isEmpty)
     }
 
+    @Test("Switched on and off again before the account's choice was read is an answer too")
+    func narrowedHere() async throws {
+        let (server, client) = try await answering(200, reported)
+        defer { server.stop() }
+        DataConsent.forget(in: defaults)
+        DataConsent.set([.training, .body], in: defaults)
+        DataConsent.set(.required, in: defaults)
+        #expect(!DataConsent.isUnasked(in: defaults))
+        #expect(await DataConsentSync.settle(with: client, in: defaults))
+        #expect(DataConsent.current(in: defaults) == .required)
+        #expect(server.requests.isEmpty)
+    }
+
     @Test("An install from before there was a choice keeps sharing what it did")
     func olderInstall() {
         defaults.set(true, forKey: "hasCompletedOnboarding")

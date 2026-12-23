@@ -409,8 +409,9 @@ nonisolated enum DataConsent {
     }
 
     static func set(_ domains: DataDomains, in defaults: UserDefaults = .standard) {
-        defaults.set(domains.union(.required).rawValue, forKey: appStorageKey)
+        // First, so that whoever watches the value finds it answered.
         defaults.removeObject(forKey: notAskedKey)
+        defaults.set(domains.union(.required).rawValue, forKey: appStorageKey)
     }
 
     /// The floor is only the floor: nobody on this phone has been asked what

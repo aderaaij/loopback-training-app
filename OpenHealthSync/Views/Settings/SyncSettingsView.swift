@@ -341,7 +341,9 @@ struct SyncSettingsView: View {
                 // The app root observes this key: it re-requests authorization
                 // for anything newly shared, rebuilds the background observers,
                 // and pushes the new set to the server.
-                domainsRaw = next.union(.required).rawValue
+                // Through `set`, which also notes that the athlete has
+                // answered: switched on and off again is a choice too.
+                DataConsent.set(next)
                 if isOn {
                     // A domain just switched on has no evidence yet by
                     // definition; re-probe once HealthKit has been asked.

@@ -231,6 +231,12 @@ class WorkoutManager {
     /// ask for it at once.
     @discardableResult
     private func attempt(_ workoutID: UUID, forItsRating: Bool = false) async -> Attempt {
+        // Without knowing what the account shares, a workout the server has
+        // would go without its cadence and lose it there.
+        guard !DataConsent.isUnasked() else {
+            leftUnfinished = true
+            return .later
+        }
         guard beingSent.insert(workoutID).inserted else { return .sent }
         defer { beingSent.remove(workoutID) }
         let result = forItsRating ? await sendForItsRating(workoutID) : await extractAndSendOnce(workoutID)
@@ -577,6 +583,11 @@ class WorkoutManager {
         guard !DebugWorkoutSeeder.isHoldingUploads else { return }
         #endif
         guard await apiClient.isConfigured else { return }
+
+        guard !DataConsent.isUnasked() else {
+            leftUnfinished = true
+            return
+        }
 
         guard let history = await sharedHistory() else {
             leftUnfinished = true
