@@ -68,7 +68,7 @@ Syncs daily health metrics directly from HealthKit to your Loopback Server, givi
 - VO2 Max, respiratory rate, SpO2
 - Daily steps and active energy burned
 - Syncs on app launch, foreground, and incrementally
-- Sleep, weight, body fat, lean body mass and VO2 Max you delete in Apple Health leave your server as well (needs a Loopback Server newer than 0.1.57)
+- Sleep, weight, body fat, lean body mass and VO2 Max you delete in Apple Health leave your server as well (needs Loopback Server 0.1.59 or newer)
 
 ### Missed Workout Detection
 
