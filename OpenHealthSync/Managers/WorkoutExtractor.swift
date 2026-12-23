@@ -222,6 +222,19 @@ actor WorkoutExtractor {
         )
     }
 
+    // MARK: - The Route to Explore
+
+    /// Made here and not by the caller, because a long run is thousands of
+    /// readings and the caller is on the main actor.
+    func routeProfile(of detailed: DetailedWorkout) -> RouteProfile {
+        RouteProfile(
+            route: detailed.route ?? [], heartRate: detailed.heartRate ?? [],
+            start: detailed.startDate, end: detailed.endDate,
+            pauses: pauseIntervals(events: detailed.events, workoutEnd: detailed.endDate),
+            totalDistance: detailed.totalDistance
+        )
+    }
+
     /// Nil when they aren't five, which is what the app has colours and names for.
     @available(iOS 27.0, *)
     private static func zones(_ configuration: HKWorkoutZoneConfiguration) -> HeartRateZones? {

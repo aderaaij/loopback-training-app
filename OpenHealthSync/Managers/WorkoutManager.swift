@@ -943,6 +943,11 @@ class WorkoutManager {
         return await extractor.heartRateProfile(of: workout, detailed: detailed)
     }
 
+    /// The route of a workout already read, moment by moment.
+    func getRouteProfile(for detailed: DetailedWorkout) async -> RouteProfile {
+        await extractor.routeProfile(of: detailed)
+    }
+
     /// The earlier runs on the route of a run already read. Nil when there is
     /// no route to go by, or Health can't be read now.
     func getSameRouteRuns(for detailed: DetailedWorkout) async -> SameRouteRuns? {
