@@ -75,6 +75,8 @@ final class PhoneLink: NSObject, WCSessionDelegate {
         }
         // The complication on the watch face draws from the same file.
         WidgetCenter.shared.reloadTimelines(ofKind: NextRunStore.widgetKind)
+        // And the Smart Stack goes by the times of the runs in it.
+        WidgetCenter.shared.invalidateRelevance(ofKind: NextRunStore.widgetKind)
         Task { @MainActor in NextRuns.shared.reload() }
     }
 }

@@ -142,7 +142,9 @@ private struct NextRunHero: View {
 /// records it. It says where it leads, not Start: the Workout app shows the
 /// run and asks for Start itself. On the day of the run it is the screen's
 /// main button, on a day before it a quieter one, for a run done ahead of
-/// its day. A run the phone handed over without the session itself has the
+/// its day. A double tap presses it on the day only: before it, opening the
+/// run is the exception, and a double tap scrolls the screen as it does in
+/// other apps. A run the phone handed over without the session itself has the
 /// line that says where runs start.
 private struct RunStart: View {
     let run: NextRunSnapshot.Run
@@ -164,6 +166,8 @@ private struct RunStart: View {
                         label.foregroundStyle(LB.onAccent)
                     }
                     .buttonStyle(.borderedProminent)
+                    // A double tap of thumb and finger presses it.
+                    .handGestureShortcut(.primaryAction)
                     .disabled(isOpening)
                 } else {
                     Button {
