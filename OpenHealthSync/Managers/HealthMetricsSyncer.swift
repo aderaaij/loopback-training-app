@@ -67,8 +67,12 @@ actor HealthMetricsSyncer {
     /// needs a guard of its own against a second twelve-month upload.
     private var historyBackfillInFlight = false
 
+    /// What was deleted in Apple Health, on its way to the server.
+    private let deletions: HealthDeletionSync
+
     init(apiClient: WorkoutAPIClient) {
         self.apiClient = apiClient
+        deletions = HealthDeletionSync(source: .health, store: .shared, apiClient: apiClient)
     }
 
     // MARK: - Authorization
@@ -224,6 +228,18 @@ actor HealthMetricsSyncer {
                 try await syncNutrition(from: nutritionStart, to: now)
             } catch {
                 AppLog.health.error("Nutrition sync failed: \(String(describing: error), privacy: .public)")
+            }
+        }
+
+        // Last, so that it can't hold up anything new, and after the uploads
+        // on purpose: what it reads from Health is then newer than what they
+        // sent. Not during a history push, which could put back what this
+        // takes away.
+        if !historyBackfillInFlight {
+            do {
+                try await deletions.run(domains: domains)
+            } catch {
+                AppLog.health.error("Passing on deletions failed: \(String(describing: error), privacy: .public)")
             }
         }
 
@@ -1097,7 +1113,7 @@ actor HealthMetricsSyncer {
                     continuation.resume(throwing: error)
                     return
                 }
-                let payloads = ((samples as? [HKCategorySample]) ?? []).compactMap(Self.sleepPayload)
+                let payloads = ((samples as? [HKCategorySample]) ?? []).compactMap(SleepSamplePayload.init(sample:))
                 continuation.resume(returning: payloads)
             }
 
@@ -1123,7 +1139,7 @@ actor HealthMetricsSyncer {
                     continuation.resume(throwing: error)
                     return
                 }
-                let payloads = ((samples as? [HKCategorySample]) ?? []).compactMap(Self.sleepPayload)
+                let payloads = ((samples as? [HKCategorySample]) ?? []).compactMap(SleepSamplePayload.init(sample:))
                 let anchorData = newAnchor.flatMap {
                     try? NSKeyedArchiver.archivedData(withRootObject: $0, requiringSecureCoding: true)
                 }
@@ -1137,27 +1153,6 @@ actor HealthMetricsSyncer {
     private func storedSleepAnchor() -> HKQueryAnchor? {
         guard let data = UserDefaults.standard.data(forKey: sleepAnchorKey) else { return nil }
         return try? NSKeyedUnarchiver.unarchivedObject(ofClass: HKQueryAnchor.self, from: data)
-    }
-
-    private nonisolated static func sleepPayload(from sample: HKCategorySample) -> SleepSamplePayload? {
-        let stage: String
-        switch sample.value {
-        case HKCategoryValueSleepAnalysis.asleepREM.rawValue: stage = "rem"
-        case HKCategoryValueSleepAnalysis.asleepCore.rawValue: stage = "core"
-        case HKCategoryValueSleepAnalysis.asleepDeep.rawValue: stage = "deep"
-        case HKCategoryValueSleepAnalysis.awake.rawValue: stage = "awake"
-        case HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue: stage = "unspecified"
-        case HKCategoryValueSleepAnalysis.inBed.rawValue: stage = "in_bed"
-        default: return nil
-        }
-        // Failable: a sample with no length once cut to whole seconds would
-        // have the server reject the whole request it travels in.
-        return SleepSamplePayload(
-            sampleStart: sample.startDate,
-            sampleEnd: sample.endDate,
-            stage: stage,
-            source: sample.sourceRevision.source.bundleIdentifier
-        )
     }
 }
 
