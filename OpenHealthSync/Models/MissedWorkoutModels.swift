@@ -112,6 +112,11 @@ final class WorkoutFeedback {
     var newDate: Date?
     var dismissed: Bool
     var synced: Bool = false
+    /// The run's day on the calendar, "yyyy-MM-dd", where the check-in was
+    /// filed. `scheduledDate` is a moment, and the watch holds a session by
+    /// its day and its time on the clock: in another time zone the two no
+    /// longer meet. Nil on a check-in from a build that didn't keep it.
+    var scheduledDay: String?
 
     init(
         workoutId: UUID,
@@ -120,7 +125,8 @@ final class WorkoutFeedback {
         reason: MissedWorkoutReason,
         action: MissedWorkoutAction,
         reasonNote: String? = nil,
-        newDate: Date? = nil
+        newDate: Date? = nil,
+        calendar: Calendar = .current
     ) {
         self.id = UUID()
         self.workoutId = workoutId
@@ -134,6 +140,7 @@ final class WorkoutFeedback {
         self.newDate = newDate
         self.dismissed = false
         self.synced = false
+        self.scheduledDay = Self.day(of: scheduledDate, calendar: calendar)
     }
 }
 
@@ -153,15 +160,34 @@ extension WorkoutFeedback {
 
     /// Whether this check-in settles the run scheduled on `date`. A move
     /// re-dates the run, so its check-in only covers the day it left: a moved
-    /// run that's missed on its new day needs a check-in of its own.
-    func covers(workoutId: UUID, scheduledOn date: Date) -> Bool {
-        self.workoutId == workoutId && Calendar.current.isDate(scheduledDate, inSameDayAs: date)
+    /// run that's missed on its new day needs a check-in of its own. One moved
+    /// ahead of time wasn't missed yet, so when the run is on that day all the
+    /// same it was brought back, and missing it there is news.
+    func covers(workoutId: UUID, scheduledOn date: Date, calendar: Calendar = .current) -> Bool {
+        guard self.workoutId == workoutId, !(action == .move && wasFiledAheadOfTime(calendar: calendar)) else {
+            return false
+        }
+        if let scheduledDay { return scheduledDay == Self.day(of: date, calendar: calendar) }
+        // Without the day, the same time on another clock is hours away and
+        // never a day.
+        return calendar.isDate(scheduledDate, inSameDayAs: date)
+            || abs(scheduledDate.timeIntervalSince(date)) < 14 * 3600
+    }
+
+    private static func day(of date: Date, calendar: Calendar) -> String {
+        ScheduleDay.formatter(timeZone: calendar.timeZone).string(from: date)
+    }
+
+    /// `scheduledDay`, or for an older check-in the day it is here.
+    func day(calendar: Calendar) -> String {
+        scheduledDay ?? Self.day(of: scheduledDate, calendar: calendar)
     }
 
     /// Filed on or before the run's own day: a change of plans rather than a
     /// miss, since a missed run can only be checked in from the next day on.
-    var wasFiledAheadOfTime: Bool {
-        let calendar = Calendar.current
+    var wasFiledAheadOfTime: Bool { wasFiledAheadOfTime(calendar: .current) }
+
+    private func wasFiledAheadOfTime(calendar: Calendar) -> Bool {
         guard let acknowledgedAt,
               let dayAfter = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: scheduledDate))
         else { return false }
