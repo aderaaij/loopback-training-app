@@ -371,10 +371,10 @@ struct WorkoutDetailView: View {
             }
         }
         .sheet(isPresented: $sharing) {
-            RunShareSheet(summary: summary, detailed: detailed, sessionTitle: context?.queueItem?.title)
+            RunShareSheet(summary: summary, detailed: detailed, sessionTitle: sessionTitle)
         }
         .sheet(isPresented: $exporting) {
-            RunExportSheet(summary: summary, sessionTitle: context?.queueItem?.title, workoutManager: workoutManager)
+            RunExportSheet(summary: summary, sessionTitle: sessionTitle, workoutManager: workoutManager)
         }
         .onChange(of: scenePhase) { _, phase in
             // Back from the assistant the sentence went to: the analysis it
@@ -703,10 +703,12 @@ struct WorkoutDetailView: View {
     /// The planned session's name for a workout that counts for one, as on the
     /// picture to share: "Tempo 6 km" says more than "Run". Not for one that
     /// was swapped for another kind of activity.
-    private var title: String {
+    private var title: String { sessionTitle ?? summary.activityName }
+
+    private var sessionTitle: String? {
         guard let item = context?.queueItem, let name = item.title, !name.isEmpty,
               item.activityType == nil || item.activityType == summary.activityType
-        else { return summary.activityName }
+        else { return nil }
         return name
     }
 

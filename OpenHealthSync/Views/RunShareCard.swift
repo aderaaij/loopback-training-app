@@ -467,10 +467,13 @@ private struct RunShareSplitBars: View {
     private var fastest: Double { paces.min() ?? 0 }
     private var slowest: Double { paces.max() ?? 0 }
 
-    /// The slowest kilometer still gets a bar worth looking at.
+    /// The slowest kilometer still gets a bar worth looking at, and an even
+    /// run looks even: as in `SplitTable`, the scale is never less than a
+    /// tenth of the pace.
     private func height(of pace: Double) -> Double {
-        guard slowest > fastest else { return 1 }
-        return 0.4 + 0.6 * (slowest - pace) / (slowest - fastest)
+        let spread = max(slowest - fastest, fastest * 0.1)
+        guard spread > 0 else { return 1 }
+        return 1 - 0.6 * (pace - fastest) / spread
     }
 
     var body: some View {
