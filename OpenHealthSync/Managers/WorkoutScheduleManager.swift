@@ -288,11 +288,14 @@ class WorkoutScheduleManager {
         didRestoreFromCache = true
 
         if let plans = await apiClient.cachedActivePlans() {
-            applyActivePlans(plans)
-            if let plan = activePlan,
-               let workouts = await apiClient.cachedPlanWorkouts(planId: plan.id) {
-                planWorkouts = workouts
+            // The plan and its sessions together: shown before them, its card
+            // has no progress yet and grows a moment later.
+            var workouts: [PlanWorkout]?
+            if let plan = plans.first(where: { !$0.isStrength }) {
+                workouts = await apiClient.cachedPlanWorkouts(planId: plan.id)
             }
+            applyActivePlans(plans)
+            if let workouts { planWorkouts = workouts }
             // A cache hit is a known state (even "no plans") — no spinner.
             isLoadingPlan = false
         }

@@ -144,13 +144,15 @@ struct TrendsView: View {
         }
     }
 
+    /// Runs again each time the tab comes back on screen. What it showed
+    /// stays there meanwhile, and also when the server can't be reached.
     private func load() async {
-        loadState = .loading
+        if rows.isEmpty { loadState = .loading }
         do {
             rows = try await apiClient.fetchWorkoutSummary(period: "month", activityType: "running")
             loadState = .loaded
         } catch {
-            loadState = .failed
+            if rows.isEmpty { loadState = .failed }
         }
     }
 
