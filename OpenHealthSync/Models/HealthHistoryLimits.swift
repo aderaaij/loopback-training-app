@@ -134,6 +134,29 @@ nonisolated struct HealthHistorySent: Equatable, Codable, Sendable {
         }
     }
 
+    /// When the workouts began that are to go once more, because something
+    /// recorded in them that wasn't shared when they went can be read now. Nil
+    /// when there are none.
+    ///
+    /// The server puts what comes in place of what it has, and it may have a
+    /// workout whole, from before the athlete set a limit. So one goes again
+    /// only if nothing in it is still held back: it began after every limit
+    /// there is now. A limit that is gone can also mean that nothing is shared
+    /// any more. For the types in `expected`, those that nearly every workout
+    /// has, it is taken to mean that until an older sample turns up. The other
+    /// types may simply have none.
+    ///
+    /// The workouts themselves (`workouts`) being shared from further back is
+    /// no reason: those that went are on the server.
+    func toSendAgain(
+        workouts: String, expected: Set<String>, now limits: HealthHistoryLimits, readable: Set<String>
+    ) -> Range<Date>? {
+        guard let before = readable.filter({ $0 != workouts }).compactMap({ back[$0] }).max() else { return nil }
+        let unproven = expected.subtracting(readable).compactMap { back[$0] }
+        let from = (Array(limits.earliest.values) + unproven).max() ?? .distantPast
+        return from < before ? from..<before : nil
+    }
+
     // MARK: - Kept between launches
 
     init() {}

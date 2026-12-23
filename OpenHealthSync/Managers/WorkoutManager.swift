@@ -592,7 +592,7 @@ class WorkoutManager {
         let tickedLate = await workoutsTickedOffSinceSent()
         let ranAs = await workoutsRunAsASessionSinceSent()
         let sharedLate = allWorkouts.filter { summary in
-            summary.startDate < history.sharedLateBefore &&
+            history.sharedLate?.contains(summary.startDate) == true &&
             sent.contains(summary.id.uuidString) &&
             SyncPositions.workoutMayGo(started: summary.startDate)
         }.map(\.id)
@@ -627,9 +627,9 @@ class WorkoutManager {
     private struct SharedHistory {
         /// Workouts that began earlier are not to be sent.
         var workoutsFrom = Date.distantPast
-        /// Workouts that began earlier were sent without samples that can be
+        /// Workouts that began in here were sent without samples that can be
         /// read now, and are to go once more.
-        var sharedLateBefore = Date.distantPast
+        var sharedLate: Range<Date>?
         /// Health holds more than when the workouts were sent.
         var hasMore = false
         var sent: HealthHistorySent
@@ -640,7 +640,9 @@ class WorkoutManager {
     /// Nil when Health is closed.
     private func sharedHistory() async -> SharedHistory? {
         let access = HealthHistoryAccess(healthStore: healthStore)
-        let types = DataDomains.training.sampleTypes
+        var types = DataDomains.training.sampleTypes
+        // Goes with a workout too, from another domain.
+        if DataConsent.current.contains(.body) { types.insert(HKQuantityType(.vo2Max)) }
         let names = Set(types.map(\.identifier))
         var sent = HealthHistorySent(key: Self.historySentKey)
         guard let limits = try? await access.limits(on: types, noted: sent) else { return nil }
@@ -652,7 +654,11 @@ class WorkoutManager {
         let readable = await access.readable(types, in: stretches)
         var history = SharedHistory(sent: sent)
         history.workoutsFrom = limits[HKObjectType.workoutType().identifier] ?? .distantPast
-        history.sharedLateBefore = readable.compactMap { sent.back[$0] }.max() ?? .distantPast
+        history.sharedLate = sent.toSendAgain(
+            workouts: HKObjectType.workoutType().identifier,
+            expected: [HKQuantityType(.heartRate).identifier, HKSeriesType.workoutRoute().identifier],
+            now: limits, readable: readable
+        )
         history.hasMore = !readable.isEmpty
         history.sent.sent(names, now: limits, readable: readable)
         return history
@@ -778,7 +784,15 @@ class WorkoutManager {
 
         // Re-fetch the list, then extract & send each one
         await fetchRecentWorkoutsAsync()
-        await SyncPositions.asOnePass { await extractInBatches(workouts) }
+        await SyncPositions.asOnePass {
+            // As in `extractNewWorkouts`: one that the limit cuts is left out.
+            // Nil when Health is closed, and then nothing can be read anyway.
+            guard let history = await sharedHistory() else {
+                leftUnfinished = true
+                return
+            }
+            await extractInBatches(workouts.filter { $0.startDate >= history.workoutsFrom })
+        }
     }
 
     // MARK: - Batch Extraction

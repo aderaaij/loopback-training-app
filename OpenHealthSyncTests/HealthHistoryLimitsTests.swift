@@ -182,6 +182,39 @@ struct HealthHistorySentTests {
         #expect(sent.back == ["b": limit])
     }
 
+    private func toSendAgain(_ sent: HealthHistorySent, now: [String: Date], readable: Set<String>) -> Range<Date>? {
+        sent.toSendAgain(
+            workouts: "workout", expected: ["heart", "route"], now: HealthHistoryLimits(earliest: now), readable: readable
+        )
+    }
+
+    @Test("Everything shared in full: the workouts from before the limit go again")
+    func againInFull() {
+        let sent = sent(["workout": limit, "heart": limit, "route": limit, "effort": limit])
+        // No effort was ever rated, so nothing older of it turns up.
+        #expect(toSendAgain(sent, now: [:], readable: ["workout", "heart", "route"]) == .distantPast..<limit)
+        #expect(toSendAgain(sent, now: [:], readable: []) == nil)
+    }
+
+    @Test("Workouts already on the server don't go again without what is still held back")
+    func neverWithLess() {
+        let sent = sent(["workout": limit, "heart": limit, "route": limit])
+        // Only the workouts themselves were shared from further back.
+        #expect(toSendAgain(sent, now: ["heart": limit, "route": limit], readable: ["workout"]) == nil)
+        // The routes as well, and not the heart rate.
+        #expect(toSendAgain(sent, now: ["heart": limit], readable: ["workout", "route"]) == nil)
+        // The heart rate switched off, which looks like no limit.
+        #expect(toSendAgain(sent, now: [:], readable: ["workout", "route"]) == nil)
+    }
+
+    @Test("With a limit further back, or a later one, only the workouts after it go again")
+    func againInPart() {
+        let before = date("2027-01-01T10:00:00Z")
+        let sent = sent(["heart": later, "route": limit])
+        #expect(toSendAgain(sent, now: ["heart": before, "route": before], readable: ["heart", "route"]) == before..<later)
+        #expect(toSendAgain(sent, now: ["route": limit], readable: ["heart"]) == limit..<later)
+    }
+
     @Test("Kept between launches, and forgotten with the account")
     func kept() {
         let defaults = UserDefaults(suiteName: "HealthHistorySentTests-\(UUID().uuidString)")!
