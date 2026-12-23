@@ -4,12 +4,13 @@
 //
 //  The next planned run: its day, its name, how long it is and the pair of
 //  shoes planned for it. A planned strength session shows among the runs, with
-//  its day and its name. Small and medium on the Home Screen, and two sizes on
-//  the Lock Screen. A tap opens the run in the app.
+//  its day and its name. Small and medium on the Home Screen; three lines, a
+//  circle and one line of text on the Lock Screen. A tap opens the run in the
+//  app.
 //
-//  When it is drawn is in `NextRunTimeline.swift`, and the one line above
-//  the Lock Screen's clock is in `NextRunInline.swift`: the Apple Watch's
-//  complication uses both.
+//  When it is drawn is in `NextRunTimeline.swift`, the circle in
+//  `NextRunCircular.swift`, and the one line above the Lock Screen's clock in
+//  `NextRunInline.swift`: the Apple Watch's complication uses all three.
 //
 
 import SwiftUI
@@ -24,7 +25,7 @@ struct NextRunWidget: Widget {
         }
         .configurationDisplayName("Next Run")
         .description("Your next planned run: its day, how long it is and the shoes you planned for it. Planned strength sessions show too.")
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular, .accessoryInline])
     }
 }
 
@@ -41,6 +42,8 @@ struct NextRunWidgetView: View {
                 NextRunInline(entry: entry)
             case .accessoryRectangular:
                 NextRunLockScreen(entry: entry)
+            case .accessoryCircular:
+                NextRunLockScreenCircle(entry: entry)
             case .systemMedium:
                 NextRunMedium(entry: entry)
             default:
@@ -48,8 +51,9 @@ struct NextRunWidgetView: View {
             }
         }
         .widgetURL(link)
-        // The Lock Screen's are in the system's type, which has room to grow.
-        .lbFixedTextSize(family == .systemSmall || family == .systemMedium)
+        // The Lock Screen's lines are in the system's type, which has room to
+        // grow. The circle is drawn to measure.
+        .lbFixedTextSize(family == .systemSmall || family == .systemMedium || family == .accessoryCircular)
         .lbMode(mode)
         .containerBackground(for: .widget) {
             LinearGradient(colors: [LB.heroTop, LB.heroBottom], startPoint: .top, endPoint: .bottom)
@@ -71,33 +75,6 @@ struct NextRunWidgetView: View {
     private var link: URL? {
         guard case .next(.run(let run), _) = entry.content else { return nil }
         return SessionLink.url(forRun: run.id)
-    }
-}
-
-/// The widget's colours. In full colour they are the app's. Tinted, clear
-/// and on the Lock Screen iOS draws every view in one colour and keeps only
-/// how opaque it is, so there the steps are the system's own.
-struct NextRunInk {
-    let primary: Color
-    let bright: Color
-    let secondary: Color
-    let accent: Color
-    let line: Color
-
-    init(_ mode: WidgetRenderingMode) {
-        if mode == .fullColor {
-            primary = LB.textPrimary
-            bright = LB.textBright
-            secondary = LB.textSecondary
-            accent = LB.accent
-            line = LB.lineStrong
-        } else {
-            primary = .primary
-            bright = .primary
-            secondary = .secondary
-            accent = .primary
-            line = .secondary
-        }
     }
 }
 
@@ -289,5 +266,34 @@ private struct NextRunLockScreen: View {
         }
         .lineLimit(1)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// The circle of the watch's complication, on the disc its round neighbours
+/// here have, which keeps it readable on a busy photo. VoiceOver gets the
+/// session in words: the circle has room for a few letters only.
+private struct NextRunLockScreenCircle: View {
+    let entry: NextRunEntry
+    @Environment(\.calendar) private var calendar
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        ZStack {
+            AccessoryWidgetBackground()
+            NextRunCircular(entry: entry)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+    }
+
+    private var label: Text {
+        switch entry.content {
+        case .next(let session, _):
+            Text(verbatim: NextRunWording.spoken(session, now: entry.date, calendar: calendar, locale: locale))
+        case .nothingPlanned:
+            Text("No runs planned")
+        case .unknown:
+            Text("Open Loopback to see your next run.")
+        }
     }
 }

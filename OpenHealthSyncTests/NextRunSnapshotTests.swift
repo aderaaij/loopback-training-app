@@ -305,6 +305,20 @@ struct NextRunSnapshotTests {
         #expect(without == "Sun")
     }
 
+    @Test func theCircleIsSpokenInWords() {
+        let now = Self.moment(10)
+        func spoken(_ session: UpcomingSession) -> String {
+            NextRunWording.spoken(session, now: now, calendar: Self.calendar, locale: Self.british)
+        }
+        let tomorrow = DayWording.standalone(String(localized: "tomorrow"))
+        let timed = Self.run("Tempo", day: 11, hour: 7, minute: 30, length: "45 min")
+        #expect(spoken(.run(timed)) == "Tempo, \(tomorrow), 07:30, 45 min")
+        // Neither a time nor a length: nothing is left where they would be.
+        #expect(spoken(.run(Self.run("Fartlek", day: 15))) == "Fartlek, Sunday")
+        #expect(spoken(.strength(Self.strength("Legs", day: 11)))
+            == "Legs, \(tomorrow), \(String(localized: "Strength"))")
+    }
+
     // MARK: - A place in a Smart Stack
 
     @Test func theDayOfARunMattersMost() {
