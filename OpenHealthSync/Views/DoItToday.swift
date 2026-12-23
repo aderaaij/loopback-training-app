@@ -130,6 +130,7 @@ private struct DoItTodayModifier: ViewModifier {
             }
             Task { await scheduleManager.refreshAfterPlanChange() }
             if stillOn.isEmpty {
+                Haptics.done()
                 onMoved()
             } else {
                 notice = Notice(

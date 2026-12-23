@@ -145,6 +145,7 @@ struct RunCheckInSheet: View {
         let noteToSend = trimmed.isEmpty ? nil : trimmed
         // Leave first: the banner that presented this goes once it is answered.
         dismiss()
+        Haptics.done()
         store.answer(workoutId: checkIn.workoutId, reason: selected, note: noteToSend)
 
         // Pain or illness opens (or extends) the setback itself, so it is on
