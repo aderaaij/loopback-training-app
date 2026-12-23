@@ -106,46 +106,49 @@ struct StrengthCycleCardLabel: View {
 
     private var isLargeType: Bool { textSize >= .xxLarge }
 
-    /// In larger type a name on one line is a few letters.
-    private var lines: Int? { isLargeType ? nil : 1 }
+    /// The week's sessions, or what the plan says of itself.
+    private var detail: String? {
+        [plan.metadata?.schedule?.summary, plan.description].compactMap { $0 }.first { !$0.isEmpty }
+    }
 
     var body: some View {
+        // The name has the width to itself, and the chip stands beside the
+        // line that can do with less. Larger type puts them all below one
+        // another.
+        let secondLine = isLargeType
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: LB.Space.xs))
+            : AnyLayout(HStackLayout(spacing: LB.Space.sm))
+
         HStack(spacing: LB.Space.md) {
-                Image(systemName: "dumbbell.fill")
-                    .font(.system(size: 18))
-                    .foregroundStyle(LB.violet)
-                    .frame(width: 42, height: 42)
-                    .background(
-                        RoundedRectangle(cornerRadius: LB.Radius.inner, style: .continuous).fill(LB.surfaceTile)
-                    )
+            Image(systemName: "dumbbell.fill")
+                .font(.system(size: 18))
+                .foregroundStyle(LB.violet)
+                .frame(width: 42, height: 42)
+                .background(
+                    RoundedRectangle(cornerRadius: LB.Radius.inner, style: .continuous).fill(LB.surfaceTile)
+                )
 
-                VStack(alignment: .leading, spacing: LB.Space.xs) {
-                    Text(plan.name)
-                        .font(.lbDisplay(.subheadline, .semibold))
-                        .foregroundStyle(LB.textPrimary)
-                        .lineLimit(lines)
-                    if let cadence = plan.metadata?.schedule?.summary, !cadence.isEmpty {
-                        Text(cadence)
+            VStack(alignment: .leading, spacing: LB.Space.xs) {
+                Text(plan.name)
+                    .font(.lbDisplay(.subheadline, .semibold))
+                    .foregroundStyle(LB.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                secondLine {
+                    if let detail {
+                        Text(detail)
                             .font(.lbBody(.secondary))
                             .foregroundStyle(LB.textTertiary)
-                            .lineLimit(lines)
-                    } else if let description = plan.description, !description.isEmpty {
-                        Text(description)
-                            .font(.lbBody(.secondary))
-                            .foregroundStyle(LB.textTertiary)
-                            .lineLimit(lines)
+                            .lineLimit(isLargeType ? nil : 1)
+                            .frame(maxWidth: isLargeType ? nil : .infinity, alignment: .leading)
                     }
-                    if isLargeType { horizonChip }
+                    horizonChip.layoutPriority(1)
                 }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
 
-                Spacer(minLength: 8)
-
-                VStack(alignment: .trailing, spacing: LB.Space.xs) {
-                    if !isLargeType { horizonChip }
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(LB.textMuted)
-                }
+            Image(systemName: "chevron.right")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(LB.textMuted)
         }
         .padding(LB.Space.lg)
         .lbCard()

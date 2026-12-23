@@ -249,6 +249,31 @@ struct TrainingTabView: View {
                         }
                     }
 
+                    // A row and not an overlay, which lay over whatever else
+                    // the list had to show.
+                    if hasNoWorkouts {
+                        LBSection(bare: true) {
+                            ContentUnavailableView {
+                                Label {
+                                    Text("No Workouts")
+                                        .font(.lbDisplay(.headline, .semibold))
+                                        .foregroundStyle(LB.textPrimary)
+                                } icon: {
+                                    Image(systemName: "figure.run.circle")
+                                        .foregroundStyle(LB.textMuted)
+                                }
+                            } description: {
+                                Text("Pull down to fetch your plans, or complete a workout to see it here.")
+                                    .font(.lbBody(.body))
+                                    .foregroundStyle(LB.textSecondary)
+                            }
+                            .padding(.vertical, LB.Space.xl)
+                            .listRowInsets(EdgeInsets())
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+                        }
+                    }
+
                     if TimeAwayCard.isShown(scheduleManager, timeAway) {
                         LBSection(bare: true) {
                             TimeAwayCard()
@@ -429,18 +454,16 @@ struct TrainingTabView: View {
             await scheduleManager.ensureSessionLinks()
             missedWorkoutDetector.refresh()
         }
-        .overlay {
-            if viewMode == .list
-                && scheduleManager.scheduledWorkouts.isEmpty
-                && workoutManager.allWorkouts.isEmpty
-                && !isSyncing {
-                ContentUnavailableView(
-                    "No Workouts",
-                    systemImage: "figure.run.circle",
-                    description: Text("Pull down to fetch your plans, or complete a workout to see it here.")
-                )
-            }
-        }
+    }
+
+    /// Nothing planned and nothing recorded. A banner can still head the list.
+    private var hasNoWorkouts: Bool {
+        scheduleManager.scheduledWorkouts.isEmpty
+            && workoutManager.allWorkouts.isEmpty
+            && strengthSessions.isEmpty
+            && !hasRunPlanCard
+            && scheduleManager.activeStrengthPlan == nil
+            && !isSyncing
     }
 
     /// Opens the screen of the run a link asked for. A run the schedule
