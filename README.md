@@ -68,6 +68,7 @@ Syncs daily health metrics directly from HealthKit to your Loopback Server, givi
 - VO2 Max, respiratory rate, SpO2
 - Daily steps and active energy burned
 - Syncs on app launch, foreground, and incrementally
+- Sleep, weight, body fat, lean body mass and VO2 Max you delete in Apple Health leave your server as well (needs Loopback Server 0.1.59 or newer)
 
 ### Missed Workout Detection
 
@@ -211,6 +212,7 @@ Every pull request, and every push to `main`, gets the same check on GitHub Acti
 | `WorkoutExtractor` | Actor that concurrently extracts routes, time series, splits, activities, and events |
 | `WorkoutAPIClient` | Actor-based HTTP client for all Loopback Server endpoints |
 | `HealthMetricsSyncer` | Actor that queries HealthKit for daily health metrics and syncs them to Loopback Server |
+| `HealthDeletionSync` | Actor that passes on what was deleted in Apple Health. HealthKit names a deleted sample by its id only, so `HealthRecordStore` keeps a list on the phone of what each id was |
 | `BackgroundSyncManager` | Registers HealthKit background delivery observers for automatic workout and metrics sync |
 | `MissedWorkoutDetector` | Detects past-due incomplete workouts and manages feedback collection |
 | `NextRunWidgetWriter` | Writes the next planned runs, and the race the plan builds to, to the App Group folder that the `LoopbackWidgets` extension draws the Next Run and Race Countdown widgets from |
