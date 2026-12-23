@@ -275,6 +275,7 @@ struct WorkoutDetailView: View {
     @State private var isUnlinking = false
     @State private var unlinkFailed = false
     @State private var sharing = false
+    @State private var exporting = false
     @Environment(\.scenePhase) private var scenePhase
 
     /// A run with a distance can be shared as a picture. Other kinds of
@@ -361,16 +362,7 @@ struct WorkoutDetailView: View {
         .toolbar {
             if canShare {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        sharing = true
-                    } label: {
-                        // Named for what it shares: the picture of the run.
-                        Label {
-                            Text("Share run")
-                        } icon: {
-                            Image(systemName: "square.and.arrow.up")
-                        }
-                    }
+                    RunShareButton(hasRoute: (detailed?.route?.count ?? 0) > 1, sharing: $sharing, exporting: $exporting)
                     // The card is made from what this screen has loaded.
                     .disabled(loading)
                 }
@@ -378,6 +370,9 @@ struct WorkoutDetailView: View {
         }
         .sheet(isPresented: $sharing) {
             RunShareSheet(summary: summary, detailed: detailed, sessionTitle: context?.queueItem?.title)
+        }
+        .sheet(isPresented: $exporting) {
+            RunExportSheet(summary: summary, sessionTitle: context?.queueItem?.title, workoutManager: workoutManager)
         }
         .onChange(of: scenePhase) { _, phase in
             // Back from the assistant the sentence went to: the analysis it

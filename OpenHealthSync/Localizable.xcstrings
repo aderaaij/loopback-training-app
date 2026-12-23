@@ -6039,6 +6039,28 @@
         }
       }
     },
+    "Couldn't read the route from Health. Unlock your iPhone and try again." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo leer la ruta de Salud. Desbloquea tu iPhone e inténtalo de nuevo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De route kon niet uit Apple Health worden gelezen. Ontgrendel je iPhone en probeer het opnieuw."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ler o percurso no Apple Health. Desbloqueia o iPhone e tenta de novo."
+          }
+        }
+      }
+    },
     "Couldn't read your runs from Health. Unlock your iPhone and try again." : {
       "localizations" : {
         "es-ES" : {
@@ -8275,6 +8297,29 @@
         }
       }
     },
+    "Everything within at least %@ of where you started and finished is left out, also where you pass there halfway. The rest still shows exactly where and when you ran." : {
+      "comment" : "On the screen that exports a run as a GPX file, while the start and the finish are left out. The placeholder is a distance with its unit, as in 200 m.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se omite todo en un radio de al menos %@ alrededor de donde empezaste y terminaste, también si pasas por allí a mitad de carrera. El resto sigue mostrando exactamente dónde y cuándo corriste."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles in een straal van minstens %@ rond je start en je finish blijft weg, ook als je er halverwege langskomt. De rest laat nog steeds precies zien waar en wanneer je hebt gelopen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tudo o que fica num raio de pelo menos %@ de onde começaste e acabaste é deixado de fora, mesmo que passes lá a meio. O resto continua a mostrar exatamente onde e quando correste."
+          }
+        }
+      }
+    },
     "Expanded" : {
       "comment" : "Read aloud for a heading that opens and closes a text: the text is showing.",
       "localizations" : {
@@ -9129,6 +9174,29 @@
         }
       }
     },
+    "GPX file" : {
+      "comment" : "A run as a file in the GPX format, which other apps read. A choice in a menu, and the title of the screen it opens.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivo GPX"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPX-bestand"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ficheiro GPX"
+          }
+        }
+      }
+    },
     "Gel" : {
       "comment" : "A kind of thing taken on a run: an energy gel. One of three choices beside Drink and Other.",
       "localizations" : {
@@ -9724,6 +9792,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Frequência cardíaca"
+          }
+        }
+      }
+    },
+    "Hide start and finish" : {
+      "comment" : "Switch on the screen that exports a run as a file: takes the places where the run began and ended out of it.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar salida y llegada"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verberg start en finish"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar partida e chegada"
           }
         }
       }
@@ -15487,6 +15578,29 @@
         }
       }
     },
+    "Picture" : {
+      "comment" : "A choice in the menu that shares a run: as a picture, beside as a file.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afbeelding"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagem"
+          }
+        }
+      }
+    },
     "Picture to share" : {
       "comment" : "VoiceOver name of the preview of a picture of a run. Its description follows.",
       "localizations" : {
@@ -16894,6 +17008,75 @@
         }
       }
     },
+    "The file has your route, with the time and height at every point, and your heart rate and cadence if the run has them. It's for Files, a route planner or another training app." : {
+      "comment" : "On the screen that exports a run as a GPX file: what is in the file.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo contiene tu ruta, con la hora y la altitud en cada punto, y tu frecuencia cardiaca y tu cadencia si la carrera las tiene. Sirve para Archivos, un planificador de rutas u otra app de entrenamiento."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In het bestand staat je route, met de tijd en hoogte op elk punt, en je hartslag en cadans als de run die heeft. Het is voor Bestanden, een routeplanner of een andere trainingsapp."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O ficheiro tem o teu percurso, com a hora e a altitude em cada ponto, e a tua frequência cardíaca e cadência, se a corrida as tiver. Serve para a app Ficheiros, um planeador de percursos ou outra app de treino."
+          }
+        }
+      }
+    },
+    "The file is made on this phone and goes only where you send it." : {
+      "comment" : "On the screen that exports a run as a GPX file.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo se crea en este teléfono y solo va adonde tú lo envíes."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het bestand wordt op deze telefoon gemaakt en gaat alleen naar waar jij het heen stuurt."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O ficheiro é criado neste telemóvel e só vai para onde o enviares."
+          }
+        }
+      }
+    },
+    "The file shows exactly where you started and finished. If you run from home, anyone who has the file can see where you live." : {
+      "comment" : "On the screen that exports a run as a GPX file, while the start and the finish are in it.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo muestra exactamente dónde empezaste y terminaste. Si sales a correr desde casa, quien tenga el archivo puede ver dónde vives."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het bestand laat precies zien waar je bent gestart en gefinisht. Loop je vanaf huis, dan kan iedereen die het bestand heeft zien waar je woont."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O ficheiro mostra exatamente onde começaste e acabaste. Se corres a partir de casa, quem tiver o ficheiro consegue ver onde moras."
+          }
+        }
+      }
+    },
     "The watch has no cadence or power targets indoors, so this run goes without them." : {
       "localizations" : {
         "es-ES" : {
@@ -16912,6 +17095,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Em interior, o relógio não tem objetivos de cadência nem de potência, por isso esta corrida fica sem eles."
+          }
+        }
+      }
+    },
+    "This run never gets far enough from its start and finish to hide them. Switch this off to export all of it." : {
+      "comment" : "On the screen that exports a run as a GPX file: with the start and the finish hidden, nothing is left of the run.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta carrera no se aleja lo suficiente de la salida y la llegada para ocultarlas. Desactiva esta opción para exportarla entera."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze run komt niet ver genoeg van de start en finish om ze te verbergen. Zet dit uit om de hele run te exporteren."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta corrida nunca se afasta o suficiente da partida e da chegada para as ocultar. Desativa esta opção para a exportar toda."
           }
         }
       }

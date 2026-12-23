@@ -191,6 +191,36 @@ actor WorkoutExtractor {
             .quantity.doubleValue(for: HKUnit(from: "ml/kg*min"))
     }
 
+    // MARK: - A File of the Run
+
+    /// The route with every point Health has, unlike the one of
+    /// `extractWorkout`, which is thinned out for the server. Nil without one.
+    func runTrack(of workout: HKWorkout) async throws -> RunTrack? {
+        let bpm = HKUnit.count().unitDivided(by: .minute())
+        async let points = fetchRoute(workout)
+        async let beats = readTimeSeries(workout, .heartRate, unit: bpm)
+        async let steps = TryAgainLater.unlessClosed {
+            try await self.fetchSamples(for: workout, type: HKQuantityType(.stepCount))
+        }
+
+        let route = try await points
+        let heartRate = try await beats ?? []
+        let stepsPerMinute = (try await steps ?? []).compactMap { sample -> RunTrack.Reading? in
+            let minutes = sample.endDate.timeIntervalSince(sample.startDate) / 60
+            guard minutes > 0, let sample = sample as? HKQuantitySample else { return nil }
+            return RunTrack.Reading(
+                start: sample.startDate, end: sample.endDate,
+                value: sample.quantity.doubleValue(for: .count()) / minutes
+            )
+        }
+        return RunTrack(
+            route: route,
+            heartRate: heartRate.map { RunTrack.Reading(start: $0.timestamp, end: $0.timestamp, value: $0.value) },
+            stepsPerMinute: stepsPerMinute,
+            pauses: pauseIntervals(events: extractEvents(workout), workoutEnd: workout.endDate)
+        )
+    }
+
     // MARK: - Heart Rate Zones
 
     /// A workout's heart rate against its zones, for the screen only. Health

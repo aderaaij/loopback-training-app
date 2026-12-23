@@ -864,6 +864,13 @@ class WorkoutManager {
         return try? await extractor.extractWorkout(workout)
     }
 
+    /// A run's route for a file. Nil without one, or when Health can't be
+    /// read now.
+    func getRunTrack(for id: UUID) async -> RunTrack? {
+        guard let workout = await fetchHKWorkout(id: id) else { return nil }
+        return try? await extractor.runTrack(of: workout)
+    }
+
     /// The heart rate of a workout already read, against its zones. Nil when
     /// it has none.
     func getHeartRateProfile(for detailed: DetailedWorkout) async -> HeartRateProfile? {
