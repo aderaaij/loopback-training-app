@@ -293,6 +293,24 @@ struct HealthDeletionSyncTests {
         #expect(server.requests.count == 2)
     }
 
+    @Test("A weight doesn't go when Body is switched off while the sleep is on its way")
+    func switchedOffMeanwhile() async throws {
+        let shared = Mutex(DataDomains.all)
+        let server = try await LocalHTTPServer { request in
+            shared.withLock { $0 = [.training, .recovery] }
+            return Self.knows(request)
+        }
+        defer { server.stop(); store.clear() }
+        let sync = sync(server)
+        fill()
+        try await sync.run(domains: .all, timeZone: amsterdam, now: now)
+        delete()
+        await #expect(throws: CancellationError.self) {
+            try await sync.run(domains: .all, shared: { shared.withLock { $0 } }, timeZone: amsterdam, now: now)
+        }
+        #expect(server.requests.map(\.path) == ["/api/health/sleep/samples"])
+    }
+
     @Test("What Health holds back is not taken for deleted, and goes once it is shared")
     func heldBack() async throws {
         let server = try await LocalHTTPServer(Self.knows)
