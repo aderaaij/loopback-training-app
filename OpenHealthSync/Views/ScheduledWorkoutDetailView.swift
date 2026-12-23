@@ -261,11 +261,10 @@ struct ScheduledWorkoutDetailView: View {
         if let formattedDate {
             parts.append(formattedDate)
         }
-        if let total = totalDuration {
-            let time = "\(total.partial ? "≥ " : "")\(formatSeconds(total.seconds))"
+        if let time = totalTime {
             parts.append(String(
                 localized: "\(time) total",
-                comment: "The planned time of a whole workout, in its heading. The placeholder is a duration such as 45 min, with ≥ in front when it is a lower bound."
+                comment: "The planned time of a whole workout, in its heading. The placeholder is a duration such as 45 min, with ≈ in front when it is an estimate and ≥ when it is a lower bound."
             ))
         }
         return parts.joined(separator: " · ")
@@ -273,66 +272,26 @@ struct ScheduledWorkoutDetailView: View {
 
     // MARK: - Durations
 
-    /// Seconds for a time-based goal; nil for open/distance/energy goals,
-    /// whose duration we can't know up front.
-    private func seconds(from goal: WorkoutGoal) -> TimeInterval? {
-        if case .time(let value, let unit) = goal {
-            return Measurement(value: value, unit: unit).converted(to: .seconds).value
-        }
-        return nil
-    }
-
-    /// Summed time of every step across all iterations. `partial` is true when
-    /// any step has a non-time goal, so the total is a lower bound.
-    private func blockDuration(_ block: IntervalBlock) -> (seconds: TimeInterval, partial: Bool) {
-        var total: TimeInterval = 0
-        var partial = false
-        for step in block.steps {
-            if let s = seconds(from: step.step.goal) {
-                total += s
-            } else {
-                partial = true
-            }
-        }
-        return (total * Double(block.iterations), partial)
-    }
-
-    private var totalDuration: (seconds: TimeInterval, partial: Bool)? {
+    /// The time of the whole workout in words. Nil when it can't be told.
+    private var totalTime: String? {
         switch workout {
         case .custom(let custom):
-            var total: TimeInterval = 0
-            var partial = false
-            if let warmup = custom.warmup {
-                if let s = seconds(from: warmup.goal) { total += s } else { partial = true }
-            }
-            for block in custom.blocks {
-                let d = blockDuration(block)
-                total += d.seconds
-                partial = partial || d.partial
-            }
-            if let cooldown = custom.cooldown {
-                if let s = seconds(from: cooldown.goal) { total += s } else { partial = true }
-            }
-            return total > 0 ? (total, partial) : nil
+            return SessionLength(custom).map(wording.length)
         case .goal(let goal):
-            return seconds(from: goal.goal).map { ($0, false) }
+            guard case .time(let value, let unit) = goal.goal else { return nil }
+            return formatSeconds(Measurement(value: value, unit: unit).converted(to: .seconds).value)
         case .pacer(let pacer):
-            return (pacer.time.converted(to: .seconds).value, false)
+            return formatSeconds(pacer.time.converted(to: .seconds).value)
         default:
             return nil
         }
     }
 
+    /// How often a set is run and how long one round of it takes: "6 × ≈ 6 min".
     private func blockTrailing(_ block: IntervalBlock) -> String? {
-        let d = blockDuration(block)
-        var parts: [String] = []
-        if block.iterations > 1 {
-            parts.append("\(block.iterations)×")
-        }
-        if d.seconds > 0 {
-            parts.append("\(d.partial ? "≥ " : "")\(formatSeconds(d.seconds))")
-        }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+        let round = SessionLength(roundOf: block).map(wording.length)
+        guard block.iterations > 1 else { return round }
+        return round.map { "\(block.iterations) × \($0)" } ?? "\(block.iterations)×"
     }
 
     private func unavailableSection(text: LocalizedStringKey) -> some View {
