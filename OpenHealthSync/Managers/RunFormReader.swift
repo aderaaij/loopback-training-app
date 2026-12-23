@@ -33,8 +33,9 @@ actor RunFormReader {
     private static let atOnce = 3
 
     private let source: Source
-    /// Kept for as long as the app runs, and not written down.
-    private var known: [UUID: RunForm.Figures] = [:]
+    /// What came out of a run's samples, and what they were asked for. Kept
+    /// for as long as the app runs, and not written down.
+    private var known: [UUID: (figures: RunForm.Figures, asked: Set<RunForm.Metric>)] = [:]
 
     init(source: Source) {
         self.source = source
@@ -94,14 +95,17 @@ actor RunFormReader {
         of recorded: Recorded, _ metrics: Set<RunForm.Metric>, now: Date
     ) async throws -> RunForm.Figures {
         let id = recorded.run.id
-        let carried = recorded.figures.filled(from: known[id] ?? RunForm.Figures())
-        let missing = metrics.subtracting(carried.metrics)
-        // Read before, and what isn't there now won't come.
-        guard !missing.isEmpty, known[id] == nil else { return carried.only(metrics) }
+        let before = known[id] ?? (RunForm.Figures(), [])
+        let carried = recorded.figures.filled(from: before.figures)
+        // Asked for once, and what wasn't there then won't come.
+        let missing = metrics.subtracting(carried.metrics).subtracting(before.asked)
+        guard !missing.isEmpty else { return carried.only(metrics) }
 
         let all = carried.filled(from: try await source.averages(id, missing))
         // The watch can hand over the samples of a fresh run after the run.
-        if !all.isEmpty, now.timeIntervalSince(recorded.run.end) > 86_400 { known[id] = all }
+        if !all.isEmpty, now.timeIntervalSince(recorded.run.end) > 86_400 {
+            known[id] = (all, before.asked.union(missing))
+        }
         return all.only(metrics)
     }
 }

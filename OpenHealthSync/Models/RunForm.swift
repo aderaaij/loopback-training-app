@@ -330,7 +330,9 @@ extension RunForm {
     /// What the usual ranges rest on, or why there are none.
     func basisNote(units: DisplayUnits) -> String {
         let day = since.formatted(date: .long, time: .omitted)
-        let pace = paces.map { units.paceRange(metersPerSecond: 1000 / $0.upperBound, 1000 / $0.lowerBound) } ?? ""
+        // Kept on one line, which would otherwise end at the "/" of "/km".
+        let pace = paces.map { units.paceRange(metersPerSecond: 1000 / $0.upperBound, 1000 / $0.lowerBound) }?
+            .replacing(" /", with: "\u{A0}/\u{2060}") ?? ""
         let fewest = Usual.fewestRuns
         switch basis {
         case .runs(let count):

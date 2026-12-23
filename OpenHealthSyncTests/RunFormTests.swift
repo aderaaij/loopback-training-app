@@ -267,6 +267,15 @@ private nonisolated final class FormHealth: Sendable {
         #expect(health.takeAsked() == [this.id])
     }
 
+    @Test func aFigureSharedLaterIsReadThen() async throws {
+        let this = run()
+        health.add(this, carried: full(166))
+        for ago in 2...6 { health.add(run(daysAgo: Double(ago)), samples: full(165)) }
+        let reader = RunFormReader(source: health.source)
+        #expect(try await form(reader, this.id, [.power])?.basis == .runs(5))
+        #expect(try await form(reader, this.id, [.power, .cadence])?.rows.first?.usual?.low == 165)
+    }
+
     @Test func aFigureThatIsNotSharedIsNotShown() async throws {
         #expect(RunFormReader.metrics(sharing: [.training]) == all.subtracting([.cadence]))
         #expect(RunFormReader.metrics(sharing: [.training, .activity]) == all)
