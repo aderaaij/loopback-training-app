@@ -173,8 +173,6 @@ struct WorkoutRow: View {
             }
 
             Spacer(minLength: 0)
-
-            statusIndicator
         }
     }
 
@@ -188,6 +186,9 @@ struct WorkoutRow: View {
                     .font(.lbMono(.caption))
                     .foregroundStyle(LB.textTertiary)
             }
+            // Here and not at the row's end, where it would push the distance
+            // out of its column on some rows and not on others.
+            statusIndicator
         }
     }
 
