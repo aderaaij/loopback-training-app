@@ -247,7 +247,7 @@ actor HealthMetricsSyncer {
         // takes away.
         if !historyBackfillInFlight {
             do {
-                try await deletions.run(domains: domains)
+                try await deletions.run(domains: domains, limits: limits)
             } catch {
                 AppLog.health.error("Passing on deletions failed: \(String(describing: error), privacy: .public)")
             }
