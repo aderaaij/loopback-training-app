@@ -258,6 +258,7 @@ class WorkoutManager {
         let planId = await findPlanWorkoutId(for: workout)
 
         do {
+            let shared = DataConsent.current
             let upload = try await extractor.upload(of: workout, planWorkoutId: planId)
 
             guard await apiClient.isConfigured else {
@@ -269,7 +270,7 @@ class WorkoutManager {
             // After a reinstall, or with Re-sync All, the server can have the
             // workout from a time when Health shared more of it, a route or a
             // heart rate that can't be read now. It then stays as it is there.
-            if try await apiClient.hasMore(of: workoutID, than: upload, sharing: DataConsent.current) {
+            if try await apiClient.hasMore(of: workoutID, than: upload, sharing: shared) {
                 AppLog.sync.info("Workout \(workoutID, privacy: .public) not sent: the server has more of it than Health shares now")
                 markAsSent(workoutID)
                 tries[workoutID] = nil
@@ -279,6 +280,10 @@ class WorkoutManager {
                 return .sent
             }
 
+            guard mayStillGo(readWhile: shared) else {
+                extractionStatuses[workoutID] = nil
+                return .later
+            }
             let stored = try await apiClient.send(data: upload.body)
 
             // If this HK workout fulfilled a prescribed plan workout, mark it completed.
@@ -730,15 +735,17 @@ class WorkoutManager {
                 noteSentRating(try await extractor.rating(of: workout), for: workoutID)
                 return .sent
             }
+            let shared = DataConsent.current
             let upload = try await extractor.upload(of: workout, planWorkoutId: there.planWorkoutId)
             // The rating was there a moment ago. A read that failed since must
             // not pass for one that was taken away.
             guard upload.effortScore != nil || ratings[workoutID] == nil else { return .later }
-            guard there.isKept(by: upload, sharing: DataConsent.current) else {
+            guard there.isKept(by: upload, sharing: shared) else {
                 AppLog.sync.info("Workout \(workoutID, privacy: .public) not sent again for its rating: the server has more of it than Health shares now")
                 staysAsItIs.insert(workoutID)
                 return .failed
             }
+            guard mayStillGo(readWhile: shared) else { return .later }
             try await apiClient.send(data: upload.body)
             noteSentRating(upload.effortScore, for: workoutID)
             tries[workoutID] = nil
@@ -754,6 +761,13 @@ class WorkoutManager {
             staysAsItIs.insert(workoutID)
             return .failed
         }
+    }
+
+    /// Reading a workout and asking the server about it take a while. When a
+    /// kind of data was switched off meanwhile, the upload may still hold it:
+    /// it doesn't go, and a later pass reads the workout anew without it.
+    private func mayStillGo(readWhile shared: DataDomains) -> Bool {
+        DataConsent.current.isSuperset(of: shared)
     }
 
     private func noteSentRating(_ rating: Double?, for id: UUID) {
