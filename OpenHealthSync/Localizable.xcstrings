@@ -4113,6 +4113,35 @@
         }
       }
     },
+    "Average of the last %lld days, with readings on %lld" : {
+      "comment" : "Under a measurement of how the athlete walks: what the figure is. Numbers of days: first the days looked at, then how many of those have readings. Both are 3 to 7.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Average of the last %1$lld days, with readings on %2$lld"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Media de los últimos %1$lld días, con lecturas en %2$lld"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemiddelde van de laatste %1$lld dagen, met metingen op %2$lld"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Média dos últimos %1$lld dias, com leituras em %2$lld"
+          }
+        }
+      }
+    },
     "Average pace" : {
       "comment" : "A choice for pace alerts on the watch: they go by an average, which is steadier.",
       "localizations" : {
@@ -17372,7 +17401,7 @@
       }
     },
     "Readings on %lld of the last %lld days" : {
-      "comment" : "Under a measurement of how the athlete walks. The first number can be 0; the second is 3 to 7.",
+      "comment" : "Under a measurement of how the athlete walks that has too few readings for a figure. The first number is 0 to 2; the second is 3 to 7.",
       "localizations" : {
         "en" : {
           "stringUnit" : {

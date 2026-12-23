@@ -149,7 +149,13 @@ struct WalkingCard: View {
             isAsking = true
             askFailed = false
             Task {
-                askFailed = !(await walking.show(for: injury))
+                // Read from here too: where the choice was there and only the
+                // permission was missing, nothing else changes.
+                if await walking.show(for: injury) {
+                    await walking.load(for: injury, among: setbacks.setbacks)
+                } else {
+                    askFailed = true
+                }
                 isAsking = false
             }
         }
@@ -249,9 +255,16 @@ struct WalkingCard: View {
                     Text("First week of the injury: \(measure.text(first, units: units))",
                          comment: "Under a measurement of how the athlete walks. The placeholder is an average, as in “4.1 km/h”.")
                 }
-                Text("Readings on \(recent.readings) of the last \(comparison.days.recent.count) days",
-                     comment: "Under a measurement of how the athlete walks. The first number can be 0; the second is 3 to 7.")
-                    .foregroundStyle(LB.textTertiary)
+                Group {
+                    if recent.mean != nil {
+                        Text("Average of the last \(comparison.days.recent.count) days, with readings on \(recent.readings)",
+                             comment: "Under a measurement of how the athlete walks: what the figure is. Numbers of days: first the days looked at, then how many of those have readings. Both are 3 to 7.")
+                    } else {
+                        Text("Readings on \(recent.readings) of the last \(comparison.days.recent.count) days",
+                             comment: "Under a measurement of how the athlete walks that has too few readings for a figure. The first number is 0 to 2; the second is 3 to 7.")
+                    }
+                }
+                .foregroundStyle(LB.textTertiary)
             }
             .font(.lbBody(.secondary))
             .foregroundStyle(LB.textSecondary)
