@@ -562,10 +562,10 @@ nonisolated enum NextRunContent: Equatable, Sendable {
         case rest
     }
 
-    /// The week ahead, today first: the ring around the circle on a watch
-    /// face, and the row under the three lines there, light up the days
-    /// with a run. The nearer the next one, the nearer it is to the start.
-    /// Runs only: a strength session leaves its day as it is.
+    /// The week ahead, today first: the ring around the circle on the Lock
+    /// Screen and on a watch face, and the row under the watch's three lines,
+    /// light up the days with a run. The nearer the next one, the nearer it
+    /// is to the start. Runs only: a strength session leaves its day as it is.
     func weekAhead(at now: Date, calendar: Calendar) -> [DayAhead] {
         guard case .next(let next, let then) = self else {
             return Array(repeating: .rest, count: 7)
@@ -626,8 +626,8 @@ nonisolated enum NextRunWording {
     }
 
     /// "Tue", "Wed", "Sun" or "13 Dec": the day where there is room for a
-    /// few letters only, in the circle on a watch face. Within a week the
-    /// weekday says which day it is, today and tomorrow too.
+    /// few letters only, in the circle on the Lock Screen and on a watch face.
+    /// Within a week the weekday says which day it is, today and tomorrow too.
     static func shortestDay(
         of run: some PlannedOnADay, now: Date, calendar: Calendar, locale: Locale
     ) -> String {
@@ -664,6 +664,19 @@ nonisolated enum NextRunWording {
         let day = day(of: run, now: now, calendar: calendar, locale: locale)
         guard let time = time(of: run, calendar: calendar, locale: locale) else { return day }
         return "\(day) · \(time)"
+    }
+
+    /// "Long run, Tomorrow, 07:30, 18 km": what VoiceOver says for the circle
+    /// on the Lock Screen, which has no room for the words.
+    static func spoken(
+        _ session: UpcomingSession, now: Date, calendar: Calendar, locale: Locale
+    ) -> String {
+        [
+            session.title,
+            day(of: session, now: now, calendar: calendar, locale: locale),
+            time(of: session, calendar: calendar, locale: locale),
+            session.detail,
+        ].compactMap { $0 }.joined(separator: ", ")
     }
 
     private static func style(_ calendar: Calendar, _ locale: Locale) -> Date.FormatStyle {

@@ -160,6 +160,8 @@
 		B2E5C3102FB8000000D86611 /* Exceptions for "LoopbackWidgets" folder in "LoopbackWatchWidgets" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				NextRunCircular.swift,
+				NextRunInk.swift,
 				NextRunInline.swift,
 				NextRunTimeline.swift,
 			);

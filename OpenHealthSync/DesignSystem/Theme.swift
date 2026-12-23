@@ -536,8 +536,9 @@ enum LBMonoSize: CGFloat {
     case value = 13
     /// Dates, metadata lines, axis labels.
     case caption = 11
-    /// The day and the unit inside the circle on a watch face, where a line
-    /// is three or four letters and nothing larger fits.
+    /// The day and the unit inside the Next Run circle, which is drawn for a
+    /// watch face and grows with its size on the Lock Screen: a line is three
+    /// or four letters and nothing larger fits.
     case micro = 8
 }
 
