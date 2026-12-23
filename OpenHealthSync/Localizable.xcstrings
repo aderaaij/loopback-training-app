@@ -665,7 +665,7 @@
       }
     },
     "%@ total" : {
-      "comment" : "The planned time of a whole workout, in its heading. The placeholder is a duration such as 45 min, with ≥ in front when it is a lower bound.",
+      "comment" : "The planned time of a whole workout, in its heading. The placeholder is a duration such as 45 min, with ≈ in front when it is an estimate and ≥ when it is a lower bound.",
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {
