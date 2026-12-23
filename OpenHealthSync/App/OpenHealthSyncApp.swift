@@ -138,6 +138,7 @@ struct LoopbackApp: App {
             checkIns.reset()
             nm.clearAll()
             sm.missedWorkouts?.missedWorkouts = []
+            sm.missedWorkouts?.asking = nil
             WorkoutFeedback.deleteAll()
             // The nudge to ask for a first plan is about the goal the
             // previous account gave.
@@ -163,6 +164,11 @@ struct LoopbackApp: App {
         missed.isSignedIn = { [weak store] in store?.isAuthenticated ?? false }
         missed.badge = .shared
         sm.missedWorkouts = missed
+        nm.registerCategories()
+        AppDelegate.missedWorkoutAnswers = MissedWorkoutAnswers(
+            scheduleManager: sm, detector: missed,
+            isSignedIn: { [weak store] in store?.isAuthenticated ?? false }
+        )
         _missedWorkoutDetector = State(initialValue: missed)
         // The watch app is handed the same snapshot.
         WatchLink.shared.start()
@@ -217,6 +223,7 @@ struct LoopbackApp: App {
                         // for, and to nobody after it.
                         backgroundSyncManager.tearDown()
                         runCheckIns.presented = nil
+                        missedWorkoutDetector.asking = nil
                         notificationManager.clearAll()
                         workoutManager.requestedWorkoutId = nil
                     }

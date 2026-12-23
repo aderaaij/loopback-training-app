@@ -18,6 +18,7 @@ struct MainTabView: View {
 
     var body: some View {
         @Bindable var runCheckIns = runCheckIns
+        @Bindable var missedWorkoutDetector = missedWorkoutDetector
 
         TabView(selection: $selectedTab) {
             Tab("Training", systemImage: "figure.run", value: AppTab.training) {
@@ -80,6 +81,14 @@ struct MainTabView: View {
         // session opens the question itself, whatever tab is showing.
         .sheet(item: $runCheckIns.presented) { checkIn in
             RunCheckInSheet(checkIn: checkIn)
+        }
+        // So does the one that asks why a workout was missed. Settings would
+        // be in front of it.
+        .onChange(of: missedWorkoutDetector.asking?.id, initial: true) { _, id in
+            if id != nil { showingSettings = false }
+        }
+        .sheet(item: $missedWorkoutDetector.asking) { question in
+            MissedWorkoutFeedbackFlow(missedWorkouts: question.workouts, detector: missedWorkoutDetector)
         }
         .sheet(isPresented: $showingSettings) {
             SettingsSheet(

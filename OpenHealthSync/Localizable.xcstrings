@@ -3641,6 +3641,29 @@
         }
       }
     },
+    "Another reason…" : {
+      "comment" : "Last button on a notification about a missed workout, under 'Too busy', 'Tired / low energy' and 'Weather': opens the app to pick another reason.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro motivo…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere reden…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outro motivo…"
+          }
+        }
+      }
+    },
     "Any injuries we should train around?" : {
       "localizations" : {
         "es-ES" : {

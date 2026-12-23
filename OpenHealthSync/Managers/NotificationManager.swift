@@ -56,7 +56,6 @@ class NotificationManager {
     var isAuthorized = false
 
     private let center = UNUserNotificationCenter.current()
-    private let missedWorkoutCategoryId = "MISSED_WORKOUT"
     private let missedWorkoutRequestId = "missed-workout-batch"
     private let planCelebrationRequestPrefix = "plan-celebration-"
     private let runCheckInRequestPrefix = "run-checkin-"
@@ -69,9 +68,6 @@ class NotificationManager {
         do {
             let granted = try await center.requestAuthorization(options: [.alert, .badge, .sound])
             isAuthorized = granted
-            if granted {
-                registerCategories()
-            }
         } catch {
             AppLog.notifications.error("Notification permission error: \(String(describing: error), privacy: .public)")
             isAuthorized = false
@@ -101,14 +97,20 @@ class NotificationManager {
         else { return }
 
         let content = UNMutableNotificationContent()
-        content.categoryIdentifier = missedWorkoutCategoryId
         content.sound = .default
+        let account = SessionStore.lastAccount
+        content.userInfo = MissedWorkoutReply.Notice(
+            workout: workouts.count == 1 ? workouts[0] : nil,
+            accountId: account.id, accountName: account.username
+        ).userInfo
 
         if workouts.count == 1 {
             let workout = workouts[0]
+            content.categoryIdentifier = MissedWorkoutReply.oneWorkoutCategory
             content.title = String(localized: "Missed workout")
             content.body = MissedWorkoutReminder.body(for: workout, firing: fireDate)
         } else {
+            content.categoryIdentifier = MissedWorkoutReply.severalWorkoutsCategory
             content.title = String(localized: "Missed workouts")
             content.body = String(
                 localized: "You have \(workouts.count) missed workouts — want to check in?",
@@ -282,25 +284,44 @@ class NotificationManager {
 
     // MARK: - Categories
 
-    private func registerCategories() {
-        let checkInAction = UNNotificationAction(
-            identifier: "CHECK_IN",
+    /// The buttons on the notifications about missed workouts. Registered at
+    /// every launch: iOS keeps their titles in the language of the last time.
+    func registerCategories() {
+        // Without `.authenticationRequired`: a reason can be given from the
+        // Lock Screen, and says nothing about the workout to whoever taps it.
+        let reasons = MissedWorkoutReply.quickReasons.map { reason in
+            UNNotificationAction(
+                identifier: MissedWorkoutReply.Button.identifier(for: reason), title: reason.label, options: []
+            )
+        }
+        let anotherReason = UNNotificationAction(
+            identifier: MissedWorkoutReply.Button.openIdentifier,
+            title: String(
+                localized: "Another reason…",
+                comment: "Last button on a notification about a missed workout, under 'Too busy', 'Tired / low energy' and 'Weather': opens the app to pick another reason."
+            ),
+            options: [.foreground]
+        )
+        let checkIn = UNNotificationAction(
+            identifier: MissedWorkoutReply.Button.openIdentifier,
             title: String(localized: "Check in", comment: "Button on a notification about a missed workout: opens the app to say why."),
             options: [.foreground]
         )
-
-        let dismissAction = UNNotificationAction(
-            identifier: "DISMISS",
+        let dismiss = UNNotificationAction(
+            identifier: MissedWorkoutReply.Button.dismissIdentifier,
             title: String(localized: "Dismiss"),
             options: []
         )
 
-        let category = UNNotificationCategory(
-            identifier: missedWorkoutCategoryId,
-            actions: [checkInAction, dismissAction],
-            intentIdentifiers: []
-        )
-
-        center.setNotificationCategories([category])
+        center.setNotificationCategories([
+            UNNotificationCategory(
+                identifier: MissedWorkoutReply.oneWorkoutCategory,
+                actions: reasons + [anotherReason], intentIdentifiers: []
+            ),
+            UNNotificationCategory(
+                identifier: MissedWorkoutReply.severalWorkoutsCategory,
+                actions: [checkIn, dismiss], intentIdentifiers: []
+            ),
+        ])
     }
 }

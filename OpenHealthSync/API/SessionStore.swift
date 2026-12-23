@@ -429,6 +429,17 @@ final class SessionStore {
         defaults.removeObject(forKey: Self.alternativeURLKey)
     }
 
+    /// The account the phone is signed in to, or was last: signing out keeps
+    /// who it was, since what the phone holds for it waits for its return.
+    static var lastAccount: AccountChange.Account {
+        let defaults = UserDefaults.standard
+        return AccountChange.Account(
+            id: defaults.string(forKey: userIdKey),
+            username: defaults.string(forKey: usernameKey) ?? "",
+            serverURL: defaults.string(forKey: baseURLKey) ?? ""
+        )
+    }
+
     /// Whether two base addresses name the same place, whatever the case of
     /// the host and with or without a trailing slash.
     nonisolated static func sameAddress(_ a: String, _ b: String) -> Bool {

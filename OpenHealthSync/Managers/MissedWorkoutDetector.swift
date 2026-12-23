@@ -13,6 +13,22 @@ import SwiftData
 import WorkoutKit
 import os
 
+extension MissedWorkoutBadge.Session {
+    init(_ scheduled: ScheduledWorkoutPlan, calendar: Calendar) {
+        self.init(
+            id: scheduled.plan.id, name: scheduled.plan.displayTitle,
+            date: calendar.date(from: scheduled.date), isDone: scheduled.complete
+        )
+    }
+}
+
+/// The missed workouts a notification asks about, as they were when it was
+/// tapped.
+struct CheckInQuestion: Identifiable {
+    let id = UUID()
+    let workouts: [MissedWorkoutInfo]
+}
+
 @MainActor
 @Observable
 class MissedWorkoutDetector {
@@ -33,6 +49,27 @@ class MissedWorkoutDetector {
     /// number on the icon doesn't wait.
     @ObservationIgnored var isCheckingIn = false {
         didSet { if oldValue, !isCheckingIn { refresh() } }
+    }
+
+    /// The check-in a notification asked for. The tab view shows it.
+    var asking: CheckInQuestion?
+
+    /// Puts the question on screen, unless one already is.
+    func ask(about workouts: [MissedWorkoutInfo]) {
+        guard !workouts.isEmpty, !isCheckingIn else { return }
+        asking = CheckInQuestion(workouts: workouts)
+    }
+
+    /// A workout got its reason from the notification. The list may not have
+    /// been made yet, and an empty one then says nothing about the others.
+    func settle(_ id: UUID) {
+        // The same question may still be open in the app.
+        if asking?.workouts.map(\.id) == [id] { asking = nil }
+        if isMissed(workoutId: id) {
+            missedWorkouts.removeAll { $0.id == id }
+        } else {
+            badge?.takeOff(id)
+        }
     }
 
     /// Looks for missed workouts in the schedule as it was last read. Called
@@ -58,12 +95,7 @@ class MissedWorkoutDetector {
     /// being none.
     private func missed(in scheduled: [ScheduledWorkoutPlan]) -> [MissedWorkoutInfo]? {
         let calendar = Calendar.current
-        let sessions = scheduled.map {
-            MissedWorkoutBadge.Session(
-                id: $0.plan.id, name: $0.plan.displayTitle,
-                date: calendar.date(from: $0.date), isDone: $0.complete
-            )
-        }
+        let sessions = scheduled.map { MissedWorkoutBadge.Session($0, calendar: calendar) }
         do {
             let checkIns = try feedbackContext().fetch(FetchDescriptor<WorkoutFeedback>())
             return MissedWorkoutBadge.missed(in: sessions, now: Date(), calendar: calendar) { id, date in

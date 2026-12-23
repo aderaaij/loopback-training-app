@@ -75,6 +75,7 @@ Detects past-due incomplete workouts and collects structured feedback:
 
 - Reason tracking (busy, tired, weather, soreness, motivation)
 - Action selection (reschedule, adjust plan, skip)
+- A reason straight from the notification: Too busy, Tired / low energy or Weather with one tap and without opening the app, from the Lock Screen too, and any other reason in the app. Nothing is skipped or moved by it: your coach reads the reason and brings the run up. With several missed runs the notification opens the check-in instead
 - Feedback synced to your Loopback Server, where the coach can look for patterns
 - The number on the app's icon: how many missed workouts still wait for a reason, the same ones the app asks about. It goes down as each is settled, and a workout missed while the app was closed joins it when you next open the app. iOS Settings has the switch for it, under Badges
 

@@ -373,6 +373,17 @@ class WorkoutScheduleManager {
         }
     }
 
+    /// The schedule without a word from the server, for a tap that has to be
+    /// answered now: which sessions a workout counts for comes from its last
+    /// answer. Nil when the phone may not read the watch's schedule, which
+    /// is not the same as an empty one.
+    func sessionsKnownToPhone() async -> [MissedWorkoutBadge.Session]? {
+        guard await watchScheduleIsReadable() else { return nil }
+        await restoreFromCache()
+        await loadScheduledWorkouts()
+        return scheduledWorkouts.map { MissedWorkoutBadge.Session($0, calendar: .current) }
+    }
+
     func loadSessionLinks() async {
         do {
             let links = try await apiClient.fetchWorkoutPlanLinks()

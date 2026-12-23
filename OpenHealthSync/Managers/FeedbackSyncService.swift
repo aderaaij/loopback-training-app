@@ -24,13 +24,17 @@ final class FeedbackSyncService {
     /// Fire-and-forget upload of feedback to the training API.
     /// Marks the SwiftData entry as synced on success.
     func syncFeedback(_ payload: WorkoutFeedbackPayload, feedbackId: UUID, modelContext: ModelContext) {
-        Task {
-            do {
-                try await turns.run(payload.workoutId) { try await apiClient.submitFeedback(payload) }
-                markFeedbackSynced(id: feedbackId, modelContext: modelContext)
-            } catch {
-                AppLog.sync.error("Feedback sync failed (will retry on next sync): \(error.localizedDescription, privacy: .public)")
-            }
+        Task { await upload(payload, feedbackId: feedbackId, modelContext: modelContext) }
+    }
+
+    /// The same, for a caller that has to know when it is over: iOS may stop
+    /// the app right after.
+    func upload(_ payload: WorkoutFeedbackPayload, feedbackId: UUID, modelContext: ModelContext) async {
+        do {
+            try await turns.run(payload.workoutId) { try await apiClient.submitFeedback(payload) }
+            markFeedbackSynced(id: feedbackId, modelContext: modelContext)
+        } catch {
+            AppLog.sync.error("Feedback sync failed (will retry on next sync): \(error.localizedDescription, privacy: .public)")
         }
     }
 

@@ -42,6 +42,18 @@ final class AppIconBadge {
         let now = MissedWorkoutBadge.counted(missed: Set(missed.map(\.id)), before: before, appIsOpen: appIsOpen())
         // No number and none to come: nothing to tell iOS.
         guard !now.isEmpty || !before.isEmpty else { return }
+        count(now)
+    }
+
+    /// One workout got its reason while the list of missed ones isn't known,
+    /// as when iOS starts the app for a button on a notification.
+    func takeOff(_ id: UUID) {
+        let before = counted
+        guard before.contains(id) else { return }
+        count(before.subtracting([id]))
+    }
+
+    private func count(_ now: Set<UUID>) {
         counted = now
         let previous = last
         last = Task {
