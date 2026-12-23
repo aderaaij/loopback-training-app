@@ -402,10 +402,10 @@ struct WorkoutDetailView: View {
             }
         }
         .sheet(isPresented: $sharing) {
-            RunShareSheet(summary: summary, detailed: detailed, sessionTitle: context?.queueItem?.title)
+            RunShareSheet(summary: summary, detailed: detailed, sessionTitle: sessionTitle)
         }
         .sheet(isPresented: $exporting) {
-            RunExportSheet(summary: summary, sessionTitle: context?.queueItem?.title, workoutManager: workoutManager)
+            RunExportSheet(summary: summary, sessionTitle: sessionTitle, workoutManager: workoutManager)
         }
         .onChange(of: scenePhase) { _, phase in
             // Back from the assistant the sentence went to: the analysis it
@@ -561,7 +561,12 @@ struct WorkoutDetailView: View {
                             Text("Change", comment: "Button, a verb: opens the choices for which planned session a workout counts for.")
                                 .font(.lbBody(.secondary, .semibold))
                                 .foregroundStyle(LB.accent)
+                                // A menu is hit where its label is, whatever
+                                // shape that has: larger, and laid out as if
+                                // it were not.
+                                .padding(.vertical, LB.Space.md)
                         }
+                        .padding(.vertical, -LB.Space.md)
                     }
                 }
 
@@ -726,9 +731,21 @@ struct WorkoutDetailView: View {
 
     // MARK: Header
 
+    /// The planned session's name for a workout that counts for one, as on the
+    /// picture to share: "Tempo 6 km" says more than "Run". Not for one that
+    /// was swapped for another kind of activity.
+    private var title: String { sessionTitle ?? summary.activityName }
+
+    private var sessionTitle: String? {
+        guard let item = context?.queueItem, let name = item.title, !name.isEmpty,
+              item.activityType == nil || item.activityType == summary.activityType
+        else { return nil }
+        return name
+    }
+
     private var titleHeader: some View {
         VStack(alignment: .leading, spacing: LB.Space.xs) {
-            Text(summary.activityName)
+            Text(title)
                 .font(.lbDisplay(.title, .bold))
                 .tracking(-0.6)
                 .foregroundStyle(LB.textPrimary)
@@ -884,7 +901,10 @@ struct WorkoutDetailView: View {
     @ViewBuilder
     private func afterWorkoutTiles(_ d: DetailedWorkout) -> some View {
         let specs = afterWorkoutSpecs(d)
-        if !specs.isEmpty {
+        if textSize.isAccessibilitySize, specs.count > 2 {
+            // Three across cut the two labels off at the same letter.
+            statColumn(specs, stretch: false)
+        } else if !specs.isEmpty {
             LBTileRow {
                 ForEach(specs) { spec in
                     LBStatTile(label: spec.label, value: spec.value, unit: spec.unit)
@@ -1077,6 +1097,7 @@ struct WorkoutDetailView: View {
                         .font(.system(size: 16))
                         .foregroundStyle(LB.accent)
                 }
+                .lbLineTarget()
             }
             .buttonStyle(.plain)
         }

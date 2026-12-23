@@ -305,6 +305,7 @@ struct RunCheckInSection: View {
                                  : Text("Say why"))
                                     .font(.lbBody(.secondary, .semibold))
                                     .foregroundStyle(LB.accent)
+                                    .lbLineTarget()
                             }
                             .buttonStyle(.plain)
                         }

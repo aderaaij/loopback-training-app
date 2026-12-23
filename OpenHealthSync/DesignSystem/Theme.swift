@@ -372,6 +372,12 @@ extension View {
             .padding((side - 44) / 2)
     }
 
+    /// Makes a line of text that is a button easier to hit: the room above and
+    /// below it counts too. Goes on the button's label.
+    func lbLineTarget() -> some View {
+        contentShape(.rect.inset(by: -LB.Space.md))
+    }
+
     /// The screen background that ignores safe area.
     func lbScreen() -> some View {
         self.background(LB.bg.ignoresSafeArea())
