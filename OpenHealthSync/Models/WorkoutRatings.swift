@@ -114,10 +114,12 @@ nonisolated struct WorkoutOnServer: Sendable {
     }
 
     /// Nothing the server has would go missing. The VO2 max is left out of
-    /// it while the athlete doesn't share Body: the app may not send it then.
-    func isKept(by upload: WorkoutUpload, sharesBody: Bool) -> Bool {
+    /// it while the athlete doesn't share Body, and the cadence while they
+    /// don't share Daily activity: the app may not send those then.
+    func isKept(by upload: WorkoutUpload, sharing shared: DataDomains) -> Bool {
         var needed = recorded
-        if !sharesBody { needed.remove(.vo2Max) }
+        if !shared.contains(.body) { needed.remove(.vo2Max) }
+        if !shared.contains(.activity) { needed.remove(.cadence) }
         return needed.isSubset(of: upload.recorded)
     }
 }

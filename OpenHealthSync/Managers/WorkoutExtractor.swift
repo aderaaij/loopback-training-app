@@ -29,7 +29,7 @@ actor WorkoutExtractor {
         // Fetch all data concurrently
         async let routePoints = TryAgainLater.unlessClosed { try await self.fetchRoute(workout) }
         async let heartRateData = readTimeSeries(workout, .heartRate, unit: bpm)
-        async let cadenceData = TryAgainLater.unlessClosed { try await self.fetchCadence(workout) }
+        async let cadenceData = TryAgainLater.unlessClosed { try await self.fetchCadence(workout) } ?? nil
         async let powerData = readTimeSeries(workout, .runningPower, unit: .watt())
         async let speedData = readTimeSeries(workout, .runningSpeed, unit: mps)
         async let strideLengthData = readTimeSeries(workout, .runningStrideLength, unit: .meter())
@@ -417,7 +417,11 @@ actor WorkoutExtractor {
 
     // MARK: - Cadence (steps/min from stepCount)
 
-    private func fetchCadence(_ workout: HKWorkout) async throws -> [TimeSeries] {
+    /// Nil while the athlete doesn't share Daily activity. A cadence is made
+    /// of steps, which belong to it, so they are not read or sent here either.
+    /// The average in each split is worked out from this, so it stays out too.
+    private func fetchCadence(_ workout: HKWorkout) async throws -> [TimeSeries]? {
+        guard DataConsent.current.contains(.activity) else { return nil }
         let stepType = HKQuantityType(.stepCount)
         let samples = try await fetchSamples(for: workout, type: stepType)
         var result: [TimeSeries] = []

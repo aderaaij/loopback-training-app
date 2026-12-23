@@ -721,7 +721,7 @@ class WorkoutManager {
             // The rating was there a moment ago. A read that failed since must
             // not pass for one that was taken away.
             guard upload.effortScore != nil || ratings[workoutID] == nil else { return .later }
-            guard there.isKept(by: upload, sharesBody: DataConsent.current.contains(.body)) else {
+            guard there.isKept(by: upload, sharing: DataConsent.current) else {
                 AppLog.sync.info("Workout \(workoutID, privacy: .public) not sent again for its rating: the server has more of it than Health shares now")
                 staysAsItIs.insert(workoutID)
                 return .failed
@@ -773,9 +773,7 @@ class WorkoutManager {
     /// Nil when Health is closed.
     private func sharedHistory() async -> SharedHistory? {
         let access = HealthHistoryAccess(healthStore: healthStore)
-        var types = DataDomains.training.sampleTypes
-        // Goes with a workout too, from another domain.
-        if DataConsent.current.contains(.body) { types.insert(HKQuantityType(.vo2Max)) }
+        let types = DataConsent.current.workoutSampleTypes
         let names = Set(types.map(\.identifier))
         var sent = HealthHistorySent(key: Self.historySentKey)
         guard let limits = try? await access.limits(on: types, noted: sent) else { return nil }
