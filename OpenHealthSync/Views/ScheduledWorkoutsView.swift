@@ -85,9 +85,15 @@ struct TrainingTabView: View {
 
     /// Misses that still belong to the active plan get an inline section;
     /// everything older lives in the Trends tab's Missed Days segment.
+    /// One skipped on the server has nothing left to choose, and only stays
+    /// when the athlete skipped it here.
     private var missedCurrentPlanWorkouts: [ScheduledWorkoutPlan] {
         let currentPlanIds = Set(scheduleManager.planWorkouts.map(\.id))
-        return missedWorkoutsInList.filter { currentPlanIds.contains($0.plan.id) }
+        let skipped = scheduleManager.skippedSessions
+        return missedWorkoutsInList.filter {
+            currentPlanIds.contains($0.plan.id)
+                && (!skipped.contains($0.plan.id) || existingFeedback(for: $0)?.answer == .settled)
+        }
     }
 
     private var completedWorkouts: [ScheduledWorkoutPlan] {
@@ -521,6 +527,7 @@ private struct LinkedWorkout: Hashable {
 struct ScheduledWorkoutRow: View {
     let scheduled: ScheduledWorkoutPlan
     var isMissed: Bool = false
+    var isSkipped: Bool = false
 
     @Environment(WorkoutScheduleManager.self) private var scheduleManager
 
@@ -567,6 +574,8 @@ struct ScheduledWorkoutRow: View {
                 Image(systemName: "checkmark.circle.fill")
                     .foregroundStyle(LB.green)
                     .accessibilityLabel("Completed")
+            } else if isSkipped {
+                LBStatusChip(text: "Skipped", color: LB.textMuted)
             }
         }
         .padding(.vertical, LB.Space.xxs)
