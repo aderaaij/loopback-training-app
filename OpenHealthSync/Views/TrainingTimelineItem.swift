@@ -8,6 +8,8 @@ enum TrainingTimelineItem: Identifiable {
     case scheduledPlan(ScheduledWorkoutPlan)
     case pastWorkout(WorkoutSummary)
     case strengthSession(CalendarEntry)
+    /// A planned run the watch's schedule doesn't have.
+    case runOffWatch(CalendarEntry)
 
     var id: String {
         switch self {
@@ -17,18 +19,20 @@ enum TrainingTimelineItem: Identifiable {
             return "hk-\(summary.id.uuidString)"
         case .strengthSession(let entry):
             return "strength-\(entry.id)"
+        case .runOffWatch(let entry):
+            return "off-watch-\(entry.queueId?.uuidString ?? entry.id)"
         }
     }
 
-    /// The canonical Date for sorting and day-grouping. Strength sessions
-    /// carry no time of day, so they sit at local midnight and list first.
+    /// The canonical Date for sorting and day-grouping. Entries of the
+    /// agenda carry no time of day, so they sit at local midnight and list first.
     var date: Date {
         switch self {
         case .scheduledPlan(let plan):
             return Calendar.current.date(from: plan.date) ?? .distantPast
         case .pastWorkout(let summary):
             return summary.startDate
-        case .strengthSession(let entry):
+        case .strengthSession(let entry), .runOffWatch(let entry):
             return entry.day ?? .distantPast
         }
     }
@@ -53,6 +57,8 @@ enum TrainingTimelineItem: Identifiable {
             return .pastWorkout
         case .strengthSession(let entry):
             return entry.completed ? .completedPlan : .strengthSession
+        case .runOffWatch:
+            return .upcomingPlan
         }
     }
 }

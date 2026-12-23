@@ -53,6 +53,23 @@ nonisolated struct CalendarEntry: Codable, Sendable, Identifiable {
 }
 
 extension Sequence where Element == CalendarEntry {
+    /// The planned runs from `today` on that are still to do and that the
+    /// phone's schedule doesn't have. With the app not allowed to schedule
+    /// workouts that is every one of them, and without them a day with a run
+    /// reads as a rest day. `done` are the sessions a recorded run counts for:
+    /// after a run those are read again sooner than the agenda is.
+    func runsOffWatch(
+        scheduled: Set<UUID>, done: Set<UUID> = [], today: Date = Date(), calendar: Calendar = .current
+    ) -> [CalendarEntry] {
+        let startOfToday = calendar.startOfDay(for: today)
+        return filter { entry in
+            guard entry.kind == .run, !entry.completed, entry.status != "skipped",
+                  let day = entry.day, day >= startOfToday else { return false }
+            return entry.queueId.map { !scheduled.contains($0) && !done.contains($0) } ?? true
+        }
+        .sorted { $0.date < $1.date }
+    }
+
     /// The name of the plan a run on the watch belongs to, found by the
     /// run's id. Nil for a run in no plan, and for one the calendar doesn't
     /// hold.

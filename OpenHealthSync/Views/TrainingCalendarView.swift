@@ -132,6 +132,7 @@ struct TrainingCalendarView: View {
         TrainingTimeline.itemsByDay(
             scheduled: scheduledWorkouts,
             calendarEntries: scheduleManager.calendarEntries,
+            runsOffWatch: scheduleManager.runsOffWatch,
             workouts: workoutManager.allWorkouts,
             links: scheduleManager.sessionLinks,
             calendar: calendar
@@ -394,6 +395,13 @@ private struct DayDetailSection: View {
                     .padding(LB.Space.lg)
                     .cardStyle(tint: entry.completed ? LB.green : nil)
             }
+        case .runOffWatch(let entry):
+            VStack(alignment: .leading, spacing: LB.Space.md) {
+                RunOffWatchRow(entry: entry)
+                RunOffWatchNote()
+            }
+            .padding(LB.Space.lg)
+            .cardStyle()
         case .pastWorkout(let summary):
             NavigationLink {
                 WorkoutDetailView(

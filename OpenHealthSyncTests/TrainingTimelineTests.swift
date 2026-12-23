@@ -44,15 +44,17 @@ import WorkoutKit
 
     private static func shown(
         _ day: Int, scheduled: [ScheduledWorkoutPlan] = [], entries: [CalendarEntry] = [],
-        workouts: [WorkoutSummary] = [], links: [UUID: UUID] = [:]
+        runsOffWatch: [CalendarEntry] = [], workouts: [WorkoutSummary] = [], links: [UUID: UUID] = [:]
     ) -> [String] {
         let days = TrainingTimeline.itemsByDay(
-            scheduled: scheduled, calendarEntries: entries, workouts: workouts, links: links, calendar: calendar
+            scheduled: scheduled, calendarEntries: entries, runsOffWatch: runsOffWatch,
+            workouts: workouts, links: links, calendar: calendar
         )
         return (days[calendar.dateComponents([.year, .month, .day], from: date(day, 12))] ?? []).map { item in
             switch item {
             case .scheduledPlan: "session"
             case .strengthSession: "strength"
+            case .runOffWatch: "off watch"
             case .pastWorkout(let workout): workout.activityType
             }
         }
@@ -83,5 +85,41 @@ import WorkoutKit
         let run = Self.workout(6, 8)
         #expect(Self.shown(6, entries: [try Self.strength(6, completed: true)], workouts: [lifted, run]) == ["strength", "running"])
         #expect(Self.shown(6, entries: [try Self.strength(6, completed: false)], workouts: [lifted]) == ["strength", "traditionalStrength"])
+    }
+
+    // MARK: - Runs that aren't on the watch
+
+    private static func run(_ day: Int, id: UUID = UUID(), status: String = "synced", completed: Bool = false) throws -> CalendarEntry {
+        let json = #"{"date":"2026-05-0\#(day)","kind":"run","title":"Easy","status":"\#(status)","queueId":"\#(id)","completed":\#(completed),"conflict":false}"#
+        return try JSONDecoder().decode(CalendarEntry.self, from: Data(json.utf8))
+    }
+
+    @Test func onlyRunsStillToDoAndMissingFromTheScheduleAreOffTheWatch() throws {
+        let onWatch = UUID(), later = UUID(), today = UUID()
+        let entries = [
+            try Self.run(3),
+            try Self.run(7, id: later),
+            try Self.run(5, id: onWatch),
+            try Self.run(4, id: today),
+            try Self.run(4, completed: true),
+            try Self.run(6, status: "skipped"),
+            try Self.strength(6, completed: false),
+        ]
+        let missing = entries.runsOffWatch(scheduled: [onWatch], today: Self.date(4, 15), calendar: Self.calendar)
+        #expect(missing.map(\.queueId) == [today, later])
+    }
+
+    /// The agenda can be older than the run that was just sent.
+    @Test func aRunThatHasBeenRunIsNotOffTheWatch() throws {
+        let ran = UUID(), ahead = UUID()
+        let entries = [try Self.run(4, id: ran), try Self.run(5, id: ahead)]
+        let missing = entries.runsOffWatch(scheduled: [], done: [ran], today: Self.date(4, 15), calendar: Self.calendar)
+        #expect(missing.map(\.queueId) == [ahead])
+    }
+
+    @Test func aRunOffTheWatchIsOnItsDay() throws {
+        let run = try Self.run(6)
+        #expect(Self.shown(6, entries: [run], runsOffWatch: [run]) == ["off watch"])
+        #expect(Self.shown(5, entries: [run], runsOffWatch: [run]).isEmpty)
     }
 }

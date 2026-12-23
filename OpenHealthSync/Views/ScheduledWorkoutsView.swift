@@ -227,7 +227,8 @@ struct TrainingTabView: View {
                         }
                     }
 
-                    if !upcomingWorkouts.isEmpty {
+                    let runsOffWatch = scheduleManager.runsOffWatch
+                    if !upcomingWorkouts.isEmpty || !runsOffWatch.isEmpty {
                         LBSection {
                             ForEach(upcomingWorkouts, id: \.self) { scheduled in
                                 NavigationLink {
@@ -250,8 +251,15 @@ struct TrainingTabView: View {
                                     }
                                 }
                             }
+                            ForEach(runsOffWatch) { entry in
+                                RunOffWatchRow(entry: entry, showsDate: true)
+                            }
                         } header: {
                             LBSectionHeader(title: "Upcoming Workouts")
+                        } footer: {
+                            if !runsOffWatch.isEmpty {
+                                RunOffWatchNote()
+                            }
                         }
                     }
 
@@ -639,6 +647,60 @@ struct ScheduledWorkoutRow: View {
         formatter.dateStyle = .medium
         formatter.timeStyle = dc.hour != nil ? .short : .none
         return formatter.string(from: date)
+    }
+}
+
+// MARK: - A run that isn't on the watch
+
+/// A planned run the app may not put on the watch, as the server's agenda
+/// has it. Nothing opens: the steps come from the watch's schedule.
+struct RunOffWatchRow: View {
+    let entry: CalendarEntry
+    /// List contexts show the run's date; the day timeline doesn't need it.
+    var showsDate: Bool = false
+
+    var body: some View {
+        HStack(spacing: LB.Space.md) {
+            Image(systemName: "applewatch.slash")
+                .font(.system(size: 20))
+                .foregroundStyle(LB.amber)
+                .frame(width: 40, height: 40)
+                .background(
+                    RoundedRectangle(cornerRadius: LB.Radius.inner, style: .continuous).fill(LB.surfaceTile)
+                )
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: LB.Space.xs) {
+                Text(entry.title)
+                    .font(.lbDisplay(.subheadline, .semibold))
+                    .foregroundStyle(LB.textPrimary)
+                if showsDate, let day = entry.day {
+                    Text(PlanFormat.medium.string(from: day))
+                        .font(.lbMono(.caption))
+                        .foregroundStyle(LB.textTertiary)
+                }
+                Text("Not on your watch", comment: "Under a planned run that the app isn't allowed to put on the Apple Watch.")
+                    .font(.lbBody(.secondary, .medium))
+                    .foregroundStyle(LB.amber)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, LB.Space.xxs)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Why, and where to change it: iOS asks once, and has no link that opens
+/// the place.
+struct RunOffWatchNote: View {
+    var body: some View {
+        Text(
+            "Loopback isn't allowed to plan workouts on your watch. To change that, open the Watch app on this iPhone, tap Workout and allow Loopback there.",
+            comment: "With planned runs that can't go to the Apple Watch. The Watch app is Apple's, on the iPhone, and Workout is a page in it: use the names they have in your language."
+        )
+        .font(.lbBody(.secondary))
+        .foregroundStyle(LB.textTertiary)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
