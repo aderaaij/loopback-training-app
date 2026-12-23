@@ -17,6 +17,7 @@ nonisolated enum SyncPositions {
     static let keys = [
         // Workouts
         "sentWorkoutUUIDs",
+        "workoutsOnServer",
         "workoutsAwaitingLateFigures",
         "workoutsFoundRunAsSession",
         "workoutsOwedAgain",
