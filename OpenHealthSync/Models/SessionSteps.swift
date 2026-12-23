@@ -159,4 +159,13 @@ extension WorkoutPlan.Workout {
         }
         return blocks.isEmpty ? nil : blocks
     }
+
+    /// What a pacer is set to, for the watch app: "1:55:00 · 5:27 /km". Nil
+    /// for any other session.
+    func snapshotPacer(units: DisplayUnits) -> String? {
+        guard case .pacer(let pacer) = self else { return nil }
+        let seconds = pacer.time.converted(to: .seconds).value
+        let pace = units.pace(duration: seconds, meters: pacer.distance.converted(to: .meters).value)
+        return "\(DurationText.stopwatch(seconds)) · \(pace)"
+    }
 }

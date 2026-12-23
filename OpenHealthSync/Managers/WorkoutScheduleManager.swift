@@ -60,11 +60,14 @@ class WorkoutScheduleManager {
     private var doneReports = DoneReports()
     /// Which sessions the athlete said will be on a treadmill, or not.
     private var treadmill = TreadmillSessions()
-    /// The sessions whose place is being changed right now, and how many
-    /// changes there have been: a pass that read the server before one ended
-    /// must not act on what it read.
-    private var changingLocation: Set<UUID> = []
-    private var locationChanges = 0
+    /// Which sessions the athlete wants as a pacer on the day of a race.
+    private var pacers = RacePacerSessions()
+    /// The sessions whose version on the watch is being changed right now
+    /// (indoors or outdoors, a pacer or its steps), and how many changes
+    /// there have been: a pass that read the server before one ended must not
+    /// act on what it read.
+    private var changingVersion: Set<UUID> = []
+    private var versionChanges = 0
     /// Whether the server gave the links this launch. Cached ones are good
     /// enough to draw with, but not to take a session off the watch, nor
     /// for an action to say that every session already has a run.
@@ -331,6 +334,7 @@ class WorkoutScheduleManager {
         }
 
         await loadSessionLinks()
+        await followRaces()
         await loadScheduleCalendar()
     }
 
@@ -911,25 +915,35 @@ class WorkoutScheduleManager {
     /// the queue item's id. False when the watch had no room for it.
     @discardableResult
     private func scheduleOnWatch(_ composition: QueuedWorkoutComposition) async throws -> Bool {
-        let plan = try watchPlan(for: composition)
-
         let dateComponents = Calendar.current.dateComponents(
             [.year, .month, .day, .hour, .minute],
             from: composition.scheduledDate
         )
 
-        return await putOnWatch(plan, at: dateComponents)
+        return await putOnWatch(try watchPlan(for: composition, on: dateComponents), at: dateComponents)
     }
 
     /// The session as it goes on the watch, where the athlete said they run
-    /// it. Its id stays the session's.
-    private func watchPlan(for composition: QueuedWorkoutComposition) throws -> WorkoutPlan {
+    /// it, and as a pacer where they asked for one. Its id stays the
+    /// session's.
+    private func watchPlan(for composition: QueuedWorkoutComposition, on day: DateComponents) throws -> WorkoutPlan {
         let workout = try WorkoutCompositionBuilder.buildCustomWorkout(
             from: composition.asRun(treadmill.choices),
             alertEvery: DistanceAlert.currentInterval(),
             paceAlert: PaceAlert.stored()
         )
-        return WorkoutPlan(.custom(workout), id: composition.id)
+        return watchPlan(of: workout, id: composition.id, on: day)
+    }
+
+    private func watchPlan(of session: CustomWorkout, id: UUID, on day: DateComponents) -> WorkoutPlan {
+        pacers.version(of: session, id: id, on: day, races: knownRaces, units: .current)
+    }
+
+    /// The session as planned: what the watch has, or the steps a pacer
+    /// there stands in for.
+    private func plannedSession(of scheduled: ScheduledWorkoutPlan) -> CustomWorkout? {
+        if case .custom(let session) = scheduled.plan.workout { return session }
+        return scheduled.plan.workout.isPacer ? pacers.choices[scheduled.plan.id]?.session : nil
     }
 
     // MARK: - Room on the Watch
@@ -1075,11 +1089,14 @@ class WorkoutScheduleManager {
                       alertEvery: alertEvery, paceAlert: paceAlert
                   )
             else { continue }
-            if case .custom(let existing) = current.plan.workout, existing == workout { continue }
+            if plannedSession(of: current) == workout { continue }
 
             let date = scheduledDateMap[composition.id] ?? current.date
+            // A pacer has no alerts; the session behind it now has the new ones.
+            let plan = watchPlan(of: workout, id: composition.id, on: date)
+            if current.plan.workout.isPacer, !current.plan.workout.isPacedUnlike(plan.workout) { continue }
             await WorkoutScheduler.shared.remove(current.plan, at: date)
-            guard await putOnWatch(WorkoutPlan(.custom(workout), id: composition.id), at: date) else {
+            guard await putOnWatch(plan, at: date) else {
                 isComplete = false
                 continue
             }
@@ -1108,7 +1125,7 @@ class WorkoutScheduleManager {
         // unreadable schedule would make every run look missing.
         guard await WorkoutScheduler.shared.authorizationState == .authorized else { return 0 }
 
-        let changesBefore = locationChanges
+        let changesBefore = versionChanges
         let expected: [QueuedWorkoutComposition]
         do {
             expected = try await apiClient.fetchScheduledQueue(from: Calendar.current.startOfDay(for: Date()))
@@ -1127,7 +1144,7 @@ class WorkoutScheduleManager {
             // A retired session isn't missing. The server stops expecting
             // one once it is completed, which can land a moment later. One
             // that is being swapped is off the watch for a moment only.
-            onDevice: Set(onDevice.map(\.plan.id)).union(retired.sessions.keys).union(changingLocation)
+            onDevice: Set(onDevice.map(\.plan.id)).union(retired.sessions.keys).union(changingVersion)
         )
         guard !missing.isEmpty else { return 0 }
 
@@ -1170,7 +1187,7 @@ class WorkoutScheduleManager {
     func isOnTreadmill(_ id: UUID) -> Bool? {
         if let choice = treadmill.choices[id] { return choice }
         guard let scheduled = scheduledWorkouts.first(where: { $0.plan.id == id }),
-              case .custom(let workout) = scheduled.plan.workout else { return nil }
+              let workout = plannedSession(of: scheduled) else { return nil }
         return workout.location == .indoor
     }
 
@@ -1187,10 +1204,10 @@ class WorkoutScheduleManager {
     }
 
     private func changeLocation(_ onTreadmill: Bool, ofSession id: UUID) async throws -> Bool {
-        changingLocation.insert(id)
+        changingVersion.insert(id)
         defer {
-            changingLocation.remove(id)
-            locationChanges += 1
+            changingVersion.remove(id)
+            versionChanges += 1
         }
         let session: QueuedWorkoutComposition
         do {
@@ -1203,30 +1220,31 @@ class WorkoutScheduleManager {
         }
         guard !SyncPositions.passIsOver else { throw CancellationError() }
         treadmill.set(id, onTreadmill)
-        let onWatch = await swapOnWatch(session)
+        let onWatch = await swapOnWatch(id) { try? self.watchPlan(for: session, on: $0) }
         // The widget's snapshot carries the session for the watch app, and
         // follows the schedule.
         await loadScheduledWorkouts()
         return onWatch
     }
 
-    /// Replaces the watch's version of a session by this one, on the day the
-    /// watch has it. Waits its turn like `putOnWatch`.
-    private func swapOnWatch(_ composition: QueuedWorkoutComposition) async -> Bool {
+    /// Replaces the watch's version of a session by the one `build` gives
+    /// for the day the watch has it on. Waits its turn like `putOnWatch`.
+    private func swapOnWatch(_ id: UUID, for build: @escaping (DateComponents) -> WorkoutPlan?) async -> Bool {
         let previous = lastWatchChange
         let change = Task {
             await previous?.value
             guard !SyncPositions.passIsOver,
                   await WorkoutScheduler.shared.authorizationState == .authorized,
-                  let plan = try? watchPlan(for: composition) else { return false }
+                  let current = await WorkoutScheduler.shared.scheduledWorkouts.first(where: { $0.plan.id == id }),
+                  let plan = build(current.date) else { return false }
             return await SessionSwap.replace(
-                with: plan, at: scheduledDateMap[plan.id], in: WorkoutScheduler.shared
+                with: plan, at: scheduledDateMap[id], in: WorkoutScheduler.shared
             )
         }
         lastWatchChange = Task { _ = await change.value }
         let swapped = await change.value
         if !swapped {
-            AppLog.scheduling.warning("The watch kept the earlier version of session \(composition.id, privacy: .public)")
+            AppLog.scheduling.warning("The watch kept the earlier version of session \(id, privacy: .public)")
         }
         return swapped
     }
@@ -1250,12 +1268,15 @@ class WorkoutScheduleManager {
     private func alignLocations(with expected: [QueuedWorkoutComposition], changesBefore: Int) async {
         // An athlete's change came in between: what was read is old.
         func isCurrent() -> Bool {
-            changingLocation.isEmpty && locationChanges == changesBefore && !SyncPositions.passIsOver
+            changingVersion.isEmpty && versionChanges == changesBefore && !SyncPositions.passIsOver
         }
         guard isCurrent() else { return }
         treadmill.keep(only: Set(expected.map(\.id)))
 
         let onDevice = await WorkoutScheduler.shared.scheduledWorkouts
+        guard isCurrent() else { return }
+        // A finished session goes on taking its name from the choice.
+        pacers.keep(only: Set(expected.map(\.id)).union(onDevice.map(\.plan.id)).union(retired.sessions.keys))
         var swapped = false
         for composition in expected where composition.isRun {
             await sessionTurns.run(composition.id) {
@@ -1263,14 +1284,106 @@ class WorkoutScheduleManager {
                 await noteLocation(of: composition)
                 let wanted = composition.asRun(treadmill.choices)
                 guard isCurrent(),
-                      let current = onDevice.first(where: { $0.plan.id == composition.id }), !current.complete,
-                      case .custom(let existing) = current.plan.workout,
-                      (existing.location == .indoor) != wanted.isIndoor
+                      let current = onDevice.first(where: { $0.plan.id == composition.id }), !current.complete
                 else { return }
-                if await swapOnWatch(wanted) { swapped = true }
+                if let existing = plannedSession(of: current) {
+                    guard (existing.location == .indoor) != wanted.isIndoor else { return }
+                } else {
+                    // A pacer this phone has no choice for has no switch
+                    // either: the session goes back in its place.
+                    guard current.plan.workout.isPacer else { return }
+                }
+                if await swapOnWatch(wanted.id, for: { try? self.watchPlan(for: wanted, on: $0) }) { swapped = true }
             }
         }
         if swapped { await loadScheduledWorkouts() }
+    }
+
+    // MARK: - A Race Day's Pacer
+
+    /// The races of the running plans; nil while the plans haven't been read.
+    private var knownRaces: [PlanRace]? {
+        didLoadActivePlans ? activePlans.filter { !$0.isStrength }.flatMap(\.races) : nil
+    }
+
+    /// The pacer a session can have, or has: on the day of a race with a goal
+    /// time, for a run about as long.
+    func racePacer(for scheduled: ScheduledWorkoutPlan) -> RacePacer? {
+        let choice = scheduled.plan.workout.isPacer ? pacers.choices[scheduled.plan.id] : nil
+        return plannedSession(of: scheduled).flatMap {
+            RacePacer.offered(for: $0, on: scheduled.date, among: knownRaces ?? [])
+        } ?? choice.flatMap { RacePacer($0.race) }
+    }
+
+    /// Whether the planned session starts with a warm-up, which a pacer has
+    /// no room for.
+    func hasWarmup(_ scheduled: ScheduledWorkoutPlan) -> Bool {
+        plannedSession(of: scheduled)?.warmup != nil
+    }
+
+    /// Puts the race's session on the watch as a pacer, or the planned
+    /// session back. The server has no part in it, so it works without a
+    /// connection. False when the watch kept what it had, and then nothing
+    /// has changed.
+    func setPacer(_ isOn: Bool, forSession id: UUID) async -> Bool {
+        await SyncPositions.asOnePass {
+            await sessionTurns.run(id) { await changePacer(isOn, ofSession: id) }
+        }
+    }
+
+    private func changePacer(_ isOn: Bool, ofSession id: UUID) async -> Bool {
+        changingVersion.insert(id)
+        defer {
+            changingVersion.remove(id)
+            versionChanges += 1
+        }
+        let onDevice = await WorkoutScheduler.shared.scheduledWorkouts
+        guard !SyncPositions.passIsOver,
+              let current = onDevice.first(where: { $0.plan.id == id }),
+              let session = plannedSession(of: current) else { return false }
+
+        let changed: Bool
+        if isOn {
+            guard let pacer = racePacer(for: current), pacers.set(id, race: pacer.race, planned: session) else { return false }
+            changed = await swapOnWatch(id) { self.watchPlan(of: session, id: id, on: $0) }
+            if !changed, !SyncPositions.passIsOver { pacers.forget(id) }
+        } else {
+            changed = await swapOnWatch(id) { _ in WorkoutPlan(.custom(session), id: id) }
+            if changed, !SyncPositions.passIsOver { pacers.forget(id) }
+        }
+        await loadScheduledWorkouts()
+        return changed
+    }
+
+    /// Has the paced sessions follow their races once the plans have been
+    /// read: another goal time, or a race that moved to another day.
+    private func followRaces() async {
+        await SyncPositions.asOnePass {
+            guard !pacers.choices.isEmpty,
+                  await WorkoutScheduler.shared.authorizationState == .authorized else { return }
+            let today = Calendar.current.startOfDay(for: Date())
+            var swapped = false
+            for id in pacers.choices.keys {
+                await sessionTurns.run(id) {
+                    let onDevice = await WorkoutScheduler.shared.scheduledWorkouts
+                    // One that was run stays as it was run. The watch doesn't
+                    // tick off every run, so its day counts too.
+                    guard !SyncPositions.passIsOver, sessionLinks[id] == nil,
+                          let current = onDevice.first(where: { $0.plan.id == id }), !current.complete,
+                          let day = Calendar.current.date(from: current.date), day >= today,
+                          let session = pacers.choices[id]?.session,
+                          current.plan.workout.isPacedUnlike(watchPlan(of: session, id: id, on: current.date).workout)
+                    else { return }
+                    changingVersion.insert(id)
+                    defer {
+                        changingVersion.remove(id)
+                        versionChanges += 1
+                    }
+                    if await swapOnWatch(id, for: { self.watchPlan(of: session, id: id, on: $0) }) { swapped = true }
+                }
+            }
+            if swapped { await loadScheduledWorkouts() }
+        }
     }
 
     // MARK: - Remove All
@@ -1324,6 +1437,7 @@ class WorkoutScheduleManager {
     func forgetAccount() async {
         reset()
         treadmill.removeAll()
+        pacers.removeAll()
         // None of the runs on the watch stay, and the next account's are
         // built with the settings as they are.
         AlertRebuild.forget()
@@ -1374,7 +1488,7 @@ class WorkoutScheduleManager {
         // taken off the watch: one that was unlinked after its day can
         // still be moved.
         let allScheduled = await WorkoutScheduler.shared.scheduledWorkouts
-        guard let plan = allScheduled.first(where: { $0.plan.id == id })?.plan ?? retired.sessions[id]?.plan else {
+        guard let scheduled = allScheduled.first(where: { $0.plan.id == id }) ?? retired.sessions[id] else {
             AppLog.scheduling.warning("Workout \(id, privacy: .public) not found in scheduler for reschedule")
             return false
         }
@@ -1391,6 +1505,8 @@ class WorkoutScheduleManager {
             from: newDate
         )
 
+        // Away from the day of its race a paced session has its steps again.
+        let plan = plannedSession(of: scheduled).map { watchPlan(of: $0, id: id, on: newDateComponents) } ?? scheduled.plan
         let onWatch = await putOnWatch(plan, at: newDateComponents)
         if !onWatch {
             AppLog.scheduling.warning("Couldn't put workout \(id, privacy: .public) on the watch on its new date")

@@ -49,6 +49,14 @@ extension PlannedSession {
         self.init(steps: steps)
     }
 
+    /// A pacer is its distance in one go. No pace to hold it against: missing
+    /// a goal time is a race, not another way of running the session.
+    nonisolated init(_ pacer: PacerWorkout) {
+        self.init(steps: [PlannedStep(
+            keyPath: "0.0.0", role: .work, goal: .distance(pacer.distance.converted(to: .meters).value), minSpeed: nil
+        )])
+    }
+
     private nonisolated static func goal(_ goal: WorkoutGoal) -> PlannedStep.Goal {
         switch goal {
         case .distance(let value, let unit):
@@ -79,6 +87,37 @@ extension IntervalResults.Record {
                     duration: activity.duration, heartRate: activity.averageHeartRate
                 )
             }
+    }
+}
+
+extension PlanComparison {
+    /// The plan to hold a run against. A session can be on the watch as a
+    /// pacer or as its steps, and may have been swapped since: where either
+    /// is a pacer, the plan WorkoutKit kept with the run is the one that was
+    /// run. `kept` is only that when it is this session's.
+    static func planRun(kept: WorkoutPlan?, session: WorkoutPlan, ids: Set<UUID>) -> WorkoutPlan {
+        guard let kept, ids.contains(kept.id), kept.workout.isPacer || session.workout.isPacer else { return session }
+        return kept
+    }
+
+    /// The two sides to hold against each other. Nil when there are none:
+    /// another activity, or a kind of session the app doesn't take apart.
+    static func sides(
+        _ session: WorkoutPlan.Workout, _ run: RecordedRun, activity: HKWorkoutActivityType
+    ) -> (plan: PlannedSession, run: RecordedRun)? {
+        switch session {
+        case .custom(let custom) where custom.activity == activity:
+            return (PlannedSession(custom), run)
+        case .pacer(let pacer) where pacer.activity == activity:
+            // By its totals: how the watch numbers a pacer's record, if it
+            // keeps one, isn't known.
+            var run = run
+            run.steps = []
+            run.tailSeconds = nil
+            return (PlannedSession(pacer), run)
+        default:
+            return nil
+        }
     }
 }
 

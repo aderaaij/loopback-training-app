@@ -116,6 +116,12 @@ English is the source. Dutch (`nl`), Spanish (`es-ES`) and Portuguese (`pt-PT`) 
 - Its bundle identifier starts with the app's, and its build settings name the app as its companion (`INFOPLIST_KEY_WKCompanionAppBundleIdentifier`).
 - Watch Connectivity only works between a real iPhone and its Apple Watch. A change to what is sent or how it is received is tried on that pair.
 
+### A race day's pacer
+
+- The athlete can have the session of a race's day on the watch as WorkoutKit's `PacerWorkout`, under the session's own id (`Models/RacePacer.swift`, `Views/RacePacerSection.swift`). Which session is the race is a guess by day and length: it is offered, never switched on by the app.
+- The choice is this phone's, with the planned session beside it, and the server isn't told. Every version of a session that goes on the watch comes from `watchPlan` in `WorkoutScheduleManager`, which picks the pacer or the steps; don't schedule a session around it. Code that needs the session's steps or place asks `plannedSession(of:)`.
+- A `PacerWorkout` has no name, no steps and no alerts: `displayTitle` takes the name from the choice, and the watch app shows `Run.pacer` in place of steps. A run is held against a pacer by its total distance only.
+
 ### The complication
 
 - The complication is a widget of the watch app (`LoopbackWatchWidgets`), and like the iPhone's widget it draws from a file and from nothing else: the copy of the snapshot the watch app keeps in the App Group folder on the watch. The watch app asks for it to be drawn again when the phone hands over something new (`PhoneLink`).
