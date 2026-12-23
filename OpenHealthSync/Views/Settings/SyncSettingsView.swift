@@ -34,6 +34,8 @@ struct SyncSettingsView: View {
     /// Until the first probe returns, "no data" is indistinguishable from "not
     /// looked yet", and only the latter is worth staying quiet about.
     @State private var evidenceLoaded = false
+    /// The domains of which Apple Health shares only the recent part.
+    @State private var historyNotices: [DataDomains: HealthHistoryLimits.Notice] = [:]
     /// How the sleep upload has been going. Read from the syncer, which
     /// rewrites it on every sync, in the background as well.
     @State private var sleepStatus = SleepSyncStatus()
@@ -49,6 +51,7 @@ struct SyncSettingsView: View {
     }
 
     @State private var backfillState: BackfillState = .idle
+    @Environment(\.scenePhase) private var scenePhase
 
     /// Whether the server can say what has been arriving. The row that opens
     /// that page is there once it can, and never with an older server.
@@ -74,6 +77,17 @@ struct SyncSettingsView: View {
                 Text("Shared with your coach")
             } footer: {
                 Text("Your coach can only see — and only reason about — the data you share here. Turning something off stops it syncing and removes its tools from the coach; what's already on your server stays until you delete it there.")
+            }
+
+            if !historyNotices.isEmpty {
+                LBSection {
+                    Text(HealthHistoryNotice.howToShareAll)
+                        .font(.lbBody(.secondary))
+                        .foregroundStyle(LB.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } header: {
+                    Text("Older data", comment: "Header above a text on how to share data from further back in Apple Health than the app can read now.")
+                }
             }
 
             dataReceivedSection
@@ -120,6 +134,11 @@ struct SyncSettingsView: View {
         .navigationTitle(Text("Sync", comment: "Title of the settings page about what is synced, and its row in Settings. A noun, not a command."))
         .navigationBarTitleDisplayMode(.inline)
         .task { await loadEvidence() }
+        // The limit is changed in another app, so it is read again on the way back.
+        .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+            await loadHistoryNotices()
+        }
         .task { await loadCoverage() }
         .task { sleepStatus = await healthMetricsSyncer.sleepSyncStatus() }
         // A sync started when the app came to the front may still be running
@@ -247,6 +266,15 @@ struct SyncSettingsView: View {
                 }
             }
 
+            // Not a warning: sharing only the recent part is a choice Apple
+            // Health offers.
+            if domains.contains(domain), let notice = historyNotices[domain] {
+                Text(HealthHistoryNotice.text(notice))
+                    .font(.lbBody(.caption))
+                    .foregroundStyle(LB.textMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             // Sleep is the one recovery reading with its own upload, and the
             // one whose failures used to go unseen.
             if domain == .recovery, domains.contains(.recovery) {
@@ -317,7 +345,10 @@ struct SyncSettingsView: View {
                 if isOn {
                     // A domain just switched on has no evidence yet by
                     // definition; re-probe once HealthKit has been asked.
-                    Task { await loadEvidence() }
+                    Task {
+                        await loadEvidence()
+                        await loadHistoryNotices()
+                    }
                 }
             }
         )
@@ -359,6 +390,10 @@ struct SyncSettingsView: View {
         let found = await healthMetricsSyncer.lastSampleDates(for: domains)
         lastSeen = found
         evidenceLoaded = true
+    }
+
+    private func loadHistoryNotices() async {
+        historyNotices = await healthMetricsSyncer.historyNotices(for: domains)
     }
 
     private func openHealthApp() {

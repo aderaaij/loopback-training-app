@@ -175,6 +175,10 @@ final class OnboardingModel {
     /// persisted until they act on the data-sharing step.
     var sharedDomains: DataDomains = .all
 
+    /// Set when Apple Health shares only the recent part of what the athlete
+    /// chose to share. Said once, on the last screen.
+    private(set) var historyNotice: HealthHistoryLimits.Notice?
+
     // Silent DOB capture
     private var birthYear: Int?
 
@@ -240,6 +244,7 @@ final class OnboardingModel {
         await healthMetricsSyncer.requestAuthorization(for: sharedDomains)
         // Characteristic perms can't be queried — just attempt the read.
         birthYear = await healthMetricsSyncer.dateOfBirthComponents()?.year
+        await noteHistoryLimit()
         Task.detached { [healthMetricsSyncer] in
             try? await healthMetricsSyncer.syncMetrics()
         }
@@ -253,6 +258,12 @@ final class OnboardingModel {
         DataConsent.set(.required)
         await healthMetricsSyncer.requestAuthorization(for: .required)
         birthYear = await healthMetricsSyncer.dateOfBirthComponents()?.year
+        await noteHistoryLimit()
+    }
+
+    private func noteHistoryLimit() async {
+        historyNotice = await healthMetricsSyncer.historyNotices(for: sharedDomains)
+            .values.max { $0.from < $1.from }
     }
 
     func toggleDomain(_ domain: DataDomains) {
