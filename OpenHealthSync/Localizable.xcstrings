@@ -3349,6 +3349,52 @@
         }
       }
     },
+    "All times are in this iPhone's time zone (%@), also for nights on a trip." : {
+      "comment" : "The placeholder is the name of a time zone, as in Europe/Lisbon.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las horas están en la zona horaria de este iPhone (%@), también las de las noches de viaje."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle tijden zijn in de tijdzone van deze iPhone (%@), ook voor nachten op reis."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas as horas estão no fuso horário deste iPhone (%@), também nas noites em viagem."
+          }
+        }
+      }
+    },
+    "All times are in your home time zone (%@), also for nights on a trip." : {
+      "comment" : "The placeholder is the name of a time zone, as in Europe/Lisbon.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las horas están en tu zona horaria (%@), también las de las noches de viaje."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle tijden zijn in je eigen tijdzone (%@), ook voor nachten op reis."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas as horas estão no teu fuso horário (%@), também nas noites em viagem."
+          }
+        }
+      }
+    },
     "All workouts (%lld)" : {
       "localizations" : {
         "es-ES" : {
@@ -3795,6 +3841,29 @@
         }
       }
     },
+    "Asleep" : {
+      "comment" : "Beside a length of time: how long the athlete slept that night.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo dormido"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geslapen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo a dormir"
+          }
+        }
+      }
+    },
     "Assistant app" : {
       "localizations" : {
         "es-ES" : {
@@ -3971,6 +4040,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fora %@"
+          }
+        }
+      }
+    },
+    "Awake" : {
+      "comment" : "Beside a length of time: how long the athlete lay awake during the night.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo despierto"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wakker"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo acordado"
+          }
+        }
+      }
+    },
+    "Awakenings" : {
+      "comment" : "Beside a number: how many times the athlete woke up during the night.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Despertares"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keren wakker"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Despertares"
           }
         }
       }
@@ -13107,6 +13222,28 @@
         }
       }
     },
+    "No recovery data yet" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay datos de recuperación"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog geen herstelgegevens"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda sem dados de recuperação"
+          }
+        }
+      }
+    },
     "No running plan lined up yet — start a conversation with your coach to shape the next block." : {
       "localizations" : {
         "es-ES" : {
@@ -13508,6 +13645,50 @@
         }
       }
     },
+    "Not enough nights yet for your usual times." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay suficientes noches para tus horas habituales."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog te weinig nachten voor je gebruikelijke tijden."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não há noites suficientes para as tuas horas habituais."
+          }
+        }
+      }
+    },
+    "Not enough readings yet for your usual range" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay suficientes lecturas para tu rango habitual"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog te weinig metingen voor je gebruikelijke bereik"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não há leituras suficientes para o teu intervalo habitual"
+          }
+        }
+      }
+    },
     "Not extracted" : {
       "localizations" : {
         "es-ES" : {
@@ -13660,6 +13841,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não feita"
+          }
+        }
+      }
+    },
+    "Not recorded" : {
+      "comment" : "Beside a length of time: the part of the night the watch has no readings of.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin registrar"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet gemeten"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem registo"
           }
         }
       }
@@ -14720,6 +14924,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Outra sessão"
+          }
+        }
+      }
+    },
+    "Other sleep that day" : {
+      "comment" : "Beside a length of time: naps and other sleep outside the night.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro sueño ese día"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere slaap die dag"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outro sono nesse dia"
           }
         }
       }
@@ -19078,6 +19305,28 @@
         }
       }
     },
+    "Sleep times" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horario de sueño"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slaaptijden"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horários de sono"
+          }
+        }
+      }
+    },
     "Sleep, resting heart rate, HRV, breathing, blood oxygen and wrist temperature" : {
       "localizations" : {
         "es-ES" : {
@@ -19211,6 +19460,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dança social"
+          }
+        }
+      }
+    },
+    "Some of this couldn't be loaded. Check your connection to the training server and try again." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cargar una parte. Comprueba tu conexión con el servidor de entrenamiento e inténtalo de nuevo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een deel hiervan laden lukte niet. Controleer je verbinding met de trainingsserver en probeer het opnieuw."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível carregar uma parte. Confirma a ligação ao servidor de treino e tenta de novo."
           }
         }
       }
@@ -21356,6 +21627,28 @@
         }
       }
     },
+    "The shaded band is your own usual range: where most of your days lay in the four weeks before the last seven days. Ordinary days fall outside it too. It is a description, not a health check." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La banda sombreada es tu propio rango habitual: donde estuvo la mayoría de tus días en las cuatro semanas anteriores a los últimos siete días. También hay días normales que quedan fuera. Es una descripción, no un control de salud."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De gekleurde band is je eigen gebruikelijke bereik: waar de meeste dagen lagen in de vier weken vóór de laatste zeven dagen. Ook gewone dagen vallen er weleens buiten. Het is een beschrijving, geen gezondheidscheck."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A faixa sombreada é o teu próprio intervalo habitual: onde ficou a maioria dos teus dias nas quatro semanas anteriores aos últimos sete dias. Também há dias normais fora dela. É uma descrição, não um exame de saúde."
+          }
+        }
+      }
+    },
     "The time on the clock at each mark, at an even pace from start to finish." : {
       "localizations" : {
         "es-ES" : {
@@ -22800,6 +23093,98 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nome de utilizador"
+          }
+        }
+      }
+    },
+    "Usual %@" : {
+      "comment" : "Under a health measurement: the athlete's own usual range. The placeholder is a range with its unit, as in 52 – 54 bpm.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitual: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruikelijk %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitual: %@"
+          }
+        }
+      }
+    },
+    "Usual %@. Too few readings in the last week for an average." : {
+      "comment" : "Under a health measurement. The placeholder is a range with its unit, as in 52 – 54 bpm.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitual: %@. Muy pocas lecturas en la última semana para una media."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruikelijk %@. Te weinig metingen in de laatste week voor een gemiddelde."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitual: %@. Poucas leituras na última semana para uma média."
+          }
+        }
+      }
+    },
+    "Usually asleep" : {
+      "comment" : "Label under a time of day: when the athlete usually falls asleep.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suele dormirse"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meestal in slaap"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Costuma adormecer"
+          }
+        }
+      }
+    },
+    "Usually awake" : {
+      "comment" : "Label under a time of day: when the athlete usually wakes up.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suele despertar"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meestal wakker"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Costuma acordar"
           }
         }
       }
@@ -26245,6 +26630,29 @@
         }
       }
     },
+    "breaths/min" : {
+      "comment" : "Unit after a breathing rate: breaths per minute, abbreviated.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "resp./min"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ademh./min"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "resp./min"
+          }
+        }
+      }
+    },
     "by week %lld" : {
       "comment" : "Last part of a goal's line, after a dot: the plan week by which the goal is to be met.",
       "localizations" : {
@@ -27683,6 +28091,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "treino gravado"
+          }
+        }
+      }
+    },
+    "trends.recovery" : {
+      "comment" : "Tab on the Trends screen: resting heart rate, HRV, sleep and the like. There is room for about nine letters.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Recovery"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descanso"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herstel"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descanso"
           }
         }
       }
