@@ -137,13 +137,15 @@ extension StepWording {
     /// What a session consists of, in one line: "Warmup · 6 × 3 min ·
     /// Cooldown". The recoveries between the reps are left to the session's
     /// own screen, unless a block has nothing else. Nil when there is nothing
-    /// to say, or for a kind of workout the app doesn't take apart.
-    func outline(_ workout: WorkoutPlan.Workout) -> String? {
+    /// to say, or for a kind of workout the app doesn't take apart. The watch
+    /// has a long step in pieces for the distance alerts, every `alertEvery`
+    /// meters; here it is one length again, or an easy run reads as intervals.
+    func outline(_ workout: WorkoutPlan.Workout, alertEvery: Double? = nil) -> String? {
         switch workout {
         case .custom(let custom):
             var parts: [String] = []
             if custom.warmup != nil { parts.append(String(localized: "Warmup")) }
-            for block in custom.blocks where !block.steps.isEmpty {
+            for block in IntervalResults.wholeBlocks(of: custom, alertEvery: alertEvery) where !block.steps.isEmpty {
                 let work = block.steps.filter { $0.purpose == .work }
                 let steps = work.isEmpty ? block.steps : work
                 let round = steps.map { goal($0.step.goal) }.joined(separator: " + ")

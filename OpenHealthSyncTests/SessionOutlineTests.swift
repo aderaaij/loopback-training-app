@@ -59,6 +59,34 @@ struct SessionOutlineTests {
         #expect(Self.wording.outline(run) == "3 × (\(Self.goal(.distance(400, .meters))) + \(Self.goal(.distance(200, .meters))))")
     }
 
+    /// With distance alerts on, the watch has a long step in pieces. The line
+    /// says what the coach planned, with the alerts on and off.
+    @Test(arguments: [
+        (1, 11.6, UnitLength.kilometers), (1, 1.4, .kilometers), (3, 3, .kilometers), (2, 4.5, .kilometers), (1, 8, .miles),
+    ])
+    func distanceAlertsDoNotMakeIntervalsOfALongStep(iterations: Int, distance: Double, unit: UnitLength) throws {
+        let composition = try WorkoutAPIClient.decoder.decode(QueuedWorkoutComposition.self, from: Data("""
+        {"id":"bacc2e7d-53f5-4582-935a-96275134af26","displayName":"Run","activityType":"running",
+         "location":"outdoor","scheduledDate":"2026-12-02T06:30:00Z",
+         "blocks":[{"iterations":\(iterations),"steps":[
+            {"purpose":"work","goal":{"type":"distance","unit":"\(unit == .miles ? "miles" : "kilometers")","value":\(distance)}},
+            {"purpose":"recovery","goal":{"type":"time","unit":"seconds","value":90}}]}]}
+        """.utf8))
+        let alert = DistanceAlert.Interval(value: 1, unit: unit)
+        let plain = try WorkoutCompositionBuilder.buildCustomWorkout(from: composition)
+        let cut = try WorkoutCompositionBuilder.buildCustomWorkout(from: composition, alertEvery: alert)
+        #expect(cut.blocks != plain.blocks)
+        #expect(Self.wording.outline(.custom(cut), alertEvery: alert.meters) == Self.wording.outline(.custom(plain)))
+    }
+
+    @Test func anEasyRunCutForTheAlertsIsStillOneLength() {
+        let run = Self.session([
+            IntervalBlock(steps: [IntervalStep(.work, goal: .distance(1, .kilometers))], iterations: 11),
+            IntervalBlock(steps: [IntervalStep(.work, goal: .distance(600, .meters))], iterations: 1),
+        ])
+        #expect(Self.wording.outline(run, alertEvery: 1000) == Self.goal(.distance(11.6, .kilometers)))
+    }
+
     @Test func aBlockOfRecoveryAloneStillHasItsLength() {
         let run = Self.session([
             IntervalBlock(steps: [IntervalStep(.work, goal: .distance(3000, .meters))], iterations: 1),

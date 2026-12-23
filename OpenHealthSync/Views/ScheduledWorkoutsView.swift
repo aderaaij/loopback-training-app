@@ -559,7 +559,9 @@ struct ScheduledWorkoutRow: View {
                         .foregroundStyle(LB.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                if isUnderItsDay, showsPlan, let outline = wording.outline(scheduled.plan.workout) {
+                if isUnderItsDay, showsPlan, let outline = wording.outline(
+                    scheduled.plan.workout, alertEvery: DistanceAlert.currentInterval()?.meters
+                ) {
                     Text(outline)
                         .font(.lbBody(.secondary))
                         .foregroundStyle(LB.textSecondary)
