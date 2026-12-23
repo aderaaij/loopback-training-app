@@ -214,7 +214,7 @@ private struct UsualRow: View {
 }
 
 /// The usual range as a band, and the last week's average as a marker.
-private struct UsualBar: View {
+struct UsualBar: View {
     let track: UsualTrack
 
     var body: some View {

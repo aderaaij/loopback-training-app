@@ -12,13 +12,24 @@ import SwiftUI
 // MARK: - Training tab card
 
 /// One card per open setback: how long it has been going on, a one-tap
-/// "how are you today", and the way to mark it over.
+/// "how are you today", and the way to mark it over. Under them, for an
+/// injury, how the athlete walks: that card stays a while after.
 struct SetbackBanner: View {
     @Environment(SetbackStore.self) private var store
+    @Environment(WalkingStore.self) private var walking
+    @AppStorage(DataConsent.appStorageKey) private var domainsRaw: Int = DataDomains.required.rawValue
+
+    static func isShown(_ store: SetbackStore, _ walking: WalkingStore, sharing domainsRaw: Int) -> Bool {
+        !store.onTrainingTab.isEmpty
+            || walking.injury(in: store.setbacks, sharing: DataDomains(rawValue: domainsRaw)) != nil
+    }
 
     var body: some View {
         ForEach(store.onTrainingTab) { setback in
             SetbackCard(setback: setback)
+        }
+        if let injury = walking.injury(in: store.setbacks, sharing: DataDomains(rawValue: domainsRaw)) {
+            WalkingCard(injury: injury).id(injury.id)
         }
     }
 }
@@ -568,6 +579,10 @@ struct SetbackFormView: View {
                         Text("Choose how your plan goes on", comment: "Row on the screen of an illness or injury that is over: opens the ways to go on with the training plan.")
                     }
                 }
+            }
+
+            if let setback {
+                WalkingCardSection(setback: setback)
             }
 
             if let setback, !setback.checkins.isEmpty {
