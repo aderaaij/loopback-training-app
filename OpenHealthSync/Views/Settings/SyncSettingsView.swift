@@ -52,6 +52,7 @@ struct SyncSettingsView: View {
 
     @State private var backfillState: BackfillState = .idle
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var textSize
 
     /// Whether the server can say what has been arriving. The row that opens
     /// that page is there once it can, and never with an older server.
@@ -213,15 +214,19 @@ struct SyncSettingsView: View {
     private func domainRow(_ domain: DataDomains) -> some View {
         VStack(alignment: .leading, spacing: LB.Space.sm) {
             HStack(spacing: LB.Space.md) {
-                RoundedRectangle(cornerRadius: LB.Radius.inner, style: .continuous)
-                    .fill(domain.tint.opacity(0.16))
-                    .frame(width: 36, height: 36)
-                    .overlay(
-                        Image(systemName: domain.symbol)
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(domain.tint)
-                    )
-                    .accessibilityHidden(true)
+                // The largest sizes need its room: beside it and the switch the
+                // name of a kind of data broke in the middle of the word.
+                if !textSize.isAccessibilitySize {
+                    RoundedRectangle(cornerRadius: LB.Radius.inner, style: .continuous)
+                        .fill(domain.tint.opacity(0.16))
+                        .frame(width: 36, height: 36)
+                        .overlay(
+                            Image(systemName: domain.symbol)
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(domain.tint)
+                        )
+                        .accessibilityHidden(true)
+                }
 
                 VStack(alignment: .leading, spacing: LB.Space.xs) {
                     Text(domain.title)
