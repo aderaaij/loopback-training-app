@@ -34,7 +34,17 @@ struct LBSection<Content: View, Header: View, Footer: View>: View {
         self.footer = footer()
     }
 
+    private static var sliver: CGFloat { 1 }
+
     var body: some View {
+        // In a sheet, iOS 27 rounds the top corners of a list's first row,
+        // and that took a bite out of a header's first letter. This sliver
+        // takes the rounding instead; the gap below is shorter by as much.
+        Color.clear
+            .frame(height: Self.sliver)
+            .lbUnstyledRow()
+            .accessibilityHidden(true)
+
         // Header and footer are ordinary rows. A plain list pins a real
         // section header to the top while its rows scroll underneath.
         if Header.self != EmptyView.self {
@@ -78,7 +88,7 @@ struct LBSection<Content: View, Header: View, Footer: View>: View {
 
         // The gap to whatever follows.
         Color.clear
-            .frame(height: gap)
+            .frame(height: gap - Self.sliver)
             .lbUnstyledRow()
             .accessibilityHidden(true)
     }
