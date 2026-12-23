@@ -232,7 +232,7 @@ private extension RoutePoint {
         let track = try Made.track(Made.route(Made.outAndBack))
         let made = await RunFile.make(from: track, kind: "Run", sessionTitle: "Easy run 4 km", hiddenBy: Made.shift, timeZone: Self.utc)
         let file = try #require(made)
-        #expect(file.fileName == "Loopback 2026-05-28")
+        #expect(file.fileName == "Loopback 2026-05-28.gpx")
         let read = try GPXReader(file.data)
         #expect(read.texts("gpx/trk/name") == ["Run"])
         #expect(Set(read.elements.map(\.path)) == [
@@ -253,6 +253,16 @@ private extension RoutePoint {
         #expect(read.texts("gpx/trk/trkseg/trkpt/time").count == Made.outAndBack.count)
         let unplanned = await RunFile.make(from: track, kind: "Run", sessionTitle: "  ", hiddenBy: nil, timeZone: Self.utc)
         #expect(try GPXReader(try #require(unplanned).data).texts("gpx/trk/name") == ["Run"])
+    }
+
+    @Test func theFileOnDiskIsRemoved() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        let file = RunFile(data: Data("x".utf8), fileName: "Loopback 2026-05-28.gpx")
+        let urls = [try file.written(in: folder), try file.written(in: folder)]
+        #expect(urls.map(\.lastPathComponent) == [file.fileName, file.fileName])
+        #expect(try Data(contentsOf: urls[1]) == file.data)
+        RunFile.removeAll(in: folder)
+        #expect(!FileManager.default.fileExists(atPath: folder.path()))
     }
 
     @Test func nothingLeftIsNoFile() async throws {

@@ -7,7 +7,8 @@
 //  the button to the system share sheet.
 //
 //  The file is made on the phone from Apple Health and goes where the athlete
-//  sends it. It is kept in memory only: nothing of it is left on disk.
+//  sends it. It is on disk only while it is handed over: gone when the sheet
+//  closes, or when the app starts again.
 //
 
 import CoreTransferable
@@ -48,12 +49,21 @@ struct RunExportSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                LBSection(bare: true, gap: LB.Space.lg) {
+                    Text("The file has your route, with the time and height at every point, and your heart rate and cadence if the run has them. It's for Files, a route planner or another training app.", comment: "On the screen that exports a run as a GPX file: what is in the file.")
+                        .font(.lbBody(.body))
+                        .foregroundStyle(LB.textSecondary)
+                        // Off the edge of the list, which cuts a corner off
+                        // the first letter.
+                        .padding(.top, LB.Space.md)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
+                }
+
                 LBSection {
                     Toggle(isOn: $hidesEnds) {
                         Text("Hide start and finish", comment: "Switch on the screen that exports a run as a file: takes the places where the run began and ended out of it.")
                     }
-                } header: {
-                    Text("The file has your route, with the time and height at every point, and your heart rate and cadence if the run has them. It's for Files, a route planner or another training app.", comment: "On the screen that exports a run as a GPX file: what is in the file.")
                 } footer: {
                     note
                 }
@@ -91,6 +101,7 @@ struct RunExportSheet: View {
         .presentationBackground(LB.bg)
         .presentationDragIndicator(.visible)
         .task { await read() }
+        .onDisappear { RunFile.removeAll() }
         .task(id: Request(hidesEnds: hidesEnds, hasTrack: track != nil)) {
             guard let track else { return }
             let hidesEnds = hidesEnds
@@ -134,7 +145,7 @@ struct RunExportSheet: View {
         if let file {
             ShareLink(
                 item: file,
-                preview: SharePreview("\(file.fileName).gpx", image: Image(systemName: "point.topleft.down.to.point.bottomright.curvepath"))
+                preview: SharePreview(file.fileName)
             ) {
                 RunShareLabel(enabled: true)
             }
@@ -219,7 +230,6 @@ nonisolated extension UTType {
 
 nonisolated extension RunFile: Transferable {
     static var transferRepresentation: some TransferRepresentation {
-        DataRepresentation(exportedContentType: .gpx) { $0.data }
-            .suggestedFileName { "\($0.fileName).gpx" }
+        FileRepresentation(exportedContentType: .gpx) { SentTransferredFile(try $0.written()) }
     }
 }

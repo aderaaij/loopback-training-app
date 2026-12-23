@@ -107,7 +107,7 @@ nonisolated enum GPXDocument {
 /// A run's file, ready to share: what is in it and what it is called.
 nonisolated struct RunFile: Sendable, Equatable {
     let data: Data
-    /// "Loopback 2026-12-10", without the extension.
+    /// "Loopback 2026-12-10.gpx".
     let fileName: String
 
     /// Off the main thread: three hours are more than ten thousand points.
@@ -135,6 +135,26 @@ nonisolated struct RunFile: Sendable, Equatable {
         }
         guard let first = track.segments.first?.first else { return nil }
         let day = first.time.formatted(Date.ISO8601FormatStyle(timeZone: timeZone).year().month().day())
-        return RunFile(data: GPXDocument.data(for: track, name: name), fileName: "Loopback \(day)")
+        return RunFile(data: GPXDocument.data(for: track, name: name), fileName: "Loopback \(day).gpx")
+    }
+
+    // MARK: On disk
+
+    /// Everything written to be handed over, in a place of its own.
+    static let folder = FileManager.default.temporaryDirectory.appending(path: "run-files", directoryHint: .isDirectory)
+
+    /// Written only when an app takes the file: the share sheet offers a
+    /// file to apps that open GPX, and bare data not. In a folder of its own,
+    /// so that two runs of one day keep their name.
+    func written(in folder: URL = RunFile.folder) throws -> URL {
+        let own = folder.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: own, withIntermediateDirectories: true)
+        let url = own.appending(path: fileName)
+        try data.write(to: url, options: [.atomic, .completeFileProtection])
+        return url
+    }
+
+    static func removeAll(in folder: URL = RunFile.folder) {
+        try? FileManager.default.removeItem(at: folder)
     }
 }
