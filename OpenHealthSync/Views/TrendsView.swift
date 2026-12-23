@@ -225,8 +225,11 @@ struct TrendsView: View {
                         .foregroundStyle(LB.textTertiary)
                 }
                 .frame(maxWidth: .infinity)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: "\(entry.month.formatted(.dateTime.month(.wide).year())), \(Int(entry.distance.rounded())) \(units.distanceUnit)"))
             }
         }
+        .lbCompactText()
     }
 
     // MARK: - Error state

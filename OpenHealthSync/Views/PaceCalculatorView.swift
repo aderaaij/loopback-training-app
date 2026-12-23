@@ -23,6 +23,7 @@ struct PaceCalculatorView: View {
     @State private var paceMinutesText = ""
     @State private var paceSecondsText = ""
     @FocusState private var focus: Field?
+    @ScaledMetric(relativeTo: .subheadline) private var partWidth: CGFloat = 36
 
     private enum Field: Hashable {
         case distance, hours, minutes, seconds, paceMinutes, paceSeconds
@@ -73,6 +74,8 @@ struct PaceCalculatorView: View {
                         part($minutesText, UnitLabel.minutes, .minutes)
                         part($secondsText, UnitLabel.seconds, .seconds)
                     }
+                    // Three fields on one line.
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 }
             }
 
@@ -91,6 +94,7 @@ struct PaceCalculatorView: View {
                         Text(units.paceUnit)
                             .foregroundStyle(LB.textTertiary)
                     }
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 }
             }
 
@@ -139,7 +143,7 @@ struct PaceCalculatorView: View {
                     Text(option.label)
                         .font(.lbBody(.secondary, .semibold))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .minimumScaleFactor(0.5)
                         .foregroundStyle(on ? LB.accent : LB.textBright)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, LB.Space.sm)
@@ -190,9 +194,10 @@ struct PaceCalculatorView: View {
             TextField("0" as String, text: text)
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
-                .frame(width: 36)
+                .frame(width: min(partWidth, 48))
                 .focused($focus, equals: field)
             Text(suffix)
+                .fixedSize()
                 .foregroundStyle(LB.textTertiary)
         }
     }

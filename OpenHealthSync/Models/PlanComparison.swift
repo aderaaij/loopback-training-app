@@ -74,6 +74,8 @@ nonisolated struct RecordedRun: Sendable, Equatable {
     /// without step records mean the plan was not followed; another watch
     /// or app never writes them.
     var recordedOnWatch: Bool
+    /// Run indoors, on a treadmill: the distance is the watch's estimate.
+    var indoor = false
 }
 
 // MARK: - The difference
@@ -128,6 +130,12 @@ nonisolated enum PlanComparison {
     static let longShare = 0.10
     static let longAtLeast = 300.0
     static let longAtMost = 600.0
+    /// On a treadmill the watch works the distance out from the arm's swing,
+    /// and the treadmill counts its own. An athlete who goes by the
+    /// treadmill stops or runs on by the difference, so a session with
+    /// distance steps is only called shorter or longer from this share on,
+    /// and no pace is held against its target.
+    static let treadmillMargin = 0.25
     /// What came after the last step counts as running at this share of the
     /// speed held during the steps. Slower is a walk.
     static let runningFrom = 0.6
@@ -155,6 +163,13 @@ nonisolated enum PlanComparison {
         let allTime = measurable.allSatisfy { if case .time = $0.goal { true } else { false } }
         let measure: PlanDeviation.Measure = allDistance ? .distance : .time
         let estimated = !allDistance && !allTime
+        let byEstimate = run.indoor && !allTime
+        let shortBelow = byEstimate ? 1 - treadmillMargin : shortBelow
+        func longAfter(sessionSeconds: Double) -> Double {
+            byEstimate
+                ? max(sessionSeconds * treadmillMargin, longAtLeast)
+                : Self.longAfter(sessionSeconds: sessionSeconds)
+        }
 
         // Seconds per meter over the whole run, to put a distance step on
         // the same scale as the time steps around it.
@@ -278,7 +293,7 @@ nonisolated enum PlanComparison {
             else { return false }
             return distance / record.duration < target * slowBelow
         }
-        if !paced.isEmpty, slow.count * 2 > paced.count {
+        if !run.indoor, !paced.isEmpty, slow.count * 2 > paced.count {
             return deviation(.different, .pace, actual: runTotal ?? done, stepsCompleted: stepsCompleted)
         }
 

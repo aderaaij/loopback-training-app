@@ -88,6 +88,19 @@ struct SessionStepsTests {
         #expect(zone.contains("2"))
     }
 
+    /// WorkoutKit's own unit reads "count/min".
+    @Test func heartRateAndCadenceAreInWordsPeopleUse() {
+        let heartRate = Self.wording.alert(HeartRateRangeAlert.heartRate(120...145))
+        #expect(heartRate.contains("120"))
+        #expect(heartRate.contains("145 \(UnitLabel.bpm)"))
+        #expect(!heartRate.contains("count"))
+
+        let cadence = Self.wording.alert(CadenceRangeAlert.cadence(170...180))
+        #expect(cadence.contains("170"))
+        #expect(cadence.contains("180/\(UnitLabel.minutes)"))
+        #expect(!cadence.contains("count"))
+    }
+
     @Test func aTargetOnFootIsAPaceAndOnABikeASpeed() throws {
         let run = try #require(WorkoutPlan.Workout.custom(Self.intervals()).snapshotSteps(units: .metric))
         let ride = try #require(WorkoutPlan.Workout.custom(Self.intervals(activity: .cycling)).snapshotSteps(units: .metric))

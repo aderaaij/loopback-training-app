@@ -72,6 +72,7 @@ struct StrengthSessionRow: View {
             if entry.completed {
                 Image(systemName: "checkmark.circle.fill")
                     .foregroundStyle(LB.green)
+                    .accessibilityLabel("Completed")
             }
         }
         .padding(.vertical, LB.Space.xxs)
@@ -101,6 +102,12 @@ struct StrengthCycleCard: View {
 /// the List's own chevron and link styling on top of the card's.
 struct StrengthCycleCardLabel: View {
     let plan: TrainingPlan
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    private var isLargeType: Bool { textSize >= .xxLarge }
+
+    /// In larger type a name on one line is a few letters.
+    private var lines: Int? { isLargeType ? nil : 1 }
 
     var body: some View {
         HStack(spacing: LB.Space.md) {
@@ -116,24 +123,25 @@ struct StrengthCycleCardLabel: View {
                     Text(plan.name)
                         .font(.lbDisplay(.subheadline, .semibold))
                         .foregroundStyle(LB.textPrimary)
-                        .lineLimit(1)
+                        .lineLimit(lines)
                     if let cadence = plan.metadata?.schedule?.summary, !cadence.isEmpty {
                         Text(cadence)
                             .font(.lbBody(.secondary))
                             .foregroundStyle(LB.textTertiary)
-                            .lineLimit(1)
+                            .lineLimit(lines)
                     } else if let description = plan.description, !description.isEmpty {
                         Text(description)
                             .font(.lbBody(.secondary))
                             .foregroundStyle(LB.textTertiary)
-                            .lineLimit(1)
+                            .lineLimit(lines)
                     }
+                    if isLargeType { horizonChip }
                 }
 
                 Spacer(minLength: 8)
 
                 VStack(alignment: .trailing, spacing: LB.Space.xs) {
-                    horizonChip
+                    if !isLargeType { horizonChip }
                     Image(systemName: "chevron.right")
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(LB.textMuted)

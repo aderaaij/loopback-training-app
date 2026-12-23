@@ -286,13 +286,15 @@ actor CalendarSync {
                // entry sits on the day it was first planned for is found
                // rather than added a second time.
                let from = Calendar.current.date(byAdding: .day, value: -Self.movedSessionSlack, to: earliest) {
-                var past: [String: EKEvent] = [:]
+                var past: [String: [EKEvent]] = [:]
                 for event in ownEvents(in: calendar, store: store, from: from, to: today)
-                where event.event.startDate < today && past[event.key] == nil {
-                    past[event.key] = event.event
+                where event.event.startDate < today {
+                    past[event.key, default: []].append(event.event)
                 }
                 for item in done {
-                    if let event = past[item.key] {
+                    let entries = past[item.key] ?? []
+                    if let index = Self.entry(forSessionOn: item.start, among: entries.map(\.startDate), calendar: .current) {
+                        let event = entries[index]
                         if Self.apply(item, to: event) {
                             try store.save(event, span: .thisEvent, commit: false)
                             changed = true
@@ -313,6 +315,17 @@ actor CalendarSync {
             store.reset()
             Self.log.error("Calendar sync failed: \(String(describing: error), privacy: .public)")
         }
+    }
+
+    /// Which of a session's past entries is the one for the day it was done.
+    /// A run that was missed and then moved has two: the one on the day it
+    /// was missed, which stays, and the one on its new day. Taking the first
+    /// moved the old one onto the new day, where the run then stood twice.
+    /// Without an entry on the day itself it is the latest: the session was
+    /// done on another day than Calendar has it on. Nil when there is none.
+    nonisolated static func entry(forSessionOn done: Date, among starts: [Date], calendar: Calendar) -> Int? {
+        starts.firstIndex { calendar.isDate($0, inSameDayAs: done) }
+            ?? starts.indices.max { starts[$0] < starts[$1] }
     }
 
     /// Copies the item onto the event. Returns whether anything differed, so

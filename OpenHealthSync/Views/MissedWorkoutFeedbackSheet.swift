@@ -15,40 +15,38 @@ import os
 // MARK: - Feedback Flow (multi-workout wrapper)
 
 struct MissedWorkoutFeedbackFlow: View {
-    let missedWorkouts: [MissedWorkoutInfo]
     /// Nil when changing an upcoming run, which the detector never lists.
-    var detector: MissedWorkoutDetector?
+    private let detector: MissedWorkoutDetector?
     @Environment(WorkoutScheduleManager.self) private var scheduleManager
     @Environment(\.dismiss) private var dismiss
 
-    @State private var currentIndex = 0
+    @State private var queue: CheckInQueue
+
+    init(missedWorkouts: [MissedWorkoutInfo], detector: MissedWorkoutDetector? = nil) {
+        self.detector = detector
+        _queue = State(initialValue: CheckInQueue(missedWorkouts))
+    }
 
     var body: some View {
         NavigationStack {
-            if currentIndex < missedWorkouts.count {
+            if let workout = queue.current {
                 MissedWorkoutFeedbackSheet(
-                    workout: missedWorkouts[currentIndex],
-                    currentIndex: currentIndex + 1,
-                    totalCount: missedWorkouts.count,
+                    workout: workout,
+                    currentIndex: queue.position,
+                    totalCount: queue.count,
                     scheduleManager: scheduleManager,
                     onComplete: { handledWorkout in
                         // Remove from detector so banner/indicators update immediately
                         detector?.missedWorkouts.removeAll { $0.id == handledWorkout.id }
-                        advanceOrDismiss()
+                        queue.advance()
+                        if queue.current == nil { dismiss() }
                     }
                 )
+                // Each run starts with no reason and an empty note.
+                .id(workout.id)
             }
         }
         .interactiveDismissDisabled(false)
-    }
-
-    private func advanceOrDismiss() {
-        let nextIndex = currentIndex + 1
-        if nextIndex < missedWorkouts.count {
-            currentIndex = nextIndex
-        } else {
-            dismiss()
-        }
     }
 }
 
@@ -76,8 +74,20 @@ struct MissedWorkoutFeedbackSheet: View {
     @State private var saveError: String?
     /// The move went through but a run it should have made room for is still on.
     @State private var partialFailure: String?
+    /// The new day is saved, but the run isn't on the watch.
+    @State private var isOffWatch = false
 
     static let unsavedMessage = String(localized: "Couldn't reach your server, so nothing changed. Try again once you're connected.")
+
+    /// For a move the watch didn't take. The server has the new day, or gets
+    /// it with the check-in, and every sync puts the runs it expects and the
+    /// watch lacks back on.
+    static func offWatchMessage(moved: MissedWorkoutInfo) -> String {
+        String(
+            localized: "The new day is saved, but \(moved.displayName) couldn't be put on your watch. Loopback tries again when it syncs with your server.",
+            comment: "After moving a run to another day. The placeholder is the run's name."
+        )
+    }
 
     /// For a move that went through while a run it should have made room for
     /// is still on. One sentence for a single run and one for several: the
@@ -174,7 +184,7 @@ struct MissedWorkoutFeedbackSheet: View {
             }
         }
         .alert(
-            "Moved, but not everything",
+            isOffWatch ? "Moved, but not on your watch yet" : "Moved, but not everything",
             isPresented: Binding(
                 get: { partialFailure != nil },
                 set: { if !$0 { partialFailure = nil } }
@@ -467,10 +477,16 @@ struct MissedWorkoutFeedbackSheet: View {
             if workout.isUpcoming || !others.isEmpty {
                 Task { await scheduleManager.refreshAfterPlanChange() }
             }
-            if stillOn.isEmpty {
+            isOffWatch = !WorkoutScheduleManager.isScheduled(
+                workout.id, on: newDate, in: scheduleManager.scheduledWorkouts
+            )
+            var problems: [String] = []
+            if isOffWatch { problems.append(Self.offWatchMessage(moved: workout)) }
+            if !stillOn.isEmpty { problems.append(Self.partialMoveMessage(moved: workout, stillOn: stillOn)) }
+            if problems.isEmpty {
                 onComplete(workout)
             } else {
-                partialFailure = Self.partialMoveMessage(moved: workout, stillOn: stillOn)
+                partialFailure = problems.joined(separator: "\n\n")
             }
         }
     }
@@ -550,6 +566,7 @@ private struct ReasonChip: View {
             }
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

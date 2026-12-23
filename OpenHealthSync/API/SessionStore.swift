@@ -10,6 +10,7 @@
 
 import Foundation
 import Observation
+import UIKit
 import WidgetKit
 
 @MainActor
@@ -31,12 +32,22 @@ final class SessionStore {
     private let apiClient: WorkoutAPIClient
     private weak var workoutManager: WorkoutManager?
 
+    /// Drops what the phone keeps for the account from before. Set by the
+    /// app, which has the stores; called while a sign-in to another account
+    /// is under way, before anything is sent with its token.
+    var onAccountChange: (() async -> Void)?
+
+    /// The token was there but couldn't be read: the app was started in the
+    /// background after a restart, before the phone was unlocked.
+    private var isAwaitingUnlock = false
+
     // MARK: Storage keys
 
     static let tokenKey = "trainingAPIToken"          // Keychain
     static let baseURLKey = "trainingAPIBaseURL"      // UserDefaults
     static let alternativeURLKey = "trainingAPIAlternativeURL" // UserDefaults
     static let tokenIdKey = "trainingAPITokenId"      // UserDefaults
+    static let userIdKey = "trainingAPIUserId"        // UserDefaults (the server's id for the account)
     static let usernameKey = "trainingAPIUsername"    // UserDefaults
     static let displayNameKey = "trainingAPIDisplayName" // UserDefaults
     static let roleKey = "trainingAPIRole"            // UserDefaults
@@ -57,6 +68,7 @@ final class SessionStore {
         serverVersion = defaults.string(forKey: Self.serverVersionKey).flatMap(ServerVersion.init)
         serverCompatibility = ServerCompatibility.evaluate(serverVersion)
         isAuthenticated = !creds.token.isEmpty && !creds.serverURL.isEmpty
+        isAwaitingUnlock = !isAuthenticated && Keychain.isLocked(Self.tokenKey)
 
         // A session restored from the Keychain means this account already used
         // the app (e.g. a reinstall wiped UserDefaults but not the Keychain) —
@@ -93,6 +105,37 @@ final class SessionStore {
             localized: "your account",
             comment: "Stands in for the account's name when it isn't known, beside the label “Signed in as”."
         )
+    }
+
+    /// The app came to the front. When it was started before the phone's
+    /// first unlock it took itself for signed out; the token can be read now.
+    func restoreAfterUnlock() async {
+        guard isAwaitingUnlock, !isAuthenticated else { return }
+        let creds = Self.resolveCredentials()
+        guard !creds.token.isEmpty, !creds.serverURL.isEmpty else { return }
+        isAwaitingUnlock = false
+        let defaults = UserDefaults.standard
+        username = defaults.string(forKey: Self.usernameKey) ?? ""
+        displayName = defaults.string(forKey: Self.displayNameKey) ?? ""
+        role = defaults.string(forKey: Self.roleKey) ?? ""
+        serverVersion = defaults.string(forKey: Self.serverVersionKey).flatMap(ServerVersion.init)
+        serverCompatibility = ServerCompatibility.evaluate(serverVersion)
+        await configureClients(serverURL: creds.serverURL, token: creds.token)
+        defaults.set(true, forKey: Self.onboardedKey)
+        serverURL = creds.serverURL
+        isAuthenticated = true
+    }
+
+    /// Asks the server for the id of an account that signed in with a build
+    /// that didn't keep it, so that a later sign-in can be compared. Tried
+    /// whenever the app comes to the front, until it is known.
+    func rememberAccountId() async {
+        let defaults = UserDefaults.standard
+        guard isAuthenticated, defaults.string(forKey: Self.userIdKey) == nil,
+              let user = (try? await apiClient.fetchMe())?.user,
+              isAuthenticated, username.isEmpty || user.username.caseInsensitiveCompare(username) == .orderedSame
+        else { return }
+        defaults.set(user.id, forKey: Self.userIdKey)
     }
 
     // MARK: - Sign in
@@ -222,8 +265,9 @@ final class SessionStore {
     }
 
     /// Advanced path: apply a pasted token directly (same Bearer credential as a
-    /// logged-in token). Verifies it before persisting; best-effort fetches the
-    /// user for display.
+    /// logged-in token). Verifies it before persisting, and has to learn whose
+    /// it is: taken on without that, another account's token would pass for the
+    /// one from before and get its check-ins and runs.
     func applyManualToken(serverURL rawURL: String, token: String) async throws {
         // Handshake first: reject a non-Loopback or DB-down address before
         // adopting the token, and record the server version. A warning here is
@@ -233,25 +277,46 @@ final class SessionStore {
         let (_, effectiveURL) = try await probeServerHealth(serverURL: rawURL)
         let serverURL = effectiveURL.absoluteString
 
-        forgetFallbackUnlessSameServer(as: serverURL)
-        await configureClients(serverURL: serverURL, token: token)
+        // Tried on a client of its own. The live ones keep the token they
+        // have until this one has proved itself: with a mistyped token in
+        // them the next request would come back 401 and sign the app out.
+        // Throws on an unreachable host or a bad token.
+        let candidate = WorkoutAPIClient(baseURL: serverURL, apiKey: token)
+        try await candidate.checkConnection()
 
-        // Throws on an unreachable host or a bad token (401) without posting the
-        // global unauthorized signal, so a failed attempt won't sign the user out.
-        try await apiClient.checkConnection()
-
-        let user = (try? await apiClient.fetchMe())?.user
+        let user: AuthUser
+        do {
+            user = try await candidate.fetchMe().user
+        } catch {
+            throw WorkoutAPIError.accountUnknown
+        }
         await establish(serverURL: serverURL, token: token, tokenId: nil, user: user)
     }
 
     // MARK: - Sign out
 
-    /// Best-effort server-side revoke, then always clear local credentials.
-    func signOut() async {
-        if let tokenId = UserDefaults.standard.string(forKey: Self.tokenIdKey) {
-            try? await apiClient.revokeToken(id: tokenId)
-        }
+    /// Signs out at once, and has the server drop the token after that: a
+    /// server that can't be reached would otherwise hold the athlete on this
+    /// screen until the request gives up. Best effort, on a client of its
+    /// own, since the live ones forget the token here.
+    func signOut() {
+        let creds = Self.resolveCredentials()
+        let tokenId = UserDefaults.standard.string(forKey: Self.tokenIdKey)
         clearSession()
+
+        guard let tokenId, !creds.token.isEmpty else { return }
+        let parting = WorkoutAPIClient(
+            baseURL: creds.serverURL,
+            alternativeURL: Self.storedAlternativeURL?.absoluteString,
+            apiKey: creds.token
+        )
+        // Leaving the app right after the tap shouldn't cut it short. iOS
+        // gives about half a minute, so it stops well before that.
+        let time = UIApplication.shared.beginBackgroundTask()
+        Task {
+            _ = try? await withTimeLimit(20) { try await parting.revokeToken(id: tokenId) }
+            UIApplication.shared.endBackgroundTask(time)
+        }
     }
 
     /// Called when any authenticated request returns 401. Clears the token and
@@ -284,13 +349,30 @@ final class SessionStore {
         }
     }
 
-    private func establish(serverURL: String, token: String, tokenId: String?, user: AuthUser?) async {
+    private func establish(serverURL: String, token: String, tokenId: String?, user: AuthUser) async {
         // A different server or account invalidates cached responses from the
         // previous one — clear before any fetch below can warm the cache.
         let defaultsBefore = UserDefaults.standard
         let previousURL = defaultsBefore.string(forKey: Self.baseURLKey)
         let previousUsername = defaultsBefore.string(forKey: Self.usernameKey)
-        if previousURL != serverURL || (user != nil && previousUsername != user?.username) {
+        let change = AccountChange.from(
+            previousURL.map {
+                AccountChange.Account(
+                    id: defaultsBefore.string(forKey: Self.userIdKey),
+                    username: previousUsername ?? "",
+                    serverURL: $0
+                )
+            },
+            to: AccountChange.Account(id: user.id, username: user.username, serverURL: serverURL)
+        )
+        if change != .same {
+            // Nothing goes out while the old account's things are cleared
+            // away: with a token swapped under Settings it is still signed in.
+            for client in [apiClient, workoutManager?.apiClient] { await client?.endSession() }
+            SyncPositions.startOver(change)
+            if change.isAnotherAccount { await onAccountChange?() }
+        }
+        if previousURL != serverURL || previousUsername != user.username {
             await apiClient.clearCache()
         }
 
@@ -305,14 +387,13 @@ final class SessionStore {
         } else {
             defaults.removeObject(forKey: Self.tokenIdKey)
         }
-        if let user {
-            defaults.set(user.username, forKey: Self.usernameKey)
-            defaults.set(user.displayName, forKey: Self.displayNameKey)
-            defaults.set(user.role, forKey: Self.roleKey)
-            username = user.username
-            displayName = user.displayName
-            role = user.role
-        }
+        defaults.set(user.id, forKey: Self.userIdKey)
+        defaults.set(user.username, forKey: Self.usernameKey)
+        defaults.set(user.displayName, forKey: Self.displayNameKey)
+        defaults.set(user.role, forKey: Self.roleKey)
+        username = user.username
+        displayName = user.displayName
+        role = user.role
 
         // An account that already has training plans is established — skip the
         // first-athlete onboarding for it. Decided before `isAuthenticated`
@@ -350,7 +431,7 @@ final class SessionStore {
 
     /// Whether two base addresses name the same place, whatever the case of
     /// the host and with or without a trailing slash.
-    static func sameAddress(_ a: String, _ b: String) -> Bool {
+    nonisolated static func sameAddress(_ a: String, _ b: String) -> Bool {
         func parts(_ text: String) -> [String] {
             let url = normalizedURL(text)
             let scheme = url.scheme?.lowercased() ?? ""
@@ -362,9 +443,12 @@ final class SessionStore {
     }
 
     private func clearSession() {
-        // Cached responses belong to the session that just ended.
-        let apiClient = self.apiClient
-        Task { await apiClient.clearCache() }
+        // The token goes from the live clients too, not only from the
+        // Keychain: Health goes on waking the app, and what it reports must
+        // not reach the server of an account that signed out. The cached
+        // responses belong to the session that just ended.
+        let clients = [apiClient, workoutManager?.apiClient].compactMap { $0 }
+        Task { for client in clients { await client.endSession() } }
 
         // The status dot should not keep reporting on a connection that no
         // longer exists.
@@ -374,7 +458,12 @@ final class SessionStore {
         // or the watch app.
         NextRunStore.clear()
         WidgetCenter.shared.reloadTimelines(ofKind: NextRunStore.widgetKind)
+        WidgetCenter.shared.reloadTimelines(ofKind: NextRunStore.raceWidgetKind)
         WatchLink.shared.send()
+        // Nor a reminder name one of them.
+        RunReminderScheduler.removeAll()
+        // Nor the paths of its runs stay on the phone.
+        SameRouteStore.shared.clear()
 
         Keychain.delete(Self.tokenKey)
         let defaults = UserDefaults.standard
@@ -384,7 +473,8 @@ final class SessionStore {
         // evaluated fresh (an established account re-skips it via the plan
         // check on login).
         defaults.removeObject(forKey: Self.onboardedKey)
-        // Keep serverURL + username to prefill the login form on the way back in.
+        // Keep serverURL + username to prefill the login form on the way back
+        // in, and with the id to tell whether the next account is this one.
         displayName = ""
         role = ""
         isAuthenticated = false
@@ -431,13 +521,41 @@ final class SessionStore {
         await configureClients(serverURL: creds.serverURL, token: creds.token)
     }
 
-    /// The optional fallback URL, normalized; nil when unset. The Settings
-    /// field stores the raw text as typed (so editing round-trips), which is
-    /// why normalization happens here at read time.
+    /// The optional fallback URL, normalized; nil when unset or not a
+    /// complete address. The Settings field stores the raw text as typed (so
+    /// editing round-trips), which is why this happens here at read time.
     static var storedAlternativeURL: URL? {
-        guard let raw = UserDefaults.standard.string(forKey: alternativeURLKey) else { return nil }
-        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? nil : normalizedURL(trimmed)
+        UserDefaults.standard.string(forKey: alternativeURLKey).flatMap(fallbackURL)
+    }
+
+    /// The address typed as the fallback, or nil when it can't be one yet.
+    /// Without a scheme it is taken as https, as at sign-in, but then it needs
+    /// a dot or a port: "htt" is the start of a scheme, not a server.
+    nonisolated static func fallbackURL(from raw: String) -> URL? {
+        let typed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        let hasScheme = ["http://", "https://"].contains { typed.lowercased().hasPrefix($0) }
+        guard hasScheme || (!typed.contains("://") && typed.contains(where: { $0 == "." || $0 == ":" })),
+              !typed.contains(where: \.isWhitespace),
+              let address = (hasScheme ? typed.split(separator: "/").dropFirst() : typed.split(separator: "/")[...]).first,
+              let components = URLComponents(string: hasScheme ? typed : "https://\(typed)"),
+              components.user == nil, components.password == nil,
+              components.query == nil, components.fragment == nil,
+              let host = components.host, isCompleteHost(host),
+              // "http:" without its slashes, and a colon with no port yet.
+              hasScheme || !["http", "https"].contains(host.lowercased()),
+              components.port.map({ (1...65535).contains($0) }) ?? !address.hasSuffix(":")
+        else { return nil }
+        return components.url
+    }
+
+    /// A name, or an IP address with all of its parts: "192.168.1" would be
+    /// read as another machine's address.
+    private nonisolated static func isCompleteHost(_ host: String) -> Bool {
+        if host.hasPrefix("[") { return host.hasSuffix("]") }
+        let labels = host.split(separator: ".", omittingEmptySubsequences: false)
+        guard labels.allSatisfy({ !$0.isEmpty }) else { return false }
+        guard labels.allSatisfy({ $0.allSatisfy(\.isNumber) }) else { return true }
+        return labels.count == 4 && labels.allSatisfy { Int($0).map { $0 <= 255 } ?? false }
     }
 
     // MARK: - Credential resolution (also runs one-time migration)
@@ -460,7 +578,7 @@ final class SessionStore {
         return (serverURL, Keychain.get(tokenKey) ?? "")
     }
 
-    static func normalizedURL(_ raw: String) -> URL {
+    nonisolated static func normalizedURL(_ raw: String) -> URL {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         let withScheme = (trimmed.hasPrefix("http://") || trimmed.hasPrefix("https://"))
             ? trimmed

@@ -25,6 +25,17 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     }
     private var waitingWorkout: UUID?
 
+    /// Opens a planned run's screen, for the reminder of it. Waits in
+    /// `waitingPlannedRun` like the others.
+    var openPlannedRun: ((UUID) -> Void)? {
+        didSet {
+            guard let openPlannedRun, let runId = waitingPlannedRun else { return }
+            waitingPlannedRun = nil
+            openPlannedRun(runId)
+        }
+    }
+    private var waitingPlannedRun: UUID?
+
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
@@ -50,12 +61,32 @@ class AppDelegate: NSObject, UIApplicationDelegate {
             waitingWorkout = workoutId
         }
     }
+
+    private func plannedRunTapped(_ runId: UUID) {
+        if let openPlannedRun {
+            openPlannedRun(runId)
+        } else {
+            waitingPlannedRun = runId
+        }
+    }
 }
 
 extension AppDelegate: UNUserNotificationCenterDelegate {
+    /// With the app open iOS shows nothing by itself. The reminder of a
+    /// planned session has one moment, so it is shown all the same; the
+    /// others are about what the app already has on screen.
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        completionHandler(RunReminder.presentation(of: notification.request.identifier))
+    }
+
     /// A notification was tapped. The run check-in opens its question and
-    /// the reminder to ask for an analysis opens its run; the others just
-    /// open the app, as they did before there was a delegate.
+    /// the reminder to ask for an analysis opens its run, and so does the
+    /// reminder of a planned one; the others just open the app, as they did
+    /// before there was a delegate.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse,
@@ -68,6 +99,9 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
         } else if let raw = userInfo[AnalysisNudge.notificationWorkoutKey] as? String,
                   let workoutId = UUID(uuidString: raw) {
             Task { @MainActor in self.workoutTapped(workoutId) }
+        } else if let raw = userInfo[RunReminder.linkKey] as? String,
+                  let runId = URL(string: raw).flatMap(SessionLink.runId(from:)) {
+            Task { @MainActor in self.plannedRunTapped(runId) }
         }
         completionHandler()
     }

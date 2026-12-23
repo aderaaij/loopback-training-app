@@ -118,7 +118,9 @@ nonisolated enum PaceCalculator {
     /// throughout. Marks that fall on the same spot share a row, so 5 km is
     /// also the 5K row and a 10 km race ends on a row that is both.
     static func splits(for result: Result, unitMeters: Double) -> [Split] {
-        guard unitMeters > 0 else { return [] }
+        // A distance typed with a dozen zeros too many has no splits, and
+        // wouldn't fit in the whole numbers below.
+        guard unitMeters > 0, result.meters < 1e12 else { return [] }
         // Marks within half a meter of each other are the same mark.
         func key(_ meters: Double) -> Int { Int((meters * 2).rounded()) }
         let finishKey = key(result.meters)
@@ -156,7 +158,7 @@ nonisolated enum PaceCalculator {
 
     /// "24:51" under an hour, "1:45:00" from there on. Rounded to the second.
     static func clock(_ seconds: Double) -> String {
-        guard seconds.isFinite, seconds >= 0 else { return "--" }
+        guard seconds.isFinite, seconds >= 0, seconds < 1e12 else { return "--" }
         let total = Int(seconds.rounded())
         let (hours, minutes, secs) = (total / 3600, total % 3600 / 60, total % 60)
         if hours > 0 {

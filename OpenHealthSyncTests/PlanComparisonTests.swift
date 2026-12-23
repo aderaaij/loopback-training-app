@@ -86,6 +86,40 @@ import Testing
         #expect(PlanComparison.compare(plan: intervals, run: run) == nil)
     }
 
+    // MARK: - On a treadmill
+
+    /// The watch estimates a treadmill's distance, and the athlete goes by
+    /// the treadmill's own.
+    @Test func aTreadmillsDistanceIsAnEstimate() {
+        func run(_ meters: Double, indoor: Bool = true, tail: Double = 0) -> RecordedRun {
+            RecordedRun(
+                distance: meters + tail * 2.8, duration: meters * 0.35 + tail,
+                steps: [RecordedStep(keyPath: "0.0.0", distance: meters, duration: meters * 0.35)],
+                tailSeconds: tail, recordedOnWatch: true, indoor: indoor
+            )
+        }
+        // Stopped at the treadmill's 11.6 km.
+        #expect(PlanComparison.compare(plan: longRun, run: run(10_100)) == nil)
+        #expect(PlanComparison.compare(plan: longRun, run: run(10_100, indoor: false))?.kind == .shorter)
+        #expect(PlanComparison.compare(plan: longRun, run: run(8_000))?.kind == .shorter)
+        // Ran on to them.
+        #expect(PlanComparison.compare(plan: longRun, run: run(11_600, tail: 480)) == nil)
+        #expect(PlanComparison.compare(plan: longRun, run: run(11_600, indoor: false, tail: 480))?.kind == .longer)
+        #expect(PlanComparison.compare(plan: longRun, run: run(11_600, tail: 1_200))?.kind == .longer)
+    }
+
+    @Test func aTreadmillsPaceIsNoVerdictAndItsTimeCounts() {
+        var slow = intervalsRun(workSpeeds: Array(repeating: 2.6, count: 6))
+        #expect(PlanComparison.compare(plan: intervals, run: slow)?.difference == .pace)
+        slow.indoor = true
+        #expect(PlanComparison.compare(plan: intervals, run: slow) == nil)
+
+        // A session in minutes is measured by the clock, indoors as well.
+        var onward = intervalsRun(tail: 480)
+        onward.indoor = true
+        #expect(PlanComparison.compare(plan: intervals, run: onward)?.kind == .longer)
+    }
+
     // MARK: - Shorter
 
     @Test func aRunCutShortIsShorter() throws {

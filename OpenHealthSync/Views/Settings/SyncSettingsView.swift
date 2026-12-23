@@ -21,6 +21,10 @@ struct SyncSettingsView: View {
 
     @AppStorage(DataConsent.appStorageKey) private var domainsRaw: Int = DataDomains.required.rawValue
     @AppStorage("trainingAPIAlternativeURL") private var alternativeURLText: String = ""
+    /// The fallback address while it is being typed. It takes effect once the
+    /// athlete is done with the field.
+    @State private var alternativeURLDraft = ""
+    @FocusState private var isEditingAlternativeURL: Bool
     @AppStorage(WorkoutHistoryWindow.storageKey) private var workoutHistory: WorkoutHistoryWindow = .standard
 
     private var domains: DataDomains { DataDomains(rawValue: domainsRaw).union(.required) }
@@ -91,10 +95,21 @@ struct SyncSettingsView: View {
             }
 
             LBSection {
-                TextField("Fallback URL (optional)", text: $alternativeURLText)
+                TextField("Fallback URL (optional)", text: $alternativeURLDraft)
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
+                    .submitLabel(.done)
+                    .focused($isEditingAlternativeURL)
+                    .onSubmit { applyAlternativeURL() }
+                    .onChange(of: isEditingAlternativeURL) { _, isEditing in
+                        if !isEditing { applyAlternativeURL() }
+                    }
+                if hasIncompleteAlternativeURL {
+                    Text("This isn't a complete address, so it isn't used.", comment: "Under the field for the fallback server's address, once the athlete is done typing.")
+                        .font(.lbBody(.secondary))
+                        .foregroundStyle(LB.amber)
+                }
             } header: {
                 Text("Fallback Server")
             } footer: {
@@ -113,11 +128,27 @@ struct SyncSettingsView: View {
         .onReceive(NotificationCenter.default.publisher(for: .sleepSyncStatusChanged)) { _ in
             Task { sleepStatus = await healthMetricsSyncer.sleepSyncStatus() }
         }
-        .onChange(of: alternativeURLText) { _, _ in
-            // Push the new fallback route to the live clients immediately;
-            // @AppStorage already persisted the text.
-            Task { await session.applyAlternativeURL() }
+        // Also when the address was changed elsewhere, to its https one.
+        .onChange(of: alternativeURLText, initial: true) { _, text in
+            if !isEditingAlternativeURL { alternativeURLDraft = text }
         }
+        .onDisappear { applyAlternativeURL() }
+    }
+
+    // MARK: - Fallback server
+
+    private var hasIncompleteAlternativeURL: Bool {
+        !isEditingAlternativeURL
+            && !alternativeURLText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && SessionStore.fallbackURL(from: alternativeURLText) == nil
+    }
+
+    /// Keeps what was typed, as typed, and hands it to the live clients.
+    /// `SessionStore` leaves out an address that isn't complete.
+    private func applyAlternativeURL() {
+        guard alternativeURLDraft != alternativeURLText else { return }
+        alternativeURLText = alternativeURLDraft
+        Task { await session.applyAlternativeURL() }
     }
 
     // MARK: - Data received

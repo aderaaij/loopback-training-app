@@ -25,11 +25,19 @@ struct ScheduledWorkoutDetailView: View {
     /// The pair planned for the session; nil hides the card.
     @State private var plannedShoe: PlannedShoe?
     @Environment(ShoeStore.self) private var shoeStore
+    /// The coach's note, for a session outside the main running plan.
+    @State private var otherPlanNote: String?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: LB.Space.md) {
                 titleHeader
+
+                if let coachNote {
+                    LBDetailSection(title: "From your coach") {
+                        CoachNoteText(note: coachNote)
+                    }
+                }
 
                 switch scheduled.plan.workout {
                 case .custom(let custom):
@@ -52,6 +60,10 @@ struct ScheduledWorkoutDetailView: View {
                     SessionFuelSection(sessionId: scheduled.plan.id, initial: sessionFuel)
                 }
 
+                if isUpcoming, case .custom(let custom) = scheduled.plan.workout, custom.activity == .running {
+                    TreadmillSection(sessionId: scheduled.plan.id, workout: custom)
+                }
+
                 if let scheduledDate, isUpcoming {
                     changePlansSection(scheduledDate: scheduledDate)
                 }
@@ -70,6 +82,14 @@ struct ScheduledWorkoutDetailView: View {
                 plannedShoe = await shoeStore.plannedShoe(sessionId: scheduled.plan.id)
             }
         }
+        // Again once the plans are in: a link can open this screen first.
+        .task(id: otherPlanId) {
+            guard let otherPlanId else { return }
+            otherPlanNote = CoachNote.note(
+                forSession: scheduled.plan.id,
+                in: await scheduleManager.workouts(forPlan: otherPlanId)
+            )
+        }
         .background(LB.bg)
         .navigationTitle(workoutName)
         .navigationBarTitleDisplayMode(.inline)
@@ -77,6 +97,21 @@ struct ScheduledWorkoutDetailView: View {
             MissedWorkoutFeedbackFlow(missedWorkouts: [workout])
         }
         .doItToday($doingToday, onMoved: leaveIfChanged)
+    }
+
+    // MARK: - Coach's Note
+
+    private var coachNote: String? {
+        CoachNote.note(forSession: scheduled.plan.id, in: scheduleManager.planWorkouts) ?? otherPlanNote
+    }
+
+    private var otherPlanId: UUID? {
+        guard !scheduleManager.isLoadingPlan else { return nil }
+        return CoachNote.otherPlan(
+            forSession: scheduled.plan.id,
+            entries: scheduleManager.calendarEntries,
+            mainPlan: scheduleManager.activePlan?.id
+        )
     }
 
     // MARK: - Change Plans
