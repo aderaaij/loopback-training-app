@@ -242,7 +242,7 @@ struct TimeAwaySheet: View {
                     Text("You already told your coach about \(clash.dates). To change the dates, remove those days on the Training tab and add them again.", comment: "Under the dates of new time away that overlap with days told about before. The placeholder is those dates, as '3 – 10 Jan'.")
                         .foregroundStyle(LB.amber)
                 } else {
-                    Text("Your coach reads this and plans around it. You can go up to eight weeks ahead.")
+                    Text("Your coach reads this and plans around it. You can go up to a year ahead.")
                 }
             }
             // Once sent, or tried, the days are what the coach may have.

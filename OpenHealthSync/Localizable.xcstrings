@@ -24849,24 +24849,24 @@
         }
       }
     },
-    "Your coach reads this and plans around it. You can go up to eight weeks ahead." : {
+    "Your coach reads this and plans around it. You can go up to a year ahead." : {
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu entrenador lo lee y lo tiene en cuenta al planificar. Puedes avisar con hasta ocho semanas de antelación."
+            "value" : "Tu entrenador lo lee y lo tiene en cuenta al planificar. Puedes avisar con hasta un año de antelación."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je coach leest dit en houdt er rekening mee. Je kunt tot acht weken vooruit plannen."
+            "value" : "Je coach leest dit en houdt er rekening mee. Je kunt tot een jaar vooruit plannen."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O treinador lê isto e tem-no em conta ao planear. Podes avisar com até oito semanas de antecedência."
+            "value" : "O treinador lê isto e tem-no em conta ao planear. Podes avisar com até um ano de antecedência."
           }
         }
       }

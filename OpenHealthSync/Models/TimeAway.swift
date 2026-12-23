@@ -23,9 +23,10 @@ nonisolated struct TimeAway: Identifiable, Hashable, Sendable {
     /// Tells two of the same days apart, and one tried twice from two.
     let token: String
 
-    /// The coach's context holds notes of the last 60 days, so one written
-    /// earlier than that would have left it before the days themselves.
-    static let daysAhead = 56
+    /// How far ahead the days can be picked. The coach gets the note until it
+    /// expires, however long ago it was written (server 0.1.56; before that
+    /// only for 60 days).
+    static let daysAhead = 365
     private static let prefix = "time-away"
 
     init(first: SetbackDay, last: SetbackDay, canRun: Bool, text: String?, token: String = String(UUID().uuidString.prefix(8))) {
