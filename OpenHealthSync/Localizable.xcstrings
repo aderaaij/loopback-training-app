@@ -15456,6 +15456,29 @@
         }
       }
     },
+    "Pace me to my goal" : {
+      "comment" : "Switch on the page of a run planned for the day of a race: the Apple Watch then opens the run as Apple's Pacer, for the race's distance and goal time.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcarme el ritmo del objetivo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Houd me op mijn doeltempo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar-me o ritmo do objetivo"
+          }
+        }
+      }
+    },
     "Pace mostly between %@ and %@ %@." : {
       "comment" : "Read aloud for the chart of a run. First the slower pace, then the faster one, then the unit, as in: Pace mostly between 6:10 and 5:20 /km.",
       "localizations" : {
@@ -15531,7 +15554,7 @@
       }
     },
     "Pacer: %@" : {
-      "comment" : "Name for a watch workout that paces the athlete. The placeholder is the activity, as 'Running'.\nName of a pacer workout (a distance in a set time) with no name of its own. The placeholder is the activity, such as Running.",
+      "comment" : "Name for a watch workout that paces the athlete. The placeholder is the activity, as 'Running'.",
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {
@@ -17453,6 +17476,29 @@
         }
       }
     },
+    "The pacer goes by the distance your watch measures, which usually comes out a little longer than the course. Stay slightly ahead of it to cross the finish line in time." : {
+      "comment" : "Under the switch Pace me to my goal, once it is on.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El ritmo marcado se guía por la distancia que mide tu reloj, que suele salir algo más larga que el recorrido. Mantente un poco por delante para cruzar la meta a tiempo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De pacer gaat uit van de afstand die je horloge meet, en die valt meestal iets langer uit dan het parcours. Blijf er iets op voorlopen om op tijd over de finish te komen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O ritmo guiado segue a distância que o relógio mede, que costuma ser um pouco maior do que a do percurso. Mantém-te ligeiramente à frente para cruzares a meta a tempo."
+          }
+        }
+      }
+    },
     "The run over time" : {
       "comment" : "Read aloud as the name of the chart of a run's pace and heart rate. What it shows is read after it.",
       "localizations" : {
@@ -17545,6 +17591,29 @@
         }
       }
     },
+    "The warm-up is left out too: do it before you start the run on your watch." : {
+      "comment" : "Under the switch Pace me to my goal, when the planned session has a warm-up.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El calentamiento también se omite: hazlo antes de iniciar la carrera en el reloj."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De warming-up valt ook weg: doe die voordat je de run op je horloge start."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O aquecimento também fica de fora: fá-lo antes de iniciares a corrida no relógio."
+          }
+        }
+      }
+    },
     "The watch has no cadence or power targets indoors, so this run goes without them." : {
       "localizations" : {
         "es-ES" : {
@@ -17631,6 +17700,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esta corrida nunca se afasta o suficiente da partida e da chegada para as ocultar. Desativa esta opção para a exportar toda."
+          }
+        }
+      }
+    },
+    "Your watch didn't take the change, so nothing is different. Try again in a moment." : {
+      "comment" : "Under the switch Pace me to my goal, after changing it failed.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu reloj no aceptó el cambio, así que todo sigue igual. Inténtalo de nuevo en un momento."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je horloge nam de wijziging niet over, dus er is niets veranderd. Probeer het zo nog eens."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O relógio não aceitou a alteração, por isso está tudo na mesma. Tenta de novo daqui a pouco."
+          }
+        }
+      }
+    },
+    "Your watch opens this run as Apple's Pacer, which shows how far you are ahead of your goal or behind it. The session's steps and alerts are left out. Switch it off to have them back." : {
+      "comment" : "Under the switch Pace me to my goal, on the page of a run planned for the day of a race.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu reloj abre esta carrera con el ritmo marcado de Apple, que muestra cuánto vas por delante o por detrás de tu objetivo. Los pasos y las alertas de la sesión se omiten. Desactívalo para recuperarlos."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je horloge opent deze run als Pacer van Apple, die laat zien hoe ver je voor- of achterloopt op je doel. De stappen en meldingen van de sessie vallen weg. Zet dit uit om ze terug te krijgen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O relógio abre esta corrida com o ritmo guiado da Apple, que mostra quanto vais à frente ou atrás do teu objetivo. As etapas e os alertas da sessão ficam de fora. Desativa para os recuperares."
           }
         }
       }

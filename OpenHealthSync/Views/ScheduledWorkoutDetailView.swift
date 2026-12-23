@@ -28,6 +28,14 @@ struct ScheduledWorkoutDetailView: View {
     /// The coach's note, for a session outside the main running plan.
     @State private var otherPlanNote: String?
 
+    /// The session as the page was opened with. One that is or was a pacer
+    /// follows the watch: the switch on this page changes what the page shows.
+    private var workout: WorkoutPlan.Workout {
+        guard let now = scheduleManager.scheduledWorkouts.first(where: { $0.plan.id == scheduled.plan.id })?.plan.workout,
+              now.isPacer || scheduled.plan.workout.isPacer else { return scheduled.plan.workout }
+        return now
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: LB.Space.md) {
@@ -39,7 +47,7 @@ struct ScheduledWorkoutDetailView: View {
                     }
                 }
 
-                switch scheduled.plan.workout {
+                switch workout {
                 case .custom(let custom):
                     customWorkoutSections(custom)
                 case .goal(let goal):
@@ -60,7 +68,13 @@ struct ScheduledWorkoutDetailView: View {
                     SessionFuelSection(sessionId: scheduled.plan.id, initial: sessionFuel)
                 }
 
-                if isUpcoming, case .custom(let custom) = scheduled.plan.workout, custom.activity == .running {
+                if isUpcoming, let onWatch = scheduleManager.scheduledWorkouts.first(where: { $0.plan.id == scheduled.plan.id }),
+                   let pacer = scheduleManager.racePacer(for: onWatch) {
+                    RacePacerSection(session: onWatch, pacer: pacer)
+                }
+
+                // A pacer is for a race: there is no treadmill to choose.
+                if isUpcoming, case .custom(let custom) = workout, custom.activity == .running {
                     TreadmillSection(sessionId: scheduled.plan.id, workout: custom)
                 }
 
@@ -284,7 +298,7 @@ struct ScheduledWorkoutDetailView: View {
     }
 
     private var totalDuration: (seconds: TimeInterval, partial: Bool)? {
-        switch scheduled.plan.workout {
+        switch workout {
         case .custom(let custom):
             var total: TimeInterval = 0
             var partial = false
@@ -437,7 +451,7 @@ struct ScheduledWorkoutDetailView: View {
                 detailRow(label: String(localized: "Distance"), value: formatMeasurement(pacer.distance))
                 detailRow(
                     label: String(localized: "Time", comment: "Row label in a pacer workout: how long the distance should take."),
-                    value: formatDuration(pacer.time)
+                    value: DurationText.stopwatch(pacer.time.converted(to: .seconds).value)
                 )
                 detailRow(label: String(localized: "Pace"), value: formatPace(distance: pacer.distance, time: pacer.time))
             }
@@ -563,7 +577,7 @@ struct ScheduledWorkoutDetailView: View {
     /// Running, walking and hiking targets are paces; everything else is a speed.
     private var isOnFoot: Bool {
         let activity: HKWorkoutActivityType
-        switch scheduled.plan.workout {
+        switch workout {
         case .custom(let custom): activity = custom.activity
         case .goal(let goal): activity = goal.activity
         case .pacer(let pacer): activity = pacer.activity
@@ -573,7 +587,7 @@ struct ScheduledWorkoutDetailView: View {
     }
 
     private var workoutName: String {
-        switch scheduled.plan.workout {
+        switch workout {
         case .custom(let custom):
             return custom.displayName ?? String(localized: "Custom Workout")
         case .goal(let goal):
@@ -581,11 +595,8 @@ struct ScheduledWorkoutDetailView: View {
                 localized: "Goal: \(goal.activity.displayName)",
                 comment: "Name of a workout with a single goal and no name of its own. The placeholder is the activity, such as Running."
             )
-        case .pacer(let pacer):
-            return String(
-                localized: "Pacer: \(pacer.activity.displayName)",
-                comment: "Name of a pacer workout (a distance in a set time) with no name of its own. The placeholder is the activity, such as Running."
-            )
+        case .pacer:
+            return scheduled.plan.displayTitle
         case .swimBikeRun:
             return String(localized: "Swim-Bike-Run")
         @unknown default:
@@ -594,7 +605,7 @@ struct ScheduledWorkoutDetailView: View {
     }
 
     private var activityName: String {
-        switch scheduled.plan.workout {
+        switch workout {
         case .custom(let custom):
             return custom.activity.displayName
         case .goal(let goal):

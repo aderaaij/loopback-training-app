@@ -105,9 +105,13 @@ extension CalendarSyncItem {
         return items
     }
 
-    /// Total time of a custom workout, rounded up to five minutes. Nil when
-    /// any step has a goal other than time, since the total is then unknown.
+    /// Total time of a custom workout, or the time a pacer is set to, rounded
+    /// up to five minutes. Nil when any step has a goal other than time,
+    /// since the total is then unknown.
     private static func estimatedLength(of workout: WorkoutPlan.Workout) -> TimeInterval? {
+        if case .pacer(let pacer) = workout {
+            return (pacer.time.converted(to: .seconds).value / 300).rounded(.up) * 300
+        }
         guard let goals = workout.stepGoals else { return nil }
 
         var total: TimeInterval = 0
@@ -137,6 +141,7 @@ extension WorkoutPlan.Workout {
     /// The whole workout's distance in meters. Nil when any step has a goal
     /// other than distance, since the total is then unknown.
     nonisolated var totalDistance: Double? {
+        if case .pacer(let pacer) = self { return pacer.distance.converted(to: .meters).value }
         guard let goals = stepGoals else { return nil }
         var total = 0.0
         for (goal, times) in goals {
@@ -150,8 +155,9 @@ extension WorkoutPlan.Workout {
 extension WorkoutPlan {
     /// The name shown for a scheduled workout, also reported to the server
     /// in the device inventory. A workout the coach made carries the coach's
-    /// name; the rest are for workouts another app put on the watch, named
-    /// in the athlete's language, which is how the server then lists them.
+    /// name, also while it is on the watch as a pacer, which has none; the
+    /// rest are for workouts another app put on the watch, named in the
+    /// athlete's language, which is how the server then lists them.
     var displayTitle: String {
         switch workout {
         case .custom(let custom):
@@ -162,7 +168,7 @@ extension WorkoutPlan {
                 comment: "Name for a watch workout with a single goal. The placeholder is the activity, as 'Running'."
             )
         case .pacer(let pacer):
-            return String(
+            return RacePacerSessions.name(of: id) ?? String(
                 localized: "Pacer: \(pacer.activity.displayName)",
                 comment: "Name for a watch workout that paces the athlete. The placeholder is the activity, as 'Running'."
             )

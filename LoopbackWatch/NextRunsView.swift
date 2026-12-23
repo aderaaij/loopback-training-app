@@ -114,6 +114,18 @@ private struct NextRunHero: View {
                         .font(.lbMono(.value))
                         .foregroundStyle(LB.textBright)
                 }
+                if let pacer = run.pacer {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("Pacer", comment: "Section heading for a pacer workout: a distance to cover in a set time.")
+                            .font(.lbBody(.secondary, .semibold))
+                            .foregroundStyle(LB.textPrimary)
+                        Text(verbatim: pacer)
+                            .font(.lbMono(.caption))
+                            .foregroundStyle(LB.textSecondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                }
                 if let shoe = run.shoe {
                     HStack(spacing: LB.Space.xs) {
                         Image(systemName: "shoe.fill")

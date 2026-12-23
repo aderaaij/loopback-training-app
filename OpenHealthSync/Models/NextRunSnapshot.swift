@@ -55,6 +55,10 @@ nonisolated struct NextRunSnapshot: Codable, Equatable, Sendable {
         /// Workout app when the run is started from it. The widgets have no
         /// use for it.
         var workout: Data?
+        /// The goal time and pace of a race the watch opens as a pacer, in
+        /// the athlete's units ("1:55:00 · 5:27 /km"). Such a run has no
+        /// steps. Nil for every other run.
+        var pacer: String?
     }
 
     /// One planned strength session. The plan gives it a day and a name, and
@@ -177,7 +181,7 @@ nonisolated extension NextRunSnapshot.Run {
     init(
         id: UUID, title: String, date: DateComponents,
         length: String? = nil, figure: NextRunSnapshot.Figure? = nil, shoe: String? = nil,
-        steps: [NextRunSnapshot.Block]? = nil, workout: Data? = nil
+        steps: [NextRunSnapshot.Block]? = nil, workout: Data? = nil, pacer: String? = nil
     ) {
         // Midnight is how "no time" arrives from the server.
         let hasTime = (date.hour ?? 0) != 0 || (date.minute ?? 0) != 0
@@ -187,7 +191,7 @@ nonisolated extension NextRunSnapshot.Run {
             hour: hasTime ? (date.hour ?? 0) : nil,
             minute: hasTime ? (date.minute ?? 0) : nil,
             length: length, figure: figure, shoe: shoe,
-            steps: steps, workout: workout
+            steps: steps, workout: workout, pacer: pacer
         )
     }
 

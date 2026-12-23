@@ -484,11 +484,8 @@ struct TrainingTabView: View {
                 localized: "Goal: \(goal.activity.name)",
                 comment: "Name of a workout with a single goal and no name of its own. The placeholder is the activity, such as Running."
             )
-        case .pacer(let pacer):
-            return String(
-                localized: "Pacer: \(pacer.activity.name)",
-                comment: "Name of a pacer workout (a distance in a set time) with no name of its own. The placeholder is the activity, such as Running."
-            )
+        case .pacer:
+            return scheduled.plan.displayTitle
         case .swimBikeRun:
             return String(localized: "Swim-Bike-Run")
         @unknown default:
@@ -590,11 +587,8 @@ struct ScheduledWorkoutRow: View {
                 localized: "Goal: \(goal.activity.name)",
                 comment: "Name of a workout with a single goal and no name of its own. The placeholder is the activity, such as Running."
             )
-        case .pacer(let pacer):
-            return String(
-                localized: "Pacer: \(pacer.activity.name)",
-                comment: "Name of a pacer workout (a distance in a set time) with no name of its own. The placeholder is the activity, such as Running."
-            )
+        case .pacer:
+            return scheduled.plan.displayTitle
         case .swimBikeRun:
             return String(localized: "Swim-Bike-Run")
         @unknown default:

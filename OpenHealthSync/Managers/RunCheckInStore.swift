@@ -102,12 +102,14 @@ final class RunCheckInStore {
         if found == nil, let watchId, watchId != sessionId {
             found = await plan(for: watchId)
         }
-        guard let plan = found,
-              case .custom(let custom) = plan.workout,
-              custom.activity == workout.workoutActivityType
+        guard let session = found else { return }
+        let plan = PlanComparison.planRun(
+            kept: try? await workout.workoutPlan, session: session, ids: Set([sessionId, watchId].compactMap(\.self))
+        )
+        guard let sides = PlanComparison.sides(plan.workout, RecordedRun(workout), activity: workout.workoutActivityType)
         else { return }
 
-        guard let deviation = PlanComparison.compare(plan: PlannedSession(custom), run: RecordedRun(workout)) else {
+        guard let deviation = PlanComparison.compare(plan: sides.plan, run: sides.run) else {
             await withdraw(id)
             return
         }
