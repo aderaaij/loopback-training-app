@@ -183,6 +183,7 @@ struct RaceCountdownWidget: Widget {
 struct RaceCountdownWidgetView: View {
     let entry: RaceCountdownEntry
     @Environment(\.widgetFamily) private var family
+    @Environment(\.showsWidgetContainerBackground) private var hasBackground
 
     var body: some View {
         Group {
@@ -212,7 +213,7 @@ struct RaceCountdownWidgetView: View {
     /// it to the system. On the Lock Screen iOS picks the colours.
     private var mode: LBMode {
         switch family {
-        case .systemSmall, .systemMedium: entry.look.mode
+        case .systemSmall, .systemMedium: entry.look.mode(onOwnBackground: hasBackground)
         default: .dark
         }
     }
