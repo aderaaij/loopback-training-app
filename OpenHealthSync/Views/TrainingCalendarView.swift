@@ -208,7 +208,7 @@ private struct DayDetailSection: View {
         let descriptor = FetchDescriptor<WorkoutFeedback>()
         guard let allFeedback = try? modelContext.fetch(descriptor),
               let scheduledDate = Calendar.current.date(from: plan.date) else { return nil }
-        return allFeedback.first { $0.covers(workoutId: plan.plan.id, scheduledOn: scheduledDate) && !$0.dismissed }
+        return allFeedback.filter { !$0.dismissed }.latest(for: plan.plan.id, scheduledOn: scheduledDate)
     }
 
     private func info(for plan: ScheduledWorkoutPlan) -> MissedWorkoutInfo {
@@ -253,20 +253,14 @@ private struct DayDetailSection: View {
         case .scheduledPlan(let plan):
             if isPastDue(plan) {
                 if let feedback = existingFeedback(for: plan) {
-                    // Already checked in — show reason and action
-                    HStack {
+                    // Already checked in — show reason and action. With only
+                    // a reason, a tap opens the choice to move or skip it.
+                    CheckedInRow(feedback: feedback) {
+                        feedbackWorkout = info(for: plan)
+                    } content: {
                         VStack(alignment: .leading, spacing: LB.Space.xs) {
                             ScheduledWorkoutRow(scheduled: plan, isMissed: true)
                             workoutStructureHint(plan)
-                        }
-                        Spacer()
-                        VStack(alignment: .trailing, spacing: LB.Space.xxs) {
-                            Text(verbatim: "\(feedback.reason.emoji) \(feedback.reason.label)")
-                                .font(.lbBody(.secondary))
-                                .foregroundStyle(LB.textSecondary)
-                            Text(feedback.action.label)
-                                .font(.lbBody(.secondary, .medium))
-                                .foregroundStyle(LB.amber)
                         }
                     }
                     .padding(LB.Space.lg)

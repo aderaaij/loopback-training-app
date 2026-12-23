@@ -88,7 +88,9 @@ struct MainTabView: View {
             if id != nil { showingSettings = false }
         }
         .sheet(item: $missedWorkoutDetector.asking) { question in
-            MissedWorkoutFeedbackFlow(missedWorkouts: question.workouts, detector: missedWorkoutDetector)
+            MissedWorkoutFeedbackFlow(
+                missedWorkouts: question.workouts, detector: missedWorkoutDetector, pickingDay: question.pickingDay
+            )
         }
         .sheet(isPresented: $showingSettings) {
             SettingsSheet(

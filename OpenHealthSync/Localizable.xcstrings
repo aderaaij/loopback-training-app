@@ -12590,6 +12590,29 @@
         }
       }
     },
+    "Move or skip" : {
+      "comment" : "On a missed run that has its reason: opens the choice to move the run to another day or skip it.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover u omitir"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaats of sla over"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudar ou saltar"
+          }
+        }
+      }
+    },
     "Move Run" : {
       "localizations" : {
         "es-ES" : {
@@ -12675,6 +12698,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mudar para outro dia"
+          }
+        }
+      }
+    },
+    "Move to tomorrow" : {
+      "comment" : "Button on a notification about a missed run.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover a mañana"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaats naar morgen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudar para amanhã"
           }
         }
       }
@@ -14400,6 +14446,29 @@
         }
       }
     },
+    "Noted: %@" : {
+      "comment" : "Title of the notification after the athlete gave the reason for a missed run on the one before it. The placeholder is that reason, as 'Too busy' or 'Weather'.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anotado: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genoteerd: %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registado: %@"
+          }
+        }
+      }
+    },
     "Notes" : {
       "localizations" : {
         "es-ES" : {
@@ -15817,6 +15886,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escolher um treino"
+          }
+        }
+      }
+    },
+    "Pick another day…" : {
+      "comment" : "Button on a notification about a missed run: opens the app on the choice of a new day.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir otro día…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies een andere dag…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher outro dia…"
           }
         }
       }
@@ -19833,6 +19925,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saltar por agora"
+          }
+        }
+      }
+    },
+    "Skip it for good" : {
+      "comment" : "Button on a notification about a missed run: takes the run off the plan, which can't be undone.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir definitivamente"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sla definitief over"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saltar de vez"
           }
         }
       }
@@ -24780,6 +24895,29 @@
         }
       }
     },
+    "What should happen with %@? If you leave it, your coach brings it up." : {
+      "comment" : "Notification after the reason for a missed run was given, with buttons to move the run or skip it. The placeholder is the run's name.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué hacemos con %@? Si no haces nada, tu entrenador lo retomará."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat moet er met %@ gebeuren? Doe je niets, dan komt je coach erop terug."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que fazer com %@? Se não fizeres nada, o treinador volta ao assunto."
+          }
+        }
+      }
+    },
     "What should your coach see?" : {
       "localizations" : {
         "es-ES" : {
@@ -25905,6 +26043,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Já tens %@ hoje."
+          }
+        }
+      }
+    },
+    "You already have %@ tomorrow. Pick another day for %@, or skip it." : {
+      "comment" : "Notification after the reason for a missed run was given. First placeholder: what is planned tomorrow. Second: the missed run.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You already have %1$@ tomorrow. Pick another day for %2$@, or skip it."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mañana ya tienes %1$@. Elige otro día para %2$@ u omite esa carrera."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt morgen al %1$@. Kies een andere dag voor %2$@, of sla die run over."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amanhã já tens %1$@. Escolhe outro dia para %2$@ ou salta essa corrida."
           }
         }
       }

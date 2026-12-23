@@ -80,14 +80,15 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 
 extension AppDelegate: UNUserNotificationCenterDelegate {
     /// With the app open iOS shows nothing by itself. The reminder of a
-    /// planned session has one moment, so it is shown all the same; the
-    /// others are about what the app already has on screen.
+    /// planned session has one moment, so it is shown all the same, and so
+    /// is what follows a reason for a missed workout just given; the others are about what the app already has on screen.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
-        completionHandler(RunReminder.presentation(of: notification.request.identifier))
+        let id = notification.request.identifier
+        completionHandler(RunReminder.presentation(of: id).union(MissedWorkoutReply.presentation(of: id)))
     }
 
     /// A notification was tapped, or a button on it. The one about a missed
@@ -102,18 +103,17 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
     ) {
         let content = response.notification.request.content
         let userInfo = content.userInfo
-        if [MissedWorkoutReply.oneWorkoutCategory, MissedWorkoutReply.severalWorkoutsCategory]
-            .contains(content.categoryIdentifier) {
+        if MissedWorkoutReply.categories.contains(content.categoryIdentifier) {
             let button = MissedWorkoutReply.Button(identifier: response.actionIdentifier)
             let notice = MissedWorkoutReply.Notice(userInfo: userInfo)
             // In the background iOS may stop the app once it is told the
-            // app is done, so not before the reason is safe. An app that
+            // app is done, so not before the answer is safe. An app that
             // comes to the front shouldn't be held up.
             nonisolated(unsafe) let done = completionHandler
             Task { @MainActor in
-                if button == .open { done() }
+                if button.opensApp { done() }
                 await Self.missedWorkoutAnswers?.take(button, on: notice)
-                if button != .open { done() }
+                if !button.opensApp { done() }
             }
             return
         }

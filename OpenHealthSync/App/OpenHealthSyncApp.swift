@@ -166,7 +166,7 @@ struct LoopbackApp: App {
         sm.missedWorkouts = missed
         nm.registerCategories()
         AppDelegate.missedWorkoutAnswers = MissedWorkoutAnswers(
-            scheduleManager: sm, detector: missed,
+            scheduleManager: sm, detector: missed, notifications: nm,
             isSignedIn: { [weak store] in store?.isAuthenticated ?? false }
         )
         _missedWorkoutDetector = State(initialValue: missed)
@@ -536,5 +536,7 @@ struct LoopbackApp: App {
         } else {
             notificationManager.clearMissedWorkoutNotification()
         }
+        let detector = missedWorkoutDetector
+        await notificationManager.clearWhatNext { detector.awaitsDecision($0) }
     }
 }
