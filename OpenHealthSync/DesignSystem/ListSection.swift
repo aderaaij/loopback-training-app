@@ -141,14 +141,14 @@ private struct LBRowSurface: View {
         shape
             .fill(LB.surface)
             .overlay(
-                // The border, minus the edges this row shares with a neighbour.
+                // The border, minus the edges this row shares with a neighbour:
+                // those are drawn just outside the row and cut off, so that
+                // the sides run on from one row to the next.
                 shape
                     .strokeBorder(LB.line, lineWidth: 1)
-                    .mask(
-                        Rectangle()
-                            .padding(.top, isFirst ? 0 : 1)
-                            .padding(.bottom, isLast ? 0 : 1)
-                    )
+                    .padding(.top, isFirst ? 0 : -1)
+                    .padding(.bottom, isLast ? 0 : -1)
+                    .clipped()
             )
             .overlay(alignment: .bottom) {
                 if !isLast {

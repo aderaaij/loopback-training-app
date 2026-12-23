@@ -340,6 +340,17 @@ enum LBAppearance {
 
 // MARK: - Screen / list helpers
 
+/// Left to itself a form is an inset grouped list, whatever list style is set
+/// around it, and the system cuts that one's outer corners round: through the
+/// first letter of a header, and through the border of a card at the top. The
+/// grouped style has square ones, and like a form it draws a button in the
+/// accent, which the plain style does not.
+private struct LBPlainForm: FormStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        List { configuration.content }.listStyle(.grouped)
+    }
+}
+
 extension View {
     /// For what is drawn to measure: a widget, a picture to share.
     func lbFixedTextSize(_ isFixed: Bool = true) -> some View {
@@ -386,8 +397,10 @@ extension View {
     /// A list on the screen background whose sections are `LBSection`
     /// cards. Plain style, because the grouped style brings its own section
     /// fill and corner radius; the screen edge comes from the content margin.
+    /// A `Form` takes it as well and comes out the same.
     func lbList() -> some View {
         self
+            .formStyle(LBPlainForm())
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .contentMargins(.horizontal, LB.Space.lg, for: .scrollContent)
