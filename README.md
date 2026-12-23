@@ -101,7 +101,7 @@ Detects past-due incomplete workouts and collects structured feedback:
 - **Larger text and VoiceOver**: the app's type follows the text size set in iOS, up to about twice the standard size, and VoiceOver reads the calendar, the charts and the effort gauge in words
 - **Trends**: mileage and missed sessions over time, plus nutrition if you share it
 - **Pace calculator**: work out pace, distance or finish time from the other two, with splits, in kilometres or miles
-- **Data received**: under Settings → Sync, the latest day your server has of each kind of data you share, and on how many of the last 30 days there was any, so data that stopped arriving doesn't go unnoticed (needs a Loopback Server with `/api/me/data-coverage`)
+- **Data received**: under Settings → Sync, the latest day your server has of each kind of data you share, and on how many of the last 30 days there was any, so data that stopped arriving doesn't go unnoticed (needs Loopback Server 0.1.56 or newer)
 - **Sharing by kind of data**: Training is required; Recovery, Body, Daily activity and Nutrition are each a switch, and what you share goes to your server and nowhere else
 
 ### Siri & Shortcuts
