@@ -264,7 +264,7 @@ struct MissedWorkoutFeedbackSheet: View {
                         reason: reason,
                         isSelected: selectedReason == reason
                     ) {
-                        withAnimation(.easeInOut(duration: 0.15)) {
+                        withAnimation(LB.Motion.settle) {
                             selectedReason = reason
                             if reason != .other && reason.setbackKind == nil {
                                 reasonNote = ""
@@ -313,7 +313,7 @@ struct MissedWorkoutFeedbackSheet: View {
                         style: .secondary
                     ) {
                         saveFeedback(action: .adjust)
-                        showAdjustConfirmation = true
+                        withAnimation(LB.Motion.settle) { showAdjustConfirmation = true }
                     }
 
                     actionButton(

@@ -257,6 +257,20 @@ struct LBColors {
 #if !os(watchOS)
 
 extension LB {
+    // MARK: Motion
+    //
+    // Two timings. Both are nil under Reduce Motion, and then a change is
+    // simply there: `withAnimation` and `.animation` take nil for that, so a
+    // view that uses these doesn't have to ask.
+    enum Motion {
+        /// A choice under the finger: a day, a chip, a reason.
+        static var choice: Animation? { reduced ? nil : .easeInOut(duration: 0.15) }
+        /// Something comes, goes, or makes room for another.
+        static var settle: Animation? { reduced ? nil : .snappy(duration: 0.3) }
+
+        private static var reduced: Bool { UIAccessibility.isReduceMotionEnabled }
+    }
+
     // UIKit bridges
     static var uiCream: UIColor { LBColors.uiColor(LBThemeStore.shared.look.theme, \.textPrimary) }
     static var uiAccent: UIColor { LBColors.uiColor(LBThemeStore.shared.look.theme, \.accent) }

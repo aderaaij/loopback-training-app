@@ -167,7 +167,7 @@ struct TrainingTabView: View {
                     if showOnboardingNudge {
                         LBSection(bare: true, gap: LB.Space.md) {
                             OnboardingNudgeCard {
-                                withAnimation { onboardingNudgeDismissed = true }
+                                withAnimation(LB.Motion.settle) { onboardingNudgeDismissed = true }
                             }
                             .listRowInsets(EdgeInsets())
                             .listRowBackground(Color.clear)
