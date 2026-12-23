@@ -95,7 +95,7 @@ nonisolated extension NextRunContent {
             .run(NextRunSnapshot.Run(
                 id: UUID(),
                 title: String(localized: "Long run"),
-                date: calendar.dateComponents([.year, .month, .day], from: tomorrow),
+                date: calendar.gregorian.dateComponents([.year, .month, .day], from: tomorrow),
                 length: metric ? "18 km" : "11 mi",
                 figure: NextRunSnapshot.Figure(value: metric ? "18" : "11", unit: metric ? "km" : "mi")
             )),

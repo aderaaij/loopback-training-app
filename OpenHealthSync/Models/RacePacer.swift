@@ -43,9 +43,11 @@ nonisolated struct RacePacer: Equatable, Sendable {
     /// it has a goal time and the session is about as long. Not for a run
     /// indoors, which is no race.
     static func offered(
-        for session: CustomWorkout, on day: DateComponents, among races: [PlanRace]
+        for session: CustomWorkout, on day: DateComponents, among races: [PlanRace], calendar: Calendar = .current
     ) -> RacePacer? {
         guard session.activity == .running, session.location != .indoor else { return nil }
+        // The race's day is the server's, the session's the phone's.
+        let day = calendar.gregorian(day)
         return races
             .filter { $0.year == day.year && $0.month == day.month && $0.day == day.day }
             .compactMap(RacePacer.init)
