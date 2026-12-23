@@ -118,6 +118,7 @@ struct MissedWorkoutReplyTests {
         #expect(isStillMissed([other, session(date(8))]))
         #expect(isStillMissed([session(date(8, 18))]))
         #expect(!isStillMissed([session(date(8), isDone: true)]))
+        #expect(!isStillMissed([.init(id: run.id, name: run.displayName, date: date(8), isDone: false, isSkipped: true)]))
         #expect(!isStillMissed([session(date(11))]))
         #expect(!isStillMissed([other]))
         #expect(!isStillMissed([]))
@@ -182,6 +183,7 @@ struct MissedWorkoutReplyTests {
         #expect(tomorrow([session(9), session(11)]) == .free)
         #expect(tomorrow([session(10)]) == .taken(["Tempo"]))
         #expect(tomorrow([session(10, isDone: true), session(10, id: run.id)]) == .free)
+        #expect(tomorrow([.init(id: UUID(), name: "Tempo", date: date(10), isDone: false, isSkipped: true)]) == .free)
         #expect(tomorrow(nil) == .unknown)
 
         for tomorrow in [Reply.Tomorrow.taken(["Tempo"]), .unknown] {

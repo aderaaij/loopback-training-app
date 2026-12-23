@@ -57,6 +57,28 @@ import Testing
         #expect(names([moved], now: date(6)) { id, day in id == moved.id && day == self.date(5) } == [])
     }
 
+    /// After an illness the plan goes on where it stopped: the server skips
+    /// the runs of the lost weeks and plans them again under other ids. The
+    /// watch goes on holding the old ones.
+    @Test func aSessionTheServerSkippedIsNotMissed() throws {
+        let (lost, coach, open) = (UUID(), UUID(), UUID())
+        let plan = try JSONDecoder().decode([PlanWorkout].self, from: Data("""
+        [{"id": "\(lost)", "activity_type": "running", "title": "Lost", "status": "skipped"},
+         {"id": "\(open)", "activity_type": "running", "title": "Open", "status": "synced"}]
+        """.utf8))
+        let agenda = try JSONDecoder().decode([CalendarEntry].self, from: Data("""
+        [{"date": "2026-05-04", "kind": "run", "title": "Coach", "status": "skipped",
+          "queueId": "\(coach)", "completed": false, "conflict": false}]
+        """.utf8))
+        let skipped = MissedWorkoutBadge.skipped(in: plan, and: agenda)
+        #expect(skipped == [lost, coach])
+
+        let sessions = [(lost, "Lost"), (coach, "Coach"), (open, "Open")].map { id, name in
+            MissedWorkoutBadge.Session(id: id, name: name, date: date(4), isDone: false, isSkipped: skipped.contains(id))
+        }
+        #expect(names(sessions, now: date(6)) == ["Open"])
+    }
+
     // MARK: - Which are counted
 
     @Test func withTheAppClosedTheNumberOnlyGoesDown() {

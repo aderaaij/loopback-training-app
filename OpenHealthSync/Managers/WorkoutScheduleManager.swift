@@ -385,7 +385,20 @@ class WorkoutScheduleManager {
         guard await watchScheduleIsReadable() else { return nil }
         await restoreFromCache()
         await loadScheduledWorkouts()
-        return scheduledWorkouts.map { MissedWorkoutBadge.Session($0, calendar: .current) }
+        return missableSessions
+    }
+
+    /// The sessions the server has as skipped.
+    var skippedSessions: Set<UUID> {
+        MissedWorkoutBadge.skipped(in: planWorkouts, and: calendarEntries)
+    }
+
+    /// The watch's schedule, as far as missed workouts are about it.
+    var missableSessions: [MissedWorkoutBadge.Session] {
+        let skipped = skippedSessions
+        return scheduledWorkouts.map {
+            MissedWorkoutBadge.Session($0, isSkipped: skipped.contains($0.plan.id), calendar: .current)
+        }
     }
 
     func loadSessionLinks() async {
@@ -681,6 +694,8 @@ class WorkoutScheduleManager {
         // The agenda says which pair of shoes is planned for a run.
         nextRunWidget?.refresh()
         runReminders?.refresh()
+        // And, with the plan read before it, which sessions are skipped.
+        missedWorkouts?.refresh()
         await syncCalendar()
     }
 

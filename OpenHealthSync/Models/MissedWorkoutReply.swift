@@ -158,8 +158,9 @@ nonisolated enum MissedWorkoutReply {
         calendar: Calendar
     ) -> Bool {
         guard let schedule else { return true }
-        // Taken off the schedule, done after all, or on another day now.
-        guard let session = schedule.first(where: { $0.id == workout.id }), !session.isDone,
+        // Taken off the schedule, done after all, skipped, or on another day
+        // now.
+        guard let session = schedule.first(where: { $0.id == workout.id }), session.isStillToDo,
               let date = session.date else { return false }
         return calendar.isDate(date, inSameDayAs: workout.scheduledDate)
     }
@@ -191,7 +192,7 @@ nonisolated enum MissedWorkoutReply {
                 return
             }
             let names = schedule.filter { session in
-                session.id != workout.id && !session.isDone
+                session.id != workout.id && session.isStillToDo
                     && session.date.map { calendar.isDate($0, inSameDayAs: tomorrow) } == true
             }.map(\.name)
             self = names.isEmpty ? .free : .taken(names)

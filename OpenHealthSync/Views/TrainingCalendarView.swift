@@ -254,7 +254,21 @@ private struct DayDetailSection: View {
         switch item {
         case .scheduledPlan(let plan):
             if isPastDue(plan) {
-                if let feedback = existingFeedback(for: plan) {
+                let feedback = existingFeedback(for: plan)
+                if scheduleManager.skippedSessions.contains(plan.plan.id), feedback?.answer != .settled {
+                    // Skipped on the server: nothing left to ask or choose.
+                    NavigationLink {
+                        ScheduledWorkoutDetailView(scheduled: plan)
+                    } label: {
+                        VStack(alignment: .leading, spacing: LB.Space.xs) {
+                            ScheduledWorkoutRow(scheduled: plan, isSkipped: true)
+                            workoutStructureHint(plan)
+                        }
+                        .padding(LB.Space.lg)
+                        .cardStyle()
+                    }
+                    .buttonStyle(.plain)
+                } else if let feedback {
                     // Already checked in — show reason and action. With only
                     // a reason, a tap opens the choice to move or skip it.
                     CheckedInRow(feedback: feedback) {
