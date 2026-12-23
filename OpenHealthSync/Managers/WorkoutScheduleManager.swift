@@ -1284,10 +1284,15 @@ class WorkoutScheduleManager {
                 await noteLocation(of: composition)
                 let wanted = composition.asRun(treadmill.choices)
                 guard isCurrent(),
-                      let current = onDevice.first(where: { $0.plan.id == composition.id }), !current.complete,
-                      let existing = plannedSession(of: current),
-                      (existing.location == .indoor) != wanted.isIndoor
+                      let current = onDevice.first(where: { $0.plan.id == composition.id }), !current.complete
                 else { return }
+                if let existing = plannedSession(of: current) {
+                    guard (existing.location == .indoor) != wanted.isIndoor else { return }
+                } else {
+                    // A pacer this phone has no choice for has no switch
+                    // either: the session goes back in its place.
+                    guard current.plan.workout.isPacer else { return }
+                }
                 if await swapOnWatch(wanted.id, for: { try? self.watchPlan(for: wanted, on: $0) }) { swapped = true }
             }
         }

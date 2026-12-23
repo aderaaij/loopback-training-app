@@ -17704,6 +17704,29 @@
         }
       }
     },
+    "With this on, your watch opens the run as Apple's Pacer, which shows how far you are ahead of your goal or behind it. It takes the place of the session's steps and alerts; switch it off to have them back." : {
+      "comment" : "Under the switch Pace me to my goal, on the page of a run planned for the day of a race.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con esto, tu reloj abre la carrera con el ritmo marcado de Apple, que muestra cuánto vas por delante o por detrás de tu objetivo. Sustituye los pasos y las alertas de la sesión; desactívalo para recuperarlos."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiermee opent je horloge de run als Pacer van Apple, die laat zien hoe ver je voor- of achterloopt op je doel. Die komt in de plaats van de stappen en meldingen van de sessie; zet dit uit om ze terug te krijgen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com isto ligado, o relógio abre a corrida com o ritmo guiado da Apple, que mostra quanto vais à frente ou atrás do teu objetivo. Substitui as etapas e os alertas da sessão; desliga para os recuperares."
+          }
+        }
+      }
+    },
     "Your watch didn't take the change, so nothing is different. Try again in a moment." : {
       "comment" : "Under the switch Pace me to my goal, after changing it failed.",
       "localizations" : {
@@ -17723,29 +17746,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O relógio não aceitou a alteração, por isso está tudo na mesma. Tenta de novo daqui a pouco."
-          }
-        }
-      }
-    },
-    "Your watch opens this run as Apple's Pacer, which shows how far you are ahead of your goal or behind it. The session's steps and alerts are left out. Switch it off to have them back." : {
-      "comment" : "Under the switch Pace me to my goal, on the page of a run planned for the day of a race.",
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu reloj abre esta carrera con el ritmo marcado de Apple, que muestra cuánto vas por delante o por detrás de tu objetivo. Los pasos y las alertas de la sesión se omiten. Desactívalo para recuperarlos."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je horloge opent deze run als Pacer van Apple, die laat zien hoe ver je voor- of achterloopt op je doel. De stappen en meldingen van de sessie vallen weg. Zet dit uit om ze terug te krijgen."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O relógio abre esta corrida com o ritmo guiado da Apple, que mostra quanto vais à frente ou atrás do teu objetivo. As etapas e os alertas da sessão ficam de fora. Desativa para os recuperares."
           }
         }
       }

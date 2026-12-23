@@ -46,7 +46,7 @@ struct RacePacerSection: View {
             }
             .disabled(chosen != nil)
 
-            note(Text("Your watch opens this run as Apple's Pacer, which shows how far you are ahead of your goal or behind it. The session's steps and alerts are left out. Switch it off to have them back.", comment: "Under the switch Pace me to my goal, on the page of a run planned for the day of a race."))
+            note(Text("With this on, your watch opens the run as Apple's Pacer, which shows how far you are ahead of your goal or behind it. It takes the place of the session's steps and alerts; switch it off to have them back.", comment: "Under the switch Pace me to my goal, on the page of a run planned for the day of a race."))
             if scheduleManager.hasWarmup(session) {
                 note(Text("The warm-up is left out too: do it before you start the run on your watch.", comment: "Under the switch Pace me to my goal, when the planned session has a warm-up."))
             }
