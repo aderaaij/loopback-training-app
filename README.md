@@ -114,7 +114,7 @@ Detects past-due incomplete workouts and collects structured feedback:
 - **Recovery trends**: under Trends, if you share recovery data: resting heart rate, HRV, sleep, breathing rate, blood oxygen and wrist temperature over the last week next to your own usual range, and steps and active energy if you share those; and when you slept, night by night, with your usual times. It describes and gives no score (needs Loopback Server 0.1.56 or newer)
 - **Pace calculator**: work out pace, distance or finish time from the other two, with splits, in kilometres or miles
 - **Data received**: under Settings → Sync, the latest day your server has of each kind of data you share, and on how many of the last 30 days there was any, so data that stopped arriving doesn't go unnoticed (needs Loopback Server 0.1.56 or newer)
-- **Sharing by kind of data**: Training is required; Recovery, Body, Daily activity and Nutrition are each a switch, and what you share goes to your server and nowhere else
+- **Sharing by kind of data**: Training is required; Recovery, Body, Daily activity and Nutrition are each a switch, and what you share goes to your server and nowhere else. The choice is kept with your account, so it is there again after a reinstall or on a new phone
 
 ### Siri & Shortcuts
 

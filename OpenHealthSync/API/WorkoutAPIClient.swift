@@ -1168,6 +1168,12 @@ actor WorkoutAPIClient {
         try await perform("PUT", "api/me/data-consent", body: Self.encoder.encode(payload))
     }
 
+    /// What the account shares, as the app last reported it. Nil from a
+    /// server that predates it, which answers 404 or 405.
+    func fetchDataConsent() async throws -> DataConsentAnswer? {
+        try await fetchIfSupported("api/me/data-consent")
+    }
+
     // MARK: - Data coverage
 
     /// What data has been arriving, and until when. Nil from a server that

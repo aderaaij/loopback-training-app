@@ -539,6 +539,8 @@ class WorkoutManager {
     func extractNewWorkouts() async {
         try? await passes.run { [weak self] in
             await SyncPositions.asOnePass {
+                // What goes with a workout depends on what is shared.
+                if let client = self?.apiClient { await DataConsentSync.settle(with: client) }
                 await self?.learnWhatTheServerHas()
                 await self?.extractNewWorkoutsOnce()
             }

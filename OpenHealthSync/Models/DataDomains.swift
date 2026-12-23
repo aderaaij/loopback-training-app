@@ -32,6 +32,7 @@
 import Foundation
 import HealthKit
 import SwiftUI
+import os
 
 // MARK: - Domains
 
@@ -183,6 +184,23 @@ nonisolated extension DataDomains {
     }
 
     var wireValues: [String] { elements.map(\.wireValue) }
+
+    /// The domains a server names. One this build doesn't know is left out.
+    init(wireValues: [String]) {
+        self.init(Self.ordered.filter { wireValues.contains($0.wireValue) })
+        formUnion(.required)
+    }
+}
+
+/// Answer of `GET /api/me/data-consent`.
+nonisolated struct DataConsentAnswer: Decodable, Sendable {
+    let domains: [String]
+    /// When the app last said what is shared; nil when it never did. The
+    /// domains are then the server's stand-in, not a choice anybody made.
+    let reportedAt: String?
+
+    /// What the athlete chose, or nil when they never did.
+    var choice: DataDomains? { reportedAt == nil ? nil : DataDomains(wireValues: domains) }
 }
 
 /// Body of `PUT /api/me/data-consent`. The server records it on the user and
@@ -375,10 +393,13 @@ nonisolated enum DataConsent {
     static let appStorageKey = "dataDomains"
     private static let legacyEnabledKey = "healthMetricsSyncEnabled"
     private static let onboardingKey = "hasCompletedOnboarding"
+    private static let notAskedKey = "dataDomainsNotAsked"
 
     /// What the athlete has agreed to share right now.
-    static var current: DataDomains {
-        guard let raw = UserDefaults.standard.object(forKey: appStorageKey) as? Int else {
+    static var current: DataDomains { current(in: .standard) }
+
+    static func current(in defaults: UserDefaults) -> DataDomains {
+        guard let raw = defaults.object(forKey: appStorageKey) as? Int else {
             // `migrateIfNeeded()` runs at launch, so this is only reachable
             // before it does. The floor is the safe answer: it syncs nothing
             // the athlete hasn't been asked about.
@@ -387,8 +408,25 @@ nonisolated enum DataConsent {
         return DataDomains(rawValue: raw).union(.required)
     }
 
-    static func set(_ domains: DataDomains) {
-        UserDefaults.standard.set(domains.union(.required).rawValue, forKey: appStorageKey)
+    static func set(_ domains: DataDomains, in defaults: UserDefaults = .standard) {
+        defaults.set(domains.union(.required).rawValue, forKey: appStorageKey)
+        defaults.removeObject(forKey: notAskedKey)
+    }
+
+    /// The floor is only the floor: nobody on this phone has been asked what
+    /// to share with the account signed in. That is so after a reinstall and
+    /// on a new phone, where an account with a plan skips onboarding. The
+    /// account may well have a choice, made on the phone before
+    /// (`DataConsentSync`). A domain switched on in Settings is an answer.
+    static func isUnasked(in defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: notAskedKey) && current(in: defaults) == .required
+    }
+
+    /// Back to the floor, for an account that hasn't been asked: what the
+    /// last one agreed to share is not this one's choice.
+    static func forget(in defaults: UserDefaults = .standard) {
+        set(.required, in: defaults)
+        defaults.set(true, forKey: notAskedKey)
     }
 
     /// Establishes intent for installs that predate it. Call once at launch,
@@ -401,16 +439,38 @@ nonisolated enum DataConsent {
     ///
     /// A fresh install has the same absent key but hasn't been asked anything
     /// yet, so it starts at the floor and onboarding fills in the rest.
-    static func migrateIfNeeded() {
-        let defaults = UserDefaults.standard
+    static func migrateIfNeeded(in defaults: UserDefaults = .standard) {
         guard defaults.object(forKey: appStorageKey) == nil else { return }
 
         guard defaults.bool(forKey: onboardingKey) else {
-            set(.required)
+            forget(in: defaults)
             return
         }
 
         let wasSyncing = defaults.object(forKey: legacyEnabledKey) as? Bool ?? true
-        set(wasSyncing ? .all : .required)
+        set(wasSyncing ? .all : .required, in: defaults)
+    }
+}
+
+/// The athlete's choice belongs to the account, which outlives the install.
+nonisolated enum DataConsentSync {
+    /// Takes over what the account shares while nobody on this phone has been
+    /// asked. iOS still asks for permission to read each of those kinds.
+    ///
+    /// False when the server didn't say. The floor then holds, and must not
+    /// be reported: it would take the place of the choice kept there.
+    @discardableResult
+    static func settle(with client: WorkoutAPIClient, in defaults: UserDefaults = .standard) async -> Bool {
+        guard DataConsent.isUnasked(in: defaults) else { return true }
+        do {
+            let choice = try await client.fetchDataConsent()?.choice
+            // It may have been answered here while the server was asked.
+            guard DataConsent.isUnasked(in: defaults) else { return true }
+            DataConsent.set(choice ?? .required, in: defaults)
+            return true
+        } catch {
+            AppLog.health.info("What the account shares is not known yet: \(String(describing: error), privacy: .public)")
+            return false
+        }
     }
 }

@@ -44,8 +44,6 @@ struct LoopbackApp: App {
     /// exists, so the default here is only a formality.
     @AppStorage(DataConsent.appStorageKey) private var domainsRaw: Int = DataDomains.required.rawValue
 
-    private var domains: DataDomains { DataDomains(rawValue: domainsRaw).union(.required) }
-
     /// Empty until the athlete picks or the account's choice is adopted.
     @AppStorage(DisplayUnits.storageKey) private var unitsRaw: String = ""
 
@@ -455,7 +453,8 @@ struct LoopbackApp: App {
     /// observers are running since launch; they start anew here when the
     /// athlete had something to answer.
     private func startHealthPipeline() async {
-        let domains = self.domains
+        let isChoiceKnown = await DataConsentSync.settle(with: apiClient)
+        let domains = DataConsent.current
         let asks = await healthMetricsSyncer.wouldAskPermission(for: domains)
         await healthMetricsSyncer.requestAuthorization(for: domains)
         try? await healthMetricsSyncer.syncMetrics()
@@ -463,7 +462,9 @@ struct LoopbackApp: App {
         guard session.isAuthenticated else { return }
         didStartHealthPipeline = true
         // The domains may have changed too, and a newer call dealt with it.
-        backgroundSyncManager.setUp(domains: self.domains, restart: asks)
+        backgroundSyncManager.setUp(domains: DataConsent.current, restart: asks)
+
+        guard isChoiceKnown else { return }
 
         // Best-effort: a server that predates the endpoint 404s, and the app
         // stays fully usable — the coach just sees the tools it saw before.
@@ -502,6 +503,9 @@ struct LoopbackApp: App {
     private func reconcileSettings() async {
         await UnitsSync.reconcile(with: apiClient)
         await StrengthAppSync.reconcile(with: apiClient)
+        // A choice that couldn't be read at the sign-in. Taking it over
+        // changes `domainsRaw`, which starts the rest.
+        await DataConsentSync.settle(with: apiClient)
     }
 
     /// Refreshes everything after a credential change so it takes effect

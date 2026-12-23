@@ -373,6 +373,7 @@ final class SessionStore {
             // What was deleted before is not this account's business, and
             // another server gets the history as Health has it now.
             HealthRecordStore.shared.clear()
+            if change == .otherAccount { DataConsent.forget() }
             if change.isAnotherAccount { await onAccountChange?() }
         }
         if previousURL != serverURL || previousUsername != user.username {
@@ -397,6 +398,10 @@ final class SessionStore {
         username = user.username
         displayName = user.displayName
         role = user.role
+
+        // Before the app root starts reading Health: an account that skips
+        // onboarding below is not asked again what it shares.
+        await DataConsentSync.settle(with: apiClient)
 
         // An account that already has training plans is established — skip the
         // first-athlete onboarding for it. Decided before `isAuthenticated`
