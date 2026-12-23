@@ -351,11 +351,10 @@ actor HealthMetricsSyncer {
             // server upsert overwrites whole fields, so a window edge landing
             // mid-day truncates every re-sent day to its tail — the July
             // sleep/steps corruption.
-            let overlapped = calendar.date(byAdding: .day, value: -7, to: lastSync) ?? lastSync
-            startDate = calendar.startOfDay(for: overlapped)
+            startDate = Self.windowStart(lastSync: lastSync, now: now, calendar: calendar)
         } else {
             // First sync: last 7 days
-            startDate = calendar.startOfDay(for: calendar.date(byAdding: .day, value: -7, to: now) ?? now)
+            startDate = Self.windowStart(lastSync: nil, now: now, calendar: calendar)
         }
 
         let firstDay = SyncPositions.firstDay(calendar: calendar)
@@ -543,8 +542,16 @@ actor HealthMetricsSyncer {
         }
         let lastSync = (UserDefaults.standard.object(forKey: lastNutritionSyncKey)
             ?? UserDefaults.standard.object(forKey: lastSyncKey)) as? Date
-        let overlap = calendar.date(byAdding: .day, value: -7, to: lastSync ?? now) ?? now
-        return calendar.startOfDay(for: overlap)
+        return Self.windowStart(lastSync: lastSync, now: now, calendar: calendar)
+    }
+
+    /// Where a sync of whole days opens: on the midnight a week before the
+    /// last one. A last sync still to come was written while the phone's clock
+    /// was ahead. Taken at its word, the window would open after today, and
+    /// nothing would go until that day had come.
+    static func windowStart(lastSync: Date?, now: Date, calendar: Calendar) -> Date {
+        let from = min(lastSync ?? now, now)
+        return calendar.startOfDay(for: calendar.date(byAdding: .day, value: -7, to: from) ?? from)
     }
 
     /// Where a pass over the whole history opens.
