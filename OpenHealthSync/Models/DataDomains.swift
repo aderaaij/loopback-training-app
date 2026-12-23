@@ -299,7 +299,12 @@ nonisolated extension DataDomains {
     var observedTypes: [(type: HKSampleType, frequency: HKUpdateFrequency)] {
         switch self {
         case .training:
-            return [(HKObjectType.workoutType(), .immediate)]
+            return [
+                (HKObjectType.workoutType(), .immediate),
+                // Given on the watch or in the Fitness app, often long after
+                // the workout itself. A few a week.
+                (HKQuantityType(.workoutEffortScore), .immediate),
+            ]
         case .recovery:
             return [
                 (HKCategoryType(.sleepAnalysis), .hourly),

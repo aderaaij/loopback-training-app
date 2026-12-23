@@ -21,6 +21,7 @@ nonisolated enum SyncPositions {
         "workoutsFoundRunAsSession",
         "workoutsOwedAgain",
         "workoutHistorySent",
+        "workoutRatingsSent",
         // Health data
         "healthMetricsLastSyncDate",
         "nutritionLastSyncDate",

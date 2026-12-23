@@ -8,6 +8,7 @@
 import Foundation
 import HealthKit
 import CoreLocation
+import Synchronization
 
 actor WorkoutExtractor {
     private let healthStore = HKHealthStore()
@@ -38,12 +39,8 @@ actor WorkoutExtractor {
         async let gctData = readTimeSeries(
             workout, .runningGroundContactTime, unit: .secondUnit(with: .milli)
         )
-        async let effortScore = fetchEffortScore(
-            workout, type: HKQuantityType(.workoutEffortScore)
-        )
-        async let estimatedEffortScore = fetchEffortScore(
-            workout, type: HKQuantityType(.estimatedWorkoutEffortScore)
-        )
+        async let effortScore = rating(of: workout)
+        async let estimatedEffortScore = fetchEstimatedEffort(workout)
 
         async let aroundEndHeartRate = TryAgainLater.unlessClosed {
             try await self.fetchHeartRate(
@@ -146,13 +143,14 @@ actor WorkoutExtractor {
     /// The workout as the server is sent it. Encoded here and not by the
     /// caller, because a workout is thousands of samples and the caller is on
     /// the main actor.
-    func encodedWorkout(_ workout: HKWorkout, planWorkoutId: UUID?) async throws -> Data {
+    func upload(of workout: HKWorkout, planWorkoutId: UUID?) async throws -> WorkoutUpload {
         let detailed = try await extractWorkout(workout, planWorkoutId: planWorkoutId)
-        return try autoreleasepool {
+        let body = try autoreleasepool {
             let encoder = JSONEncoder()
             encoder.dateEncodingStrategy = .iso8601
             return try encoder.encode(detailed)
         }
+        return WorkoutUpload(body: body, effortScore: detailed.effortScore, recorded: detailed.recorded)
     }
 
     // MARK: - After the Workout
@@ -284,29 +282,55 @@ actor WorkoutExtractor {
 
     // MARK: - Effort Score
 
-    /// Reads the most recent effort score sample linked to this workout via
-    /// HKWorkoutEffortRelationship. Returns nil when no rating exists (user
-    /// skipped the watchOS prompt, or for workouts predating iOS 18).
-    private func fetchEffortScore(_ workout: HKWorkout, type: HKQuantityType) async throws -> Double? {
-        let predicate = HKQuery.predicateForWorkoutEffortSamplesRelated(workout: workout, activity: nil)
+    /// How hard the athlete said the workout was, from 1 to 10. Nil when they
+    /// didn't say.
+    func rating(of workout: HKWorkout) async throws -> Double? {
+        try await TryAgainLater.unlessClosed {
+            try await self.ratings(of: HKQuery.predicateForObject(with: workout.uuid))[workout.uuid]
+        } ?? nil
+    }
+
+    /// The athlete's ratings of the workouts that match, by workout. One
+    /// without a rating isn't in it. One that was rated twice has the later
+    /// rating: Health picks it, since two ratings of a workout can carry the
+    /// same dates.
+    func ratings(of workouts: NSPredicate?) async throws -> [UUID: Double] {
+        // The query goes on after its first answer, until it is stopped.
+        let answered = Mutex(false)
         return try await withCheckedThrowingContinuation { continuation in
-            let sort = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)
-            let query = HKSampleQuery(
-                sampleType: type,
-                predicate: predicate,
-                limit: 1,
-                sortDescriptors: [sort]
-            ) { _, samples, error in
-                if let error, TryAgainLater.healthWasClosed(error) {
+            let query = HKWorkoutEffortRelationshipQuery(
+                predicate: workouts, anchor: nil, options: .mostRelevant
+            ) { [healthStore] query, relationships, _, error in
+                guard !answered.withLock({ let was = $0; $0 = true; return was }) else { return }
+                healthStore.stop(query)
+                if let error {
                     continuation.resume(throwing: error)
                     return
                 }
-                let value = (samples?.first as? HKQuantitySample)?
-                    .quantity.doubleValue(for: .appleEffortScore())
-                continuation.resume(returning: value)
+                var ratings: [UUID: Double] = [:]
+                // One with an activity rates a part of the workout.
+                for relationship in relationships ?? [] where relationship.activity == nil {
+                    let samples = (relationship.samples ?? []).compactMap { $0 as? HKQuantitySample }
+                    // The most relevant is the watch's estimate when there
+                    // is no rating.
+                    guard let rating = samples.last(where: { $0.quantityType == HKQuantityType(.workoutEffortScore) })
+                    else { continue }
+                    ratings[relationship.workout.uuid] = rating.quantity.doubleValue(for: .appleEffortScore())
+                }
+                continuation.resume(returning: ratings)
             }
             healthStore.execute(query)
         }
+    }
+
+    /// The watch's own estimate of the effort, which it makes for some kinds
+    /// of workout.
+    private func fetchEstimatedEffort(_ workout: HKWorkout) async throws -> Double? {
+        let predicate = HKQuery.predicateForWorkoutEffortSamplesRelated(workout: workout, activity: nil)
+        let samples = try await TryAgainLater.unlessClosed {
+            try await self.fetchSamples(type: HKQuantityType(.estimatedWorkoutEffortScore), predicate: predicate)
+        }
+        return (samples?.last as? HKQuantitySample)?.quantity.doubleValue(for: .appleEffortScore())
     }
 
     private func nilIfEmpty(_ array: [TimeSeries]?) -> [TimeSeries]? {

@@ -668,6 +668,15 @@ actor WorkoutAPIClient {
         return try? Self.decoder.decode(WorkoutPlanLink.self, from: response)
     }
 
+    /// A workout as the server has it, for one that is to go again. Nil when
+    /// it isn't there: deleted, or another account's.
+    func fetchWorkout(id: UUID) async throws -> WorkoutOnServer? {
+        let (data, status) = try await perform("GET", "api/workouts/\(id.uuidString)", accepting: [404])
+        if status == 404 { return nil }
+        guard let workout = WorkoutOnServer(answer: data) else { throw WorkoutAPIError.invalidResponse }
+        return workout
+    }
+
     // MARK: - Workout History (server-side aggregates & linkage)
 
     /// Per-period aggregates over the full server-side workout history,
