@@ -142,6 +142,15 @@ enum DisplayUnits: String, CaseIterable, Identifiable, Sendable {
         (self == .imperial ? meters / 0.3048 : meters).formatted(decimals: 0)
     }
 
+    // MARK: - Temperature
+
+    /// "°C" / "°F"
+    var temperatureUnit: String { self == .imperial ? "°F" : "°C" }
+
+    func temperature(celsius: Double) -> Double {
+        self == .imperial ? celsius * 9 / 5 + 32 : celsius
+    }
+
     // MARK: - Speed
 
     /// "km/h" / "mph"

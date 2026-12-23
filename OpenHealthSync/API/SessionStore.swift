@@ -326,6 +326,14 @@ final class SessionStore {
         clearSession()
     }
 
+    // MARK: - Data received
+
+    /// What data the server has been getting, for Settings → Sync. Nil from a
+    /// server that can't say.
+    func dataCoverage() async throws -> DataCoverage? {
+        try await apiClient.fetchDataCoverage()
+    }
+
     // MARK: - Internals
 
     /// Records the server version (published + persisted) and re-derives the
