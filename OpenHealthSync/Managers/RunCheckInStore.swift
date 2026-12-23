@@ -104,7 +104,7 @@ final class RunCheckInStore {
         }
         guard let session = found else { return }
         let plan = PlanComparison.planRun(
-            kept: try? await workout.workoutPlan, session: session, ids: Set([sessionId, watchId].compactMap(\.self))
+            kept: await KeptPlans.shared.plan(of: workout).plan, session: session, ids: Set([sessionId, watchId].compactMap(\.self))
         )
         guard let sides = PlanComparison.sides(plan.workout, RecordedRun(workout), activity: workout.workoutActivityType)
         else { return }

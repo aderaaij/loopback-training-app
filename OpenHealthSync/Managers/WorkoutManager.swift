@@ -336,6 +336,10 @@ class WorkoutManager {
     ///    run opened from the watch app's button on another day than planned.
     ///    `workoutsRunAsASessionSinceSent` picks up a workout that went out
     ///    before this step existed, or before its plan could be read.
+    ///    When WorkoutKit doesn't say (`KeptPlans`), step 4 is left out: a
+    ///    guess would be kept by step 1, also when the plan turns out to be
+    ///    another session's. The workout goes without a session and is noted,
+    ///    and gets the rest of the steps once there is an answer.
     /// 3. The session the watch ticked off with this workout, when it was
     ///    started from the watch's schedule. That says which session it was
     ///    whatever day it was planned for, so it comes before the planned
@@ -359,18 +363,16 @@ class WorkoutManager {
             return kept
         }
 
-        if let session = await sessionRunAs(workout, scheduleManager) {
+        let ranAs = await sessionRunAs(workout, scheduleManager)
+        if case .session(let session) = ranAs {
             AppLog.sync.info("Workout \(workout.uuid, privacy: .public) was run as session \(session, privacy: .public)")
             scheduleManager.noteWorkoutOffered(forSession: session)
             return session
         }
 
-        let activityKey = Self.activityTypeName(workout.workoutActivityType)
-        let sixHours: TimeInterval = 6 * 3600
-
         let this = WatchCompletionLog.Candidate(
             id: workout.uuid,
-            activity: activityKey,
+            activity: Self.activityTypeName(workout.workoutActivityType),
             span: DateInterval(start: workout.startDate, end: workout.endDate)
         )
         if let session = WatchCompletionLog.session(
@@ -381,6 +383,23 @@ class WorkoutManager {
             scheduleManager.noteWorkoutOffered(forSession: session)
             return session
         }
+
+        guard ranAs != .noAnswer else {
+            notePlanUnanswered { $0.insert(workout.uuid.uuidString) }
+            leftUnfinished = true
+            return nil
+        }
+        if scheduleManager.knowsPlanWorkouts {
+            notePlanUnanswered { $0.remove(workout.uuid.uuidString) }
+        }
+        return sessionPlanned(around: workout, scheduleManager)
+    }
+
+    /// Step 4 of the match: the one session planned within six hours of the
+    /// workout's start.
+    private func sessionPlanned(around workout: HKWorkout, _ scheduleManager: WorkoutScheduleManager) -> UUID? {
+        let activityKey = Self.activityTypeName(workout.workoutActivityType)
+        let sixHours: TimeInterval = 6 * 3600
 
         let planWorkouts = scheduleManager.planWorkouts
         guard !planWorkouts.isEmpty else { return nil }
@@ -419,50 +438,77 @@ class WorkoutManager {
     // MARK: - Sessions Run From Their Plan
 
     /// The session `workout` was run as, read from the plan WorkoutKit kept
-    /// with it. Nil for a workout run without a plan, or from one that isn't
-    /// one of our sessions.
-    private func sessionRunAs(_ workout: HKWorkout, _ scheduleManager: WorkoutScheduleManager) async -> UUID? {
-        let plan: WorkoutPlan?
-        do {
-            plan = try await workout.workoutPlan
-        } catch {
-            // A workout run without a plan throws (WorkoutKit.ImportError 3
-            // on iOS 27) rather than answering nil, so this is the usual case.
-            AppLog.sync.debug("No plan to read on workout \(workout.uuid, privacy: .public): \(String(describing: error), privacy: .public)")
-            return nil
-        }
-        return RecordedSession.session(
-            ranAs: plan?.id,
+    /// with it.
+    private func sessionRunAs(
+        _ workout: HKWorkout, _ scheduleManager: WorkoutScheduleManager
+    ) async -> RecordedSession.RanAs {
+        let answer = await KeptPlans.shared.plan(of: workout)
+        if case .noAnswer = answer { return .noAnswer }
+        let session = RecordedSession.session(
+            ranAs: answer.plan?.id,
             workout: workout.uuid,
             isSession: scheduleManager.isSession,
             countedWorkout: scheduleManager.linkedWorkoutId(forSession:)
         )
+        return session.map { .session($0) } ?? .noSession
+    }
+
+    /// Workouts that were matched while WorkoutKit didn't say which plan they
+    /// were run from, kept until it has.
+    private let planUnansweredKey = "workoutsPlanUnanswered"
+
+    private func planUnanswered() -> Set<String> {
+        Set(UserDefaults.standard.stringArray(forKey: planUnansweredKey) ?? [])
+    }
+
+    private func notePlanUnanswered(_ change: (inout Set<String>) -> Void) {
+        let before = planUnanswered()
+        var after = before
+        change(&after)
+        guard after != before else { return }
+        SyncPositions.write(after.sorted(), forKey: planUnansweredKey)
     }
 
     private let foundRunAsSessionKey = "workoutsFoundRunAsSession"
 
     /// Workouts that went out counting for no session although they were
     /// run as one: sent before the plan they were run from was read for the
-    /// match. Sending each once more lets `findPlanWorkoutId` link it.
+    /// match, or while it couldn't be. Sending each once more lets
+    /// `findPlanWorkoutId` link it.
     private func workoutsRunAsASessionSinceSent() async -> Set<UUID> {
         guard let scheduleManager else { return [] }
         await scheduleManager.ensureSessionLinks()
 
         var found = Set(UserDefaults.standard.stringArray(forKey: foundRunAsSessionKey) ?? [])
+        let counted = scheduleManager.countedWorkoutIds
+        notePlanUnanswered { $0.subtract(counted.map(\.uuidString)) }
+        let unanswered = planUnanswered()
         let ids = RecordedSession.worthAskingAgain(
             allWorkouts,
             sent: sentWorkoutIDs(),
-            counted: scheduleManager.countedWorkoutIds,
+            counted: counted,
             found: found,
+            unanswered: unanswered,
             now: Date()
         )
         var late: Set<UUID> = []
         for id in ids {
-            guard let workout = await fetchHKWorkout(id: id),
-                  await sessionRunAs(workout, scheduleManager) != nil
-            else { continue }
-            found.insert(id.uuidString)
-            late.insert(id)
+            guard let workout = await fetchHKWorkout(id: id) else { continue }
+            let ranAs = await sessionRunAs(workout, scheduleManager)
+            let wentUnanswered = unanswered.contains(id.uuidString)
+            switch RecordedSession.next(
+                ranAs, wentUnanswered: wentUnanswered,
+                planned: sessionPlanned(around: workout, scheduleManager),
+                knowsSessions: scheduleManager.knowsPlanWorkouts
+            ) {
+            case .sendAgain:
+                if case .session = ranAs { found.insert(id.uuidString) }
+                late.insert(id)
+            case .leave:
+                notePlanUnanswered { $0.remove(id.uuidString) }
+            case .askLater:
+                if wentUnanswered { leftUnfinished = true }
+            }
         }
         if !late.isEmpty {
             SyncPositions.write(Array(found), forKey: foundRunAsSessionKey)
@@ -1105,7 +1151,7 @@ class WorkoutManager {
         guard !records.isEmpty, let workout = await fetchHKWorkout(id: detailed.id) else { return nil }
         // The plan the Workout app kept is the one it ran. The session as
         // this phone has it is the next best, when it fits.
-        let kept = try? await workout.workoutPlan
+        let kept = await KeptPlans.shared.plan(of: workout).plan
         let plan = kept ?? scheduleManager?.sessionCounted(for: workout.uuid).flatMap { session in
             scheduleManager?.scheduledWorkouts.first { $0.plan.id == session }?.plan
         }

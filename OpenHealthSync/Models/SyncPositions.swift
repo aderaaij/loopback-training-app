@@ -20,6 +20,7 @@ nonisolated enum SyncPositions {
         "workoutsOnServer",
         "workoutsAwaitingLateFigures",
         "workoutsFoundRunAsSession",
+        "workoutsPlanUnanswered",
         "workoutsOwedAgain",
         "workoutHistorySent",
         "workoutRatingsSent",

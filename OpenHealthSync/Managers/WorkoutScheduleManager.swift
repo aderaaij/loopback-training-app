@@ -296,6 +296,12 @@ class WorkoutScheduleManager {
         }
     }
 
+    /// Whether `planWorkouts` can be gone by: empty between two answers of
+    /// the server is not the same as a plan that isn't there.
+    var knowsPlanWorkouts: Bool {
+        didLoadActivePlans && (activePlan == nil || !planWorkouts.isEmpty)
+    }
+
     private func applyActivePlans(_ plans: [TrainingPlan]) {
         activePlans = plans
         didLoadActivePlans = true

@@ -105,4 +105,40 @@ struct RecordedSessionAskAgainTests {
         )
         #expect(ids == [recent.id])
     }
+
+    @Test("One that went while its plan couldn't be had is asked about however old it is, until it counts")
+    func wentUnanswered() {
+        let old = summary(daysAgo: 40), counted = summary(daysAgo: 40)
+        let both: Set<String> = [old.id.uuidString, counted.id.uuidString]
+        let ids = RecordedSession.worthAskingAgain(
+            [old, counted], sent: both, counted: [counted.id], found: [], unanswered: both, now: now
+        )
+        #expect(ids == [old.id])
+    }
+
+    private func next(
+        _ ranAs: RecordedSession.RanAs, wentUnanswered: Bool, planned: UUID? = nil, knowsSessions: Bool = true
+    ) -> RecordedSession.Next {
+        RecordedSession.next(ranAs, wentUnanswered: wentUnanswered, planned: planned, knowsSessions: knowsSessions)
+    }
+
+    @Test("A workout found to be a session's goes again")
+    func foundLate() {
+        #expect(next(.session(UUID()), wentUnanswered: true) == .sendAgain)
+        #expect(next(.session(UUID()), wentUnanswered: false) == .sendAgain)
+    }
+
+    @Test("Without a plan, one that went unanswered still gets the session planned around it")
+    func plannedAround() {
+        #expect(next(.noSession, wentUnanswered: true, planned: UUID()) == .sendAgain)
+        #expect(next(.noSession, wentUnanswered: true) == .leave)
+        // Matched by its time when it was sent, and unlinked since.
+        #expect(next(.noSession, wentUnanswered: false, planned: UUID()) == .leave)
+    }
+
+    @Test("It isn't given up while there is no answer, or no sessions to look among")
+    func notGivenUp() {
+        #expect(next(.noAnswer, wentUnanswered: true, planned: UUID()) == .askLater)
+        #expect(next(.noSession, wentUnanswered: true, knowsSessions: false) == .askLater)
+    }
 }
