@@ -98,6 +98,13 @@ struct PaletteTests {
         #expect(WatchPayload.update(from: context) != .runs(NextRunSnapshot(runs: [])))
     }
 
+    @Test(arguments: LBMode.allCases)
+    func aWidgetWithoutItsBackgroundTakesTheModeAroundIt(_ mode: LBMode) {
+        let look = LBLook(theme: .sea, mode: mode)
+        #expect(look.mode(onOwnBackground: true) == mode)
+        #expect(look.mode(onOwnBackground: false) == .system)
+    }
+
     @Test func aSnapshotFromBeforeThereWereThemesStillReads() throws {
         let snapshot = try JSONDecoder().decode(NextRunSnapshot.self, from: Data(#"{"runs":[]}"#.utf8))
         #expect(snapshot.look == nil)
