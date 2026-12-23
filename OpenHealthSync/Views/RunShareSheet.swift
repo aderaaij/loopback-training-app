@@ -314,16 +314,21 @@ struct RunShareSheet: View {
                 item: picture,
                 preview: SharePreview(picture.title, image: Image(uiImage: picture.image))
             ) {
-                shareLabel(enabled: true)
+                RunShareLabel(enabled: true)
             }
             .buttonStyle(.plain)
         } else {
-            shareLabel(enabled: false)
+            RunShareLabel(enabled: false)
                 .accessibilityHidden(true)
         }
     }
+}
 
-    private func shareLabel(enabled: Bool) -> some View {
+/// The button at the foot of a sheet that opens the system share sheet.
+struct RunShareLabel: View {
+    let enabled: Bool
+
+    var body: some View {
         HStack(spacing: LB.Space.sm) {
             Image(systemName: "square.and.arrow.up")
             Text("Share", comment: "Button, a verb: opens the system share sheet.")

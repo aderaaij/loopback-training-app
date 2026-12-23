@@ -46,6 +46,8 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         LBAppearance.apply()
+        // Left behind when the app ended with the export of a run open.
+        RunFile.removeAll()
         // Before launch finishes, or the tap that launched the app is lost.
         UNUserNotificationCenter.current().delegate = self
         return true
