@@ -22,7 +22,7 @@ struct LoopbackApp: App {
     @State private var fuelStore: FuelStore
     @State private var runCheckIns: RunCheckInStore
     @State private var analysisNudger: AnalysisNudger
-    @State private var missedWorkoutDetector = MissedWorkoutDetector()
+    @State private var missedWorkoutDetector: MissedWorkoutDetector
     @State private var refreshRun = SharedRun()
     /// `startHealthPipeline` has synced Health once since the app started.
     @State private var didStartHealthPipeline = false
@@ -137,6 +137,7 @@ struct LoopbackApp: App {
             fuel.reset()
             checkIns.reset()
             nm.clearAll()
+            sm.missedWorkouts?.missedWorkouts = []
             WorkoutFeedback.deleteAll()
             // The nudge to ask for a first plan is about the goal the
             // previous account gave.
@@ -157,6 +158,12 @@ struct LoopbackApp: App {
         reminders.isSignedIn = { [weak store] in store?.isAuthenticated ?? false }
         sm.runReminders = reminders
         _runReminders = State(initialValue: reminders)
+        let missed = MissedWorkoutDetector()
+        missed.scheduleManager = sm
+        missed.isSignedIn = { [weak store] in store?.isAuthenticated ?? false }
+        missed.badge = .shared
+        sm.missedWorkouts = missed
+        _missedWorkoutDetector = State(initialValue: missed)
         // The watch app is handed the same snapshot.
         WatchLink.shared.start()
 
@@ -508,14 +515,7 @@ struct LoopbackApp: App {
     }
 
     private func detectAndNotify() async {
-        guard let container = try? ModelContainer(for: WorkoutFeedback.self) else { return }
-        let context = ModelContext(container)
-
-        missedWorkoutDetector.checkForMissedWorkouts(
-            scheduledWorkouts: scheduleManager.scheduledWorkouts,
-            modelContext: context
-        )
-
+        missedWorkoutDetector.refresh()
         await updateMissedWorkoutReminder()
     }
 

@@ -131,6 +131,8 @@ class WorkoutScheduleManager {
     weak var nextRunWidget: NextRunWidgetWriter?
     /// Sets the reminders of planned sessions.
     weak var runReminders: RunReminderScheduler?
+    /// Lists the missed sessions, for the banner and the app's icon.
+    weak var missedWorkouts: MissedWorkoutDetector?
     /// The run a link asked for: a tap on the widget, or on the link of one
     /// of the app's events in the iOS Calendar. The Training tab opens its
     /// screen as soon as the schedule holds it.
@@ -213,6 +215,8 @@ class WorkoutScheduleManager {
         didLoadScheduledWorkouts = true
         nextRunWidget?.refresh()
         runReminders?.refresh()
+        missedWorkouts?.refresh()
+        await missedWorkouts?.badge?.settled()
         await syncCalendar()
     }
 
@@ -351,6 +355,12 @@ class WorkoutScheduleManager {
     func otherPlanName(forSession id: UUID) -> String? {
         guard !isLoadingPlan else { return nil }
         return calendarEntries.planName(forRun: id, unless: activePlan?.id)
+    }
+
+    /// Whether it is known which sessions a workout counts for: from this
+    /// launch, or from the server's last answer when it can't be reached.
+    var knowsSessionLinks: Bool {
+        didFetchSessionLinks || (didLoadSessionLinks && didRestoreFromCache)
     }
 
     /// Makes the links known before anything judges a session missed: the

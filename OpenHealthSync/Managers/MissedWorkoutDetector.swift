@@ -11,51 +11,68 @@ import Foundation
 import SwiftUI
 import SwiftData
 import WorkoutKit
+import os
 
 @MainActor
 @Observable
 class MissedWorkoutDetector {
-    var missedWorkouts: [MissedWorkoutInfo] = []
+    /// Every change goes on to the number on the app's icon, so that the two
+    /// agree whichever way a workout was settled.
+    var missedWorkouts: [MissedWorkoutInfo] = [] {
+        didSet { badge?.show(missedWorkouts) }
+    }
 
-    /// Check for missed workouts by comparing the device workout inventory
-    /// against the current date. A workout is "missed" if its scheduled date
-    /// is before the start of today and it has not been completed.
-    func checkForMissedWorkouts(
-        scheduledWorkouts: [ScheduledWorkoutPlan],
-        modelContext: ModelContext
-    ) {
-        let calendar = Calendar.current
-        let startOfToday = calendar.startOfDay(for: Date())
+    @ObservationIgnored weak var scheduleManager: WorkoutScheduleManager?
+    /// Signed out, nothing is missed: the watch's schedule may still hold
+    /// the runs of the account that left.
+    @ObservationIgnored var isSignedIn: () -> Bool = { false }
+    @ObservationIgnored var badge: AppIconBadge?
 
-        // Find past-due, incomplete workouts
-        let pastDue = scheduledWorkouts.filter { scheduled in
-            guard !scheduled.complete else { return false }
-            guard let scheduledDate = calendar.date(from: scheduled.date) else { return false }
-            return scheduledDate < startOfToday
-        }
+    /// A check-in is on screen. The list is what keeps it there, so it then
+    /// only gets shorter by the runs the check-in reports as handled; the
+    /// number on the icon doesn't wait.
+    @ObservationIgnored var isCheckingIn = false {
+        didSet { if oldValue, !isCheckingIn { refresh() } }
+    }
 
-        if pastDue.isEmpty {
+    /// Looks for missed workouts in the schedule as it was last read. Called
+    /// each time it has been, in the background too. Does nothing until it is
+    /// known which sessions a workout counts for: without that, one linked by
+    /// hand looks missed.
+    func refresh() {
+        guard isSignedIn() else {
             missedWorkouts = []
             return
         }
+        guard let scheduleManager, scheduleManager.didLoadScheduledWorkouts,
+              scheduleManager.knowsSessionLinks,
+              let found = missed(in: scheduleManager.scheduledWorkouts) else { return }
+        if isCheckingIn {
+            badge?.show(found)
+        } else {
+            missedWorkouts = found
+        }
+    }
 
-        // Query SwiftData for existing feedback entries to exclude
-        let existingFeedback = (try? modelContext.fetch(FetchDescriptor<WorkoutFeedback>())) ?? []
-
-        missedWorkouts = pastDue.compactMap { scheduled -> MissedWorkoutInfo? in
-            let workoutId = scheduled.plan.id
-            let scheduledDate = Calendar.current.date(from: scheduled.date) ?? .distantPast
-            guard !existingFeedback.contains(where: { $0.covers(workoutId: workoutId, scheduledOn: scheduledDate) }) else {
-                return nil
-            }
-
-            return MissedWorkoutInfo(
-                id: workoutId,
-                displayName: scheduled.plan.displayTitle,
-                scheduledDate: scheduledDate
+    /// Nil when the check-ins can't be read, which is not the same as there
+    /// being none.
+    private func missed(in scheduled: [ScheduledWorkoutPlan]) -> [MissedWorkoutInfo]? {
+        let calendar = Calendar.current
+        let sessions = scheduled.map {
+            MissedWorkoutBadge.Session(
+                id: $0.plan.id, name: $0.plan.displayTitle,
+                date: calendar.date(from: $0.date), isDone: $0.complete
             )
         }
-        .sorted { $0.scheduledDate > $1.scheduledDate } // newest miss first
+        do {
+            let checkIns = try feedbackContext().fetch(FetchDescriptor<WorkoutFeedback>())
+            return MissedWorkoutBadge.missed(in: sessions, now: Date(), calendar: calendar) { id, date in
+                checkIns.contains { $0.covers(workoutId: id, scheduledOn: date) }
+            }
+        } catch {
+            AppLog.sync.error("Couldn't read the check-ins: \(String(describing: error), privacy: .public)")
+            return nil
+        }
     }
 
     /// Dismiss a missed workout without providing feedback.
@@ -71,6 +88,8 @@ class MissedWorkoutDetector {
         feedback.dismissed = true
         feedback.acknowledgedAt = nil
         modelContext.insert(feedback)
+        // The list is made from what is saved.
+        try? modelContext.save()
 
         missedWorkouts.removeAll { $0.id == workout.id }
     }

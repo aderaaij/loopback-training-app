@@ -462,6 +462,8 @@ final class SessionStore {
         WatchLink.shared.send()
         // Nor a reminder name one of them.
         RunReminderScheduler.removeAll()
+        // Nor the icon count its missed workouts.
+        AppIconBadge.shared.show([])
         // Nor the paths of its runs stay on the phone.
         SameRouteStore.shared.clear()
 

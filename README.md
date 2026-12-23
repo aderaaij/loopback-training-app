@@ -76,6 +76,7 @@ Detects past-due incomplete workouts and collects structured feedback:
 - Reason tracking (busy, tired, weather, soreness, motivation)
 - Action selection (reschedule, adjust plan, skip)
 - Feedback synced to your Loopback Server, where the coach can look for patterns
+- The number on the app's icon: how many missed workouts still wait for a reason, the same ones the app asks about. It goes down as each is settled, and a workout missed while the app was closed joins it when you next open the app. iOS Settings has the switch for it, under Badges
 
 ### Also in the app
 

@@ -47,6 +47,8 @@ struct MissedWorkoutFeedbackFlow: View {
             }
         }
         .interactiveDismissDisabled(false)
+        .onAppear { detector?.isCheckingIn = true }
+        .onDisappear { detector?.isCheckingIn = false }
     }
 }
 
@@ -413,6 +415,8 @@ struct MissedWorkoutFeedbackSheet: View {
     private func saveFeedback(action: MissedWorkoutAction, newDate: Date? = nil) {
         guard let feedback = makeFeedback(action: action, newDate: newDate) else { return }
         modelContext.insert(feedback)
+        // The list of missed runs is made from what is saved.
+        try? modelContext.save()
         scheduleManager.feedbackSync.syncFeedback(feedback.payload, feedbackId: feedback.id, modelContext: modelContext)
         noteSetbackIfNeeded()
     }
@@ -466,6 +470,7 @@ struct MissedWorkoutFeedbackSheet: View {
             } else {
                 guard let feedback = makeFeedback(action: .move, newDate: newDate) else { return }
                 modelContext.insert(feedback)
+                try? modelContext.save()
                 scheduleManager.feedbackSync.syncFeedback(feedback.payload, feedbackId: feedback.id, modelContext: modelContext)
                 if !(await scheduleManager.rescheduleWorkout(id: workout.id, to: newDate)) {
                     AppLog.scheduling.error("Failed to reschedule workout \(workout.id, privacy: .public) to \(newDate, privacy: .public)")
