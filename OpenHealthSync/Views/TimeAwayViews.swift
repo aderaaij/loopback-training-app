@@ -524,7 +524,10 @@ struct TimeAwaySheet: View {
             guard case .move(let day) = changes.done[session.id], onWatchBefore.contains(session.id) else { return false }
             return !WorkoutScheduleManager.isScheduled(session.id, on: day, in: scheduleManager.scheduledWorkouts)
         }
-        if offWatch.isEmpty { dismiss() }
+        if offWatch.isEmpty {
+            Haptics.done()
+            dismiss()
+        }
     }
 
     /// The same change the "Change plans" sheet makes, with the days away as
@@ -551,6 +554,7 @@ struct TimeAwaySheet: View {
         Task {
             do {
                 try await store.remove(existing)
+                Haptics.done()
                 dismiss()
             } catch {
                 removalFailed = true

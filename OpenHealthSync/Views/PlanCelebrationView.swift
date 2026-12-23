@@ -475,7 +475,7 @@ struct PlanCelebrationSheet: View {
                     rating: rating == 0 ? nil : rating
                 )
                 didComplete = true
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                Haptics.done()
                 withAnimation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.8)) {
                     phase = .done(nextPlan: next)
                 }

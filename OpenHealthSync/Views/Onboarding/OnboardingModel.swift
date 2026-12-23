@@ -447,7 +447,7 @@ final class OnboardingModel {
         writeState = .writing
         do {
             try await SyncPositions.asOnePass { try await write(pending) }
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            Haptics.done()
             writeState = .success
         } catch {
             // A 401 is handled globally (→ login); everything else surfaces the
