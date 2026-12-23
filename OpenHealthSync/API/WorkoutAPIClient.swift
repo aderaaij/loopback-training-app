@@ -677,6 +677,15 @@ actor WorkoutAPIClient {
         return workout
     }
 
+    /// Whether the server would lose something of a workout by this upload,
+    /// which it puts in place of what it has. Asked only for an upload that
+    /// lacks something, and answered with no when the workout isn't there.
+    func hasMore(of id: UUID, than upload: WorkoutUpload, sharing shared: DataDomains) async throws -> Bool {
+        guard !upload.recorded.isSuperset(of: RecordedKind.allCases),
+              let there = try await fetchWorkout(id: id) else { return false }
+        return !there.isKept(by: upload, sharing: shared)
+    }
+
     // MARK: - Workout History (server-side aggregates & linkage)
 
     /// Per-period aggregates over the full server-side workout history,

@@ -266,6 +266,19 @@ class WorkoutManager {
             }
 
             extractionStatuses[workoutID] = .sending
+            // After a reinstall, or with Re-sync All, the server can have the
+            // workout from a time when Health shared more of it, a route or a
+            // heart rate that can't be read now. It then stays as it is there.
+            if try await apiClient.hasMore(of: workoutID, than: upload, sharing: DataConsent.current) {
+                AppLog.sync.info("Workout \(workoutID, privacy: .public) not sent: the server has more of it than Health shares now")
+                markAsSent(workoutID)
+                tries[workoutID] = nil
+                noteLateFigures(for: workout)
+                noteOwedAgain { $0.remove(workoutID.uuidString) }
+                extractionStatuses[workoutID] = .sent(Date())
+                return .sent
+            }
+
             let stored = try await apiClient.send(data: upload.body)
 
             // If this HK workout fulfilled a prescribed plan workout, mark it completed.
