@@ -197,6 +197,27 @@ nonisolated extension NextRunSnapshot.Run {
 
 }
 
+// MARK: - Days on the calendar
+
+/// The days in a snapshot are Gregorian, as the server writes them, whatever
+/// calendar the phone is set to: in Thailand, where the Buddhist one is
+/// standard, 2027 is 2570.
+nonisolated extension Calendar {
+    /// The Gregorian calendar in this one's time zone.
+    var gregorian: Calendar {
+        guard identifier != .gregorian else { return self }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return calendar
+    }
+
+    /// A day and time as this calendar counts them, as the Gregorian one does.
+    func gregorian(_ parts: DateComponents) -> DateComponents {
+        guard identifier != .gregorian, let date = date(from: parts) else { return parts }
+        return gregorian.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+    }
+}
+
 // MARK: - A session on its day
 
 /// What a run and a strength session have in common for whoever writes down
@@ -215,7 +236,7 @@ nonisolated protocol PlannedOnADay {
 nonisolated extension PlannedOnADay {
     /// Midnight at the start of its day.
     func startOfDay(in calendar: Calendar) -> Date? {
-        calendar.date(from: DateComponents(year: year, month: month, day: day))
+        calendar.gregorian.date(from: DateComponents(year: year, month: month, day: day))
     }
 
     /// Whether it is planned for the day `now` falls in.
@@ -226,7 +247,7 @@ nonisolated extension PlannedOnADay {
     /// The moment it is planned at; nil for one without a time of day.
     func time(in calendar: Calendar) -> Date? {
         guard let hour, let minute else { return nil }
-        return calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute))
+        return calendar.gregorian.date(from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute))
     }
 }
 
@@ -294,7 +315,7 @@ nonisolated extension UpcomingSession: PlannedOnADay {
 nonisolated extension NextRunSnapshot.Race {
     /// Midnight at the start of the race's day.
     func startOfDay(in calendar: Calendar) -> Date? {
-        calendar.date(from: DateComponents(year: year, month: month, day: day))
+        calendar.gregorian.date(from: DateComponents(year: year, month: month, day: day))
     }
 
     /// How many days from the day `now` falls in to the race's day: 0 on the
@@ -315,7 +336,7 @@ nonisolated extension NextRunSnapshot.PlanWeeks {
     /// plan starts. Past its last week it stays in its last, as the plan card
     /// does.
     func week(at now: Date, calendar: Calendar) -> Int? {
-        guard let start = calendar.date(from: DateComponents(year: year, month: month, day: day)),
+        guard let start = calendar.gregorian.date(from: DateComponents(year: year, month: month, day: day)),
               let days = calendar.dateComponents([.day], from: start, to: calendar.startOfDay(for: now)).day,
               days >= 0 else { return nil }
         let week = days / 7 + 1

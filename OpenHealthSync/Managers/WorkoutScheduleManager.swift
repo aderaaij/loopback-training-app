@@ -757,7 +757,7 @@ class WorkoutScheduleManager {
             return WorkoutInventoryItem(
                 id: scheduled.plan.id,
                 displayName: scheduled.plan.displayTitle,
-                date: scheduled.date,
+                date: Calendar.current.gregorian(scheduled.date),
                 complete: scheduled.complete
             )
         }
