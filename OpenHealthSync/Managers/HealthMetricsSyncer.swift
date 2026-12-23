@@ -269,12 +269,14 @@ actor HealthMetricsSyncer {
         if isBasalBackfill || isWristBackfill {
             startDate = historyStart(now)
         } else if let lastSync = UserDefaults.standard.object(forKey: lastSyncKey) as? Date {
-            // Overlap by 1 day for upsert safety. The window must open on a
-            // local midnight: these are whole-day totals and the server
-            // upsert overwrites whole fields, so a window edge landing
+            // A week further back, as nutrition does: a ring's app that
+            // writes only when it is opened, or a watch out of reach for a
+            // weekend, fills in days after they were sent. The window must
+            // open on a local midnight: these are whole-day totals and the
+            // server upsert overwrites whole fields, so a window edge landing
             // mid-day truncates every re-sent day to its tail — the July
             // sleep/steps corruption.
-            let overlapped = calendar.date(byAdding: .day, value: -1, to: lastSync) ?? lastSync
+            let overlapped = calendar.date(byAdding: .day, value: -7, to: lastSync) ?? lastSync
             startDate = calendar.startOfDay(for: overlapped)
         } else {
             // First sync: last 7 days
