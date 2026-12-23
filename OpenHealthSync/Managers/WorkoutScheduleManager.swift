@@ -187,6 +187,14 @@ class WorkoutScheduleManager {
         return before == .notDetermined && state == .authorized
     }
 
+    /// Planned runs the app may not put on the watch. Only while it isn't
+    /// allowed to: otherwise a run is off the watch for a moment at most, on
+    /// its way there or to another day.
+    var runsOffWatch: [CalendarEntry] {
+        guard authorizationState == .denied || authorizationState == .restricted else { return [] }
+        return calendarEntries.runsOffWatch(scheduled: Set(scheduledWorkouts.map(\.plan.id)))
+    }
+
     // MARK: - Load Scheduled Workouts
 
     func loadScheduledWorkouts() async {
@@ -196,7 +204,10 @@ class WorkoutScheduleManager {
     private func readSchedule() async {
         await reconcileWatchWithLinks()
         let current = await WorkoutScheduler.shared.scheduledWorkouts
+        // The athlete can change their mind in the Watch app meanwhile.
+        let authorization = await WorkoutScheduler.shared.authorizationState
         guard !SyncPositions.passIsOver else { return }
+        authorizationState = authorization
         deviceScheduledWorkouts = current
         completionLog.note(current)
         applySessionLinks()

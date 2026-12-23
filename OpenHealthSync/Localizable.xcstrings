@@ -12377,6 +12377,29 @@
         }
       }
     },
+    "Loopback isn't allowed to plan workouts on your watch. To change that, open the Watch app on this iPhone, tap Workout and allow Loopback there." : {
+      "comment" : "With planned runs that can't go to the Apple Watch. The Watch app is Apple's, on the iPhone, and Workout is a page in it: use the names they have in your language.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback no tiene permiso para planificar entrenamientos en tu reloj. Para cambiarlo, abre la app Watch en este iPhone, toca Entrenamiento y permite el acceso de Loopback."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback mag geen trainingen op je horloge zetten. Open de Watch-app op deze iPhone, tik op Work-out en geef Loopback daar toestemming om dat te veranderen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Loopback não tem autorização para planear treinos no teu relógio. Para mudar isso, abre a app Watch neste iPhone, toca em Treino e autoriza o Loopback."
+          }
+        }
+      }
+    },
     "Loopback needs the camera to read the QR code. Allow it in Settings, or go back and sign in with your username and password." : {
       "localizations" : {
         "es-ES" : {
@@ -14783,6 +14806,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agora não — só quero treinar corrida"
+          }
+        }
+      }
+    },
+    "Not on your watch" : {
+      "comment" : "Under a planned run that the app isn't allowed to put on the Apple Watch.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está en tu reloj"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet op je horloge"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não está no relógio"
           }
         }
       }

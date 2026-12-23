@@ -12,11 +12,14 @@ import WorkoutKit
 
 enum TrainingTimeline {
     /// - Parameters:
+    ///   - runsOffWatch: Planned runs that are missing from `scheduled`
+    ///     (`WorkoutScheduleManager.runsOffWatch`).
     ///   - links: The workout that counts for a session, by the session's id,
     ///     where the server knows.
     static func itemsByDay(
         scheduled: [ScheduledWorkoutPlan],
         calendarEntries: [CalendarEntry],
+        runsOffWatch: [CalendarEntry] = [],
         workouts: [WorkoutSummary],
         links: [UUID: UUID],
         calendar: Calendar = .current
@@ -47,12 +50,17 @@ enum TrainingTimeline {
 
         // Strength sessions from the unified schedule calendar (display-only).
         // Runs from the feed are skipped: they already appear via the
-        // WorkoutKit schedule above.
+        // WorkoutKit schedule above, or among those it doesn't have.
         var completedStrengthDays: Set<DateComponents> = []
         for entry in calendarEntries where entry.kind == .strength {
             let date = entry.day ?? .distantPast
             add(.strengthSession(entry), on: day(date), at: date)
             if entry.completed { completedStrengthDays.insert(day(date)) }
+        }
+
+        for entry in runsOffWatch {
+            let date = entry.day ?? .distantPast
+            add(.runOffWatch(entry), on: day(date), at: date)
         }
 
         for workout in workouts {
