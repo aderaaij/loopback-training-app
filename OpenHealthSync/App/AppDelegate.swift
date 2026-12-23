@@ -36,11 +36,18 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     }
     private var waitingPlannedRun: UUID?
 
+    /// Handles a button on the notification about a missed workout. Set by
+    /// `LoopbackApp.init` and not once a screen shows, like the others: for
+    /// a reason iOS starts the app in the background, where there is none.
+    static var missedWorkoutAnswers: MissedWorkoutAnswers?
+
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         LBAppearance.apply()
+        // Left behind when the app ended with the export of a run open.
+        RunFile.removeAll()
         // Before launch finishes, or the tap that launched the app is lost.
         UNUserNotificationCenter.current().delegate = self
         return true
@@ -73,17 +80,19 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 
 extension AppDelegate: UNUserNotificationCenterDelegate {
     /// With the app open iOS shows nothing by itself. The reminder of a
-    /// planned session has one moment, so it is shown all the same; the
-    /// others are about what the app already has on screen.
+    /// planned session has one moment, so it is shown all the same, and so
+    /// is what follows a reason for a missed workout just given; the others are about what the app already has on screen.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
-        completionHandler(RunReminder.presentation(of: notification.request.identifier))
+        let id = notification.request.identifier
+        completionHandler(RunReminder.presentation(of: id).union(MissedWorkoutReply.presentation(of: id)))
     }
 
-    /// A notification was tapped. The run check-in opens its question and
+    /// A notification was tapped, or a button on it. The one about a missed
+    /// workout is answered from here. The run check-in opens its question and
     /// the reminder to ask for an analysis opens its run, and so does the
     /// reminder of a planned one; the others just open the app, as they did
     /// before there was a delegate.
@@ -92,7 +101,22 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
-        let userInfo = response.notification.request.content.userInfo
+        let content = response.notification.request.content
+        let userInfo = content.userInfo
+        if MissedWorkoutReply.categories.contains(content.categoryIdentifier) {
+            let button = MissedWorkoutReply.Button(identifier: response.actionIdentifier)
+            let notice = MissedWorkoutReply.Notice(userInfo: userInfo)
+            // In the background iOS may stop the app once it is told the
+            // app is done, so not before the answer is safe. An app that
+            // comes to the front shouldn't be held up.
+            nonisolated(unsafe) let done = completionHandler
+            Task { @MainActor in
+                if button.opensApp { done() }
+                await Self.missedWorkoutAnswers?.take(button, on: notice)
+                if !button.opensApp { done() }
+            }
+            return
+        }
         if let raw = userInfo[RunCheckInStore.notificationWorkoutKey] as? String,
            let workoutId = UUID(uuidString: raw) {
             Task { @MainActor in self.runCheckInTapped(workoutId) }

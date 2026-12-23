@@ -21,6 +21,8 @@ nonisolated enum SyncPositions {
         "workoutsAwaitingLateFigures",
         "workoutsFoundRunAsSession",
         "workoutsOwedAgain",
+        "workoutHistorySent",
+        "workoutRatingsSent",
         // Health data
         "healthMetricsLastSyncDate",
         "nutritionLastSyncDate",
@@ -30,6 +32,7 @@ nonisolated enum SyncPositions {
         "healthHistoryBackfillDone",
         "basalEnergyBackfillDone",
         "wristTemperatureBackfillAttempts",
+        "healthHistorySent",
     ]
 
     // MARK: - Another account
@@ -78,6 +81,11 @@ nonisolated enum SyncPositions {
 
     static func sleepMayGo(started: Date, in defaults: UserDefaults = .standard) -> Bool {
         started >= defaults.object(forKey: healthBeginsKey) as? Date ?? .distantPast
+    }
+
+    /// Nothing recorded before this is to be sent. Nil when all of it may go.
+    static func healthBegins(in defaults: UserDefaults = .standard) -> Date? {
+        defaults.object(forKey: healthBeginsKey) as? Date
     }
 
     /// The first day whose totals may go, "yyyy-MM-dd": the one after the

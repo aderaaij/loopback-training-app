@@ -55,7 +55,14 @@ actor HealthDeletionSync {
 
     /// Throws when Health or the list was closed, as on a locked phone, and
     /// when the server can't be reached. Nothing is lost by that.
-    func run(domains: DataDomains, timeZone: TimeZone = .current, now: Date = Date()) async throws {
+    ///
+    /// `limits` is from when on Health shares each kind of data. What lies
+    /// before it can't be looked up: a reading that is held back looks just
+    /// like one that is gone. A deletion there waits until more is shared.
+    func run(
+        domains: DataDomains, limits: HealthHistoryLimits = HealthHistoryLimits(),
+        timeZone: TimeZone = .current, now: Date = Date()
+    ) async throws {
         let session = store.session
         var index = try store.read()
         let before = index
@@ -72,7 +79,7 @@ actor HealthDeletionSync {
         for send in [sendSleep, sendValues] {
             let before = index
             do {
-                try await send(&index, timeZone, now)
+                try await send(&index, limits, timeZone, now)
             } catch {
                 failure = failure ?? error
             }
@@ -116,10 +123,14 @@ actor HealthDeletionSync {
 
     // MARK: - Sending
 
-    private func sendSleep(_ index: inout HealthRecordIndex, _ timeZone: TimeZone, _ now: Date) async throws {
+    private func sendSleep(
+        _ index: inout HealthRecordIndex, _ limits: HealthHistoryLimits, _ timeZone: TimeZone, _ now: Date
+    ) async throws {
+        let shared = limits[HKCategoryType(.sleepAnalysis).identifier] ?? .distantPast
+        let waiting = index.waitingSleep.filter { $0.start >= shared }
         guard index.mayAsk(at: now),
-              let start = index.waitingSleep.map(\.start).min(),
-              let end = index.waitingSleep.map(\.end).max()
+              let start = waiting.map(\.start).min(),
+              let end = waiting.map(\.end).max()
         else { return }
 
         // The list can lack a sample, one from before the athlete gave
@@ -127,7 +138,7 @@ actor HealthDeletionSync {
         // the same one is still there.
         index.sleepIsSettled(try await source.sleepBetween(start, end))
 
-        let gone = index.waitingSleep.sorted { $0.start < $1.start }
+        let gone = index.waitingSleep.intersection(waiting).sorted { $0.start < $1.start }
         var first = 0
         while first < gone.count {
             let chunk = Array(gone[first ..< min(first + Self.chunkSize, gone.count)])
@@ -145,13 +156,15 @@ actor HealthDeletionSync {
         }
     }
 
-    private func sendValues(_ index: inout HealthRecordIndex, _ timeZone: TimeZone, _ now: Date) async throws {
+    private func sendValues(
+        _ index: inout HealthRecordIndex, _ limits: HealthHistoryLimits, _ timeZone: TimeZone, _ now: Date
+    ) async throws {
         let mayClear = index.mayAsk(at: now)
         var sent: [Figure: Double] = [:]
         var cleared: Set<Figure> = []
         for (figure, zones) in index.waitingFigures(phone: timeZone) {
             var readings: [HealthRecordIndex.Reading] = []
-            for zone in zones { readings.append(await reading(figure, in: zone)) }
+            for zone in zones { readings.append(await reading(figure, limits, in: zone)) }
             switch index.decide(figure, readings: readings) {
             case .send(let value): sent[figure] = value
             case .clear where mayClear: cleared.insert(figure)
@@ -168,11 +181,14 @@ actor HealthDeletionSync {
         AppLog.health.info("Deleted readings: sent \(sent.count) figure(s) again, cleared \(done.count), waiting \(cleared.count - done.count)")
     }
 
-    private func reading(_ figure: Figure, in zone: TimeZone) async -> HealthRecordIndex.Reading {
+    private func reading(
+        _ figure: Figure, _ limits: HealthHistoryLimits, in zone: TimeZone
+    ) async -> HealthRecordIndex.Reading {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = zone
         guard let day = ScheduleDay.formatter(timeZone: zone).date(from: figure.date),
-              let interval = calendar.dateInterval(of: .day, for: day)
+              let interval = calendar.dateInterval(of: .day, for: day),
+              interval.start >= limits[figure.value.quantityType.identifier] ?? .distantPast
         else { return .closed }
         do {
             return try await source.reading(figure.value, interval).map { .found($0) } ?? .nothing

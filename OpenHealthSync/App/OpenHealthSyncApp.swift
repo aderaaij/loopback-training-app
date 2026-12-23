@@ -18,11 +18,12 @@ struct LoopbackApp: App {
     @State private var scheduleManager: WorkoutScheduleManager
     @State private var shoeStore: ShoeStore
     @State private var setbackStore: SetbackStore
+    @State private var walkingStore: WalkingStore
     @State private var timeAwayStore: TimeAwayStore
     @State private var fuelStore: FuelStore
     @State private var runCheckIns: RunCheckInStore
     @State private var analysisNudger: AnalysisNudger
-    @State private var missedWorkoutDetector = MissedWorkoutDetector()
+    @State private var missedWorkoutDetector: MissedWorkoutDetector
     @State private var refreshRun = SharedRun()
     /// `startHealthPipeline` has synced Health once since the app started.
     @State private var didStartHealthPipeline = false
@@ -95,6 +96,8 @@ struct LoopbackApp: App {
         _shoeStore = State(initialValue: shoes)
         let setbacks = SetbackStore(apiClient: client)
         _setbackStore = State(initialValue: setbacks)
+        let walking = WalkingStore()
+        _walkingStore = State(initialValue: walking)
         let timeAway = TimeAwayStore(apiClient: client)
         _timeAwayStore = State(initialValue: timeAway)
         let fuel = FuelStore(apiClient: client)
@@ -133,10 +136,13 @@ struct LoopbackApp: App {
             await sm.forgetAccount()
             shoes.reset()
             setbacks.reset()
+            walking.reset()
             timeAway.reset()
             fuel.reset()
             checkIns.reset()
             nm.clearAll()
+            sm.missedWorkouts?.missedWorkouts = []
+            sm.missedWorkouts?.asking = nil
             WorkoutFeedback.deleteAll()
             // The nudge to ask for a first plan is about the goal the
             // previous account gave.
@@ -157,6 +163,17 @@ struct LoopbackApp: App {
         reminders.isSignedIn = { [weak store] in store?.isAuthenticated ?? false }
         sm.runReminders = reminders
         _runReminders = State(initialValue: reminders)
+        let missed = MissedWorkoutDetector()
+        missed.scheduleManager = sm
+        missed.isSignedIn = { [weak store] in store?.isAuthenticated ?? false }
+        missed.badge = .shared
+        sm.missedWorkouts = missed
+        nm.registerCategories()
+        AppDelegate.missedWorkoutAnswers = MissedWorkoutAnswers(
+            scheduleManager: sm, detector: missed, notifications: nm,
+            isSignedIn: { [weak store] in store?.isAuthenticated ?? false }
+        )
+        _missedWorkoutDetector = State(initialValue: missed)
         // The watch app is handed the same snapshot.
         WatchLink.shared.start()
 
@@ -210,6 +227,7 @@ struct LoopbackApp: App {
                         // for, and to nobody after it.
                         backgroundSyncManager.tearDown()
                         runCheckIns.presented = nil
+                        missedWorkoutDetector.asking = nil
                         notificationManager.clearAll()
                         workoutManager.requestedWorkoutId = nil
                     }
@@ -279,6 +297,7 @@ struct LoopbackApp: App {
             .environment(workoutManager)
             .environment(shoeStore)
             .environment(setbackStore)
+            .environment(walkingStore)
             .environment(timeAwayStore)
             .environment(fuelStore)
             .environment(runCheckIns)
@@ -508,14 +527,7 @@ struct LoopbackApp: App {
     }
 
     private func detectAndNotify() async {
-        guard let container = try? ModelContainer(for: WorkoutFeedback.self) else { return }
-        let context = ModelContext(container)
-
-        missedWorkoutDetector.checkForMissedWorkouts(
-            scheduledWorkouts: scheduleManager.scheduledWorkouts,
-            modelContext: context
-        )
-
+        missedWorkoutDetector.refresh()
         await updateMissedWorkoutReminder()
     }
 
@@ -529,5 +541,7 @@ struct LoopbackApp: App {
         } else {
             notificationManager.clearMissedWorkoutNotification()
         }
+        let detector = missedWorkoutDetector
+        await notificationManager.clearWhatNext { detector.awaitsDecision($0) }
     }
 }

@@ -529,6 +529,16 @@ extension OnboardingView {
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, LB.Space.xxl)
                     }
+                    if let notice = model.historyNotice {
+                        VStack(spacing: LB.Space.sm) {
+                            Text(HealthHistoryNotice.general(notice))
+                            Text(HealthHistoryNotice.howToShareAll)
+                        }
+                        .font(.lbBody(.secondary))
+                        .foregroundStyle(LB.textTertiary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, LB.Space.xxl)
+                    }
                 }
 
             case .failed:

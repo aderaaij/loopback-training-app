@@ -160,6 +160,8 @@
 		B2E5C3102FB8000000D86611 /* Exceptions for "LoopbackWidgets" folder in "LoopbackWatchWidgets" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				NextRunCircular.swift,
+				NextRunInk.swift,
 				NextRunInline.swift,
 				NextRunTimeline.swift,
 			);
@@ -681,12 +683,12 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = OpenHealthSync/OpenHealthSync.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 46;
+				CURRENT_PROJECT_VERSION = 48;
 				DEVELOPMENT_TEAM = NS76532L76;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = OpenHealthSync/Info.plist;
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Loopback reads your workouts, sleep, recovery and nutrition from Apple Health so your coach can build and adapt your training plan.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Loopback reads your workouts, sleep, recovery and nutrition from Apple Health so your coach can build and adapt your training plan. If you ask to see how you walk during an injury, it reads that too, and that stays on your iPhone.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Debug builds write sample workouts to Apple Health for testing.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -717,12 +719,12 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = OpenHealthSync/OpenHealthSync.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 46;
+				CURRENT_PROJECT_VERSION = 48;
 				DEVELOPMENT_TEAM = NS76532L76;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = OpenHealthSync/Info.plist;
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Loopback reads your workouts, sleep, recovery and nutrition from Apple Health so your coach can build and adapt your training plan.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Loopback reads your workouts, sleep, recovery and nutrition from Apple Health so your coach can build and adapt your training plan. If you ask to see how you walk during an injury, it reads that too, and that stays on your iPhone.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Loopback does not add or change data in Apple Health. It only reads the data you choose to share.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -792,7 +794,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = LoopbackWidgets/LoopbackWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 46;
+				CURRENT_PROJECT_VERSION = 48;
 				DEVELOPMENT_TEAM = NS76532L76;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = LoopbackWidgets/Info.plist;
@@ -822,7 +824,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = LoopbackWidgets/LoopbackWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 46;
+				CURRENT_PROJECT_VERSION = 48;
 				DEVELOPMENT_TEAM = NS76532L76;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = LoopbackWidgets/Info.plist;
@@ -853,7 +855,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = LoopbackWatch/LoopbackWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 46;
+				CURRENT_PROJECT_VERSION = 48;
 				DEVELOPMENT_TEAM = NS76532L76;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Loopback;
@@ -886,7 +888,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = LoopbackWatch/LoopbackWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 46;
+				CURRENT_PROJECT_VERSION = 48;
 				DEVELOPMENT_TEAM = NS76532L76;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Loopback;
@@ -918,7 +920,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = LoopbackWatchWidgets/LoopbackWatchWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 46;
+				CURRENT_PROJECT_VERSION = 48;
 				DEVELOPMENT_TEAM = NS76532L76;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = LoopbackWatchWidgets/Info.plist;
@@ -950,7 +952,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = LoopbackWatchWidgets/LoopbackWatchWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 46;
+				CURRENT_PROJECT_VERSION = 48;
 				DEVELOPMENT_TEAM = NS76532L76;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = LoopbackWatchWidgets/Info.plist;

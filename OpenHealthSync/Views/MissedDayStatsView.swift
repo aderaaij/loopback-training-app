@@ -30,7 +30,7 @@ struct MissedDayStatsView: View {
     /// Check-ins on runs that actually lapsed. Runs moved or skipped ahead of
     /// time were plan changes, not missed days.
     private var feedbackEntries: [WorkoutFeedback] {
-        allFeedback.filter { !$0.wasFiledAheadOfTime }
+        allFeedback.lastOfEach().filter { !$0.wasFiledAheadOfTime }
     }
 
     /// Check-ins where the user actually picked a reason.

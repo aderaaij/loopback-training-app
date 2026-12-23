@@ -22,6 +22,8 @@ class WorkoutManager {
     let extractor = WorkoutExtractor()
     @ObservationIgnored
     private lazy var sameRouteFinder = SameRouteFinder(source: .health(extractor), store: .shared)
+    @ObservationIgnored
+    private lazy var runFormReader = RunFormReader(source: .health())
     let apiClient: WorkoutAPIClient
     weak var scheduleManager: WorkoutScheduleManager?
     /// Compares a run with its session once the run is on the server.
@@ -56,6 +58,12 @@ class WorkoutManager {
     private var beingSent: Set<UUID> = []
     /// Workouts the server broke on or that timed out, since the launch.
     private var tries: [UUID: TryAgainLater.Tries] = [:]
+    /// Workouts that can't go again for their rating, since the launch: the
+    /// server refused it, or has more of the workout than Health shares now.
+    private var staysAsItIs: Set<UUID> = []
+    /// How hard the athlete said each workout was, as Health had it when the
+    /// workouts were last read. The workout's page follows it.
+    private(set) var ratings: [UUID: Double] = [:]
     private let passes = OnePassAtATime()
     /// How long after a workout's end its late figures can be counted on.
     private static let lateFiguresSettleTime: TimeInterval = 15 * 60
@@ -222,10 +230,10 @@ class WorkoutManager {
     /// One workout goes one time at a time: two passes and an action can all
     /// ask for it at once.
     @discardableResult
-    private func attempt(_ workoutID: UUID) async -> Attempt {
+    private func attempt(_ workoutID: UUID, forItsRating: Bool = false) async -> Attempt {
         guard beingSent.insert(workoutID).inserted else { return .sent }
         defer { beingSent.remove(workoutID) }
-        let result = await extractAndSendOnce(workoutID)
+        let result = forItsRating ? await sendForItsRating(workoutID) : await extractAndSendOnce(workoutID)
         switch result {
         case .later, .outOfReach: leftUnfinished = true
         // Asking the server again would get the same answer.
@@ -250,7 +258,7 @@ class WorkoutManager {
         let planId = await findPlanWorkoutId(for: workout)
 
         do {
-            let jsonData = try await extractor.encodedWorkout(workout, planWorkoutId: planId)
+            let upload = try await extractor.upload(of: workout, planWorkoutId: planId)
 
             guard await apiClient.isConfigured else {
                 extractionStatuses[workoutID] = .failed(String(localized: "Server not configured"))
@@ -258,7 +266,7 @@ class WorkoutManager {
             }
 
             extractionStatuses[workoutID] = .sending
-            let stored = try await apiClient.send(data: jsonData)
+            let stored = try await apiClient.send(data: upload.body)
 
             // If this HK workout fulfilled a prescribed plan workout, mark it completed.
             // Server stamps completed_at idempotently, so the inventory-sync safety net
@@ -284,6 +292,7 @@ class WorkoutManager {
             await analysisNudger?.consider(workout)
 
             markAsSent(workoutID)
+            noteSentRating(upload.effortScore, for: workoutID)
             tries[workoutID] = nil
             noteLateFigures(for: workout)
             noteOwedAgain { $0.remove(workoutID.uuidString) }
@@ -539,12 +548,15 @@ class WorkoutManager {
     /// Sends what an earlier pass could not: a run that came in while the
     /// phone was locked or the server out of reach, or one that is due to go
     /// again for its late figures. Health reports a workout once, so without
-    /// this it would wait for the next workout. Costs nothing when nothing is
+    /// this it would wait for the next workout. Also when the athlete has come
+    /// to share more of the past. Costs next to nothing when nothing is
     /// waiting.
     /// Returns whether there was.
     @discardableResult
     func finishInterruptedUploads() async -> Bool {
-        guard leftUnfinished || !owedAgain().isEmpty || !workoutsDueForResend().isEmpty else { return false }
+        if !leftUnfinished, owedAgain().isEmpty, workoutsDueForResend().isEmpty {
+            guard let history = await sharedHistory(), history.hasMore else { return false }
+        }
         await extractNewWorkouts()
         return true
     }
@@ -554,6 +566,7 @@ class WorkoutManager {
     func forgetAccount() {
         extractionStatuses.removeAll()
         tries.removeAll()
+        staysAsItIs.removeAll()
     }
 
     private func extractNewWorkoutsOnce() async {
@@ -562,6 +575,11 @@ class WorkoutManager {
         guard !DebugWorkoutSeeder.isHoldingUploads else { return }
         #endif
         guard await apiClient.isConfigured else { return }
+
+        guard let history = await sharedHistory() else {
+            leftUnfinished = true
+            return
+        }
 
         // Fetch all workout types (not just the UI filter) so strength,
         // flexibility, etc. are also extracted and sent to the Training API.
@@ -577,21 +595,31 @@ class WorkoutManager {
         let pending = allWorkouts.filter { summary in
             !sent.contains(summary.id.uuidString) &&
             SyncPositions.workoutMayGo(started: summary.startDate) &&
+            // Under way at the moment the athlete's limit falls: Health hands
+            // over the workout, with its samples from that moment on.
+            summary.startDate >= history.workoutsFrom &&
             !beingSent.contains(summary.id)
         }
 
         // Plus the ones sent before their late figures could have arrived,
-        // before the watch's tick for their session had, or without the
-        // session they were run as. The last two are found only once, so they
-        // are written down until they have gone.
+        // before the watch's tick for their session had, without the session
+        // they were run as, or without samples that weren't shared then. The
+        // last three are found only once, so they are written down until they
+        // have gone.
         let due = workoutsDueForResend()
         let tickedLate = await workoutsTickedOffSinceSent()
         let ranAs = await workoutsRunAsASessionSinceSent()
+        let sharedLate = allWorkouts.filter { summary in
+            history.sharedLate?.contains(summary.startDate) == true &&
+            sent.contains(summary.id.uuidString) &&
+            SyncPositions.workoutMayGo(started: summary.startDate)
+        }.map(\.id)
         noteOwedAgain {
-            $0.formUnion(tickedLate.union(ranAs).map(\.uuidString))
+            $0.formUnion(tickedLate.union(ranAs).union(sharedLate).map(\.uuidString))
             // One that is no longer in Health, or in the window, can't go.
             $0.formIntersection(allWorkouts.map(\.id.uuidString))
         }
+        history.save()
         let again = due.union(owedAgain())
         let resend = allWorkouts.filter { summary in
             again.contains(summary.id.uuidString) &&
@@ -599,13 +627,175 @@ class WorkoutManager {
             !beingSent.contains(summary.id)
         }
 
+        // And the ones rated since they were sent. One that goes anyway takes
+        // its rating along.
+        let rated = await workoutsRatedSinceSent(wholeFrom: history.wholeFrom).filter { summary in
+            !(pending + resend).contains { $0.id == summary.id } && !beingSent.contains(summary.id)
+        }
+
         // One that keeps going wrong waits longer; a later pass takes it.
         let now = Date()
-        let ready = (pending + resend).filter { tries[$0.id]?.mayGo(at: now) ?? true }
-        if ready.count < pending.count + resend.count { leftUnfinished = true }
+        func ready(_ summaries: [WorkoutSummary]) -> [WorkoutSummary] {
+            let ready = summaries.filter { tries[$0.id]?.mayGo(at: now) ?? true }
+            if ready.count < summaries.count { leftUnfinished = true }
+            return ready
+        }
 
         // Process concurrently in batches
-        await extractInBatches(ready)
+        await extractInBatches(ready(pending + resend))
+        await extractInBatches(ready(rated), forTheirRating: true)
+    }
+
+    // MARK: - Rated Later
+
+    /// The workouts on the server whose rating in Health is no longer the one
+    /// they went with. What was sent is compared, so whatever woke the app,
+    /// and however often, a rating goes once.
+    ///
+    /// Only workouts that began after every limit the athlete set on sharing:
+    /// of an earlier one the server may have more than can be read now.
+    private func workoutsRatedSinceSent(wholeFrom: Date) async -> [WorkoutSummary] {
+        let start = WorkoutHistoryWindow.current.startDate()
+        let window = HKQuery.predicateForSamples(withStart: start, end: nil, options: .strictStartDate)
+        let inHealth: [UUID: Double]
+        do {
+            inHealth = try await extractor.ratings(of: window)
+        } catch {
+            // Not to be taken for no ratings.
+            if TryAgainLater.healthWasClosed(error) { leftUnfinished = true }
+            AppLog.health.error("Ratings not read: \(String(describing: error), privacy: .public)")
+            return []
+        }
+        if ratings != inHealth { ratings = inHealth }
+
+        let sent = sentWorkoutIDs()
+        let onServer = allWorkouts.filter { summary in
+            sent.contains(summary.id.uuidString) &&
+            summary.startDate >= wholeFrom &&
+            SyncPositions.workoutMayGo(started: summary.startDate)
+        }
+
+        var known = RatingsSent(in: .standard)
+        if onServer.contains(where: { !known.knows($0.id) }) {
+            var rows: [WorkoutPlanLink]?
+            do {
+                rows = try await apiClient.fetchWorkoutPlanLinks()
+            } catch {
+                // What isn't known yet is found out by a later pass.
+                if TryAgainLater.isWorthIt(error) { leftUnfinished = true }
+            }
+            // Read again: another send may have written to it meanwhile.
+            known = RatingsSent(in: .standard)
+            if let rows {
+                known.learn(
+                    onServer.map { ($0.id, $0.startDate) },
+                    listed: Dictionary(rows.map { ($0.id, $0.effortScore) }, uniquingKeysWith: { first, _ in first }),
+                    inHealth: inHealth, now: Date()
+                )
+                known.save()
+            }
+        }
+
+        let changed = known.changed(onServer.map(\.id), inHealth: inHealth).subtracting(staysAsItIs)
+        if !changed.isEmpty {
+            AppLog.sync.info("Sending \(changed.count, privacy: .public) workout(s) again: rated since they were sent")
+        }
+        return onServer.filter { changed.contains($0.id) }
+    }
+
+    /// Sends a workout again with the rating it has now, and with nothing
+    /// else changed: it keeps the session the server counts it for, and
+    /// neither the check-in nor the reminder to ask for an analysis is set
+    /// off by it. It can be months old, so what the server has is looked at
+    /// first, and it doesn't go when something of that can't be read any more.
+    private func sendForItsRating(_ workoutID: UUID) async -> Attempt {
+        guard !SyncPositions.passIsOver else { return .outOfReach }
+        guard let workout = await fetchHKWorkout(id: workoutID) else { return .later }
+        do {
+            guard let there = try await apiClient.fetchWorkout(id: workoutID) else {
+                // Deleted there, which a rating doesn't undo.
+                noteSentRating(try await extractor.rating(of: workout), for: workoutID)
+                return .sent
+            }
+            let upload = try await extractor.upload(of: workout, planWorkoutId: there.planWorkoutId)
+            // The rating was there a moment ago. A read that failed since must
+            // not pass for one that was taken away.
+            guard upload.effortScore != nil || ratings[workoutID] == nil else { return .later }
+            guard there.isKept(by: upload, sharesBody: DataConsent.current.contains(.body)) else {
+                AppLog.sync.info("Workout \(workoutID, privacy: .public) not sent again for its rating: the server has more of it than Health shares now")
+                staysAsItIs.insert(workoutID)
+                return .failed
+            }
+            try await apiClient.send(data: upload.body)
+            noteSentRating(upload.effortScore, for: workoutID)
+            tries[workoutID] = nil
+            return .sent
+        } catch {
+            if SyncPositions.passIsOver { return .outOfReach }
+            AppLog.sync.error("Workout \(workoutID, privacy: .public) not sent again for its rating: \(String(describing: error), privacy: .public)")
+            if TryAgainLater.canBeTheWorkoutItself(error) {
+                tries[workoutID, default: .init()].note(at: Date())
+            }
+            if TryAgainLater.serverIsOutOfReach(error) { return .outOfReach }
+            if TryAgainLater.isWorthIt(error) { return .later }
+            staysAsItIs.insert(workoutID)
+            return .failed
+        }
+    }
+
+    private func noteSentRating(_ rating: Double?, for id: UUID) {
+        var sent = RatingsSent(in: .standard)
+        sent.note(rating, for: id)
+        sent.save()
+    }
+
+    // MARK: - History Shared Later
+
+    private static let historySentKey = "workoutHistorySent"
+
+    /// How far back Health shares workouts and what was recorded in them,
+    /// against how far back it did when they were sent.
+    private struct SharedHistory {
+        /// Workouts that began earlier are not to be sent.
+        var workoutsFrom = Date.distantPast
+        /// Workouts that began in here were sent without samples that can be
+        /// read now, and are to go once more.
+        var sharedLate: Range<Date>?
+        /// Nothing in a workout that began later is held back by a limit.
+        var wholeFrom = Date.distantPast
+        /// Health holds more than when the workouts were sent.
+        var hasMore = false
+        var sent: HealthHistorySent
+
+        func save() { sent.save(key: WorkoutManager.historySentKey) }
+    }
+
+    /// Nil when Health is closed.
+    private func sharedHistory() async -> SharedHistory? {
+        let access = HealthHistoryAccess(healthStore: healthStore)
+        var types = DataDomains.training.sampleTypes
+        // Goes with a workout too, from another domain.
+        if DataConsent.current.contains(.body) { types.insert(HKQuantityType(.vo2Max)) }
+        let names = Set(types.map(\.identifier))
+        var sent = HealthHistorySent(key: Self.historySentKey)
+        guard let limits = try? await access.limits(on: types, noted: sent) else { return nil }
+        sent.note(limits)
+
+        let stretches = sent.toLookInto(
+            names, now: limits, from: WorkoutHistoryWindow.current.startDate() ?? .distantPast, calendar: .current
+        )
+        let readable = await access.readable(types, in: stretches)
+        var history = SharedHistory(sent: sent)
+        history.workoutsFrom = limits[HKObjectType.workoutType().identifier] ?? .distantPast
+        history.wholeFrom = limits.earliest.values.max() ?? .distantPast
+        history.sharedLate = sent.toSendAgain(
+            workouts: HKObjectType.workoutType().identifier,
+            expected: [HKQuantityType(.heartRate).identifier, HKSeriesType.workoutRoute().identifier],
+            now: limits, readable: readable
+        )
+        history.hasMore = !readable.isEmpty
+        history.sent.sent(names, now: limits, readable: readable)
+        return history
     }
 
     private func owedAgain() -> Set<String> {
@@ -728,12 +918,22 @@ class WorkoutManager {
         UserDefaults.standard.removeObject(forKey: awaitingLateFiguresKey)
         UserDefaults.standard.removeObject(forKey: foundRunAsSessionKey)
         UserDefaults.standard.removeObject(forKey: owedAgainKey)
+        RatingsSent.forget()
         tries.removeAll()
+        staysAsItIs.removeAll()
         extractionStatuses.removeAll()
 
         // Re-fetch the list, then extract & send each one
         await fetchRecentWorkoutsAsync()
-        await SyncPositions.asOnePass { await extractInBatches(workouts) }
+        await SyncPositions.asOnePass {
+            // As in `extractNewWorkouts`: one that the limit cuts is left out.
+            // Nil when Health is closed, and then nothing can be read anyway.
+            guard let history = await sharedHistory() else {
+                leftUnfinished = true
+                return
+            }
+            await extractInBatches(workouts.filter { $0.startDate >= history.workoutsFrom })
+        }
     }
 
     // MARK: - Batch Extraction
@@ -742,14 +942,14 @@ class WorkoutManager {
     /// Stops when the server turns out to be out of reach: reading each of the
     /// others from Health only to fail the same way would take minutes with a
     /// long history. They stay unsent and go with a later pass.
-    private func extractInBatches(_ summaries: [WorkoutSummary]) async {
+    private func extractInBatches(_ summaries: [WorkoutSummary], forTheirRating: Bool = false) async {
         await withTaskGroup(of: Attempt.self) { group in
             var waiting = summaries.makeIterator()
 
             func startNext() {
                 guard let summary = waiting.next() else { return }
                 group.addTask { [weak self] in
-                    await self?.attempt(summary.id) ?? .failed
+                    await self?.attempt(summary.id, forItsRating: forTheirRating) ?? .failed
                 }
             }
 
@@ -865,6 +1065,13 @@ class WorkoutManager {
         return try? await extractor.extractWorkout(workout)
     }
 
+    /// A run's route for a file. Nil without one, or when Health can't be
+    /// read now.
+    func getRunTrack(for id: UUID) async -> RunTrack? {
+        guard let workout = await fetchHKWorkout(id: id) else { return nil }
+        return try? await extractor.runTrack(of: workout)
+    }
+
     /// The heart rate of a workout already read, against its zones. Nil when
     /// it has none.
     func getHeartRateProfile(for detailed: DetailedWorkout) async -> HeartRateProfile? {
@@ -872,11 +1079,23 @@ class WorkoutManager {
         return await extractor.heartRateProfile(of: workout, detailed: detailed)
     }
 
+    /// The route of a workout already read, moment by moment.
+    func getRouteProfile(for detailed: DetailedWorkout) async -> RouteProfile {
+        await extractor.routeProfile(of: detailed)
+    }
+
     /// The earlier runs on the route of a run already read. Nil when there is
     /// no route to go by, or Health can't be read now.
     func getSameRouteRuns(for detailed: DetailedWorkout) async -> SameRouteRuns? {
         guard detailed.activityType == Self.activityTypeName(.running), detailed.route != nil else { return nil }
         return try? await sameRouteFinder.runs(like: detailed)
+    }
+
+    /// A run's form next to the athlete's usual. Nil when none of it was
+    /// measured, or Health can't be read now.
+    func getRunForm(for detailed: DetailedWorkout) async -> RunForm? {
+        guard detailed.activityType == Self.activityTypeName(.running) else { return nil }
+        return try? await runFormReader.form(of: detailed.id)
     }
 
     /// What each step of its session came to in a run already read. Nil when

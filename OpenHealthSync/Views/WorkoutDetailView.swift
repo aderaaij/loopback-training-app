@@ -257,6 +257,8 @@ struct WorkoutDetailView: View {
     @State private var intervals: IntervalResults?
     /// The earlier runs on its route; nil until they were looked for.
     @State private var sameRoute: SameRouteRuns?
+    /// Its running form; nil until it was read, and for a run without any.
+    @State private var form: RunForm?
     @State private var context: WorkoutContext?
     /// What the coach wrote about this workout; nil hides the Analysis card.
     /// Kept apart from the context, which is replaced when the plan link
@@ -275,6 +277,7 @@ struct WorkoutDetailView: View {
     @State private var isUnlinking = false
     @State private var unlinkFailed = false
     @State private var sharing = false
+    @State private var exporting = false
     @Environment(\.scenePhase) private var scenePhase
 
     /// A run with a distance can be shared as a picture. Other kinds of
@@ -361,16 +364,7 @@ struct WorkoutDetailView: View {
         .toolbar {
             if canShare {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        sharing = true
-                    } label: {
-                        // Named for what it shares: the picture of the run.
-                        Label {
-                            Text("Share run")
-                        } icon: {
-                            Image(systemName: "square.and.arrow.up")
-                        }
-                    }
+                    RunShareButton(hasRoute: (detailed?.route?.count ?? 0) > 1, sharing: $sharing, exporting: $exporting)
                     // The card is made from what this screen has loaded.
                     .disabled(loading)
                 }
@@ -378,6 +372,9 @@ struct WorkoutDetailView: View {
         }
         .sheet(isPresented: $sharing) {
             RunShareSheet(summary: summary, detailed: detailed, sessionTitle: context?.queueItem?.title)
+        }
+        .sheet(isPresented: $exporting) {
+            RunExportSheet(summary: summary, sessionTitle: context?.queueItem?.title, workoutManager: workoutManager)
         }
         .onChange(of: scenePhase) { _, phase in
             // Back from the assistant the sentence went to: the analysis it
@@ -390,6 +387,18 @@ struct WorkoutDetailView: View {
         .task(id: detailed?.route?.last?.timestamp) {
             guard let detailed, let found = await workoutManager.getSameRouteRuns(for: detailed) else { return }
             sameRoute = found
+        }
+        .task(id: detailed?.id) {
+            guard let detailed, let found = await workoutManager.getRunForm(for: detailed) else { return }
+            form = found
+        }
+        // Rated on the watch or in the Fitness app while this page was open.
+        .onChange(of: workoutManager.ratings[summary.id]) { _, rating in
+            guard let detailed, detailed.effortScore != rating else { return }
+            Task {
+                guard let read = await workoutManager.getDetailedWorkout(for: summary.id) else { return }
+                self.detailed = read
+            }
         }
         .task {
             // HealthKit detail and server plan-linkage load in parallel; the
@@ -731,7 +740,7 @@ struct WorkoutDetailView: View {
     private func traces(_ d: DetailedWorkout) -> some View {
         if let route = d.route, route.count > 1 {
             LBDetailSection(title: "Route", trailing: routeTrailing(d), fill: LB.surfaceSunken) {
-                LBRouteMap(route: route)
+                RouteExplorerLink(workout: d, route: route, workoutManager: workoutManager)
             }
         }
 
@@ -758,6 +767,10 @@ struct WorkoutDetailView: View {
             LBDetailSection(title: units == .imperial ? "1 mile splits" : "1 km splits", trailing: splitsTrailing(splits)) {
                 LBSplitsList(table: splits, units: units)
             }
+        }
+
+        if let form {
+            RunFormSection(form: form, units: units)
         }
     }
 

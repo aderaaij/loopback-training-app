@@ -183,7 +183,7 @@ extension WorkoutScheduleManager {
 /// Whether the phone may read the watch's schedule. Asked here, off any
 /// actor, because the state itself isn't Sendable and only the answer needs
 /// to travel.
-@concurrent nonisolated private func watchScheduleIsReadable() async -> Bool {
+@concurrent nonisolated func watchScheduleIsReadable() async -> Bool {
     await WorkoutScheduler.shared.authorizationState == .authorized
 }
 

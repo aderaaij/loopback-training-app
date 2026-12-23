@@ -17,6 +17,8 @@ struct TrainingTabView: View {
     var missedWorkoutDetector: MissedWorkoutDetector
     @Environment(\.modelContext) private var modelContext
     @Environment(SetbackStore.self) private var setbackStore
+    @Environment(WalkingStore.self) private var walking
+    @AppStorage(DataConsent.appStorageKey) private var domainsRaw: Int = DataDomains.required.rawValue
     @Environment(TimeAwayStore.self) private var timeAway
     @Environment(RunCheckInStore.self) private var runCheckIns
     @Query private var feedbackEntries: [WorkoutFeedback]
@@ -146,7 +148,7 @@ struct TrainingTabView: View {
                     }
 
                     // Open illness or injury: daily status and "I've recovered".
-                    if !setbackStore.onTrainingTab.isEmpty {
+                    if SetbackBanner.isShown(setbackStore, walking, sharing: domainsRaw) {
                         LBSection(bare: true, gap: LB.Space.md) {
                             VStack(spacing: LB.Space.sm) { SetbackBanner() }
                                 .listRowInsets(EdgeInsets())
@@ -262,18 +264,10 @@ struct TrainingTabView: View {
                         LBSection {
                             ForEach(missedCurrentPlanWorkouts, id: \.self) { scheduled in
                                 if let feedback = existingFeedback(for: scheduled) {
-                                    // Already checked in — show reason and action
-                                    HStack {
+                                    CheckedInRow(feedback: feedback) {
+                                        feedbackWorkout = info(for: scheduled)
+                                    } content: {
                                         ScheduledWorkoutRow(scheduled: scheduled, isMissed: true)
-                                        Spacer()
-                                        VStack(alignment: .trailing, spacing: LB.Space.xxs) {
-                                            Text(verbatim: "\(feedback.reason.emoji) \(feedback.reason.label)")
-                                                .font(.lbBody(.secondary))
-                                                .foregroundStyle(LB.textSecondary)
-                                            Text(feedback.action.label)
-                                                .font(.lbBody(.secondary, .medium))
-                                                .foregroundStyle(LB.amber)
-                                        }
                                     }
                                 } else if let missedInfo = missedWorkoutDetector.missedInfo(for: scheduled.plan.id) {
                                     Button {
@@ -433,10 +427,7 @@ struct TrainingTabView: View {
             // A session counted by hand is only complete once its link is
             // known; checking before that reports it as missed.
             await scheduleManager.ensureSessionLinks()
-            missedWorkoutDetector.checkForMissedWorkouts(
-                scheduledWorkouts: scheduleManager.scheduledWorkouts,
-                modelContext: modelContext
-            )
+            missedWorkoutDetector.refresh()
         }
         .overlay {
             if viewMode == .list
@@ -467,7 +458,7 @@ struct TrainingTabView: View {
 
     private func existingFeedback(for scheduled: ScheduledWorkoutPlan) -> WorkoutFeedback? {
         guard let scheduledDate = Calendar.current.date(from: scheduled.date) else { return nil }
-        return feedbackEntries.first { $0.covers(workoutId: scheduled.plan.id, scheduledOn: scheduledDate) && !$0.dismissed }
+        return feedbackEntries.filter { !$0.dismissed }.latest(for: scheduled.plan.id, scheduledOn: scheduledDate)
     }
 
     private func info(for scheduled: ScheduledWorkoutPlan) -> MissedWorkoutInfo {
@@ -487,11 +478,8 @@ struct TrainingTabView: View {
                 localized: "Goal: \(goal.activity.name)",
                 comment: "Name of a workout with a single goal and no name of its own. The placeholder is the activity, such as Running."
             )
-        case .pacer(let pacer):
-            return String(
-                localized: "Pacer: \(pacer.activity.name)",
-                comment: "Name of a pacer workout (a distance in a set time) with no name of its own. The placeholder is the activity, such as Running."
-            )
+        case .pacer:
+            return scheduled.plan.displayTitle
         case .swimBikeRun:
             return String(localized: "Swim-Bike-Run")
         @unknown default:
@@ -593,11 +581,8 @@ struct ScheduledWorkoutRow: View {
                 localized: "Goal: \(goal.activity.name)",
                 comment: "Name of a workout with a single goal and no name of its own. The placeholder is the activity, such as Running."
             )
-        case .pacer(let pacer):
-            return String(
-                localized: "Pacer: \(pacer.activity.name)",
-                comment: "Name of a pacer workout (a distance in a set time) with no name of its own. The placeholder is the activity, such as Running."
-            )
+        case .pacer:
+            return scheduled.plan.displayTitle
         case .swimBikeRun:
             return String(localized: "Swim-Bike-Run")
         @unknown default:

@@ -100,20 +100,16 @@ nonisolated struct HeartRateProfile: Equatable, Sendable {
     /// two readings to go on.
     init?(samples: [TimeSeries], start: Date, end: Date, pauses: [DateInterval],
           zones: HeartRateZones, recordedTimes: [TimeInterval]? = nil) {
-        func elapsed(at date: Date) -> TimeInterval {
-            pauses.reduce(date.timeIntervalSince(start)) { total, pause in
-                total - max(0, min(date, pause.end).timeIntervalSince(max(start, pause.start)))
-            }
-        }
+        let clock = WorkoutClock(start: start, pauses: pauses)
 
         let points = samples
             .filter { sample in
                 sample.value > 0 && sample.timestamp >= start && sample.timestamp <= end
-                    && !pauses.contains { sample.timestamp > $0.start && sample.timestamp < $0.end }
+                    && !clock.isPaused(at: sample.timestamp)
             }
             .sorted { $0.timestamp < $1.timestamp }
-            .map { Point(elapsed: elapsed(at: $0.timestamp), bpm: $0.value) }
-        let total = elapsed(at: end)
+            .map { Point(elapsed: clock.elapsed(at: $0.timestamp), bpm: $0.value) }
+        let total = clock.elapsed(at: end)
         guard points.count > 1, total > 0 else { return nil }
 
         self.zones = zones
@@ -181,9 +177,11 @@ nonisolated struct HeartRateProfile: Equatable, Sendable {
     }
 
     /// Round times to mark under the chart: at most five, from zero on.
-    var timeMarks: [TimeInterval] {
+    var timeMarks: [TimeInterval] { Self.timeMarks(over: activeDuration) }
+
+    static func timeMarks(over duration: TimeInterval) -> [TimeInterval] {
         let minutes = [1.0, 2, 5, 10, 15, 20, 30, 60, 120, 240, 480]
-        let step = (minutes.first { activeDuration / ($0 * 60) <= 4.5 } ?? 960) * 60
-        return Array(stride(from: 0, through: activeDuration, by: step))
+        let step = (minutes.first { duration / ($0 * 60) <= 4.5 } ?? 960) * 60
+        return Array(stride(from: 0, through: duration, by: step))
     }
 }

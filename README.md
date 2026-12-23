@@ -37,6 +37,7 @@ Fetches planned workouts from your Loopback Server and schedules them on Apple W
 - Structured workouts with warm-up, interval blocks, and cooldown
 - Training goals (distance, time, energy, open)
 - Training alerts for heart rate zones, pace, cadence, and power. Pace alerts go by your current pace, or by your average pace if you choose that in Settings under Training
+- A run with one main part goes to your watch with that part named after the run, so an easy run doesn't say "Work"
 - Your coach's note on a session, why it is in the plan and how to run it, on the planned run's page and with the plan on the page of the finished run
 - Auto-sync: new queued workouts are pulled automatically on app launch and foreground
 - Queue lifecycle preserved (pending → synced → completed) for full traceability
@@ -51,12 +52,15 @@ Pulls detailed workout data from HealthKit and sends it to your Loopback Server:
 - Structured activity segments from WorkoutKit compositions
 - Workout events (pause, resume, lap, segment, marker)
 - A workout's page shows its heart rate over time and how long it spent in each of the five zones: your own zones from Apple Health on iOS 27, an estimate where it has none
+- A run's route full screen: tap the map on its page to move and zoom it, with the route coloured by pace. Drag along the chart of pace and heart rate under it, and a dot on the map shows where you were, with the time, distance, pace and heart rate of that moment
 - The earlier times you ran the same route, on a run's page: date, time, pace and heart rate, with this run among them and the fastest marked
+- Running form on a run's page: cadence, ground contact time, vertical oscillation, stride length and running power, each next to your own usual range on runs at about the same pace in the three months before. It describes and gives no score, and the comparison is made on your phone
 - The temperature and humidity your watch noted with an outdoor workout, on its page
 - A run done from a structured session shows it step by step: warm-up, each rep, recovery and cooldown, with what was planned beside the pace, time or distance and heart rate you ran
 - Plan workout linking: completed workouts matched to their originating plan by time proximity
 - All workout types synced (running, cycling, strength, flexibility, yoga, HIIT, 30+ types)
 - Background sync via HealthKit observers — workouts upload automatically after completion
+- How hard you say a workout was, on the watch or in the Fitness app, also when you say it days later: the workout is sent once more with your rating, so your coach's training load counts it. A rating you change or take back follows too
 
 ### Health Metrics Sync
 
@@ -68,6 +72,7 @@ Syncs daily health metrics directly from HealthKit to your Loopback Server, givi
 - VO2 Max, respiratory rate, SpO2
 - Daily steps and active energy burned
 - Syncs on app launch, foreground, and incrementally
+- Works when you share only the past 30 days with it, a choice Apple Health offers on iOS 27: the day the limit falls in is left out rather than sent as half a day, Settings → Sync says from which day your data is shared, and the older data follows by itself once you share it
 - Sleep, weight, body fat, lean body mass and VO2 Max you delete in Apple Health leave your server as well (needs Loopback Server 0.1.59 or newer)
 
 ### Missed Workout Detection
@@ -76,28 +81,33 @@ Detects past-due incomplete workouts and collects structured feedback:
 
 - Reason tracking (busy, tired, weather, soreness, motivation)
 - Action selection (reschedule, adjust plan, skip)
+- A reason straight from the notification: Too busy, Tired / low energy or Weather with one tap and without opening the app, from the Lock Screen too, and any other reason in the app. A second, silent notification then asks what should happen with the run: Move to tomorrow, Pick another day or Skip it for good. Leave it, and your coach reads the reason and brings the run up; until then the run on the Training tab still opens the choice, with your reason filled in. With several missed runs the notification opens the check-in instead
 - Feedback synced to your Loopback Server, where the coach can look for patterns
+- The number on the app's icon: how many missed workouts still wait for a reason, the same ones the app asks about. It goes down as each is settled, and a workout missed while the app was closed joins it when you next open the app. iOS Settings has the switch for it, under Badges
 
 ### Also in the app
 
 - **Move, skip or do it today**: change a planned run before it lapses, with a reason the coach can read; the watch follows
 - **On a treadmill**: switch it on for a planned run, on the run's page, and your watch starts it as an indoor run. The coach sees it too, and you can take it back until you run
+- **Race day pacer**: on the page of the run planned for a race's day, have your watch open it as Apple's Pacer, for the race's distance and the goal time in your plan. It takes the place of the session's steps and alerts, follows the goal when your coach changes it, and you can switch it off until you run. Off unless you choose it, and offered only when the race has a goal time
 - **Time away**: going on holiday or travelling for work? Give the first and the last day, and settle every run planned in between in one go: keep it, move it to a free day just before or after, or skip it. Your coach reads the days and what you wrote about them, and you can take them back
 - **A reminder of what's next**: a notification with your next planned run or strength session, the evening before or on the morning itself. A tap opens the run. Off until you choose it in Settings
 - **Link a run to its session**: tie a run you did to the planned session it belongs to when the app did not match them
 - **Why a run differed**: when a run comes out shorter or longer than its planned session, or isn't run the way it was planned, the app asks why and the coach reads your answer with the run
 - **A reminder to ask for the analysis**: shortly after a run reaches your server, a notification reminds you to go through it with your coach while it's fresh, and a tap opens the run with the message to send. Strength sessions from your strength app get one too. Not sent once your coach has written about the run, and it can be switched off in Settings
 - **Illness and injury**: log a setback, check in each day, and get a prompt when you look recovered
+- **How you walk during an injury**: how even your steps are and how fast you walk, the last week next to your own usual from before the injury, as your iPhone measures it when you carry it near your waist. You choose it for each injury, and only then does the app ask Apple Health for it. It describes and doesn't say whether you have healed, and it stays on your iPhone: it isn't sent to your server. Only while you share Recovery data
 - **Going on with your plan**: once you've recovered, pick up where you left off, go back one more week, or keep the dates. The plan, its phases and the runs on your watch move with your choice, with easy weeks first after a longer break, and the app gives you the message that asks your coach to fill them. With a race ahead the plan stays put and your coach fits it to the race (needs Loopback Server 0.1.54 or newer)
 - **Your coach's app**: pick Claude, ChatGPT or another assistant in Settings, and a message for your coach comes with a button that copies it and opens that app
 - **Fuelling**: save the gels and drinks you use, log what you took on a run, and plan what to take on a long one
 - **Shoes**: see how far each pair has gone
 - **Strength app**: say in Settings that you log strength training in Hevy, and your coach is told. With Hevy connected to your assistant as well, a recent strength session from Hevy offers a sentence that asks your coach to go through it with you, set by set, and keep its analysis on the workout (needs Loopback Server 0.1.50 or newer)
 - **Calendar**: runs and strength sessions in one month view, and in iOS Calendar if you want them there
-- **Next Run widget**: your next planned run on the Home Screen or the Lock Screen, with its day, how long it is and the shoes you planned for it; a tap opens the run. The strength sessions in your plan show too, each on its day
+- **Next Run widget**: your next planned run on the Home Screen or the Lock Screen, with its day, how long it is and the shoes you planned for it; a tap opens the run. On the Lock Screen it is three lines, one line of text, or a small circle like the one on the Apple Watch: the day and the length, with the week ahead as a ring around them. The strength sessions in your plan show too, each on its day
 - **Race Countdown widget**: the days left until the race your plan builds to, on the Home Screen (small, or medium with the races on the way or the race's goal beside it: its goal time, pace and the plan's week, picked in Edit Widget) or the Lock Screen (a circle, three lines or one line of text). It counts down to the plan's main race, and says Race day on the day itself (needs Loopback Server 0.1.52 or newer)
-- **Apple Watch app**: your next planned runs on your wrist, the first one with its day, how long it is, the shoes you planned for it and its steps. A button opens that run in the Workout app, which is where runs are started and recorded. Planned strength sessions are listed among the runs. The iPhone app hands the runs to the watch; the watch app has no sign-in of its own
-- **Apple Watch complication**: your next run on the watch face and in the Smart Stack, with the week ahead drawn around it: seven days from today on, lit where a run is planned. A planned strength session shows when it is what comes next. As a circle, three lines, a corner or one line of text. A tap opens the watch app
+- **Apple Watch app**: your next planned runs on your wrist, the first one with its day, how long it is, the shoes you planned for it and its steps. A button opens that run in the Workout app, which is where runs are started and recorded; on the day of the run a double tap presses it. Planned strength sessions are listed among the runs. The iPhone app hands the runs to the watch; the watch app has no sign-in of its own
+- **Apple Watch complication**: your next run on the watch face and in the Smart Stack, with the week ahead drawn around it: seven days from today on, lit where a run is planned. A planned strength session shows when it is what comes next. As a circle, three lines, a corner or one line of text. The Smart Stack can bring it up around the time of a run, or in the morning of its day. A tap opens the watch app
+- **Export a run**: the route of a finished run as a GPX file, from the share button on its page, for Files, a route planner or another training app. With time and height, and heart rate and cadence where the run has them. The places where you started and finished are left out unless you choose to keep them
 - **Themes**: six colour themes, each with a light and a dark mode, or light and dark with your phone. The widgets, the Apple Watch app and the picture you share of a run take the theme too, and there is an app icon to match each. In Settings under Appearance
 - **Larger text and VoiceOver**: the app's type follows the text size set in iOS, up to about twice the standard size, and VoiceOver reads the calendar, the charts and the effort gauge in words
 - **Trends**: mileage and missed sessions over time, plus nutrition if you share it

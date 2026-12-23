@@ -14,6 +14,8 @@ struct TrainingCalendarView: View {
 
     @AppStorage("weekStartsOnMonday") private var weekStartsOnMonday: Bool = true
     @Environment(SetbackStore.self) private var setbackStore
+    @Environment(WalkingStore.self) private var walking
+    @AppStorage(DataConsent.appStorageKey) private var domainsRaw: Int = DataDomains.required.rawValue
     @Environment(RunCheckInStore.self) private var runCheckIns
     @Environment(TimeAwayStore.self) private var timeAway
 
@@ -45,7 +47,7 @@ struct TrainingCalendarView: View {
                 }
 
                 // Open illness or injury: daily status and "I've recovered".
-                if !setbackStore.onTrainingTab.isEmpty {
+                if SetbackBanner.isShown(setbackStore, walking, sharing: domainsRaw) {
                     VStack(spacing: LB.Space.sm) { SetbackBanner() }
                         .padding(.horizontal, LB.Space.lg)
                         .padding(.bottom, LB.Space.md)
@@ -208,7 +210,7 @@ private struct DayDetailSection: View {
         let descriptor = FetchDescriptor<WorkoutFeedback>()
         guard let allFeedback = try? modelContext.fetch(descriptor),
               let scheduledDate = Calendar.current.date(from: plan.date) else { return nil }
-        return allFeedback.first { $0.covers(workoutId: plan.plan.id, scheduledOn: scheduledDate) && !$0.dismissed }
+        return allFeedback.filter { !$0.dismissed }.latest(for: plan.plan.id, scheduledOn: scheduledDate)
     }
 
     private func info(for plan: ScheduledWorkoutPlan) -> MissedWorkoutInfo {
@@ -253,20 +255,14 @@ private struct DayDetailSection: View {
         case .scheduledPlan(let plan):
             if isPastDue(plan) {
                 if let feedback = existingFeedback(for: plan) {
-                    // Already checked in — show reason and action
-                    HStack {
+                    // Already checked in — show reason and action. With only
+                    // a reason, a tap opens the choice to move or skip it.
+                    CheckedInRow(feedback: feedback) {
+                        feedbackWorkout = info(for: plan)
+                    } content: {
                         VStack(alignment: .leading, spacing: LB.Space.xs) {
                             ScheduledWorkoutRow(scheduled: plan, isMissed: true)
                             workoutStructureHint(plan)
-                        }
-                        Spacer()
-                        VStack(alignment: .trailing, spacing: LB.Space.xxs) {
-                            Text(verbatim: "\(feedback.reason.emoji) \(feedback.reason.label)")
-                                .font(.lbBody(.secondary))
-                                .foregroundStyle(LB.textSecondary)
-                            Text(feedback.action.label)
-                                .font(.lbBody(.secondary, .medium))
-                                .foregroundStyle(LB.amber)
                         }
                     }
                     .padding(LB.Space.lg)
@@ -422,11 +418,8 @@ private struct DayDetailSection: View {
                 localized: "Goal: \(goal.activity.displayName)",
                 comment: "Name of a workout with a single goal and no name of its own. The placeholder is the activity, such as Running."
             )
-        case .pacer(let pacer):
-            return String(
-                localized: "Pacer: \(pacer.activity.displayName)",
-                comment: "Name of a pacer workout (a distance in a set time) with no name of its own. The placeholder is the activity, such as Running."
-            )
+        case .pacer:
+            return scheduled.plan.displayTitle
         case .swimBikeRun:
             return String(localized: "Swim-Bike-Run")
         @unknown default:

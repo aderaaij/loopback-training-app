@@ -21,9 +21,13 @@ struct MissedWorkoutFeedbackFlow: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var queue: CheckInQueue
+    private let pickingDay: Bool
 
-    init(missedWorkouts: [MissedWorkoutInfo], detector: MissedWorkoutDetector? = nil) {
+    /// `pickingDay` opens the choice of a day at once, for a run that has its
+    /// reason.
+    init(missedWorkouts: [MissedWorkoutInfo], detector: MissedWorkoutDetector? = nil, pickingDay: Bool = false) {
         self.detector = detector
+        self.pickingDay = pickingDay
         _queue = State(initialValue: CheckInQueue(missedWorkouts))
     }
 
@@ -35,6 +39,7 @@ struct MissedWorkoutFeedbackFlow: View {
                     currentIndex: queue.position,
                     totalCount: queue.count,
                     scheduleManager: scheduleManager,
+                    opensDayPicker: pickingDay,
                     onComplete: { handledWorkout in
                         // Remove from detector so banner/indicators update immediately
                         detector?.missedWorkouts.removeAll { $0.id == handledWorkout.id }
@@ -42,11 +47,20 @@ struct MissedWorkoutFeedbackFlow: View {
                         if queue.current == nil { dismiss() }
                     }
                 )
-                // Each run starts with no reason and an empty note.
+                // Each run starts with its own reason and note, or none.
                 .id(workout.id)
             }
         }
         .interactiveDismissDisabled(false)
+        .onAppear {
+            detector?.isCheckingIn = true
+            // The notification that asks the same.
+            let asked = queue
+            Task {
+                await scheduleManager.notificationManager?.clearWhatNext { !asked.contains($0.id) }
+            }
+        }
+        .onDisappear { detector?.isCheckingIn = false }
     }
 }
 
@@ -57,6 +71,7 @@ struct MissedWorkoutFeedbackSheet: View {
     let currentIndex: Int
     let totalCount: Int
     let scheduleManager: WorkoutScheduleManager
+    var opensDayPicker = false
     let onComplete: (MissedWorkoutInfo) -> Void
 
     @Environment(\.modelContext) private var modelContext
@@ -65,6 +80,10 @@ struct MissedWorkoutFeedbackSheet: View {
 
     @State private var selectedReason: MissedWorkoutReason?
     @State private var reasonNote = ""
+    /// The reason given before, on the notification or here. Its setback, if
+    /// it opened one, is on record.
+    @State private var reasonGiven: MissedWorkoutReason?
+    @State private var didLookForReason = false
     @State private var showReschedulePicker = false
     @State private var showWorkoutPicker = false
     @State private var showAdjustConfirmation = false
@@ -170,6 +189,7 @@ struct MissedWorkoutFeedbackSheet: View {
                     .disabled(isSaving)
             }
         }
+        .onAppear(perform: fillInReason)
         .sheet(isPresented: $showReschedulePicker) {
             RescheduleDatePicker(
                 workout: workout,
@@ -379,6 +399,21 @@ struct MissedWorkoutFeedbackSheet: View {
         )
     }
 
+    /// A missed run that only got its reason so far starts with it, and
+    /// leaves the choice of what to do with the run.
+    private func fillInReason() {
+        guard !didLookForReason else { return }
+        didLookForReason = true
+        guard !workout.isUpcoming,
+              let given = try? modelContext.fetch(FetchDescriptor<WorkoutFeedback>())
+                  .latest(for: workout.id, scheduledOn: workout.scheduledDate),
+              given.answer == .reasonOnly else { return }
+        selectedReason = given.reason
+        reasonGiven = given.reason
+        reasonNote = given.reasonNote ?? ""
+        if opensDayPicker { showReschedulePicker = true }
+    }
+
     private func trimmedNote(for reason: MissedWorkoutReason) -> String? {
         reason.note(from: reasonNote)
     }
@@ -401,7 +436,7 @@ struct MissedWorkoutFeedbackSheet: View {
     /// A run lost to sickness or injury opens (or extends) the setback
     /// itself, so it is on record beyond this one run.
     private func noteSetbackIfNeeded() {
-        guard let reason = selectedReason, let kind = reason.setbackKind else { return }
+        guard let reason = selectedReason, reason != reasonGiven, let kind = reason.setbackKind else { return }
         let note = trimmedNote(for: reason)
         let date = workout.scheduledDate
         let store = setbackStore
@@ -413,6 +448,8 @@ struct MissedWorkoutFeedbackSheet: View {
     private func saveFeedback(action: MissedWorkoutAction, newDate: Date? = nil) {
         guard let feedback = makeFeedback(action: action, newDate: newDate) else { return }
         modelContext.insert(feedback)
+        // The list of missed runs is made from what is saved.
+        try? modelContext.save()
         scheduleManager.feedbackSync.syncFeedback(feedback.payload, feedbackId: feedback.id, modelContext: modelContext)
         noteSetbackIfNeeded()
     }
@@ -466,6 +503,7 @@ struct MissedWorkoutFeedbackSheet: View {
             } else {
                 guard let feedback = makeFeedback(action: .move, newDate: newDate) else { return }
                 modelContext.insert(feedback)
+                try? modelContext.save()
                 scheduleManager.feedbackSync.syncFeedback(feedback.payload, feedbackId: feedback.id, modelContext: modelContext)
                 if !(await scheduleManager.rescheduleWorkout(id: workout.id, to: newDate)) {
                     AppLog.scheduling.error("Failed to reschedule workout \(workout.id, privacy: .public) to \(newDate, privacy: .public)")

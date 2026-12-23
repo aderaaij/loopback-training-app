@@ -68,25 +68,25 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Loopback reads your workouts, sleep, recovery and nutrition from Apple Health so your coach can build and adapt your training plan."
+            "value" : "Loopback reads your workouts, sleep, recovery and nutrition from Apple Health so your coach can build and adapt your training plan. If you ask to see how you walk during an injury, it reads that too, and that stays on your iPhone."
           }
         },
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loopback lee tus entrenamientos, sueño, recuperación y nutrición de Apple Health para que tu entrenador pueda crear y adaptar tu plan de entrenamiento."
+            "value" : "Loopback lee tus entrenamientos, sueño, recuperación y nutrición de Apple Health para que tu entrenador pueda crear y adaptar tu plan de entrenamiento. Si pides ver cómo caminas durante una lesión, también lo lee, y eso se queda en tu iPhone."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loopback leest je trainingen, slaap, herstel en voeding uit Apple Health, zodat je coach je trainingsschema kan opstellen en aanpassen."
+            "value" : "Loopback leest je trainingen, slaap, herstel en voeding uit Apple Health, zodat je coach je trainingsschema kan opstellen en aanpassen. Als je tijdens een blessure wilt zien hoe je wandelt, leest het dat ook, en dat blijft op je iPhone."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Loopback lê os treinos, o sono, a recuperação e a nutrição do Apple Health para que o treinador possa criar e ajustar o plano de treino."
+            "value" : "O Loopback lê os treinos, o sono, a recuperação e a nutrição do Apple Health para que o treinador possa criar e ajustar o plano de treino. Se pedires para ver como andas durante uma lesão, também lê isso, e isso fica no teu iPhone."
           }
         }
       }

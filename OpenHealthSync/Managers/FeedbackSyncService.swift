@@ -24,13 +24,17 @@ final class FeedbackSyncService {
     /// Fire-and-forget upload of feedback to the training API.
     /// Marks the SwiftData entry as synced on success.
     func syncFeedback(_ payload: WorkoutFeedbackPayload, feedbackId: UUID, modelContext: ModelContext) {
-        Task {
-            do {
-                try await turns.run(payload.workoutId) { try await apiClient.submitFeedback(payload) }
-                markFeedbackSynced(id: feedbackId, modelContext: modelContext)
-            } catch {
-                AppLog.sync.error("Feedback sync failed (will retry on next sync): \(error.localizedDescription, privacy: .public)")
-            }
+        Task { await upload(payload, feedbackId: feedbackId, modelContext: modelContext) }
+    }
+
+    /// The same, for a caller that has to know when it is over: iOS may stop
+    /// the app right after.
+    func upload(_ payload: WorkoutFeedbackPayload, feedbackId: UUID, modelContext: ModelContext) async {
+        do {
+            try await turns.run(payload.workoutId) { try await apiClient.submitFeedback(payload) }
+            markFeedbackSynced(id: feedbackId, modelContext: modelContext)
+        } catch {
+            AppLog.sync.error("Feedback sync failed (will retry on next sync): \(error.localizedDescription, privacy: .public)")
         }
     }
 
@@ -50,7 +54,11 @@ final class FeedbackSyncService {
         var waiting: Set<UUID> = []
         for feedback in unsent where !waiting.contains(feedback.workoutId) {
             do {
-                try await turns.run(feedback.workoutId) { try await apiClient.submitFeedback(feedback.payload) }
+                try await turns.run(feedback.workoutId) {
+                    // One given while this pass was sending the others.
+                    guard !Self.isOvertaken(feedback, in: modelContext.container) else { return }
+                    try await apiClient.submitFeedback(feedback.payload)
+                }
                 // Another account signed in meanwhile: these are deleted,
                 // and the ones left are not for its coach.
                 guard !SyncPositions.passIsOver else { return }
@@ -64,6 +72,15 @@ final class FeedbackSyncService {
         }
 
         try? modelContext.save()
+    }
+
+    /// Whether a later check-in on the same run has been sent by now. Read
+    /// anew: the answer to a notification is saved through a context of its
+    /// own.
+    private static func isOvertaken(_ feedback: WorkoutFeedback, in container: ModelContainer) -> Bool {
+        let id = feedback.id
+        guard let entries = try? ModelContext(container).fetch(FetchDescriptor<WorkoutFeedback>()) else { return false }
+        return unsent(in: entries).overtaken.contains { $0.id == id }
     }
 
     /// The check-ins still to send, oldest first, and the unsent ones a later

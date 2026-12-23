@@ -139,16 +139,21 @@ nonisolated struct UsualTrack: Equatable, Sendable {
 
     /// Nil without a usual range to draw.
     init?(_ metric: MetricsUsual.Metric) {
-        guard let low = metric.usual.low, let high = metric.usual.high, high >= low else { return nil }
+        guard let low = metric.usual.low, let high = metric.usual.high else { return nil }
+        self.init(low: low, high: high, recent: metric.recent.mean)
+    }
+
+    init?(low: Double, high: Double, recent: Double?) {
+        guard high >= low else { return nil }
         let middle = (low + high) / 2
         // A usual without any spread is still drawn, on a bar of some width.
         let spread = max((high - low) / 2, abs(middle) * 0.002, 0.001)
-        let away = metric.recent.mean.map { abs($0 - middle) } ?? 0
+        let away = recent.map { abs($0 - middle) } ?? 0
         let reach = max(spread * 2.5, away * 1.15)
         func place(_ value: Double) -> Double { 0.5 + (value - middle) / (2 * reach) }
         self.low = place(low)
         self.high = place(high)
-        self.recent = metric.recent.mean.map(place)
+        self.recent = recent.map(place)
     }
 }
 

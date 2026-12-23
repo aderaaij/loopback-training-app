@@ -11,51 +11,113 @@ import Foundation
 import SwiftUI
 import SwiftData
 import WorkoutKit
+import os
+
+extension MissedWorkoutBadge.Session {
+    init(_ scheduled: ScheduledWorkoutPlan, calendar: Calendar) {
+        self.init(
+            id: scheduled.plan.id, name: scheduled.plan.displayTitle,
+            date: calendar.date(from: scheduled.date), isDone: scheduled.complete
+        )
+    }
+}
+
+/// The missed workouts a notification asks about, as they were when it was
+/// tapped.
+struct CheckInQuestion: Identifiable {
+    let id = UUID()
+    let workouts: [MissedWorkoutInfo]
+    /// "Pick another day…" was tapped: the days come up at once.
+    let pickingDay: Bool
+}
 
 @MainActor
 @Observable
 class MissedWorkoutDetector {
-    var missedWorkouts: [MissedWorkoutInfo] = []
+    /// Every change goes on to the number on the app's icon, so that the two
+    /// agree whichever way a workout was settled.
+    var missedWorkouts: [MissedWorkoutInfo] = [] {
+        didSet { badge?.show(missedWorkouts) }
+    }
 
-    /// Check for missed workouts by comparing the device workout inventory
-    /// against the current date. A workout is "missed" if its scheduled date
-    /// is before the start of today and it has not been completed.
-    func checkForMissedWorkouts(
-        scheduledWorkouts: [ScheduledWorkoutPlan],
-        modelContext: ModelContext
-    ) {
-        let calendar = Calendar.current
-        let startOfToday = calendar.startOfDay(for: Date())
+    @ObservationIgnored weak var scheduleManager: WorkoutScheduleManager?
+    /// Signed out, nothing is missed: the watch's schedule may still hold
+    /// the runs of the account that left.
+    @ObservationIgnored var isSignedIn: () -> Bool = { false }
+    @ObservationIgnored var badge: AppIconBadge?
 
-        // Find past-due, incomplete workouts
-        let pastDue = scheduledWorkouts.filter { scheduled in
-            guard !scheduled.complete else { return false }
-            guard let scheduledDate = calendar.date(from: scheduled.date) else { return false }
-            return scheduledDate < startOfToday
+    /// A check-in is on screen. The list is what keeps it there, so it then
+    /// only gets shorter by the runs the check-in reports as handled; the
+    /// number on the icon doesn't wait.
+    @ObservationIgnored var isCheckingIn = false {
+        didSet { if oldValue, !isCheckingIn { refresh() } }
+    }
+
+    /// The check-in a notification asked for. The tab view shows it.
+    var asking: CheckInQuestion?
+
+    /// Puts the question on screen, unless one already is.
+    func ask(about workouts: [MissedWorkoutInfo], pickingDay: Bool = false) {
+        guard !workouts.isEmpty, !isCheckingIn else { return }
+        asking = CheckInQuestion(workouts: workouts, pickingDay: pickingDay)
+    }
+
+    /// A workout got its reason from the notification. The list may not have
+    /// been made yet, and an empty one then says nothing about the others.
+    func settle(_ id: UUID) {
+        // The same question may still be open in the app.
+        if asking?.workouts.map(\.id) == [id] { asking = nil }
+        if isMissed(workoutId: id) {
+            missedWorkouts.removeAll { $0.id == id }
+        } else {
+            badge?.takeOff(id)
         }
+    }
 
-        if pastDue.isEmpty {
+    /// Looks for missed workouts in the schedule as it was last read. Called
+    /// each time it has been, in the background too. Does nothing until it is
+    /// known which sessions a workout counts for: without that, one linked by
+    /// hand looks missed.
+    func refresh() {
+        guard isSignedIn() else {
             missedWorkouts = []
             return
         }
-
-        // Query SwiftData for existing feedback entries to exclude
-        let existingFeedback = (try? modelContext.fetch(FetchDescriptor<WorkoutFeedback>())) ?? []
-
-        missedWorkouts = pastDue.compactMap { scheduled -> MissedWorkoutInfo? in
-            let workoutId = scheduled.plan.id
-            let scheduledDate = Calendar.current.date(from: scheduled.date) ?? .distantPast
-            guard !existingFeedback.contains(where: { $0.covers(workoutId: workoutId, scheduledOn: scheduledDate) }) else {
-                return nil
-            }
-
-            return MissedWorkoutInfo(
-                id: workoutId,
-                displayName: scheduled.plan.displayTitle,
-                scheduledDate: scheduledDate
-            )
+        guard let scheduleManager, scheduleManager.didLoadScheduledWorkouts,
+              scheduleManager.knowsSessionLinks,
+              let found = missed(in: scheduleManager.scheduledWorkouts) else { return }
+        if isCheckingIn {
+            badge?.show(found)
+        } else {
+            missedWorkouts = found
         }
-        .sorted { $0.scheduledDate > $1.scheduledDate } // newest miss first
+    }
+
+    /// Nil when the check-ins can't be read, which is not the same as there
+    /// being none.
+    private func missed(in scheduled: [ScheduledWorkoutPlan]) -> [MissedWorkoutInfo]? {
+        let calendar = Calendar.current
+        let sessions = scheduled.map { MissedWorkoutBadge.Session($0, calendar: calendar) }
+        do {
+            let checkIns = try feedbackContext().fetch(FetchDescriptor<WorkoutFeedback>())
+            return MissedWorkoutBadge.missed(in: sessions, now: Date(), calendar: calendar) { id, date in
+                checkIns.contains { $0.covers(workoutId: id, scheduledOn: date) }
+            }
+        } catch {
+            AppLog.sync.error("Couldn't read the check-ins: \(String(describing: error), privacy: .public)")
+            return nil
+        }
+    }
+
+    /// Whether a workout that got its reason still waits for a decision. As
+    /// long as the schedule or the check-ins can't be read, it does.
+    func awaitsDecision(_ workout: MissedWorkoutInfo) -> Bool {
+        guard let scheduleManager, scheduleManager.didLoadScheduledWorkouts, scheduleManager.knowsSessionLinks,
+              let checkIns = try? feedbackContext().fetch(FetchDescriptor<WorkoutFeedback>()) else { return true }
+        let calendar = Calendar.current
+        let sessions = scheduleManager.scheduledWorkouts.map { MissedWorkoutBadge.Session($0, calendar: calendar) }
+        return MissedWorkoutReply.isStillMissed(workout, in: sessions, calendar: calendar)
+            && checkIns.latest(for: workout.id, scheduledOn: workout.scheduledDate)?.answer == .reasonOnly
     }
 
     /// Dismiss a missed workout without providing feedback.
@@ -71,6 +133,8 @@ class MissedWorkoutDetector {
         feedback.dismissed = true
         feedback.acknowledgedAt = nil
         modelContext.insert(feedback)
+        // The list is made from what is saved.
+        try? modelContext.save()
 
         missedWorkouts.removeAll { $0.id == workout.id }
     }

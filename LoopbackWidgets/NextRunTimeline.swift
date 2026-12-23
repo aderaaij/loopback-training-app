@@ -12,6 +12,9 @@
 
 import Foundation
 import WidgetKit
+#if os(watchOS)
+import RelevanceKit
+#endif
 
 nonisolated struct NextRunEntry: TimelineEntry {
     let date: Date
@@ -28,7 +31,9 @@ nonisolated struct NextRunEntry: TimelineEntry {
         self.score = content.relevance(at: date, calendar: calendar)
     }
 
-    /// What a Smart Stack goes by to bring the widget up on the day of a run.
+    /// What a Smart Stack on the iPhone goes by to bring the widget up on the
+    /// day of a run. The Apple Watch doesn't look at it: it asks the provider
+    /// (`NextRunProvider.relevance()`).
     var relevance: TimelineEntryRelevance? {
         TimelineEntryRelevance(score: score)
     }
@@ -66,6 +71,18 @@ nonisolated struct NextRunProvider: TimelineProvider {
         }
         completion(Timeline(entries: entries, policy: entries.count > 1 ? .atEnd : .never))
     }
+
+    #if os(watchOS)
+    /// When the watch's Smart Stack is to bring the widget up. By the clock
+    /// only: "after waking up" would need access to the athlete's sleep, and
+    /// the watch app reads no Health data.
+    func relevance() async -> WidgetRelevance<Void> {
+        let times = NextRunContent.smartStackTimes(for: NextRunStore.read(), from: Date(), calendar: .current)
+        return WidgetRelevance(times.map {
+            WidgetRelevanceAttribute(context: .date(interval: $0.interval, kind: $0.isPlannedTime ? .scheduled : .default))
+        })
+    }
+    #endif
 }
 
 nonisolated extension NextRunContent {

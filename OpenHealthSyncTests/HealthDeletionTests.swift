@@ -293,6 +293,29 @@ struct HealthDeletionSyncTests {
         #expect(server.requests.count == 2)
     }
 
+    @Test("What Health holds back is not taken for deleted, and goes once it is shared")
+    func heldBack() async throws {
+        let server = try await LocalHTTPServer(Self.knows)
+        defer { server.stop(); store.clear() }
+        let sync = sync(server)
+        fill()
+        try await sync.run(domains: .all, timeZone: amsterdam, now: now)
+        delete()
+        // The limit falls after the sleep, in the day of the weight.
+        var limits = HealthHistoryLimits()
+        let types: Set = [HKCategoryType(.sleepAnalysis).identifier, HKQuantityType(.bodyMass).identifier]
+        limits.update(types, with: HealthHistoryLimits(earliest: Dictionary(uniqueKeysWithValues: types.map {
+            ($0, now.addingTimeInterval(-3600))
+        })))
+        try await sync.run(domains: .all, limits: limits, timeZone: amsterdam, now: now)
+        #expect(server.requests.isEmpty)
+        #expect(try store.read().waitingSleep.count == 1)
+        #expect(try store.read().waitingValues.count == 1)
+
+        try await sync.run(domains: .all, timeZone: amsterdam, now: now)
+        #expect(server.requests.map(\.path) == ["/api/health/sleep/samples", "/api/health/metrics"])
+    }
+
     @Test("With another reading left, the day gets that one")
     func anotherReading() async throws {
         let server = try await LocalHTTPServer(Self.old)

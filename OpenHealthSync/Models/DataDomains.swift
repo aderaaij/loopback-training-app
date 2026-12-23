@@ -262,6 +262,22 @@ nonisolated extension DataDomains {
         elements.reduce(into: Set<HKObjectType>()) { $0.formUnion($1.ownReadTypes) }
     }
 
+    /// How the athlete walks, as the iPhone measures it. It belongs to
+    /// Recovery and is only ever shown on the phone, on the card during an
+    /// injury (`WalkingStore`), so it is kept out of `healthKitReadTypes`:
+    /// what is in there is asked of every athlete at launch, and what is
+    /// synced and what Settings says about limited history goes by it.
+    static let walkingReadTypes: Set<HKQuantityType> = [
+        HKQuantityType(.walkingAsymmetryPercentage),
+        HKQuantityType(.walkingSpeed),
+    ]
+
+    /// The read types that have samples, which are the ones the athlete can
+    /// share only the recent part of.
+    var sampleTypes: Set<HKSampleType> {
+        Set(healthKitReadTypes.compactMap { $0 as? HKSampleType })
+    }
+
     /// The type whose newest sample stands in for the whole domain when
     /// measuring evidence. Each is the one an athlete sharing that domain would
     /// certainly have: no sample here means the domain isn't flowing, whatever
@@ -283,7 +299,12 @@ nonisolated extension DataDomains {
     var observedTypes: [(type: HKSampleType, frequency: HKUpdateFrequency)] {
         switch self {
         case .training:
-            return [(HKObjectType.workoutType(), .immediate)]
+            return [
+                (HKObjectType.workoutType(), .immediate),
+                // Given on the watch or in the Fitness app, often long after
+                // the workout itself. A few a week.
+                (HKQuantityType(.workoutEffortScore), .immediate),
+            ]
         case .recovery:
             return [
                 (HKCategoryType(.sleepAnalysis), .hourly),

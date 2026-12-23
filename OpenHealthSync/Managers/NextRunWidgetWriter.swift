@@ -47,7 +47,8 @@ final class NextRunWidgetWriter {
                 // For the watch app's Start button. An equal session is
                 // written as the same bytes every time, so the snapshot
                 // still only changes when what it holds does.
-                workout: try? scheduled.plan.dataRepresentation
+                workout: try? scheduled.plan.dataRepresentation,
+                pacer: scheduled.plan.workout.snapshotPacer(units: units)
             )
         }
 
@@ -119,6 +120,7 @@ nonisolated extension NextRunSnapshot {
         var figure: Figure?
         var steps: [Block]?
         var workout: Data?
+        var pacer: String?
     }
 
     /// - Parameters:
@@ -171,7 +173,7 @@ nonisolated extension NextRunSnapshot {
             runs.append(Run(
                 id: session.id, title: session.title, date: session.date,
                 length: session.length, figure: session.figure, shoe: shoe,
-                steps: session.steps, workout: session.workout
+                steps: session.steps, workout: session.workout, pacer: session.pacer
             ))
             if runs.count == limit { break }
         }

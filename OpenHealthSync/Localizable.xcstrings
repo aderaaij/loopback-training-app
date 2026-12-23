@@ -2650,6 +2650,29 @@
         }
       }
     },
+    "Above your usual %@" : {
+      "comment" : "Under a figure of a run that is higher than the athlete's own usual range. It states where the figure lies, neither good nor bad. The placeholder is a range with its unit, as in 165 – 171 spm.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por encima de tu rango habitual: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boven je gebruikelijke %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acima do teu intervalo habitual: %@"
+          }
+        }
+      }
+    },
     "AI coach" : {
       "localizations" : {
         "es-ES" : {
@@ -2668,6 +2691,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Treinador de IA"
+          }
+        }
+      }
+    },
+    "About these figures" : {
+      "comment" : "Opens the explanation of the measurements on a card.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre estas cifras"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over deze cijfers"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre estes valores"
           }
         }
       }
@@ -3098,6 +3144,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O endereço redireciona"
+          }
+        }
+      }
+    },
+    "Adds a card to the Training tab with your walking asymmetry and walking speed next to the weeks before the injury. It stays on your iPhone." : {
+      "comment" : "Under a button on the screen of an injury. Name the two readings as Apple's Health app does in your language.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade a la pestaña Entrenamiento una tarjeta con tu asimetría y tu velocidad de la marcha junto a las semanas previas a la lesión. Se queda en tu iPhone."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet een kaart op het tabblad Training met je asymmetrie en wandelsnelheid naast de weken vóór de blessure. Het blijft op je iPhone."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acrescenta ao separador Treino um cartão com a tua assimetria e velocidade a andar ao lado das semanas antes da lesão. Fica no teu iPhone."
           }
         }
       }
@@ -3595,6 +3664,52 @@
         }
       }
     },
+    "An estimate of the work you do to run, in watts." : {
+      "comment" : "Explains running power.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una estimación del trabajo que haces para correr, en vatios."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een schatting van de arbeid die je levert om te lopen, in watt."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma estimativa do trabalho que fazes para correr, em watts."
+          }
+        }
+      }
+    },
+    "An even walk doesn't mean the injury has healed. These figures describe how you walk, and don't say whether you can run." : {
+      "comment" : "Under how even the athlete's walking is during an injury. Not medical advice: keep it as plain as it is.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminar de forma pareja no significa que la lesión esté curada. Estas cifras describen cómo caminas y no dicen si puedes correr."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelijkmatig wandelen betekent niet dat de blessure genezen is. Deze cijfers beschrijven hoe je wandelt en zeggen niet of je kunt hardlopen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andar de forma regular não significa que a lesão esteja curada. Estes valores descrevem como andas e não dizem se podes correr."
+          }
+        }
+      }
+    },
     "Anaerobic" : {
       "comment" : "Kind of effort a workout mostly was, by heart rate.",
       "localizations" : {
@@ -3637,6 +3752,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Análise"
+          }
+        }
+      }
+    },
+    "Another reason…" : {
+      "comment" : "Last button on a notification about a missed workout, under 'Too busy', 'Tired / low energy' and 'Weather': opens the app to pick another reason.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro motivo…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere reden…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outro motivo…"
           }
         }
       }
@@ -3725,6 +3863,75 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aspeto"
+          }
+        }
+      }
+    },
+    "Apple Health shares some of this only from %@ on." : {
+      "comment" : "Under a kind of health data that is made up of several readings, some of which can only be read from that day on. The placeholder is a date written out, as in “23 November 2026”.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health comparte parte de esto solo desde el %@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health deelt een deel hiervan pas vanaf %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Apple Health só partilha parte disto a partir de %@."
+          }
+        }
+      }
+    },
+    "Apple Health shares some of your data only from %@ on." : {
+      "comment" : "At the end of onboarding, before “To share older data as well…”. The placeholder is a date written out, as in “23 November 2026”.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health comparte parte de tus datos solo desde el %@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health deelt een deel van je gegevens pas vanaf %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Apple Health só partilha parte dos teus dados a partir de %@."
+          }
+        }
+      }
+    },
+    "Apple Health shares this from %@ on, nothing older." : {
+      "comment" : "Under a kind of health data. The placeholder is a date written out, as in “23 November 2026”.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health comparte esto desde el %@, nada anterior."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health deelt dit vanaf %@, niets van daarvoor."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Apple Health partilha isto a partir de %@, nada anterior."
           }
         }
       }
@@ -3948,6 +4155,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Automático"
+          }
+        }
+      }
+    },
+    "Average of the last %lld days, with readings on %lld" : {
+      "comment" : "Under a measurement of how the athlete walks: what the figure is. Numbers of days: first the days looked at, then how many of those have readings. Both are 3 to 7.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Average of the last %1$lld days, with readings on %2$lld"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Media de los últimos %1$lld días, con lecturas en %2$lld"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemiddelde van de laatste %1$lld dagen, met metingen op %2$lld"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Média dos últimos %1$lld dias, com leituras em %2$lld"
           }
         }
       }
@@ -4177,6 +4413,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Antes de uma corrida"
+          }
+        }
+      }
+    },
+    "Below your usual %@" : {
+      "comment" : "Under a figure of a run that is lower than the athlete's own usual range. It states where the figure lies, neither good nor bad. The placeholder is a range with its unit, as in 165 – 171 spm.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por debajo de tu rango habitual: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onder je gebruikelijke %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abaixo do teu intervalo habitual: %@"
+          }
+        }
+      }
+    },
+    "Before the injury: %@" : {
+      "comment" : "Under a measurement of how the athlete walks. The placeholder is their usual range from before the injury, as in “4.6 – 5.1 km/h”.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de la lesión: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vóór de blessure: %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes da lesão: %@"
           }
         }
       }
@@ -4779,6 +5061,29 @@
         }
       }
     },
+    "Carried near your waist, your iPhone measures how even your steps are and how fast you walk. Loopback can show the last week next to the weeks before your injury. For that it asks Apple Health for two more readings: walking asymmetry and walking speed." : {
+      "comment" : "On a card during an injury, above the button that asks for permission. Name the two readings as Apple's Health app does in your language.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando lo llevas cerca de la cintura, tu iPhone mide lo parejos que son tus pasos y lo rápido que caminas. Loopback puede mostrar la última semana junto a las semanas previas a la lesión. Para eso pide a Apple Health dos lecturas más: asimetría de la marcha y velocidad de la marcha."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draag je je iPhone bij je middel, dan meet hij hoe gelijkmatig je stappen zijn en hoe snel je wandelt. Loopback kan de laatste week naast de weken vóór je blessure laten zien. Daarvoor vraagt het Apple Health om twee extra metingen: asymmetrie en wandelsnelheid."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando o levas perto da cintura, o iPhone mede a regularidade dos teus passos e a velocidade a que andas. O Loopback pode mostrar a última semana ao lado das semanas antes da lesão. Para isso pede ao Apple Health mais duas leituras: assimetria a andar e velocidade a andar."
+          }
+        }
+      }
+    },
     "Change" : {
       "comment" : "Button beside the reason given for a run that differed from its plan: opens the reasons again to pick another.\nButton, a verb: opens the choices for which planned session a workout counts for.",
       "localizations" : {
@@ -5206,6 +5511,29 @@
         }
       }
     },
+    "Colours of the route" : {
+      "comment" : "Read aloud as the name of the legend of a map: what the route's colours stand for.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colores de la ruta"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kleuren van de route"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cores do percurso"
+          }
+        }
+      }
+    },
     "Complete Plan" : {
       "localizations" : {
         "es-ES" : {
@@ -5606,6 +5934,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Treino de core"
+          }
+        }
+      }
+    },
+    "Couldn't ask Apple Health. Try again." : {
+      "comment" : "On a card during an injury, after the question for permission could not be shown.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo preguntar a Apple Health. Inténtalo de nuevo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health kon niet worden gevraagd. Probeer het opnieuw."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível pedir ao Apple Health. Tenta novamente."
           }
         }
       }
@@ -6035,6 +6386,51 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível chegar ao servidor, por isso nada mudou. Tenta de novo quando houver ligação."
+          }
+        }
+      }
+    },
+    "Couldn't read the route from Health. Unlock your iPhone and try again." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo leer la ruta de Salud. Desbloquea tu iPhone e inténtalo de nuevo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De route kon niet uit Apple Health worden gelezen. Ontgrendel je iPhone en probeer het opnieuw."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ler o percurso no Apple Health. Desbloqueia o iPhone e tenta de novo."
+          }
+        }
+      }
+    },
+    "Couldn't read this from Apple Health. Open the app again to try once more." : {
+      "comment" : "On the card about how the athlete walks during an injury.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo leer esto de Apple Health. Vuelve a abrir la app para intentarlo otra vez."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit kon niet uit Apple Health worden gelezen. Open de app opnieuw om het nog eens te proberen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ler isto do Apple Health. Abre a app de novo para tentar outra vez."
           }
         }
       }
@@ -7550,6 +7946,28 @@
         }
       }
     },
+    "Drag along the chart to follow the run on the map." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrastra por el gráfico para seguir la carrera en el mapa."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sleep over de grafiek om de run op de kaart te volgen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrasta ao longo do gráfico para seguir a corrida no mapa."
+          }
+        }
+      }
+    },
     "Drink" : {
       "comment" : "A kind of thing taken on a run: something to drink. A noun, one of three choices beside Gel and Other.",
       "localizations" : {
@@ -8275,6 +8693,29 @@
         }
       }
     },
+    "Everything within at least %@ of where you started and finished is left out, also where you pass there halfway. The rest still shows exactly where and when you ran." : {
+      "comment" : "On the screen that exports a run as a GPX file, while the start and the finish are left out. The placeholder is a distance with its unit, as in 200 m.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se omite todo en un radio de al menos %@ alrededor de donde empezaste y terminaste, también si pasas por allí a mitad de carrera. El resto sigue mostrando exactamente dónde y cuándo corriste."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles in een straal van minstens %@ rond je start en je finish blijft weg, ook als je er halverwege langskomt. De rest laat nog steeds precies zien waar en wanneer je hebt gelopen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tudo o que fica num raio de pelo menos %@ de onde começaste e acabaste é deixado de fora, mesmo que passes lá a meio. O resto continua a mostrar exatamente onde e quando correste."
+          }
+        }
+      }
+    },
     "Expanded" : {
       "comment" : "Read aloud for a heading that opens and closes a text: the text is showing.",
       "localizations" : {
@@ -8405,6 +8846,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "URL alternativo (opcional)"
+          }
+        }
+      }
+    },
+    "Faster" : {
+      "comment" : "At the fast end of a row of colours that stand for paces.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más rápido"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sneller"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais rápido"
           }
         }
       }
@@ -8636,6 +9100,29 @@
         }
       }
     },
+    "First week of the injury: %@" : {
+      "comment" : "Under a measurement of how the athlete walks. The placeholder is an average, as in “4.1 km/h”.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primera semana de la lesión: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eerste week van de blessure: %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primeira semana da lesão: %@"
+          }
+        }
+      }
+    },
     "Fitness Gaming" : {
       "comment" : "Kind of workout.",
       "localizations" : {
@@ -8802,6 +9289,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esquecimento de parar o relógio"
+          }
+        }
+      }
+    },
+    "Form changes with pace, hills and ground. A run outside your usual is no better or worse than one inside it." : {
+      "comment" : "Under the running form of a run. Neither a judgement nor advice.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La técnica cambia con el ritmo, las cuestas y el terreno. Una carrera fuera de tu rango habitual no es ni mejor ni peor que una dentro de él."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je looptechniek verandert met tempo, heuvels en ondergrond. Een run buiten je gebruikelijke bereik is niet beter of slechter dan een erbinnen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A técnica muda com o ritmo, as subidas e o piso. Uma corrida fora do teu intervalo habitual não é melhor nem pior do que uma dentro dele."
           }
         }
       }
@@ -9129,6 +9639,52 @@
         }
       }
     },
+    "GPX file" : {
+      "comment" : "A run as a file in the GPX format, which other apps read. A choice in a menu, and the title of the screen it opens.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivo GPX"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPX-bestand"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ficheiro GPX"
+          }
+        }
+      }
+    },
+    "Ground contact time" : {
+      "comment" : "The name of a measurement of running form, as Apple's Fitness app has it.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo de contacto con el suelo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grondcontacttijd"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo de contacto com o solo"
+          }
+        }
+      }
+    },
     "Gel" : {
       "comment" : "A kind of thing taken on a run: an energy gel. One of three choices beside Drink and Other.",
       "localizations" : {
@@ -9422,6 +9978,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Percebido"
+          }
+        }
+      }
+    },
+    "Heart rate from %lld to %lld bpm." : {
+      "comment" : "Read aloud for the chart of a run: the lowest and the highest heart rate in beats per minute.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Heart rate from %1$lld to %2$lld bpm."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardiaca de %1$lld a %2$lld ppm."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hartslag van %1$lld tot %2$lld bpm."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequência cardíaca de %1$lld a %2$lld bpm."
           }
         }
       }
@@ -9728,6 +10313,52 @@
         }
       }
     },
+    "Hide for this injury" : {
+      "comment" : "In the menu of the card about how the athlete walks during an injury: takes the card away.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar para esta lesión"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verberg voor deze blessure"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar para esta lesão"
+          }
+        }
+      }
+    },
+    "Hide start and finish" : {
+      "comment" : "Switch on the screen that exports a run as a file: takes the places where the run began and ended out of it.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar salida y llegada"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verberg start en finish"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar partida e chegada"
+          }
+        }
+      }
+    },
     "Hike" : {
       "comment" : "A kind of workout, as a noun: a hike.\nKind of workout, a noun: one hike.",
       "localizations" : {
@@ -9814,6 +10445,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quantos"
+          }
+        }
+      }
+    },
+    "How many steps you take in a minute, counting both feet. Walking in the run counts too." : {
+      "comment" : "Explains cadence.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuántos pasos das por minuto, contando los dos pies. También cuenta lo que camines durante la carrera."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoeveel stappen je per minuut zet, met beide voeten geteld. Wandelen tijdens de run telt ook mee."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quantos passos dás por minuto, contando os dois pés. Também conta o que caminhares durante a corrida."
           }
         }
       }
@@ -10017,6 +10671,75 @@
         }
       }
     },
+    "How far you get from one step to the next." : {
+      "comment" : "Explains stride length.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué distancia avanzas de un paso al siguiente."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoe ver je komt van de ene stap naar de volgende."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que distância avanças de um passo para o seguinte."
+          }
+        }
+      }
+    },
+    "How far your body moves up and down with each step." : {
+      "comment" : "Explains vertical oscillation.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuánto sube y baja tu cuerpo en cada paso."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoe ver je lichaam bij elke stap op en neer beweegt."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quanto o teu corpo sobe e desce em cada passo."
+          }
+        }
+      }
+    },
+    "How long a foot stays on the ground with each step." : {
+      "comment" : "Explains ground contact time.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuánto tiempo está el pie en el suelo en cada paso."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoelang een voet bij elke stap de grond raakt."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quanto tempo o pé fica no chão em cada passo."
+          }
+        }
+      }
+    },
     "How was this block?" : {
       "comment" : "Above the star rating when a plan is wrapped up. A block is a training plan.",
       "localizations" : {
@@ -10036,6 +10759,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Como correu este bloco?"
+          }
+        }
+      }
+    },
+    "How you walk" : {
+      "comment" : "Title of a card shown during an injury: how even the athlete's walking is, and how fast.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo caminas"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoe je wandelt"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como andas"
           }
         }
       }
@@ -12310,6 +13056,29 @@
         }
       }
     },
+    "Move or skip" : {
+      "comment" : "On a missed run that has its reason: opens the choice to move the run to another day or skip it.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover u omitir"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaats of sla over"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudar ou saltar"
+          }
+        }
+      }
+    },
     "Move Run" : {
       "localizations" : {
         "es-ES" : {
@@ -12395,6 +13164,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mudar para outro dia"
+          }
+        }
+      }
+    },
+    "Move to tomorrow" : {
+      "comment" : "Button on a notification about a missed run.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover a mañana"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaats naar morgen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudar para amanhã"
           }
         }
       }
@@ -12777,6 +13569,29 @@
         }
       }
     },
+    "no GPS" : {
+      "comment" : "Read aloud among the figures of one moment of a run: the watch did not know where it was.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sin GPS"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "geen gps"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sem GPS"
+          }
+        }
+      }
+    },
     "No Missed Days" : {
       "localizations" : {
         "es-ES" : {
@@ -12839,6 +13654,110 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ainda sem tendências"
+          }
+        }
+      }
+    },
+    "No usual range: that takes %lld outdoor runs at %@ from %@ up to this run. Found: %lld." : {
+      "comment" : "Under the running form of a run outdoors. The placeholders are the number 5, a pace range as in 5:14 – 5:46 /km, a date written out, and how many such runs there are.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "No usual range: that takes %1$lld outdoor runs at %2$@ from %3$@ up to this run. Found: %4$lld."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin rango habitual: hacen falta %1$lld carreras al aire libre a %2$@, desde el %3$@ hasta esta carrera. Encontradas: %4$lld."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen gebruikelijk bereik: daarvoor zijn %1$lld runs buiten met een tempo van %2$@ nodig, vanaf %3$@ tot deze run. Gevonden: %4$lld."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem intervalo habitual: são precisas %1$lld corridas ao ar livre a %2$@, a contar de %3$@ até esta corrida. Encontradas: %4$lld."
+          }
+        }
+      }
+    },
+    "No usual range: that takes %lld treadmill runs at %@ from %@ up to this run. Found: %lld." : {
+      "comment" : "Under the running form of a run on a treadmill. The placeholders are the number 5, a pace range as in 5:14 – 5:46 /km, a date written out, and how many such runs there are.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "No usual range: that takes %1$lld treadmill runs at %2$@ from %3$@ up to this run. Found: %4$lld."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin rango habitual: hacen falta %1$lld carreras en cinta a %2$@, desde el %3$@ hasta esta carrera. Encontradas: %4$lld."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen gebruikelijk bereik: daarvoor zijn %1$lld runs op de loopband met een tempo van %2$@ nodig, vanaf %3$@ tot deze run. Gevonden: %4$lld."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem intervalo habitual: são precisas %1$lld corridas na passadeira a %2$@, a contar de %3$@ até esta corrida. Encontradas: %4$lld."
+          }
+        }
+      }
+    },
+    "No usual range: this run was done in steps at different paces, so its averages say little next to those of other runs." : {
+      "comment" : "Under the running form of an interval session.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin rango habitual: esta carrera tuvo pasos a ritmos distintos, así que sus medias dicen poco junto a las de otras carreras."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen gebruikelijk bereik: deze run had stappen met verschillende tempo's, dus de gemiddelden zeggen weinig naast die van andere runs."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem intervalo habitual: esta corrida teve etapas a ritmos diferentes, por isso as suas médias dizem pouco ao lado das de outras corridas."
+          }
+        }
+      }
+    },
+    "No usual range: without a distance there is no pace to find similar runs by." : {
+      "comment" : "Under the running form of a run that has no distance.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin rango habitual: sin distancia no hay un ritmo con el que buscar carreras parecidas."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen gebruikelijk bereik: zonder afstand is er geen tempo om vergelijkbare runs mee te vinden."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem intervalo habitual: sem distância não há ritmo para encontrar corridas parecidas."
           }
         }
       }
@@ -13667,6 +14586,29 @@
         }
       }
     },
+    "Not enough readings from before the injury to compare with" : {
+      "comment" : "Under a measurement of how the athlete walks during an injury.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay suficientes lecturas de antes de la lesión para comparar"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te weinig metingen van vóór de blessure om mee te vergelijken"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há leituras suficientes de antes da lesão para comparar"
+          }
+        }
+      }
+    },
     "Not enough readings yet for your usual range" : {
       "localizations" : {
         "es-ES" : {
@@ -13730,6 +14672,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sem vontade"
+          }
+        }
+      }
+    },
+    "Not for this injury" : {
+      "comment" : "Button on a card during an injury: the athlete doesn't want to see how they walk, for example with a sore shoulder.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No para esta lesión"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet voor deze blessure"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não para esta lesão"
           }
         }
       }
@@ -14093,6 +15058,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registado para %@: pior hoje."
+          }
+        }
+      }
+    },
+    "Noted: %@" : {
+      "comment" : "Title of the notification after the athlete gave the reason for a missed run on the one before it. The placeholder is that reason, as 'Too busy' or 'Weather'.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anotado: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genoteerd: %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registado: %@"
           }
         }
       }
@@ -14471,6 +15459,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desligados"
+          }
+        }
+      }
+    },
+    "Older data" : {
+      "comment" : "Header above a text on how to share data from further back in Apple Health than the app can read now.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datos más antiguos"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oudere gegevens"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dados mais antigos"
           }
         }
       }
@@ -14882,6 +15893,29 @@
         }
       }
     },
+    "Opens the route full screen, with the pace and heart rate along it." : {
+      "comment" : "Read aloud after the name of the map on a run's page.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre la ruta a pantalla completa, con el ritmo y la frecuencia cardiaca a lo largo de ella."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opent de route op het hele scherm, met het tempo en de hartslag erbij."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre o percurso em ecrã inteiro, com o ritmo e a frequência cardíaca ao longo dele."
+          }
+        }
+      }
+    },
     "Other" : {
       "comment" : "A reason a run was missed or went differently than planned: none of the ones listed.\nThe last choice in a list: none of the above.",
       "localizations" : {
@@ -15107,6 +16141,58 @@
         }
       }
     },
+    "Pace me to my goal" : {
+      "comment" : "Switch on the page of a run planned for the day of a race: the Apple Watch then opens the run as Apple's Pacer, for the race's distance and goal time.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcarme el ritmo del objetivo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Houd me op mijn doeltempo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar-me o ritmo do objetivo"
+          }
+        }
+      }
+    },
+    "Pace mostly between %@ and %@ %@." : {
+      "comment" : "Read aloud for the chart of a run. First the slower pace, then the faster one, then the unit, as in: Pace mostly between 6:10 and 5:20 /km.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pace mostly between %1$@ and %2$@ %3$@."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ritmo casi siempre entre %1$@ y %2$@ %3$@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo meestal tussen %1$@ en %2$@ %3$@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ritmo quase sempre entre %1$@ e %2$@ %3$@."
+          }
+        }
+      }
+    },
     "Pace: %@" : {
       "localizations" : {
         "es-ES" : {
@@ -15153,7 +16239,7 @@
       }
     },
     "Pacer: %@" : {
-      "comment" : "Name for a watch workout that paces the athlete. The placeholder is the activity, as 'Running'.\nName of a pacer workout (a distance in a set time) with no name of its own. The placeholder is the activity, such as Running.",
+      "comment" : "Name for a watch workout that paces the athlete. The placeholder is the activity, as 'Running'.",
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {
@@ -15331,6 +16417,29 @@
         }
       }
     },
+    "Pauses: %lld." : {
+      "comment" : "Read aloud for the chart of a run: how many times it was paused, as in: Pauses: 2.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausas: %lld."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauzes: %lld."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausas: %lld."
+          }
+        }
+      }
+    },
     "Peak %@ kcal. Gaps are days with nothing logged — not days with nothing eaten." : {
       "localizations" : {
         "es-ES" : {
@@ -15420,6 +16529,29 @@
         }
       }
     },
+    "Pick another day…" : {
+      "comment" : "Button on a notification about a missed run: opens the app on the choice of a new day.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir otro día…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies een andere dag…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher outro dia…"
+          }
+        }
+      }
+    },
     "Pick the session this workout counts for. It doesn't have to be the same day or the same kind of workout." : {
       "localizations" : {
         "es-ES" : {
@@ -15483,6 +16615,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continuar de onde parei"
+          }
+        }
+      }
+    },
+    "Picture" : {
+      "comment" : "A choice in the menu that shares a run: as a picture, beside as a file.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afbeelding"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imagem"
           }
         }
       }
@@ -16671,6 +17826,35 @@
         }
       }
     },
+    "Readings on %lld of the last %lld days" : {
+      "comment" : "Under a measurement of how the athlete walks that has too few readings for a figure. The first number is 0 to 2; the second is 3 to 7.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Readings on %1$lld of the last %2$lld days"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecturas en %1$lld de los últimos %2$lld días"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metingen op %1$lld van de laatste %2$lld dagen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leituras em %1$lld dos últimos %2$lld dias"
+          }
+        }
+      }
+    },
     "Ready when you are" : {
       "localizations" : {
         "es-ES" : {
@@ -16872,6 +18056,66 @@
         }
       }
     },
+    "route.finish" : {
+      "comment" : "Read aloud for the mark on a map where a run ended.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Finish"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta"
+          }
+        }
+      }
+    },
+    "route.start" : {
+      "comment" : "Read aloud for the mark on a map where a run began.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Start"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salida"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partida"
+          }
+        }
+      }
+    },
     "Saved, but your watch still has the earlier version. Loopback tries again when it syncs with your server." : {
       "localizations" : {
         "es-ES" : {
@@ -16894,6 +18138,219 @@
         }
       }
     },
+    "Show the whole route" : {
+      "comment" : "Button on a map that was moved or zoomed: back to all of the run's route.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar toda la ruta"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon de hele route"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar o percurso inteiro"
+          }
+        }
+      }
+    },
+    "Slower" : {
+      "comment" : "At the slow end of a row of colours that stand for paces.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más lento"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langzamer"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais lento"
+          }
+        }
+      }
+    },
+    "Slower than %@ to faster than %@ %@. The faster, the wider the line." : {
+      "comment" : "Read aloud for the legend of a map of a run. First the slower pace, then the faster one, then the unit, as in: Slower than 6:10 to faster than 5:20 /km.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Slower than %1$@ to faster than %2$@ %3$@. The faster, the wider the line."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De más lento de %1$@ a más rápido de %2$@ %3$@. Cuanto más rápido, más ancha la línea."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Van langzamer dan %1$@ tot sneller dan %2$@ %3$@. Hoe sneller, hoe breder de lijn."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De mais lento do que %1$@ a mais rápido do que %2$@ %3$@. Quanto mais rápido, mais larga a linha."
+          }
+        }
+      }
+    },
+    "The pacer goes by the distance your watch measures, which usually comes out a little longer than the course. Stay slightly ahead of it to cross the finish line in time." : {
+      "comment" : "Under the switch Pace me to my goal, once it is on.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El ritmo marcado se guía por la distancia que mide tu reloj, que suele salir algo más larga que el recorrido. Mantente un poco por delante para cruzar la meta a tiempo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De pacer gaat uit van de afstand die je horloge meet, en die valt meestal iets langer uit dan het parcours. Blijf er iets op voorlopen om op tijd over de finish te komen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O ritmo guiado segue a distância que o relógio mede, que costuma ser um pouco maior do que a do percurso. Mantém-te ligeiramente à frente para cruzares a meta a tempo."
+          }
+        }
+      }
+    },
+    "The run over time" : {
+      "comment" : "Read aloud as the name of the chart of a run's pace and heart rate. What it shows is read after it.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La carrera a lo largo del tiempo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De run in de tijd"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A corrida ao longo do tempo"
+          }
+        }
+      }
+    },
+    "The file has your route, with the time and height at every point, and your heart rate and cadence if the run has them. It's for Files, a route planner or another training app." : {
+      "comment" : "On the screen that exports a run as a GPX file: what is in the file.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo contiene tu ruta, con la hora y la altitud en cada punto, y tu frecuencia cardiaca y tu cadencia si la carrera las tiene. Sirve para Archivos, un planificador de rutas u otra app de entrenamiento."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In het bestand staat je route, met de tijd en hoogte op elk punt, en je hartslag en cadans als de run die heeft. Het is voor Bestanden, een routeplanner of een andere trainingsapp."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O ficheiro tem o teu percurso, com a hora e a altitude em cada ponto, e a tua frequência cardíaca e cadência, se a corrida as tiver. Serve para a app Ficheiros, um planeador de percursos ou outra app de treino."
+          }
+        }
+      }
+    },
+    "The file is made on this phone and goes only where you send it." : {
+      "comment" : "On the screen that exports a run as a GPX file.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo se crea en este teléfono y solo va adonde tú lo envíes."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het bestand wordt op deze telefoon gemaakt en gaat alleen naar waar jij het heen stuurt."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O ficheiro é criado neste telemóvel e só vai para onde o enviares."
+          }
+        }
+      }
+    },
+    "The file shows exactly where you started and finished. If you run from home, anyone who has the file can see where you live." : {
+      "comment" : "On the screen that exports a run as a GPX file, while the start and the finish are in it.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo muestra exactamente dónde empezaste y terminaste. Si sales a correr desde casa, quien tenga el archivo puede ver dónde vives."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het bestand laat precies zien waar je bent gestart en gefinisht. Loop je vanaf huis, dan kan iedereen die het bestand heeft zien waar je woont."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O ficheiro mostra exatamente onde começaste e acabaste. Se corres a partir de casa, quem tiver o ficheiro consegue ver onde moras."
+          }
+        }
+      }
+    },
+    "The warm-up is left out too: do it before you start the run on your watch." : {
+      "comment" : "Under the switch Pace me to my goal, when the planned session has a warm-up.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El calentamiento también se omite: hazlo antes de iniciar la carrera en el reloj."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De warming-up valt ook weg: doe die voordat je de run op je horloge start."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O aquecimento também fica de fora: fá-lo antes de iniciares a corrida no relógio."
+          }
+        }
+      }
+    },
     "The watch has no cadence or power targets indoors, so this run goes without them." : {
       "localizations" : {
         "es-ES" : {
@@ -16912,6 +18369,120 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Em interior, o relógio não tem objetivos de cadência nem de potência, por isso esta corrida fica sem eles."
+          }
+        }
+      }
+    },
+    "To share older data as well, open the Settings app, go to Privacy & Security → Health → Loopback, tap Manage Access, and choose All Recorded Data and Future Data. Loopback then sends the older data by itself." : {
+      "comment" : "“Privacy & Security”, “Health”, “Manage Access” and “All Recorded Data and Future Data” are in Apple's Settings app: use the names it shows in your language.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para compartir también datos más antiguos, abre la app Ajustes, ve a Privacidad y seguridad → Salud → Loopback, toca Gestionar acceso y elige Todo lo registrado y datos futuros. Loopback envía entonces los datos más antiguos por sí solo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wil je ook oudere gegevens delen? Open de app Instellingen, ga naar Privacy en beveiliging → Gezondheid → Loopback, tik op Beheer toegang en kies Alle vastgelegde en toekomstige gegevens. Loopback verstuurt de oudere gegevens dan vanzelf."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para partilhares também dados mais antigos, abre a app Definições, vai a Privacidade e segurança → Saúde → Loopback, toca em Gerir acesso e escolhe Todos os dados registados e dados futuros. O Loopback envia depois os dados mais antigos sozinho."
+          }
+        }
+      }
+    },
+    "There is too little GPS in this run to tell the pace along the route." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay muy poco GPS en esta carrera para mostrar el ritmo a lo largo de la ruta."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is te weinig gps in deze run om het tempo langs de route te laten zien."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Há GPS a menos nesta corrida para mostrar o ritmo ao longo do percurso."
+          }
+        }
+      }
+    },
+    "This run never gets far enough from its start and finish to hide them. Switch this off to export all of it." : {
+      "comment" : "On the screen that exports a run as a GPX file: with the start and the finish hidden, nothing is left of the run.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta carrera no se aleja lo suficiente de la salida y la llegada para ocultarlas. Desactiva esta opción para exportarla entera."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze run komt niet ver genoeg van de start en finish om ze te verbergen. Zet dit uit om de hele run te exporteren."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta corrida nunca se afasta o suficiente da partida e da chegada para as ocultar. Desativa esta opção para a exportar toda."
+          }
+        }
+      }
+    },
+    "With this on, your watch opens the run as Apple's Pacer, which shows how far you are ahead of your goal or behind it. It takes the place of the session's steps and alerts; switch it off to have them back." : {
+      "comment" : "Under the switch Pace me to my goal, on the page of a run planned for the day of a race.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con esto, tu reloj abre la carrera con el ritmo marcado de Apple, que muestra cuánto vas por delante o por detrás de tu objetivo. Sustituye los pasos y las alertas de la sesión; desactívalo para recuperarlos."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiermee opent je horloge de run als Pacer van Apple, die laat zien hoe ver je voor- of achterloopt op je doel. Die komt in de plaats van de stappen en meldingen van de sessie; zet dit uit om ze terug te krijgen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com isto ligado, o relógio abre a corrida com o ritmo guiado da Apple, que mostra quanto vais à frente ou atrás do teu objetivo. Substitui as etapas e os alertas da sessão; desliga para os recuperares."
+          }
+        }
+      }
+    },
+    "Your watch didn't take the change, so nothing is different. Try again in a moment." : {
+      "comment" : "Under the switch Pace me to my goal, after changing it failed.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu reloj no aceptó el cambio, así que todo sigue igual. Inténtalo de nuevo en un momento."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je horloge nam de wijziging niet over, dus er is niets veranderd. Probeer het zo nog eens."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O relógio não aceitou a alteração, por isso está tudo na mesma. Tenta de novo daqui a pouco."
           }
         }
       }
@@ -17501,6 +19072,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Corrida"
+          }
+        }
+      }
+    },
+    "Running form" : {
+      "comment" : "Section title on a finished run: its cadence, ground contact time, vertical oscillation, stride length and power.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Técnica de carrera"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looptechniek"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Técnica de corrida"
+          }
+        }
+      }
+    },
+    "Running power" : {
+      "comment" : "The name of a measurement, as Apple's Fitness app has it.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potencia en carrera"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hardloopvermogen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potência de corrida"
           }
         }
       }
@@ -18643,6 +20260,29 @@
         }
       }
     },
+    "Show how I walk" : {
+      "comment" : "Button on a card during an injury: asks Apple Health for the readings and shows them.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar cómo camino"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon hoe ik wandel"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar como ando"
+          }
+        }
+      }
+    },
     "Show in iOS Calendar" : {
       "localizations" : {
         "es-ES" : {
@@ -19114,6 +20754,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saltar por agora"
+          }
+        }
+      }
+    },
+    "Skip it for good" : {
+      "comment" : "Button on a notification about a missed run: takes the run off the plan, which can't be undone.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir definitivamente"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sla definitief over"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saltar de vez"
           }
         }
       }
@@ -19594,6 +21257,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Parciais"
+          }
+        }
+      }
+    },
+    "spm" : {
+      "comment" : "Unit after a cadence: steps per minute, abbreviated as in Apple's Fitness app.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ppm"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "spm"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ppm"
           }
         }
       }
@@ -21135,6 +22821,29 @@
         }
       }
     },
+    "The injury has only just begun. There is a figure here once %lld days of it have readings." : {
+      "comment" : "On the card about how the athlete walks, on the first days of an injury. The placeholder is always 3.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La lesión acaba de empezar. Aquí habrá una cifra cuando %lld de sus días tengan lecturas."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De blessure is nog maar net begonnen. Hier staat een cijfer zodra er op %lld dagen ervan metingen zijn."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A lesão ainda agora começou. Haverá aqui um valor quando %lld dos seus dias tiverem leituras."
+          }
+        }
+      }
+    },
     "The last day you felt it. If a plan is running, you choose next how to go on with it." : {
       "localizations" : {
         "es-ES" : {
@@ -21627,6 +23336,29 @@
         }
       }
     },
+    "The shaded band is your own usual range: where about two in three of your days lay (%@)." : {
+      "comment" : "On the card about how the athlete walks, once the injury is over.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La banda sombreada es tu propio rango habitual: donde estuvieron unos dos de cada tres días (%@)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De gekleurde band is je eigen gebruikelijke bereik: waar ongeveer twee op de drie dagen lagen (%@)."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A faixa sombreada é o teu próprio intervalo habitual: onde ficaram cerca de dois em cada três dias (%@)."
+          }
+        }
+      }
+    },
     "The shaded band is your own usual range: where most of your days lay in the four weeks before the last seven days. Ordinary days fall outside it too. It is a description, not a health check." : {
       "localizations" : {
         "es-ES" : {
@@ -21734,6 +23466,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O total que bebeste durante a corrida."
+          }
+        }
+      }
+    },
+    "The week right before the first day is left out, because an injury is often there before it is logged, and so are days with another illness or injury. If this one began earlier, change its first day." : {
+      "comment" : "Explains which days the usual range of the athlete's walking comes from. The first day is that of the injury, which the athlete can change on its own screen.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La semana justo antes del primer día no se cuenta, porque una lesión suele estar ahí antes de registrarla, y tampoco los días con otra enfermedad o lesión. Si esta empezó antes, cambia su primer día."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De week vlak vóór de eerste dag telt niet mee, omdat een blessure er vaak al is voordat je haar meldt, en dagen met een andere ziekte of blessure ook niet. Begon deze eerder, pas dan de eerste dag aan."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A semana logo antes do primeiro dia não conta, porque uma lesão muitas vezes já lá está antes de ser registada, e os dias com outra doença ou lesão também não. Se esta começou mais cedo, altera o primeiro dia."
           }
         }
       }
@@ -22079,6 +23834,29 @@
         }
       }
     },
+    "This card disappears two weeks after the last day of the injury." : {
+      "comment" : "On the card about how the athlete walks, once the injury is over.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta tarjeta desaparece dos semanas después del último día de la lesión."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze kaart verdwijnt twee weken na de laatste dag van de blessure."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este cartão desaparece duas semanas depois do último dia da lesão."
+          }
+        }
+      }
+    },
     "This device has no camera Loopback can scan with. Go back and sign in with your username and password." : {
       "localizations" : {
         "es-ES" : {
@@ -22389,6 +24167,29 @@
         }
       }
     },
+    "This stays on your iPhone. It isn't sent to your server, and your coach doesn't see it." : {
+      "comment" : "About how even the athlete's steps are and how fast they walk, read from Apple Health.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto se queda en tu iPhone. No se envía a tu servidor y tu entrenador no lo ve."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit blijft op je iPhone. Het gaat niet naar je server en je coach ziet het niet."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isto fica no teu iPhone. Não é enviado para o teu servidor e o treinador não o vê."
+          }
+        }
+      }
+    },
     "This will re-extract and re-send all workouts to the server." : {
       "localizations" : {
         "es-ES" : {
@@ -22610,6 +24411,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Falta de tempo"
+          }
+        }
+      }
+    },
+    "Too few of those runs have this figure for a usual range" : {
+      "comment" : "Under a figure of a run, where the other figures have a usual range from earlier runs.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muy pocas de esas carreras tienen este dato para un rango habitual"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te weinig van die runs hebben dit gegeven voor een gebruikelijk bereik"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poucas dessas corridas têm este dado para um intervalo habitual"
+          }
+        }
+      }
+    },
+    "Too few readings for a figure: there are some on %lld of the last %lld days, and it takes %lld." : {
+      "comment" : "On the card about how the athlete walks. Numbers of days: those with readings, the days looked at (3 to 7), and the days with readings that are needed (always 3).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Too few readings for a figure: there are some on %1$lld of the last %2$lld days, and it takes %3$lld."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muy pocas lecturas para dar una cifra: las hay en %1$lld de los últimos %2$lld días y hacen falta %3$lld."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te weinig metingen voor een cijfer: ze zijn er op %1$lld van de laatste %2$lld dagen, en er zijn er %3$lld nodig."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leituras insuficientes para um valor: há em %1$lld dos últimos %2$lld dias e são precisos %3$lld."
           }
         }
       }
@@ -23256,6 +25109,29 @@
         }
       }
     },
+    "Vertical oscillation" : {
+      "comment" : "The name of a measurement of running form, as Apple's Fitness app has it.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oscilación vertical"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verticale oscillatie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oscilação vertical"
+          }
+        }
+      }
+    },
     "View Mode" : {
       "localizations" : {
         "es-ES" : {
@@ -23388,6 +25264,75 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caminhada"
+          }
+        }
+      }
+    },
+    "Walking Asymmetry" : {
+      "comment" : "The name of a measurement, as Apple's Health app writes it in your language.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asimetría de la marcha"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asymmetrie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assimetria a andar"
+          }
+        }
+      }
+    },
+    "Walking Speed" : {
+      "comment" : "The name of a measurement, as Apple's Health app writes it in your language.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidad de la marcha"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wandelsnelheid"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidade a andar"
+          }
+        }
+      }
+    },
+    "Walking asymmetry is the share of your walking in which one foot moves faster or slower than the other. The lower it is, the more even your steps." : {
+      "comment" : "Explains a measurement. Name it as Apple's Health app does in your language.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La asimetría de la marcha es la parte de tu caminar en la que un pie se mueve más rápido o más lento que el otro. Cuanto más baja, más parejos son tus pasos."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asymmetrie is het deel van je wandelen waarin de ene voet sneller of langzamer beweegt dan de andere. Hoe lager, hoe gelijkmatiger je stappen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A assimetria a andar é a parte do tempo em que um pé se move mais depressa ou mais devagar do que o outro. Quanto mais baixa, mais regulares são os teus passos."
           }
         }
       }
@@ -24061,6 +26006,29 @@
         }
       }
     },
+    "What should happen with %@? If you leave it, your coach brings it up." : {
+      "comment" : "Notification after the reason for a missed run was given, with buttons to move the run or skip it. The placeholder is the run's name.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué hacemos con %@? Si no haces nada, tu entrenador lo retomará."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat moet er met %@ gebeuren? Doe je niets, dan komt je coach erop terug."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que fazer com %@? Se não fizeres nada, o treinador volta ao assunto."
+          }
+        }
+      }
+    },
     "What should your coach see?" : {
       "localizations" : {
         "es-ES" : {
@@ -24079,6 +26047,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O que deve o treinador ver?"
+          }
+        }
+      }
+    },
+    "What these figures are" : {
+      "comment" : "Button under a run's running form: shows a sentence about each measurement.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué son estos datos"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat deze gegevens zijn"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que são estes dados"
           }
         }
       }
@@ -24640,6 +26631,29 @@
         }
       }
     },
+    "Within your usual %@" : {
+      "comment" : "Under a figure of a run that lies in the athlete's own usual range. The placeholder is a range with its unit, as in 165 – 171 spm.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dentro de tu rango habitual: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Binnen je gebruikelijke %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dentro do teu intervalo habitual: %@"
+          }
+        }
+      }
+    },
     "Work" : {
       "comment" : "A step in an interval workout: the hard part, as opposed to the recovery.",
       "localizations" : {
@@ -25186,6 +27200,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Já tens %@ hoje."
+          }
+        }
+      }
+    },
+    "You already have %@ tomorrow. Pick another day for %@, or skip it." : {
+      "comment" : "Notification after the reason for a missed run was given. First placeholder: what is planned tomorrow. Second: the missed run.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You already have %1$@ tomorrow. Pick another day for %2$@, or skip it."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mañana ya tienes %1$@. Elige otro día para %2$@ u omite esa carrera."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt morgen al %1$@. Kies een andere dag voor %2$@, of sla die run over."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amanhã já tens %1$@. Escolhe outro dia para %2$@ ou salta essa corrida."
           }
         }
       }
@@ -25819,6 +27862,29 @@
         }
       }
     },
+    "Your iPhone measures this by itself on days when you walk with it near your waist, in a trouser pocket for example." : {
+      "comment" : "About how even the athlete's steps are and how fast they walk.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu iPhone lo mide solo los días en que caminas llevándolo cerca de la cintura, por ejemplo en un bolsillo del pantalón."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je iPhone meet dit vanzelf op dagen dat je wandelt met de telefoon bij je middel, bijvoorbeeld in je broekzak."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O iPhone mede isto sozinho nos dias em que andas com ele perto da cintura, por exemplo num bolso das calças."
+          }
+        }
+      }
+    },
     "Your illness is on record for your coach." : {
       "localizations" : {
         "es-ES" : {
@@ -26440,6 +28506,64 @@
         }
       }
     },
+    "Your usual is where most of your last %lld outdoor runs at %@ lay, counted from %@ up to this run." : {
+      "comment" : "Under the running form of a run outdoors. The placeholders are a number of at least 5, a pace range as in 5:14 – 5:46 /km, and a date written out.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your usual is where most of your last %1$lld outdoor runs at %2$@ lay, counted from %3$@ up to this run."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo habitual es donde quedó la mayoría de tus últimas %1$lld carreras al aire libre a %2$@, contando desde el %3$@ hasta esta carrera."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruikelijk is waar de meeste van je laatste %1$lld runs buiten met een tempo van %2$@ lagen, geteld vanaf %3$@ tot deze run."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O habitual é onde ficou a maioria das tuas últimas %1$lld corridas ao ar livre a %2$@, a contar de %3$@ até esta corrida."
+          }
+        }
+      }
+    },
+    "Your usual is where most of your last %lld treadmill runs at %@ lay, counted from %@ up to this run." : {
+      "comment" : "Under the running form of a run on a treadmill. The placeholders are a number of at least 5, a pace range as in 5:14 – 5:46 /km, and a date written out.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your usual is where most of your last %1$lld treadmill runs at %2$@ lay, counted from %3$@ up to this run."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo habitual es donde quedó la mayoría de tus últimas %1$lld carreras en cinta a %2$@, contando desde el %3$@ hasta esta carrera."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruikelijk is waar de meeste van je laatste %1$lld runs op de loopband met een tempo van %2$@ lagen, geteld vanaf %3$@ tot deze run."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O habitual é onde ficou a maioria das tuas últimas %1$lld corridas na passadeira a %2$@, a contar de %3$@ até esta corrida."
+          }
+        }
+      }
+    },
     "Your widgets and the Apple Watch app take the theme too. On the watch it is always dark." : {
       "localizations" : {
         "es-ES" : {
@@ -26672,6 +28796,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "até à semana %lld"
+          }
+        }
+      }
+    },
+    "Cadence" : {
+      "comment" : "The name of a measurement: steps per minute while running.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cadencia"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cadans"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cadência"
           }
         }
       }
@@ -27916,6 +30063,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "fratura de stress"
+          }
+        }
+      }
+    },
+    "Stride length" : {
+      "comment" : "The name of a measurement of running form, as Apple's Fitness app has it.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longitud de zancada"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Staplengte"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprimento da passada"
           }
         }
       }

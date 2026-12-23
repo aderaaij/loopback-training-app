@@ -305,6 +305,20 @@ struct NextRunSnapshotTests {
         #expect(without == "Sun")
     }
 
+    @Test func theCircleIsSpokenInWords() {
+        let now = Self.moment(10)
+        func spoken(_ session: UpcomingSession) -> String {
+            NextRunWording.spoken(session, now: now, calendar: Self.calendar, locale: Self.british)
+        }
+        let tomorrow = DayWording.standalone(String(localized: "tomorrow"))
+        let timed = Self.run("Tempo", day: 11, hour: 7, minute: 30, length: "45 min")
+        #expect(spoken(.run(timed)) == "Tempo, \(tomorrow), 07:30, 45 min")
+        // Neither a time nor a length: nothing is left where they would be.
+        #expect(spoken(.run(Self.run("Fartlek", day: 15))) == "Fartlek, Sunday")
+        #expect(spoken(.strength(Self.strength("Legs", day: 11)))
+            == "Legs, \(tomorrow), \(String(localized: "Strength"))")
+    }
+
     // MARK: - A place in a Smart Stack
 
     @Test func theDayOfARunMattersMost() {
@@ -326,6 +340,59 @@ struct NextRunSnapshotTests {
         let unknown = NextRunContent(nil, at: now, calendar: Self.calendar)
         #expect(nothingPlanned.relevance(at: now, calendar: Self.calendar) == 0)
         #expect(unknown.relevance(at: now, calendar: Self.calendar) == 0)
+    }
+
+    // MARK: - When the watch's Smart Stack brings it up
+
+    private static func times(_ snapshot: NextRunSnapshot?, from now: Date) -> [NextRunContent.SmartStackTime] {
+        NextRunContent.smartStackTimes(for: snapshot, from: now, calendar: calendar)
+    }
+
+    @Test func aRunWithATimeMattersAroundThatTime() {
+        let snapshot = NextRunSnapshot(runs: [Self.run("Tempo", day: 11, hour: 18, minute: 30)])
+        #expect(Self.times(snapshot, from: Self.moment(10)) == [
+            .init(interval: DateInterval(start: Self.moment(11, 17, 30), end: Self.moment(11, 19, 30)), isPlannedTime: true),
+        ])
+    }
+
+    @Test func aRunWithoutATimeMattersInTheMorningOfItsDay() {
+        let snapshot = NextRunSnapshot(runs: [Self.run("Easy run", day: 11)])
+        #expect(Self.times(snapshot, from: Self.moment(10)) == [
+            .init(interval: DateInterval(start: Self.moment(11, 6), end: Self.moment(11, 10)), isPlannedTime: false),
+        ])
+    }
+
+    @Test func everyRunAheadHasItsTime() {
+        let snapshot = NextRunSnapshot(runs: [Self.run("Tempo", day: 11, hour: 7), Self.run("Long run", day: 15)])
+        #expect(Self.times(snapshot, from: Self.moment(10)).map(\.interval.start) == [Self.moment(11, 6), Self.moment(15, 6)])
+    }
+
+    @Test func aTimeStaysUntilItIsOverAndIsThenLeftOut() {
+        let snapshot = NextRunSnapshot(runs: [Self.run("Tempo", day: 11, hour: 7)])
+        #expect(Self.times(snapshot, from: Self.moment(11, 7, 59)).count == 1)
+        #expect(Self.times(snapshot, from: Self.moment(11, 8)).isEmpty)
+
+        let easy = NextRunSnapshot(runs: [Self.run("Easy run", day: 11)])
+        #expect(Self.times(easy, from: Self.moment(11, 9, 59)).count == 1)
+        #expect(Self.times(easy, from: Self.moment(11, 10)).isEmpty)
+    }
+
+    @Test func aRunSoonAfterMidnightMattersFromTheEveningBefore() {
+        let snapshot = NextRunSnapshot(runs: [Self.run("Night run", day: 11, hour: 0, minute: 30)])
+        #expect(Self.times(snapshot, from: Self.moment(10)).first?.interval.start == Self.moment(10, 23, 30))
+    }
+
+    /// The clocks go forward in Lisbon on 29 March 2026.
+    @Test func theMorningIsTheClocksOnTheDayTheClocksChange() {
+        let snapshot = NextRunSnapshot(runs: [Self.run("Long run", day: 29)])
+        #expect(Self.times(snapshot, from: Self.moment(28)).first?.interval
+            == DateInterval(start: Self.moment(29, 6), end: Self.moment(29, 10)))
+    }
+
+    @Test func withoutARunNoTimeMatters() {
+        #expect(Self.times(nil, from: Self.moment(10)).isEmpty)
+        #expect(Self.times(NextRunSnapshot(runs: []), from: Self.moment(10)).isEmpty)
+        #expect(Self.times(NextRunSnapshot(runs: [], strength: [Self.strength("Legs", day: 11)]), from: Self.moment(10)).isEmpty)
     }
 
     // MARK: - The week ahead
