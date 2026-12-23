@@ -386,6 +386,14 @@ struct WorkoutDetailView: View {
             guard let detailed, let found = await workoutManager.getSameRouteRuns(for: detailed) else { return }
             sameRoute = found
         }
+        // Rated on the watch or in the Fitness app while this page was open.
+        .onChange(of: workoutManager.ratings[summary.id]) { _, rating in
+            guard let detailed, detailed.effortScore != rating else { return }
+            Task {
+                guard let read = await workoutManager.getDetailedWorkout(for: summary.id) else { return }
+                self.detailed = read
+            }
+        }
         .task {
             // HealthKit detail and server plan-linkage load in parallel; the
             // context call 404s (→ nil) for workouts the server never saw,

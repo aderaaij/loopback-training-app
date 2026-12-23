@@ -109,7 +109,7 @@ nonisolated struct StrengthAppWorkout: Decodable, Sendable, Equatable {
 
 /// A workout and the planned session it counts for, as the workout list and
 /// the upload response carry it, with whether the coach wrote an analysis
-/// of it. Everything else in those rows is ignored.
+/// of it and how hard the athlete said it was. Everything else in those rows is ignored.
 nonisolated struct WorkoutPlanLink: Decodable, Sendable {
     let id: UUID
     let planWorkoutId: UUID?
@@ -118,9 +118,11 @@ nonisolated struct WorkoutPlanLink: Decodable, Sendable {
     let planLinkManual: Bool?
     /// Absent on servers that predate analyses.
     let hasAnalysis: Bool?
+    var effortScore: Double? = nil
 
     enum CodingKeys: String, CodingKey {
         case id
+        case effortScore = "effort_score"
         case planWorkoutId = "plan_workout_id"
         case planLinkManual = "plan_link_manual"
         case hasAnalysis = "has_analysis"

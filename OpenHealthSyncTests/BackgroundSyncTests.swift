@@ -26,7 +26,8 @@ struct BackgroundSyncTests {
     @Test func watchesForWhatIsSharedRightAway() {
         sync.setUp(domains: [.training, .activity])
         #expect(sync.observedTypes == [
-            HKObjectType.workoutType(), HKQuantityType(.stepCount), HKQuantityType(.activeEnergyBurned),
+            HKObjectType.workoutType(), HKQuantityType(.workoutEffortScore),
+            HKQuantityType(.stepCount), HKQuantityType(.activeEnergyBurned),
         ])
         sync.tearDown()
     }
@@ -34,7 +35,9 @@ struct BackgroundSyncTests {
     @Test func aDomainSwitchedOffIsNoLongerWatched() {
         sync.setUp(domains: .all)
         sync.setUp(domains: [.training, .body])
-        #expect(sync.observedTypes == [HKObjectType.workoutType(), HKQuantityType(.bodyMass)])
+        #expect(sync.observedTypes == [
+            HKObjectType.workoutType(), HKQuantityType(.workoutEffortScore), HKQuantityType(.bodyMass),
+        ])
         sync.tearDown()
     }
 

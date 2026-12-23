@@ -57,14 +57,14 @@ class BackgroundSyncManager {
             for (type, frequency) in domain.observedTypes {
                 frequencies[type] = frequency
                 guard observers[type] == nil else { continue }
-                // Workouts drive extraction; everything else drives the metrics
+                // Workouts and their ratings drive extraction; everything else drives the metrics
                 // pass, which re-reads its whole window and so doesn't care
                 // which type woke it.
                 let isWorkout = domain == .training
                 startObserver(for: type) { [weak self] in
                     guard let self else { return }
                     if isWorkout {
-                        AppLog.health.info("New workout detected, extracting")
+                        AppLog.health.info("Workouts updated (\(type.identifier, privacy: .public)), extracting")
                         await self.workoutManager.extractNewWorkouts()
                         await self.workoutManager.scheduleManager?.rereadAfterWorkoutSync()
                     } else {
