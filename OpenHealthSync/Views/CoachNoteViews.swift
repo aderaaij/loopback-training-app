@@ -45,7 +45,7 @@ struct CoachNoteDisclosure: View {
                         .foregroundStyle(LB.accent)
                         .accessibilityHidden(true)
                 }
-                .contentShape(Rectangle())
+                .lbLineTarget()
             }
             .buttonStyle(.plain)
             .accessibilityValue(isOpen

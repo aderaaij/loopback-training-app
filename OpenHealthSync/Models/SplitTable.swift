@@ -15,14 +15,19 @@ struct SplitTable {
     let splitMeters: Double
 
     private let fastest: Double?
-    private let slowest: Double?
+    /// The difference in pace that takes a bar from its longest to its
+    /// shortest: the one between the fastest and the slowest split, and never
+    /// less than a tenth of the pace. Without that, four seconds apart in an
+    /// even run looked like a kilometer run at half the speed.
+    private let spread: Double
 
     init(splits: [Split], splitMeters: Double) {
         self.splits = splits
         self.splitMeters = splitMeters
         let paces = splits.filter { Self.isWhole($0, of: splitMeters) && $0.pace > 0 }.map(\.pace)
         fastest = paces.min()
-        slowest = paces.max()
+        let least = (paces.min() ?? 0) * 0.1
+        spread = max((paces.max() ?? 0) - (paces.min() ?? 0), least)
     }
 
     /// The workout's splits in the athlete's unit; nil without a route.
@@ -46,8 +51,8 @@ struct SplitTable {
     /// or slower than every whole split stays within the scale of those.
     func barFraction(_ split: Split) -> Double {
         guard split.pace > 0 else { return 0 }
-        guard let fastest, let slowest, slowest > fastest else { return 1 }
-        let fraction = 0.45 + (slowest - split.pace) / max(slowest - fastest, 1) * 0.55
+        guard let fastest, spread > 0 else { return 1 }
+        let fraction = 1 - (split.pace - fastest) / spread * 0.55
         return min(max(fraction, 0.1), 1)
     }
 

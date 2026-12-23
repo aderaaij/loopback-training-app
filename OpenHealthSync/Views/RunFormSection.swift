@@ -108,7 +108,7 @@ struct RunFormSection: View {
                     .accessibilityHidden(true)
             }
             .foregroundStyle(LB.accent)
-            .contentShape(Rectangle())
+            .lbLineTarget()
         }
         .buttonStyle(.plain)
         .accessibilityValue(explains
