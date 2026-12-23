@@ -88,6 +88,89 @@ import WorkoutKit
         #expect(other.blocks.first?.steps.first?.step.alert is HeartRateRangeAlert)
     }
 
+    // MARK: - A step's name
+
+    private func session(
+        _ title: String, iterations: Int = 1,
+        steps: String = #"{"purpose":"work","goal":{"type":"distance","unit":"kilometers","value":8.4}}"#
+    ) throws -> QueuedWorkoutComposition {
+        try composition("""
+        {"id":"bacc2e7d-53f5-4582-935a-96275134af26","displayName":"\(title)","activityType":"running",
+         "location":"outdoor","scheduledDate":"2026-12-02T06:30:00Z",
+         "warmup":{"goal":{"type":"time","unit":"seconds","value":600}},
+         "blocks":[{"iterations":\(iterations),"steps":[\(steps)]}],
+         "cooldown":{"goal":{"type":"time","unit":"seconds","value":600}}}
+        """)
+    }
+
+    private func stepNames(_ workout: CustomWorkout) -> [String?] {
+        workout.blocks.flatMap(\.steps).map(\.step.displayName)
+    }
+
+    @Test func theOneMainStepIsNamedAfterTheSession() throws {
+        let workout = try WorkoutCompositionBuilder.buildCustomWorkout(from: session("Easy run"))
+        #expect(stepNames(workout) == ["Easy run"])
+        // The watch has its own names for these.
+        #expect(workout.warmup?.displayName == nil)
+        #expect(workout.cooldown?.displayName == nil)
+    }
+
+    @Test func theNameIsOnEveryPieceOfAStepCutForTheDistanceAlerts() throws {
+        let workout = try WorkoutCompositionBuilder.buildCustomWorkout(
+            from: session("Easy run"), alertEvery: DistanceAlert.Interval(value: 1, unit: .kilometers)
+        )
+        #expect(workout.blocks.map(\.iterations) == [8, 1])
+        #expect(stepNames(workout) == ["Easy run", "Easy run"])
+    }
+
+    @Test func aStepOfASessionWithMoreOfThemHasNoName() throws {
+        #expect(stepNames(try WorkoutCompositionBuilder.buildCustomWorkout(from: composition(intervals))) == [nil, nil])
+        // One step, but run four times: the title is the four together.
+        #expect(stepNames(try WorkoutCompositionBuilder.buildCustomWorkout(from: session("4 × 2 km", iterations: 4))) == [nil])
+        let two = #"{"purpose":"work","goal":{"type":"open"}},{"purpose":"work","goal":{"type":"open"}}"#
+        #expect(stepNames(try WorkoutCompositionBuilder.buildCustomWorkout(from: session("Progression", steps: two))) == [nil, nil])
+    }
+
+    @Test func aTitleTooLongOrEmptyIsNoName() throws {
+        let longest = String(repeating: "a", count: WorkoutCompositionBuilder.longestStepName)
+        #expect(try WorkoutCompositionBuilder.mainStepName(for: session(longest)) == longest)
+        #expect(try WorkoutCompositionBuilder.mainStepName(for: session(longest + "a")) == nil)
+        #expect(try WorkoutCompositionBuilder.mainStepName(for: session("  Easy run ")) == "Easy run")
+        #expect(try WorkoutCompositionBuilder.mainStepName(for: session("  ")) == nil)
+        #expect(try WorkoutCompositionBuilder.mainStepName(for: session(#"Easy\nrun"#)) == nil)
+    }
+
+    /// The session goes to the watch app in this form, and comes back from a
+    /// recorded run. The app also holds a session built anew against the one
+    /// on the watch to see whether it has changed: equal has to stay equal,
+    /// or it would be put on the watch again.
+    @Test func theNameSurvivesBeingWrittenDownAndTheSameSessionStaysTheSame() throws {
+        let source = try session("Easy run")
+        let first = WorkoutPlan(.custom(try WorkoutCompositionBuilder.buildCustomWorkout(from: source)), id: source.id)
+        let again = WorkoutPlan(.custom(try WorkoutCompositionBuilder.buildCustomWorkout(from: source)), id: source.id)
+        #expect(first.workout == again.workout)
+        #expect(try first.dataRepresentation == again.dataRepresentation)
+
+        let back = try WorkoutPlan(from: first.dataRepresentation)
+        guard case .custom(let custom) = back.workout else {
+            Issue.record("Not a custom workout any more")
+            return
+        }
+        #expect(stepNames(custom) == ["Easy run"])
+        #expect(back.workout == first.workout)
+    }
+
+    /// A run from before steps had names, held against its session with one:
+    /// the comparison goes by goals and targets.
+    @Test func theNameIsNoPartOfComparingARunWithItsSession() throws {
+        let named = try WorkoutCompositionBuilder.buildCustomWorkout(from: session("Easy run"))
+        let unnamed = try WorkoutCompositionBuilder.buildCustomWorkout(
+            from: session(String(repeating: "Easy run ", count: 5).trimmingCharacters(in: .whitespaces))
+        )
+        #expect(stepNames(unnamed) == [nil])
+        #expect(PlannedSession(named) == PlannedSession(unnamed))
+    }
+
     /// An older app meets a newer server's vocabulary: nothing fails, each
     /// unknown word falls back.
     @Test func wordsTheAppDoesNotKnowFallBack() throws {

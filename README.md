@@ -37,6 +37,7 @@ Fetches planned workouts from your Loopback Server and schedules them on Apple W
 - Structured workouts with warm-up, interval blocks, and cooldown
 - Training goals (distance, time, energy, open)
 - Training alerts for heart rate zones, pace, cadence, and power. Pace alerts go by your current pace, or by your average pace if you choose that in Settings under Training
+- A run with one main part goes to your watch with that part named after the run, so an easy run doesn't say "Work"
 - Your coach's note on a session, why it is in the plan and how to run it, on the planned run's page and with the plan on the page of the finished run
 - Auto-sync: new queued workouts are pulled automatically on app launch and foreground
 - Queue lifecycle preserved (pending → synced → completed) for full traceability
