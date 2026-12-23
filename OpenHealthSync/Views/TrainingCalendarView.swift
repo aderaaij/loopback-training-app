@@ -15,6 +15,7 @@ struct TrainingCalendarView: View {
     @AppStorage("weekStartsOnMonday") private var weekStartsOnMonday: Bool = true
     @Environment(SetbackStore.self) private var setbackStore
     @Environment(RunCheckInStore.self) private var runCheckIns
+    @Environment(TimeAwayStore.self) private var timeAway
 
     private var calendar: Calendar {
         var cal = Calendar.current
@@ -98,6 +99,12 @@ struct TrainingCalendarView: View {
                     missedWorkoutDetector: missedWorkoutDetector
                 )
                 .padding(.top, LB.Space.md)
+
+                if TimeAwayCard.isShown(scheduleManager, timeAway) {
+                    TimeAwayCard()
+                        .lbScreenEdge()
+                        .padding(.top, LB.Space.xl)
+                }
             }
             .padding(.bottom, LB.Space.lg)
             // The page is exactly as wide as the screen, whatever a child

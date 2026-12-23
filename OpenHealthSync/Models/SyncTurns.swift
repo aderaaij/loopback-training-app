@@ -39,6 +39,31 @@ final class SyncTurns {
     }
 }
 
+/// Has the changes to one planned session run one after the other, each from
+/// its request to the server up to the watch. A move, a skip, an edit of the
+/// coach's and the treadmill switch each read the session, or take it off
+/// the watch for a moment, and must not find it halfway another one. Other
+/// sessions don't wait. A change must not start another on the same session:
+/// that one would wait for the first to end.
+@MainActor
+final class SessionTurns {
+    private var last: [UUID: Task<Void, Never>] = [:]
+
+    /// Runs `work` once every change to the session before it has ended.
+    func run<T>(_ session: UUID, _ work: () async throws -> T) async rethrows -> T {
+        let previous = last[session]
+        let (ended, end) = AsyncStream.makeStream(of: Void.self)
+        let turn = Task { for await _ in ended {} }
+        last[session] = turn
+        defer {
+            end.finish()
+            if last[session] == turn { last[session] = nil }
+        }
+        await previous?.value
+        return try await work()
+    }
+}
+
 /// Waits for `task`, but no longer than `seconds`. Unlike `withTimeLimit` it
 /// leaves the task running: for work that is worth a wait and has to be
 /// finished either way.

@@ -58,6 +58,13 @@ class WorkoutScheduleManager {
     private var completionLog = WatchCompletionLog()
     /// The finished sessions the server was told of this launch.
     private var doneReports = DoneReports()
+    /// Which sessions the athlete said will be on a treadmill, or not.
+    private var treadmill = TreadmillSessions()
+    /// The sessions whose place is being changed right now, and how many
+    /// changes there have been: a pass that read the server before one ended
+    /// must not act on what it read.
+    private var changingLocation: Set<UUID> = []
+    private var locationChanges = 0
     /// Whether the server gave the links this launch. Cached ones are good
     /// enough to draw with, but not to take a session off the watch, nor
     /// for an action to say that every session already has a run.
@@ -104,6 +111,8 @@ class WorkoutScheduleManager {
     private var celebrationSnoozedIds: Set<UUID> = []
 
     private let apiClient: WorkoutAPIClient
+    /// Changes to one session, one at a time.
+    private let sessionTurns = SessionTurns()
     /// Refreshes and automatic checks, one at a time: two at once would each
     /// take the same edit and put its session on the watch.
     private var passes = SyncTurns()
@@ -151,7 +160,7 @@ class WorkoutScheduleManager {
 
     init(apiClient: WorkoutAPIClient) {
         self.apiClient = apiClient
-        self.feedbackSync = FeedbackSyncService(apiClient: apiClient)
+        self.feedbackSync = FeedbackSyncService(apiClient: apiClient, turns: sessionTurns)
     }
 
     /// Fallback source of truth for plan workouts whose API-supplied `scheduled_date`
@@ -881,11 +890,7 @@ class WorkoutScheduleManager {
     /// the queue item's id. False when the watch had no room for it.
     @discardableResult
     private func scheduleOnWatch(_ composition: QueuedWorkoutComposition) async throws -> Bool {
-        let customWorkout = try WorkoutCompositionBuilder.buildCustomWorkout(
-            from: composition,
-            alertEvery: DistanceAlert.currentInterval()
-        )
-        let plan = WorkoutPlan(.custom(customWorkout), id: composition.id)
+        let plan = try watchPlan(for: composition)
 
         let dateComponents = Calendar.current.dateComponents(
             [.year, .month, .day, .hour, .minute],
@@ -893,6 +898,17 @@ class WorkoutScheduleManager {
         )
 
         return await putOnWatch(plan, at: dateComponents)
+    }
+
+    /// The session as it goes on the watch, where the athlete said they run
+    /// it. Its id stays the session's.
+    private func watchPlan(for composition: QueuedWorkoutComposition) throws -> WorkoutPlan {
+        let workout = try WorkoutCompositionBuilder.buildCustomWorkout(
+            from: composition.asRun(treadmill.choices),
+            alertEvery: DistanceAlert.currentInterval(),
+            paceAlert: PaceAlert.stored()
+        )
+        return WorkoutPlan(.custom(workout), id: composition.id)
     }
 
     // MARK: - Room on the Watch
@@ -1004,44 +1020,54 @@ class WorkoutScheduleManager {
         return furthest.map { ($0.session, false) }
     }
 
-    // MARK: - Distance Alerts
+    // MARK: - Alert Settings
 
-    /// Rebuilds the runs already on the watch after the distance alert
-    /// setting changed; new ones pick it up as they are scheduled. Each run
-    /// keeps the day the watch has it on. Best-effort: a run the server can't
-    /// describe right now keeps its old alerts.
-    func reapplyDistanceAlerts() async {
-        await SyncPositions.asOnePass { await rebuildForDistanceAlerts() }
+    /// The distance or pace alert setting changed (`AlertRebuild`), and the
+    /// runs already on the watch are to follow; new ones pick it up as they
+    /// are scheduled. The restore pass does it, now or, when the server
+    /// can't be reached, with a later sync. Waits its turn behind a sync,
+    /// which may do it first.
+    func reapplyAlertSettings() async {
+        await SyncPositions.asOnePass {
+            await passes.run {
+                guard AlertRebuild.owed() != nil else { return }
+                await self.restoreMissingWorkouts()
+            }
+        }
     }
 
-    private func rebuildForDistanceAlerts() async {
-        guard await WorkoutScheduler.shared.authorizationState == .authorized else { return }
-
-        let expected: [QueuedWorkoutComposition]
-        do {
-            expected = try await apiClient.fetchScheduledQueue(from: Calendar.current.startOfDay(for: Date()))
-        } catch {
-            AppLog.sync.error("Failed to fetch scheduled workouts to reapply distance alerts: \(String(describing: error), privacy: .public)")
-            return
-        }
-
+    /// Rebuilds the runs on the watch if a changed alert setting asks for
+    /// it, from what the server just gave. Each run keeps the day the watch
+    /// has it on. Asked for until every run was done.
+    private func rebuildForAlertSettings(_ expected: [QueuedWorkoutComposition]) async {
+        guard let change = AlertRebuild.owed() else { return }
         let alertEvery = DistanceAlert.currentInterval()
+        let paceAlert = PaceAlert.stored()
         let onDevice = await WorkoutScheduler.shared.scheduledWorkouts
         var rebuilt = 0
+        var isComplete = true
         for composition in expected {
             guard !SyncPositions.passIsOver else { return }
             guard let current = onDevice.first(where: { $0.plan.id == composition.id }), !current.complete,
-                  let workout = try? WorkoutCompositionBuilder.buildCustomWorkout(from: composition, alertEvery: alertEvery)
+                  let workout = try? WorkoutCompositionBuilder.buildCustomWorkout(
+                      from: composition.asRun(treadmill.choices),
+                      alertEvery: alertEvery, paceAlert: paceAlert
+                  )
             else { continue }
             if case .custom(let existing) = current.plan.workout, existing == workout { continue }
 
             let date = scheduledDateMap[composition.id] ?? current.date
             await WorkoutScheduler.shared.remove(current.plan, at: date)
-            guard await putOnWatch(WorkoutPlan(.custom(workout), id: composition.id), at: date) else { continue }
+            guard await putOnWatch(WorkoutPlan(.custom(workout), id: composition.id), at: date) else {
+                isComplete = false
+                continue
+            }
             rebuilt += 1
         }
+        guard !SyncPositions.passIsOver else { return }
+        if isComplete { AlertRebuild.settle(change) }
         guard rebuilt > 0 else { return }
-        AppLog.scheduling.info("Rebuilt \(rebuilt) runs for the distance alert setting")
+        AppLog.scheduling.info("Rebuilt \(rebuilt) runs for the alert settings")
         await loadScheduledWorkouts()
     }
 
@@ -1061,6 +1087,7 @@ class WorkoutScheduleManager {
         // unreadable schedule would make every run look missing.
         guard await WorkoutScheduler.shared.authorizationState == .authorized else { return 0 }
 
+        let changesBefore = locationChanges
         let expected: [QueuedWorkoutComposition]
         do {
             expected = try await apiClient.fetchScheduledQueue(from: Calendar.current.startOfDay(for: Date()))
@@ -1070,13 +1097,16 @@ class WorkoutScheduleManager {
             AppLog.sync.error("Failed to fetch scheduled workouts for restore: \(String(describing: error), privacy: .public)")
             return 0
         }
+        await alignLocations(with: expected, changesBefore: changesBefore)
+        await rebuildForAlertSettings(expected)
 
         let onDevice = await WorkoutScheduler.shared.scheduledWorkouts
         let missing = Self.workoutsToRestore(
             expected: expected,
             // A retired session isn't missing. The server stops expecting
-            // one once it is completed, which can land a moment later.
-            onDevice: Set(onDevice.map(\.plan.id)).union(retired.sessions.keys)
+            // one once it is completed, which can land a moment later. One
+            // that is being swapped is off the watch for a moment only.
+            onDevice: Set(onDevice.map(\.plan.id)).union(retired.sessions.keys).union(changingLocation)
         )
         guard !missing.isEmpty else { return 0 }
 
@@ -1110,6 +1140,116 @@ class WorkoutScheduleManager {
         expected
             .filter { !onDevice.contains($0.id) }
             .sorted { $0.scheduledDate < $1.scheduledDate }
+    }
+
+    // MARK: - On a Treadmill
+
+    /// Whether the session goes on a treadmill: the athlete said so, or the
+    /// coach planned it indoors. Nil when the schedule doesn't have it.
+    func isOnTreadmill(_ id: UUID) -> Bool? {
+        if let choice = treadmill.choices[id] { return choice }
+        guard let scheduled = scheduledWorkouts.first(where: { $0.plan.id == id }),
+              case .custom(let workout) = scheduled.plan.workout else { return nil }
+        return workout.location == .indoor
+    }
+
+    /// Plans a run on a treadmill, or outdoors again. The server hears
+    /// first, like any change to a run that isn't due yet: throws when it
+    /// can't be told, and then nothing has changed, or when it isn't known
+    /// whether it saved it (`SessionLocationUnclear`), and then the next sync
+    /// goes by what the server has. False when the watch kept the version it
+    /// had; the next sync tries again.
+    func setTreadmill(_ onTreadmill: Bool, forSession id: UUID) async throws -> Bool {
+        try await SyncPositions.asOnePass {
+            try await sessionTurns.run(id) { try await changeLocation(onTreadmill, ofSession: id) }
+        }
+    }
+
+    private func changeLocation(_ onTreadmill: Bool, ofSession id: UUID) async throws -> Bool {
+        changingLocation.insert(id)
+        defer {
+            changingLocation.remove(id)
+            locationChanges += 1
+        }
+        let session: QueuedWorkoutComposition
+        do {
+            session = try await apiClient.setSessionLocation(
+                id: id, to: onTreadmill ? QueuedWorkoutComposition.indoor : QueuedWorkoutComposition.outdoor
+            )
+        } catch let error as SessionLocationUnclear {
+            if !SyncPositions.passIsOver { treadmill.forget(id) }
+            throw error
+        }
+        guard !SyncPositions.passIsOver else { throw CancellationError() }
+        treadmill.set(id, onTreadmill)
+        let onWatch = await swapOnWatch(session)
+        // The widget's snapshot carries the session for the watch app, and
+        // follows the schedule.
+        await loadScheduledWorkouts()
+        return onWatch
+    }
+
+    /// Replaces the watch's version of a session by this one, on the day the
+    /// watch has it. Waits its turn like `putOnWatch`.
+    private func swapOnWatch(_ composition: QueuedWorkoutComposition) async -> Bool {
+        let previous = lastWatchChange
+        let change = Task {
+            await previous?.value
+            guard !SyncPositions.passIsOver,
+                  await WorkoutScheduler.shared.authorizationState == .authorized,
+                  let plan = try? watchPlan(for: composition) else { return false }
+            return await SessionSwap.replace(
+                with: plan, at: scheduledDateMap[plan.id], in: WorkoutScheduler.shared
+            )
+        }
+        lastWatchChange = Task { _ = await change.value }
+        let swapped = await change.value
+        if !swapped {
+            AppLog.scheduling.warning("The watch kept the earlier version of session \(composition.id, privacy: .public)")
+        }
+        return swapped
+    }
+
+    /// Writes the athlete's choice for a session on the server again, where
+    /// an edit of the coach's, which replaces the whole session, says
+    /// otherwise.
+    private func noteLocation(of composition: QueuedWorkoutComposition) async {
+        let wanted = composition.asRun(treadmill.choices)
+        guard wanted.location != composition.location else { return }
+        do {
+            _ = try await apiClient.setSessionLocation(id: composition.id, to: wanted.location)
+        } catch {
+            AppLog.sync.info("Couldn't note where session \(composition.id, privacy: .public) is run: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    /// Brings the server and the watch in line on where each run is: the
+    /// server gets the athlete's choice where it doesn't have it, and a run
+    /// the watch still has the other way is swapped.
+    private func alignLocations(with expected: [QueuedWorkoutComposition], changesBefore: Int) async {
+        // An athlete's change came in between: what was read is old.
+        func isCurrent() -> Bool {
+            changingLocation.isEmpty && locationChanges == changesBefore && !SyncPositions.passIsOver
+        }
+        guard isCurrent() else { return }
+        treadmill.keep(only: Set(expected.map(\.id)))
+
+        let onDevice = await WorkoutScheduler.shared.scheduledWorkouts
+        var swapped = false
+        for composition in expected where composition.isRun {
+            await sessionTurns.run(composition.id) {
+                guard isCurrent() else { return }
+                await noteLocation(of: composition)
+                let wanted = composition.asRun(treadmill.choices)
+                guard isCurrent(),
+                      let current = onDevice.first(where: { $0.plan.id == composition.id }), !current.complete,
+                      case .custom(let existing) = current.plan.workout,
+                      (existing.location == .indoor) != wanted.isIndoor
+                else { return }
+                if await swapOnWatch(wanted) { swapped = true }
+            }
+        }
+        if swapped { await loadScheduledWorkouts() }
     }
 
     // MARK: - Remove All
@@ -1162,6 +1302,10 @@ class WorkoutScheduleManager {
     /// Calendar. The new account's own come with its first sync.
     func forgetAccount() async {
         reset()
+        treadmill.removeAll()
+        // None of the runs on the watch stay, and the next account's are
+        // built with the settings as they are.
+        AlertRebuild.forget()
         await removeAll()
     }
 
@@ -1304,9 +1448,11 @@ class WorkoutScheduleManager {
     /// server still expects, so removing it from the watch before the skip
     /// lands would only bring it back.
     private func skipUpcomingWorkout(_ feedback: WorkoutFeedbackPayload) async throws {
-        try await apiClient.submitFeedback(feedback)
-        if !(await removeWorkout(id: feedback.workoutId)) {
-            AppLog.scheduling.warning("Skipped workout \(feedback.workoutId, privacy: .public) on the server but couldn't remove it from the watch")
+        try await sessionTurns.run(feedback.workoutId) {
+            try await apiClient.submitFeedback(feedback)
+            if !(await removeWorkout(id: feedback.workoutId)) {
+                AppLog.scheduling.warning("Skipped workout \(feedback.workoutId, privacy: .public) on the server but couldn't remove it from the watch")
+            }
         }
     }
 
@@ -1314,9 +1460,11 @@ class WorkoutScheduleManager {
     /// both sides. If the watch then can't re-date it, the server already has
     /// the new day.
     private func moveUpcomingWorkout(_ feedback: WorkoutFeedbackPayload, to newDate: Date) async throws {
-        try await apiClient.submitFeedback(feedback)
-        if !(await rescheduleWorkout(id: feedback.workoutId, to: newDate)) {
-            AppLog.scheduling.warning("Moved workout \(feedback.workoutId, privacy: .public) on the server but couldn't re-date it on the watch")
+        try await sessionTurns.run(feedback.workoutId) {
+            try await apiClient.submitFeedback(feedback)
+            if !(await rescheduleWorkout(id: feedback.workoutId, to: newDate)) {
+                AppLog.scheduling.warning("Moved workout \(feedback.workoutId, privacy: .public) on the server but couldn't re-date it on the watch")
+            }
         }
     }
 
@@ -1453,37 +1601,42 @@ class WorkoutScheduleManager {
 
             for action in actions {
                 guard !SyncPositions.passIsOver else { return }
-                switch action.action {
-                case "delete":
-                    var success = await removeWorkout(id: action.workoutId)
-                    // Not on this device (a fresh install that never got
-                    // it) is already what the delete asks for. Ack it, so the
-                    // server retires the item as skipped; unacked, the action
-                    // would sit forever and the restore pass would keep
-                    // putting the run back.
-                    if !success {
-                        success = await isAbsentFromDevice(action.workoutId)
-                    }
-                    if success {
-                        try? await apiClient.acknowledgePendingAction(id: action.id)
-                    }
-
-                case "edit":
-                    guard let composition = action.composition else {
-                        AppLog.sync.warning("Edit action \(action.id, privacy: .public) missing composition")
-                        continue
-                    }
-                    let success = await editWorkout(id: action.workoutId, composition: composition)
-                    if success {
-                        try? await apiClient.acknowledgePendingAction(id: action.id)
-                    }
-
-                default:
-                    AppLog.sync.warning("Unknown action type: \(action.action, privacy: .public)")
-                }
+                await sessionTurns.run(action.workoutId) { await apply(action) }
             }
         } catch {
             AppLog.sync.error("Failed to sync edits/deletes: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    /// Applies one edit or delete on the watch and acknowledges it, which
+    /// has the server do the same.
+    private func apply(_ action: PendingWorkoutAction) async {
+        switch action.action {
+        case "delete":
+            var success = await removeWorkout(id: action.workoutId)
+            // Not on this device (a fresh install that never got
+            // it) is already what the delete asks for. Ack it, so the
+            // server retires the item as skipped; unacked, the action
+            // would sit forever and the restore pass would keep
+            // putting the run back.
+            if !success {
+                success = await isAbsentFromDevice(action.workoutId)
+            }
+            if success {
+                try? await apiClient.acknowledgePendingAction(id: action.id)
+            }
+
+        case "edit":
+            guard let composition = action.composition else {
+                AppLog.sync.warning("Edit action \(action.id, privacy: .public) missing composition")
+                return
+            }
+            let success = await editWorkout(id: action.workoutId, composition: composition)
+            guard success, (try? await apiClient.acknowledgePendingAction(id: action.id)) != nil else { return }
+            await noteLocation(of: composition)
+
+        default:
+            AppLog.sync.warning("Unknown action type: \(action.action, privacy: .public)")
         }
     }
 

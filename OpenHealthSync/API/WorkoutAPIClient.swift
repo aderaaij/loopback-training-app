@@ -1056,6 +1056,51 @@ actor WorkoutAPIClient {
         )
     }
 
+    /// Sets where a session is run and leaves the rest of it alone. Its row
+    /// is only changed here: nothing waits for the phone afterwards, and its
+    /// status stays as it is. An empty change answers with the row, which is
+    /// how it is read first.
+    ///
+    /// The session goes back whole, so a change the coach makes on the
+    /// server between the read and the write is lost, and the server has no
+    /// way to refuse the write. That time is kept short: a read that took
+    /// longer than `freshFor` is done again, and the write goes once, to the
+    /// address that was read, and not again to the other one later.
+    ///
+    /// Returns the session as it is now. Throws `SessionLocationUnclear`
+    /// when the server may or may not have saved it; with any other error
+    /// nothing has changed.
+    func setSessionLocation(
+        id: UUID, to location: String, freshFor: Duration = .seconds(2)
+    ) async throws -> QueuedWorkoutComposition {
+        let path = "api/queue/\(id.uuidString)"
+        func read() async throws -> (row: QueueRow, base: URL) {
+            let answer = try await performReachingBase("PATCH", path, body: Data("{}".utf8))
+            return (try Self.decoder.decode(QueueRow.self, from: answer.data), answer.baseURL)
+        }
+
+        let clock = ContinuousClock()
+        var started = clock.now
+        var (row, base) = try await read()
+        for _ in 0..<2 where clock.now - started > freshFor {
+            started = clock.now
+            (row, base) = try await read()
+        }
+        guard row.isStillToDo, let change = row.change(location: location) else {
+            throw WorkoutAPIError.serverError(409)
+        }
+        let session = try change.composition(id: id)
+        guard !row.isLocated(location) else { return session }
+        do {
+            try await perform("PATCH", path, body: JSONEncoder().encode(change), timeout: 15, on: base)
+        } catch let error where !(error is CancellationError) {
+            // It may have been carried out with only the answer missing.
+            guard let now = try? await read() else { throw SessionLocationUnclear() }
+            guard now.row.isLocated(location) else { throw error }
+        }
+        return session
+    }
+
     func deleteQueueItem(id: UUID) async throws {
         try await perform("DELETE", "api/workouts/queue/\(id.uuidString)")
     }
@@ -1200,6 +1245,19 @@ actor WorkoutAPIClient {
         ])
     }
 
+    /// Every note of one kind that hasn't expired.
+    func fetchPlanNotes(kind: String) async throws -> [PlanNote] {
+        try await request("GET", "api/plan-notes", query: [
+            URLQueryItem(name: "kind", value: kind),
+            URLQueryItem(name: "limit", value: "200"),
+        ])
+    }
+
+    /// One that is already gone is what was asked for.
+    func deletePlanNote(id: String) async throws {
+        try await perform("DELETE", "api/plan-notes/\(id)", accepting: [404])
+    }
+
     /// Creates a new plan note (201 → the created note). Request body uses
     /// camelCase aliases (`conversationId`).
     @discardableResult
@@ -1306,12 +1364,13 @@ actor WorkoutAPIClient {
 
     /// Fetches the merged run + strength agenda, date-sorted with conflict
     /// flags. Dates are "yyyy-MM-dd"; the server defaults to today..+28d
-    /// when a bound is omitted.
-    func fetchScheduleCalendar(from: String? = nil, to: String? = nil) async throws -> CalendarResponse {
+    /// when a bound is omitted. `keepsCopy` is for the Training tab's own
+    /// days: the copy kept for offline is the agenda the app opens with.
+    func fetchScheduleCalendar(from: String? = nil, to: String? = nil, keepsCopy: Bool = true) async throws -> CalendarResponse {
         var query: [URLQueryItem] = []
         if let from { query.append(URLQueryItem(name: "from", value: from)) }
         if let to { query.append(URLQueryItem(name: "to", value: to)) }
-        return try await request("GET", "api/schedule/calendar", query: query, cacheKey: CacheKey.scheduleCalendar)
+        return try await request("GET", "api/schedule/calendar", query: query, cacheKey: keepsCopy ? CacheKey.scheduleCalendar : nil)
     }
 
     /// Fetches a plan's cadence expanded to concrete dated sessions, with

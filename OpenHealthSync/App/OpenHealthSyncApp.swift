@@ -18,6 +18,7 @@ struct LoopbackApp: App {
     @State private var scheduleManager: WorkoutScheduleManager
     @State private var shoeStore: ShoeStore
     @State private var setbackStore: SetbackStore
+    @State private var timeAwayStore: TimeAwayStore
     @State private var fuelStore: FuelStore
     @State private var runCheckIns: RunCheckInStore
     @State private var analysisNudger: AnalysisNudger
@@ -94,6 +95,8 @@ struct LoopbackApp: App {
         _shoeStore = State(initialValue: shoes)
         let setbacks = SetbackStore(apiClient: client)
         _setbackStore = State(initialValue: setbacks)
+        let timeAway = TimeAwayStore(apiClient: client)
+        _timeAwayStore = State(initialValue: timeAway)
         let fuel = FuelStore(apiClient: client)
         _fuelStore = State(initialValue: fuel)
         let checkIns = RunCheckInStore(apiClient: client)
@@ -126,9 +129,11 @@ struct LoopbackApp: App {
             // First: until the new account's plans are read, the widgets
             // and the run reminders go by what is written here.
             NextRunStore.clear()
+            SameRouteStore.shared.clear()
             await sm.forgetAccount()
             shoes.reset()
             setbacks.reset()
+            timeAway.reset()
             fuel.reset()
             checkIns.reset()
             nm.clearAll()
@@ -274,6 +279,7 @@ struct LoopbackApp: App {
             .environment(workoutManager)
             .environment(shoeStore)
             .environment(setbackStore)
+            .environment(timeAwayStore)
             .environment(fuelStore)
             .environment(runCheckIns)
             // A session that just got a workout is no longer missed, and one
@@ -291,6 +297,7 @@ struct LoopbackApp: App {
             .onAppear {
                 shoeStore.reset()
                 setbackStore.reset()
+                timeAwayStore.reset()
                 fuelStore.reset()
                 // A tap on "why was this run shorter?" lands here, also
                 // when it was what launched the app.
@@ -455,6 +462,7 @@ struct LoopbackApp: App {
         async let settings: Void = reconcileSettings()
         async let shoes: Void = shoeStore.load()
         async let setbacks: Void = setbackStore.load()
+        async let timeAway: Void = timeAwayStore.load()
         // Check-in answers given while the server was away.
         async let checkIns: Void = runCheckIns.sendUnsent()
         async let account: Void = session.rememberAccountId()
@@ -469,7 +477,7 @@ struct LoopbackApp: App {
         await scheduleManager.checkForFinishablePlan()
         await detectAndNotify()
 
-        _ = await (settings, shoes, setbacks, checkIns, account)
+        _ = await (settings, shoes, setbacks, timeAway, checkIns, account)
     }
 
     private func reconcileSettings() async {

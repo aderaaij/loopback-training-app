@@ -109,7 +109,8 @@ extension RecordedRun {
             duration: workout.duration,
             steps: steps,
             tailSeconds: lastEnd.map { workout.endDate.timeIntervalSince($0) },
-            recordedOnWatch: workout.sourceRevision.source.bundleIdentifier.hasPrefix("com.apple.health")
+            recordedOnWatch: workout.sourceRevision.source.bundleIdentifier.hasPrefix("com.apple.health"),
+            indoor: workout.metadata?[HKMetadataKeyIndoorWorkout] as? Bool ?? false
         )
     }
 

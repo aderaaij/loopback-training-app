@@ -1000,6 +1000,83 @@
         }
       }
     },
+    "%lld earlier runs" : {
+      "comment" : "Beside the title “Same route”: how many times the athlete ran this route before.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld earlier run"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld earlier runs"
+                }
+              }
+            }
+          }
+        },
+        "es-ES" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld carrera anterior"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld carreras anteriores"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld eerdere run"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld eerdere runs"
+                }
+              }
+            }
+          }
+        },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld corrida anterior"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld corridas anteriores"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld Rescheduled" : {
       "comment" : "On a small chip: how many missed runs were moved to another day.",
       "localizations" : {
@@ -2500,6 +2577,28 @@
         }
       }
     },
+    "A race isn't moved or skipped here. If you can't run it, talk it over with your coach." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El día de la carrera no se mueve ni se omite aquí. Si no puedes participar, háblalo con tu entrenador."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een wedstrijd wordt hier niet verplaatst of overgeslagen. Kun je hem niet lopen, overleg dan met je coach."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma prova não é mudada nem saltada aqui. Se não a puderes fazer, fala com o treinador."
+          }
+        }
+      }
+    },
     "A retired pair keeps its workouts and mileage. Deleting a pair leaves its workouts without one." : {
       "localizations" : {
         "es-ES" : {
@@ -3733,6 +3832,29 @@
         }
       }
     },
+    "Average pace" : {
+      "comment" : "A choice for pace alerts on the watch: they go by an average, which is steadier.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ritmo medio"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemiddeld tempo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ritmo médio"
+          }
+        }
+      }
+    },
     "Avg HR" : {
       "comment" : "Label over a workout's average heart rate, kept short.",
       "localizations" : {
@@ -3775,6 +3897,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ritmo médio"
+          }
+        }
+      }
+    },
+    "Away %@" : {
+      "comment" : "Days the athlete is away from home, on holiday or for work. The placeholder is the dates, as '3 – 10 Jan'. Also the note on a run that was moved or skipped for it, which the coach reads.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuera %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weg %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fora %@"
           }
         }
       }
@@ -5951,6 +6096,29 @@
         }
       }
     },
+    "Current pace" : {
+      "comment" : "A choice for pace alerts on the watch: they go by the pace of the moment.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ritmo actual"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huidig tempo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ritmo atual"
+          }
+        }
+      }
+    },
     "Current phase" : {
       "localizations" : {
         "es-ES" : {
@@ -7942,6 +8110,29 @@
         }
       }
     },
+    "Fastest" : {
+      "comment" : "Marks the fastest run in a list of runs on the same route.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La más rápida"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snelste"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mais rápida"
+          }
+        }
+      }
+    },
     "Fat" : {
       "comment" : "Fat in food, one of the macronutrients.",
       "localizations" : {
@@ -9572,6 +9763,28 @@
         }
       }
     },
+    "I can run there" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedo correr allí"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ik kan daar hardlopen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posso correr lá"
+          }
+        }
+      }
+    },
     "I did this" : {
       "localizations" : {
         "es-ES" : {
@@ -10139,6 +10352,29 @@
         }
       }
     },
+    "Keep" : {
+      "comment" : "What to do with a run planned while the athlete is away: leave it where it is. In a menu, beside 'Skip' and 'Move to …'.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laat staan"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manter"
+          }
+        }
+      }
+    },
     "Keep both" : {
       "comment" : "Button: move the run to a day that already has one, and keep that one as well.",
       "localizations" : {
@@ -10315,6 +10551,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Última corrida"
+          }
+        }
+      }
+    },
+    "Last day" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Último día"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laatste dag"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Último dia"
           }
         }
       }
@@ -11728,6 +11986,29 @@
         }
       }
     },
+    "Move to %@" : {
+      "comment" : "What to do with a run planned while the athlete is away. In a menu. The placeholder is a day, as 'Mon 11 Jan'.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover al %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaats naar %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudar para %@"
+          }
+        }
+      }
+    },
     "Move to another day" : {
       "localizations" : {
         "es-ES" : {
@@ -11746,6 +12027,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mudar para outro dia"
+          }
+        }
+      }
+    },
+    "Moved to %@" : {
+      "comment" : "What became of a run planned while the athlete is away. The placeholder is its new day, as 'Mon 11 Jan'.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movida al %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaatst naar %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudou para %@"
           }
         }
       }
@@ -12595,6 +12899,28 @@
         }
       }
     },
+    "No runs planned on these days." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay carreras planificadas en estos días."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen runs gepland op deze dagen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem corridas planeadas nestes dias."
+          }
+        }
+      }
+    },
     "No runs were recorded in the days of this plan." : {
       "comment" : "On a finished plan's screen, in place of its figures, when the athlete did not run at all while the plan lasted.",
       "localizations" : {
@@ -12903,6 +13229,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Por escolher"
+          }
+        }
+      }
+    },
+    "Not everything is saved. Your coach knows about the days, and the runs with a check mark are changed. The rest still has to be saved. Trying again does nothing twice." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se guardó todo. Tu entrenador ya sabe qué días son y las carreras con una marca ya se han cambiado. El resto aún está por guardar. Si lo intentas de nuevo, nada se hace dos veces."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet alles is opgeslagen. Je coach weet van de dagen, en de runs met een vinkje zijn gewijzigd. De rest moet nog worden opgeslagen. Opnieuw proberen doet niets dubbel."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não ficou tudo guardado. O treinador já sabe quais são os dias, e as corridas com um visto foram alteradas. O resto ainda está por guardar. Tentar de novo não faz nada duas vezes."
           }
         }
       }
@@ -13291,6 +13639,28 @@
         }
       }
     },
+    "Nothing changes until you save." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada cambia hasta que guardes."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er verandert niets tot je op Bewaar tikt."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada muda até guardares."
+          }
+        }
+      }
+    },
     "Nothing logged" : {
       "comment" : "Read aloud for a day in the chart of calories eaten: the food diary has nothing on it.",
       "localizations" : {
@@ -13603,6 +13973,29 @@
         }
       }
     },
+    "On a treadmill" : {
+      "comment" : "Switch on a planned run's page: the athlete will do this run on a treadmill.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la cinta"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op de loopband"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na passadeira"
+          }
+        }
+      }
+    },
     "On the morning" : {
       "comment" : "A choice for the reminder of planned sessions: in the morning of the day itself.",
       "localizations" : {
@@ -13622,6 +14015,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Na manhã do próprio dia"
+          }
+        }
+      }
+    },
+    "Once removed, your coach no longer sees it. Runs you moved or skipped don't go back by themselves: move them again, or ask your coach." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si lo quitas, tu entrenador deja de verlo. Las carreras que moviste u omitiste no vuelven solas: muévelas otra vez o pídeselo a tu entrenador."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als je dit verwijdert, ziet je coach het niet meer. Runs die je hebt verplaatst of overgeslagen gaan niet vanzelf terug: verplaats ze opnieuw, of vraag het je coach."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois de removido, o treinador deixa de o ver. As corridas que mudaste ou saltaste não voltam sozinhas: muda-as outra vez ou pede ao treinador."
           }
         }
       }
@@ -14097,6 +14512,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ritmo"
+          }
+        }
+      }
+    },
+    "Pace alerts" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alertas de ritmo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempomeldingen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alertas de ritmo"
           }
         }
       }
@@ -14660,6 +15097,29 @@
         }
       }
     },
+    "Plan time away" : {
+      "comment" : "Row on the Training tab, and the title of the screen it opens: telling ahead of time that you will be away, on holiday or for work.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Días fuera"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagen weg"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dias fora"
+          }
+        }
+      }
+    },
     "Planned" : {
       "comment" : "Heading over what the fuelling plan had for a workout, under what was actually taken.",
       "localizations" : {
@@ -14781,6 +15241,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sessão planeada"
+          }
+        }
+      }
+    },
+    "Planned on these days" : {
+      "comment" : "Heading over the runs that are planned while the athlete is away.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planificado en estos días"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gepland op deze dagen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planeado nestes dias"
           }
         }
       }
@@ -15864,6 +16347,72 @@
         }
       }
     },
+    "Saved, but your watch still has the earlier version. Loopback tries again when it syncs with your server." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado, pero tu reloj aún tiene la versión anterior. Loopback volverá a intentarlo cuando se sincronice con tu servidor."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opgeslagen, maar je horloge heeft nog de vorige versie. Loopback probeert het opnieuw bij de volgende synchronisatie met je server."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado, mas o relógio ainda tem a versão anterior. O Loopback tenta de novo quando sincronizar com o servidor."
+          }
+        }
+      }
+    },
+    "The watch has no cadence or power targets indoors, so this run goes without them." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En interior, el reloj no tiene objetivos de cadencia ni de potencia, así que esta carrera va sin ellos."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Binnen heeft het horloge geen doelen voor cadans of vermogen, dus deze run gaat zonder."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em interior, o relógio não tem objetivos de cadência nem de potência, por isso esta corrida fica sem eles."
+          }
+        }
+      }
+    },
+    "Your watch starts it as an indoor run: no GPS, so distance and pace are estimates." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu reloj la inicia como una carrera en interior: sin GPS, así que la distancia y el ritmo son estimaciones."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je horloge start hem als een run binnen: zonder gps, dus afstand en tempo zijn een schatting."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O relógio inicia-a como uma corrida em interior: sem GPS, por isso a distância e o ritmo são estimativas."
+          }
+        }
+      }
+    },
     "reminder.off" : {
       "comment" : "A choice for the reminder of planned sessions: none.",
       "extractionState" : "extracted_with_value",
@@ -16001,6 +16550,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remover foto"
+          }
+        }
+      }
+    },
+    "Remove this time away?" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quitar estos días fuera?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze dagen weg verwijderen?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover estes dias fora?"
           }
         }
       }
@@ -16433,6 +17004,52 @@
         }
       }
     },
+    "Runs since %@, fastest first." : {
+      "comment" : "Under a list of runs on the same route. The placeholder is a month and a year.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carreras desde %@, la más rápida primero."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs sinds %@, snelste eerst."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corridas desde %@, a mais rápida primeiro."
+          }
+        }
+      }
+    },
+    "Runs since %@, fastest first: this one, the five before it and your fastest." : {
+      "comment" : "Under a list of runs on the same route, when there are more than are listed. The placeholder is a month and a year.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carreras desde %@, la más rápida primero: esta, las cinco anteriores y tu más rápida."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs sinds %@, snelste eerst: deze, de vijf ervoor en je snelste."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corridas desde %@, a mais rápida primeiro: esta, as cinco anteriores e a tua mais rápida."
+          }
+        }
+      }
+    },
     "Runs start in the Workout app." : {
       "comment" : "On the Apple Watch app, under the next run when it can't be opened from Loopback: where a run is started instead. Workout is Apple's app that records workouts on the watch.",
       "localizations" : {
@@ -16498,6 +17115,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Igual"
+          }
+        }
+      }
+    },
+    "Same route" : {
+      "comment" : "Section title on a finished run: the earlier times the athlete ran this route.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Misma ruta"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zelfde route"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mesmo percurso"
           }
         }
       }
@@ -17222,6 +17862,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Definições"
+          }
+        }
+      }
+    },
+    "Settle the runs on those days and let your coach know" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decide qué hacer con las carreras de esos días y avisa a tu entrenador"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regel de runs op die dagen en laat het je coach weten"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decide o que fazer às corridas desses dias e avisa o treinador"
           }
         }
       }
@@ -20508,6 +21170,28 @@
         }
       }
     },
+    "There is strength training on these days too. That stays as it is: ask your coach to move it." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También hay entrenamiento de fuerza en estos días. Se queda como está: pide a tu entrenador que lo mueva."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er staat ook krachttraining op deze dagen. Die blijft staan: vraag je coach om die te verplaatsen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Também há treino de força nestes dias. Fica como está: pede ao treinador que o mude."
+          }
+        }
+      }
+    },
     "There was no fuel plan on your run %@." : {
       "comment" : "Siri, when asked to confirm the fuel plan of the latest run and its session had no fuelling plan, or the run counts for no session. The placeholder is the day of the run, as 'today', 'yesterday' or 'on Thursday'.",
       "localizations" : {
@@ -20578,6 +21262,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não há nenhuma corrida mais tarde para antecipar."
+          }
+        }
+      }
+    },
+    "These are suggestions: change what doesn't suit you. Nothing changes until you save." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son sugerencias: cambia lo que no te venga bien. Nada cambia hasta que guardes."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit zijn suggesties: pas aan wat je niet uitkomt. Er verandert niets tot je op Bewaar tikt."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "São sugestões: altera o que não te der jeito. Nada muda até guardares."
           }
         }
       }
@@ -20867,6 +21573,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este plano já foi concluído noutro dispositivo."
+          }
+        }
+      }
+    },
+    "This run" : {
+      "comment" : "Marks the run whose page this is, in a list of runs on the same route.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta carrera"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze run"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta corrida"
           }
         }
       }
@@ -22627,6 +23356,28 @@
         }
       }
     },
+    "What your watch checks in a step with a pace target. Current pace reacts quickly but jumps about, so it can alert you often. Average pace is steadier but slower to follow: after a slow start, alerts may go on even when your pace is right again." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que comprueba tu reloj en un paso con ritmo objetivo. El ritmo actual reacciona rápido pero varía mucho, así que puede avisarte a menudo. El ritmo medio es más estable pero tarda más en reaccionar: tras un inicio lento, las alertas pueden seguir aunque tu ritmo ya sea el correcto."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waar je horloge op let in een stap met een tempodoel. Je huidige tempo reageert snel maar schommelt, dus je kunt vaak een melding krijgen. Je gemiddelde tempo is rustiger maar volgt trager: na een langzame start kunnen de meldingen doorgaan, ook als je tempo weer goed is."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que o relógio verifica numa etapa com ritmo-alvo. O ritmo atual reage depressa mas oscila muito, por isso pode alertar-te muitas vezes. O ritmo médio é mais estável mas demora mais a acompanhar: depois de um início lento, os alertas podem continuar mesmo quando o ritmo já está certo."
+          }
+        }
+      }
+    },
     "What's next?" : {
       "localizations" : {
         "es-ES" : {
@@ -22823,6 +23574,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quando, de que lado, como passou (opcional)"
+          }
+        }
+      }
+    },
+    "Where you'll be (optional)" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dónde estarás (opcional)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waar je bent (optioneel)"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onde vais estar (opcional)"
           }
         }
       }
@@ -23623,6 +24396,29 @@
         }
       }
     },
+    "You already told your coach about %@. To change the dates, remove those days on the Training tab and add them again." : {
+      "comment" : "Under the dates of new time away that overlap with days told about before. The placeholder is those dates, as '3 – 10 Jan'.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya avisaste a tu entrenador de %@. Para cambiar las fechas, quita esos días en la pestaña Entrenamiento y añádelos de nuevo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt je coach al verteld over %@. Wil je de datums wijzigen, verwijder die dagen dan in het tabblad Training en voeg ze opnieuw toe."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já avisaste o treinador sobre %@. Para alterar as datas, remove esses dias no separador Treino e adiciona-os outra vez."
+          }
+        }
+      }
+    },
     "You could still do an easy run." : {
       "localizations" : {
         "es-ES" : {
@@ -24053,6 +24849,28 @@
         }
       }
     },
+    "Your coach reads this and plans around it. You can go up to eight weeks ahead." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenador lo lee y lo tiene en cuenta al planificar. Puedes avisar con hasta ocho semanas de antelación."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je coach leest dit en houdt er rekening mee. Je kunt tot acht weken vooruit plannen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O treinador lê isto e tem-no em conta ao planear. Podes avisar com até oito semanas de antecedência."
+          }
+        }
+      }
+    },
     "Your coach reads this with the run, so the next plan change starts from what happened." : {
       "localizations" : {
         "es-ES" : {
@@ -24473,6 +25291,29 @@
         }
       }
     },
+    "Your plans changed in the meantime. The runs above are up to date now: look them over, then save again." : {
+      "comment" : "On the screen for time away, when the coach changed the planned runs while it was open and Save was tapped.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus planes cambiaron mientras tanto. Las carreras de arriba ya están al día: revísalas y guarda de nuevo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je plannen zijn ondertussen gewijzigd. De runs hierboven zijn nu bijgewerkt: kijk ze na en bewaar opnieuw."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os teus planos mudaram entretanto. As corridas acima já estão atualizadas: revê-as e guarda outra vez."
+          }
+        }
+      }
+    },
     "Your race" : {
       "comment" : "The name of the made-up race the Race Countdown widget shows where widgets are picked. Short, like a race's name.",
       "localizations" : {
@@ -24647,6 +25488,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A tua corrida de %1$@ passa a contar para %2$@."
+          }
+        }
+      }
+    },
+    "Your server didn't answer, so Loopback can't tell whether this was saved. You'll see it here after the next sync." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu servidor no respondió, así que Loopback no sabe si esto se ha guardado. Lo verás aquí después de la próxima sincronización."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je server antwoordde niet, dus Loopback weet niet of dit is opgeslagen. Na de volgende synchronisatie zie je het hier."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O servidor não respondeu, por isso o Loopback não sabe se isto ficou guardado. Vais vê-lo aqui depois da próxima sincronização."
           }
         }
       }

@@ -233,6 +233,12 @@ actor WorkoutExtractor {
         )
     }
 
+    /// The average its page shows, without reading the rest of the workout.
+    func averageHeartRate(_ workout: HKWorkout) async throws -> Int? {
+        let bpm = HKUnit.count().unitDivided(by: .minute())
+        return try await downsampleTimeSeries(readTimeSeries(workout, .heartRate, unit: bpm))?.averageHeartRate
+    }
+
     // MARK: - Effort Score
 
     /// Reads the most recent effort score sample linked to this workout via
@@ -300,7 +306,7 @@ actor WorkoutExtractor {
 
     // MARK: - Route
 
-    private func fetchRoute(_ workout: HKWorkout) async throws -> [RoutePoint] {
+    func fetchRoute(_ workout: HKWorkout) async throws -> [RoutePoint] {
         let routeType = HKSeriesType.workoutRoute()
         let samples = try await fetchSamples(for: workout, type: routeType)
 

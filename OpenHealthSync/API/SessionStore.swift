@@ -454,6 +454,8 @@ final class SessionStore {
         WatchLink.shared.send()
         // Nor a reminder name one of them.
         RunReminderScheduler.removeAll()
+        // Nor the paths of its runs stay on the phone.
+        SameRouteStore.shared.clear()
 
         Keychain.delete(Self.tokenKey)
         let defaults = UserDefaults.standard
