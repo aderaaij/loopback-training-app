@@ -34,8 +34,9 @@ nonisolated enum WorkoutCompositionBuilder {
             WorkoutStep(goal: mapGoal(step.goal), alert: alert(step.alert))
         }
 
+        let name = mainStepName(for: composition)
         let blocks: [IntervalBlock] = composition.blocks.flatMap { block in
-            intervalBlocks(for: block, alertEvery: alertEvery, alert: alert)
+            intervalBlocks(for: block, name: name, alertEvery: alertEvery, alert: alert)
         }
 
         let cooldown: WorkoutStep? = composition.cooldown.map { step in
@@ -78,15 +79,39 @@ nonisolated enum WorkoutCompositionBuilder {
         return step
     }
 
+    // MARK: - A Step's Name
+
+    /// The longest name a step gets, in characters. The watch shows it on one
+    /// line beside the run's figures, where a longer one would lose its end.
+    static let longestStepName = 24
+
+    /// The name of the session's main step: the session's title, when there
+    /// is one step between warmup and cooldown and it is run once. Without a
+    /// name the watch calls it "Work", also on an easy run. A session with
+    /// more steps gets none: the server doesn't name them, and the title is
+    /// the whole session's. A title too long for the watch is no name either:
+    /// half a title says less than "Work" does.
+    static func mainStepName(for composition: QueuedWorkoutComposition) -> String? {
+        let blocks = composition.blocks.filter { !$0.steps.isEmpty }
+        guard blocks.count == 1, blocks[0].iterations == 1, blocks[0].steps.count == 1 else { return nil }
+        let title = composition.displayName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !title.isEmpty, title.count <= longestStepName, !title.contains(where: \.isNewline) else { return nil }
+        return title
+    }
+
     // MARK: - Distance Alerts
 
     private static func intervalBlocks(
         for block: CompositionBlock,
+        name: String?,
         alertEvery: DistanceAlert.Interval?,
         alert: (CompositionAlert?) -> (any WorkoutAlert)?
     ) -> [IntervalBlock] {
         func step(_ source: CompositionIntervalStep, goal: WorkoutGoal? = nil) -> IntervalStep {
-            IntervalStep(mapPurpose(source.purpose), goal: goal ?? mapGoal(source.goal), alert: alert(source.alert))
+            IntervalStep(
+                mapPurpose(source.purpose),
+                step: WorkoutStep(goal: goal ?? mapGoal(source.goal), alert: alert(source.alert), displayName: name)
+            )
         }
         func cut(_ source: CompositionIntervalStep) -> (full: Int, last: Double?)? {
             guard let alertEvery, source.goal.type == "distance", let value = source.goal.value else { return nil }
