@@ -109,6 +109,14 @@ import WorkoutKit
         #expect(missing.map(\.queueId) == [today, later])
     }
 
+    /// The agenda can be older than the run that was just sent.
+    @Test func aRunThatHasBeenRunIsNotOffTheWatch() throws {
+        let ran = UUID(), ahead = UUID()
+        let entries = [try Self.run(4, id: ran), try Self.run(5, id: ahead)]
+        let missing = entries.runsOffWatch(scheduled: [], done: [ran], today: Self.date(4, 15), calendar: Self.calendar)
+        #expect(missing.map(\.queueId) == [ahead])
+    }
+
     @Test func aRunOffTheWatchIsOnItsDay() throws {
         let run = try Self.run(6)
         #expect(Self.shown(6, entries: [run], runsOffWatch: [run]) == ["off watch"])

@@ -12383,7 +12383,7 @@
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loopback no tiene permiso para planificar entrenamientos en tu reloj. Para cambiarlo, abre la app Watch en este iPhone, toca Entrenamiento y permite el acceso de Loopback."
+            "value" : "Loopback no tiene permiso para planificar entrenamientos en tu reloj. Para cambiarlo, abre la app Watch en este iPhone, toca Entreno y permite el acceso de Loopback."
           }
         },
         "nl" : {

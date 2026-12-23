@@ -192,7 +192,9 @@ class WorkoutScheduleManager {
     /// its way there or to another day.
     var runsOffWatch: [CalendarEntry] {
         guard authorizationState == .denied || authorizationState == .restricted else { return [] }
-        return calendarEntries.runsOffWatch(scheduled: Set(scheduledWorkouts.map(\.plan.id)))
+        return calendarEntries.runsOffWatch(
+            scheduled: Set(scheduledWorkouts.map(\.plan.id)), done: Set(sessionLinks.keys)
+        )
     }
 
     // MARK: - Load Scheduled Workouts
