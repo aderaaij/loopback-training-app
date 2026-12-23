@@ -4,6 +4,14 @@
 <dict>
     <key>CFBundleDisplayName</key>
     <string>Loopback</string>
+    <!-- The colour while the app starts: the dark background it opens with
+         unless the athlete chose light. iOS draws this before the app runs,
+         by the phone's own mode, so left to itself it is white. -->
+    <key>UILaunchScreen</key>
+    <dict>
+        <key>UIColorName</key>
+        <string>LaunchBackground</string>
+    </dict>
     <key>UTImportedTypeDeclarations</key>
     <array>
         <dict>

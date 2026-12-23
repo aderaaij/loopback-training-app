@@ -56,8 +56,10 @@ struct NutritionTrendsView: View {
         .task { await load() }
     }
 
+    /// Runs again each time the tab comes back on screen. What it showed
+    /// stays there meanwhile, and also when the server can't be reached.
     private func load() async {
-        loadState = .loading
+        if days.isEmpty { loadState = .loading }
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
         guard let start = calendar.date(byAdding: .day, value: -(Self.windowDays - 1), to: today) else {
@@ -75,7 +77,7 @@ struct NutritionTrendsView: View {
             bodyMassKg = await healthMetricsSyncer.latestBodyMassKg()
             loadState = .loaded
         } catch {
-            loadState = .failed
+            if days.isEmpty { loadState = .failed }
         }
     }
 

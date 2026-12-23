@@ -310,6 +310,9 @@ struct WorkoutDetailView: View {
                 titleHeader
 
                 if loading {
+                    // The list knew these already, so they stand where they
+                    // will stay while the rest is read.
+                    summaryStatGrid
                     loadingTile
                 } else {
                     if let d = detailed {
@@ -351,7 +354,11 @@ struct WorkoutDetailView: View {
                     WorkoutFuelSection(workoutId: summary.id, initial: workoutFuel)
                 }
 
-                extractionCard
+                // The last card on the page: before the others are there it
+                // would stand at the top and be pushed off again.
+                if !loading {
+                    extractionCard
+                }
             }
             .padding(LB.Space.lg)
         }
@@ -414,6 +421,13 @@ struct WorkoutDetailView: View {
                 intervals = await workoutManager.getIntervalResults(for: read)
                 detailed = read
             }
+            // The page waits a moment for the server, so that what it knows
+            // comes in with the rest, but not for one that can't be reached.
+            let patience = Task {
+                try? await Task.sleep(for: .seconds(1))
+                if !Task.isCancelled { loading = false }
+            }
+            defer { patience.cancel() }
             if let answer = try? await contextTask {
                 context = answer
                 analysis = answer.analysis
