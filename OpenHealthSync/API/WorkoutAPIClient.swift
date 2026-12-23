@@ -1159,6 +1159,16 @@ actor WorkoutAPIClient {
         try await perform("PUT", "api/me/data-consent", body: Self.encoder.encode(payload))
     }
 
+    // MARK: - Data coverage
+
+    /// What data has been arriving, and until when. Nil from a server that
+    /// predates it, which answers 404 or 405.
+    func fetchDataCoverage() async throws -> DataCoverage? {
+        let (data, status) = try await perform("GET", "api/me/data-coverage", accepting: [404, 405])
+        guard status != 404, status != 405 else { return nil }
+        return try Self.decoder.decode(DataCoverage.self, from: data)
+    }
+
     // MARK: - Display Units
 
     /// The units stored on the athlete's account, or nil when nobody has

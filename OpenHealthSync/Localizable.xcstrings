@@ -1379,6 +1379,35 @@
         }
       }
     },
+    "%lld of the last %lld days" : {
+      "comment" : "Under a kind of data: on how many of the last 30 days there was any. Both placeholders are numbers of days, the second always 30.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of the last %2$lld days"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de los últimos %2$lld días"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld van de laatste %2$lld dagen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld dos últimos %2$lld dias"
+          }
+        }
+      }
+    },
     "%lld percent of target" : {
       "localizations" : {
         "es-ES" : {
@@ -2760,6 +2789,28 @@
         }
       }
     },
+    "Active energy" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energía activa"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actieve energie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energia ativa"
+          }
+        }
+      }
+    },
     "Activity" : {
       "localizations" : {
         "es-ES" : {
@@ -4111,6 +4162,28 @@
         }
       }
     },
+    "Blood oxygen" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oxígeno en sangre"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuurstof in het bloed"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oxigénio no sangue"
+          }
+        }
+      }
+    },
     "Body" : {
       "comment" : "Name of a kind of health data the athlete can share with the coach: weight, body composition, VO₂ max.",
       "localizations" : {
@@ -4134,6 +4207,28 @@
         }
       }
     },
+    "Body fat" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grasa corporal"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lichaamsvet"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gordura corporal"
+          }
+        }
+      }
+    },
     "Boxing" : {
       "comment" : "Kind of workout.",
       "localizations" : {
@@ -4153,6 +4248,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Boxe"
+          }
+        }
+      }
+    },
+    "Breathing rate" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia respiratoria"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ademhaling"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequência respiratória"
           }
         }
       }
@@ -5512,6 +5629,28 @@
         }
       }
     },
+    "Couldn't load this. Check the connection to your server." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cargar. Comprueba la conexión con tu servidor."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laden lukte niet. Controleer de verbinding met je server."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível carregar. Confirma a ligação ao servidor."
+          }
+        }
+      }
+    },
     "Couldn't load trends" : {
       "localizations" : {
         "es-ES" : {
@@ -6504,6 +6643,51 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escuro"
+          }
+        }
+      }
+    },
+    "Data" : {
+      "comment" : "Heading over a list of kinds of data: sleep, steps, weight and so on.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datos"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gegevens"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dados"
+          }
+        }
+      }
+    },
+    "Data received" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datos recibidos"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ontvangen gegevens"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dados recebidos"
           }
         }
       }
@@ -9248,6 +9432,29 @@
         }
       }
     },
+    "HRV" : {
+      "comment" : "Heart rate variability, abbreviated: the name of a measurement.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VFC"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRV"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VFC"
+          }
+        }
+      }
+    },
     "Half" : {
       "comment" : "A race distance, kept short: the half marathon.",
       "localizations" : {
@@ -10641,6 +10848,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não enviar"
+          }
+        }
+      }
+    },
+    "Latest day" : {
+      "comment" : "Heading over a column of dates: the newest day there is data of.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Último día"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laatste dag"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Último dia"
+          }
+        }
+      }
+    },
+    "Lean mass" : {
+      "comment" : "The name of a measurement: body weight without the fat.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masa magra"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vetvrije massa"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Massa magra"
           }
         }
       }
@@ -13411,6 +13664,29 @@
         }
       }
     },
+    "Not received so far" : {
+      "comment" : "Heading over a list of kinds of data of which the server has none.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No recibido hasta ahora"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tot nu toe niet ontvangen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não recebido"
+          }
+        }
+      }
+    },
     "Not run as planned" : {
       "comment" : "How a run differed from its planned session: it has none of the session's steps. A heading.",
       "localizations" : {
@@ -13680,6 +13956,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada registado"
+          }
+        }
+      }
+    },
+    "Nothing has arrived yet. Workouts and health data are sent when you open the app and in the background." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no ha llegado nada. Los entrenamientos y los datos de salud se envían al abrir la app y en segundo plano."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is nog niets binnengekomen. Trainingen en gezondheidsgegevens worden verstuurd als je de app opent en op de achtergrond."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não chegou nada. Os treinos e os dados de saúde são enviados quando abres a app e em segundo plano."
           }
         }
       }
@@ -16687,6 +16985,28 @@
         }
       }
     },
+    "Resting energy" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energía en reposo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rustenergie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energia em repouso"
+          }
+        }
+      }
+    },
     "Resting heart rate" : {
       "comment" : "Row in the Progress table of a finished plan: the heart rate at rest, in beats per minute.",
       "localizations" : {
@@ -18683,6 +19003,29 @@
         }
       }
     },
+    "Sleep" : {
+      "comment" : "The name of a measurement, a noun: how long the athlete slept.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sueño"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slaap"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono"
+          }
+        }
+      }
+    },
     "Sleep last synced %@." : {
       "comment" : "The placeholder is a time written out, as in “2 hours ago” or “yesterday”.",
       "localizations" : {
@@ -20159,6 +20502,28 @@
         }
       }
     },
+    "That is as it should be for anything you don't track." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es lo normal con todo lo que no registras."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dat klopt voor alles wat je niet bijhoudt."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É normal para tudo o que não registas."
+          }
+        }
+      }
+    },
     "That isn't a Loopback code" : {
       "localizations" : {
         "es-ES" : {
@@ -20422,6 +20787,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Na noite anterior"
+          }
+        }
+      }
+    },
+    "The days your server has data of, for what you share." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los días de los que tu servidor tiene datos, de lo que compartes."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De dagen waarvan je server gegevens heeft, voor wat je deelt."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os dias de que o servidor tem dados, para o que partilhas."
           }
         }
       }
@@ -23091,6 +23478,28 @@
         }
       }
     },
+    "Weight" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peso"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewicht"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peso"
+          }
+        }
+      }
+    },
     "Weight, body composition and VO₂ max" : {
       "localizations" : {
         "es-ES" : {
@@ -23668,6 +24077,28 @@
         }
       }
     },
+    "Which data has reached your server, and until when." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué datos han llegado a tu servidor y hasta cuándo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welke gegevens op je server zijn aangekomen, en tot wanneer."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que dados chegaram ao servidor, e até quando."
+          }
+        }
+      }
+    },
     "Which day?" : {
       "localizations" : {
         "es-ES" : {
@@ -24140,6 +24571,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pior dia"
+          }
+        }
+      }
+    },
+    "Wrist temperature" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura de la muñeca"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polstemperatuur"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura do pulso"
           }
         }
       }
@@ -25815,6 +26268,36 @@
         }
       }
     },
+    "data.today" : {
+      "comment" : "In a list of kinds of data: the newest day there is data of is today.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Today"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vandaag"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoje"
+          }
+        }
+      }
+    },
     "effort.moderate" : {
       "comment" : "How hard a workout was: in the middle. Also the name of heart-rate zone 3.",
       "extractionState" : "extracted_with_value",
@@ -26063,6 +26546,29 @@
         }
       }
     },
+    "iOS doesn't tell an app when it isn't allowed to read something. If something you do track has stopped, check Loopback under Apple Health → Sharing → Apps." : {
+      "comment" : "“Sharing” and “Apps” are screens in Apple's Health app: use the names it shows in your language.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS no avisa a una app cuando no puede leer algo. Si algo que sí registras ha dejado de llegar, comprueba Loopback en Apple Health → Compartir → Apps."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS vertelt een app niet wanneer die iets niet mag lezen. Komt iets wat je wel bijhoudt niet meer binnen, controleer dan Loopback in Apple Health → Delen → Apps."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O iOS não diz a uma app quando ela não pode ler alguma coisa. Se algo que registas deixou de chegar, confirma o Loopback no Apple Health → Partilha → Apps."
+          }
+        }
+      }
+    },
     "kcal/day" : {
       "localizations" : {
         "es-ES" : {
@@ -26127,6 +26633,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "joelho/banda IT"
+          }
+        }
+      }
+    },
+    "metric.steps" : {
+      "comment" : "The name of a measurement: steps walked in a day, not the steps of a workout.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Steps"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasos"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stappen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passos"
           }
         }
       }
