@@ -2695,6 +2695,29 @@
         }
       }
     },
+    "About these figures" : {
+      "comment" : "Opens the explanation of the measurements on a card.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre estas cifras"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over deze cijfers"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre estes valores"
+          }
+        }
+      }
+    },
     "Allow notifications for Loopback in iOS Settings, then choose a reminder again." : {
       "localizations" : {
         "es-ES" : {
@@ -3121,6 +3144,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O endereço redireciona"
+          }
+        }
+      }
+    },
+    "Adds a card to the Training tab with your walking asymmetry and walking speed next to the weeks before the injury. It stays on your iPhone." : {
+      "comment" : "Under a button on the screen of an injury. Name the two readings as Apple's Health app does in your language.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade a la pestaña Entrenamiento una tarjeta con tu asimetría y tu velocidad de la marcha junto a las semanas previas a la lesión. Se queda en tu iPhone."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet een kaart op het tabblad Training met je asymmetrie en wandelsnelheid naast de weken vóór de blessure. Het blijft op je iPhone."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acrescenta ao separador Treino um cartão com a tua assimetria e velocidade a andar ao lado das semanas antes da lesão. Fica no teu iPhone."
           }
         }
       }
@@ -3641,6 +3687,29 @@
         }
       }
     },
+    "An even walk doesn't mean the injury has healed. These figures describe how you walk, and don't say whether you can run." : {
+      "comment" : "Under how even the athlete's walking is during an injury. Not medical advice: keep it as plain as it is.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminar de forma pareja no significa que la lesión esté curada. Estas cifras describen cómo caminas y no dicen si puedes correr."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelijkmatig lopen betekent niet dat de blessure genezen is. Deze cijfers beschrijven hoe je loopt en zeggen niet of je kunt hardlopen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andar de forma regular não significa que a lesão esteja curada. Estes valores descrevem como andas e não dizem se podes correr."
+          }
+        }
+      }
+    },
     "Anaerobic" : {
       "comment" : "Kind of effort a workout mostly was, by heart rate.",
       "localizations" : {
@@ -4090,6 +4159,35 @@
         }
       }
     },
+    "Average of the last %lld days, with readings on %lld" : {
+      "comment" : "Under a measurement of how the athlete walks: what the figure is. Numbers of days: first the days looked at, then how many of those have readings. Both are 3 to 7.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Average of the last %1$lld days, with readings on %2$lld"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Media de los últimos %1$lld días, con lecturas en %2$lld"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemiddelde van de laatste %1$lld dagen, met metingen op %2$lld"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Média dos últimos %1$lld dias, com leituras em %2$lld"
+          }
+        }
+      }
+    },
     "Average pace" : {
       "comment" : "A choice for pace alerts on the watch: they go by an average, which is steadier.",
       "localizations" : {
@@ -4338,6 +4436,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abaixo do teu intervalo habitual: %@"
+          }
+        }
+      }
+    },
+    "Before the injury: %@" : {
+      "comment" : "Under a measurement of how the athlete walks. The placeholder is their usual range from before the injury, as in “4.6 – 5.1 km/h”.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de la lesión: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vóór de blessure: %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes da lesão: %@"
           }
         }
       }
@@ -4936,6 +5057,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dança cardio"
+          }
+        }
+      }
+    },
+    "Carried near your waist, your iPhone measures how even your steps are and how fast you walk. Loopback can show the last week next to the weeks before your injury. For that it asks Apple Health for two more readings: walking asymmetry and walking speed." : {
+      "comment" : "On a card during an injury, above the button that asks for permission. Name the two readings as Apple's Health app does in your language.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando lo llevas cerca de la cintura, tu iPhone mide lo parejos que son tus pasos y lo rápido que caminas. Loopback puede mostrar la última semana junto a las semanas previas a la lesión. Para eso pide a Apple Health dos lecturas más: asimetría de la marcha y velocidad de la marcha."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draag je je iPhone bij je middel, dan meet hij hoe gelijkmatig je stappen zijn en hoe snel je loopt. Loopback kan de laatste week naast de weken vóór je blessure laten zien. Daarvoor vraagt het Apple Health om twee extra metingen: asymmetrie en wandelsnelheid."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando o levas perto da cintura, o iPhone mede a regularidade dos teus passos e a velocidade a que andas. O Loopback pode mostrar a última semana ao lado das semanas antes da lesão. Para isso pede ao Apple Health mais duas leituras: assimetria a andar e velocidade a andar."
           }
         }
       }
@@ -5794,6 +5938,29 @@
         }
       }
     },
+    "Couldn't ask Apple Health. Try again." : {
+      "comment" : "On a card during an injury, after the question for permission could not be shown.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo preguntar a Apple Health. Inténtalo de nuevo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health kon niet worden gevraagd. Probeer het opnieuw."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível pedir ao Apple Health. Tenta novamente."
+          }
+        }
+      }
+    },
     "Couldn't change the pair. Try again." : {
       "localizations" : {
         "es-ES" : {
@@ -6241,6 +6408,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível ler o percurso no Apple Health. Desbloqueia o iPhone e tenta de novo."
+          }
+        }
+      }
+    },
+    "Couldn't read this from Apple Health. Open the app again to try once more." : {
+      "comment" : "On the card about how the athlete walks during an injury.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo leer esto de Apple Health. Vuelve a abrir la app para intentarlo otra vez."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit kon niet uit Apple Health worden gelezen. Open de app opnieuw om het nog eens te proberen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ler isto do Apple Health. Abre a app de novo para tentar outra vez."
           }
         }
       }
@@ -8910,6 +9100,29 @@
         }
       }
     },
+    "First week of the injury: %@" : {
+      "comment" : "Under a measurement of how the athlete walks. The placeholder is an average, as in “4.1 km/h”.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primera semana de la lesión: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eerste week van de blessure: %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primeira semana da lesão: %@"
+          }
+        }
+      }
+    },
     "Fitness Gaming" : {
       "comment" : "Kind of workout.",
       "localizations" : {
@@ -10100,6 +10313,29 @@
         }
       }
     },
+    "Hide for this injury" : {
+      "comment" : "In the menu of the card about how the athlete walks during an injury: takes the card away.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar para esta lesión"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verberg voor deze blessure"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar para esta lesão"
+          }
+        }
+      }
+    },
     "Hide start and finish" : {
       "comment" : "Switch on the screen that exports a run as a file: takes the places where the run began and ended out of it.",
       "localizations" : {
@@ -10523,6 +10759,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Como correu este bloco?"
+          }
+        }
+      }
+    },
+    "How you walk" : {
+      "comment" : "Title of a card shown during an injury: how even the athlete's walking is, and how fast.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo caminas"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoe je loopt"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como andas"
           }
         }
       }
@@ -14327,6 +14586,29 @@
         }
       }
     },
+    "Not enough readings from before the injury to compare with" : {
+      "comment" : "Under a measurement of how the athlete walks during an injury.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay suficientes lecturas de antes de la lesión para comparar"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te weinig metingen van vóór de blessure om mee te vergelijken"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há leituras suficientes de antes da lesão para comparar"
+          }
+        }
+      }
+    },
     "Not enough readings yet for your usual range" : {
       "localizations" : {
         "es-ES" : {
@@ -14390,6 +14672,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sem vontade"
+          }
+        }
+      }
+    },
+    "Not for this injury" : {
+      "comment" : "Button on a card during an injury: the athlete doesn't want to see how they walk, for example with a sore shoulder.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No para esta lesión"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet voor deze blessure"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não para esta lesão"
           }
         }
       }
@@ -17498,6 +17803,35 @@
         }
       }
     },
+    "Readings on %lld of the last %lld days" : {
+      "comment" : "Under a measurement of how the athlete walks that has too few readings for a figure. The first number is 0 to 2; the second is 3 to 7.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Readings on %1$lld of the last %2$lld days"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecturas en %1$lld de los últimos %2$lld días"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metingen op %1$lld van de laatste %2$lld dagen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leituras em %1$lld dos últimos %2$lld dias"
+          }
+        }
+      }
+    },
     "Ready when you are" : {
       "localizations" : {
         "es-ES" : {
@@ -19807,6 +20141,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar frequência cardíaca"
+          }
+        }
+      }
+    },
+    "Show how I walk" : {
+      "comment" : "Button on a card during an injury: asks Apple Health for the readings and shows them.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar cómo camino"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon hoe ik loop"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar como ando"
           }
         }
       }
@@ -22349,6 +22706,29 @@
         }
       }
     },
+    "The injury has only just begun. There is a figure here once %lld days of it have readings." : {
+      "comment" : "On the card about how the athlete walks, on the first days of an injury. The placeholder is always 3.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La lesión acaba de empezar. Aquí habrá una cifra cuando %lld de sus días tengan lecturas."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De blessure is nog maar net begonnen. Hier staat een cijfer zodra er op %lld dagen ervan metingen zijn."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A lesão ainda agora começou. Haverá aqui um valor quando %lld dos seus dias tiverem leituras."
+          }
+        }
+      }
+    },
     "The last day you felt it. If a plan is running, you choose next how to go on with it." : {
       "localizations" : {
         "es-ES" : {
@@ -22841,6 +23221,29 @@
         }
       }
     },
+    "The shaded band is your own usual range: where about two in three of your days lay (%@)." : {
+      "comment" : "On the card about how the athlete walks, once the injury is over.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La banda sombreada es tu propio rango habitual: donde estuvieron unos dos de cada tres días (%@)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De gekleurde band is je eigen gebruikelijke bereik: waar ongeveer twee op de drie dagen lagen (%@)."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A faixa sombreada é o teu próprio intervalo habitual: onde ficaram cerca de dois em cada três dias (%@)."
+          }
+        }
+      }
+    },
     "The shaded band is your own usual range: where most of your days lay in the four weeks before the last seven days. Ordinary days fall outside it too. It is a description, not a health check." : {
       "localizations" : {
         "es-ES" : {
@@ -22948,6 +23351,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O total que bebeste durante a corrida."
+          }
+        }
+      }
+    },
+    "The week right before the first day is left out, because an injury is often there before it is logged, and so are days with another illness or injury. If this one began earlier, change its first day." : {
+      "comment" : "Explains which days the usual range of the athlete's walking comes from. The first day is that of the injury, which the athlete can change on its own screen.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La semana justo antes del primer día no se cuenta, porque una lesión suele estar ahí antes de registrarla, y tampoco los días con otra enfermedad o lesión. Si esta empezó antes, cambia su primer día."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De week vlak vóór de eerste dag telt niet mee, omdat een blessure er vaak al is voordat je haar meldt, en dagen met een andere ziekte of blessure ook niet. Begon deze eerder, pas dan de eerste dag aan."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A semana logo antes do primeiro dia não conta, porque uma lesão muitas vezes já lá está antes de ser registada, e os dias com outra doença ou lesão também não. Se esta começou mais cedo, altera o primeiro dia."
           }
         }
       }
@@ -23293,6 +23719,29 @@
         }
       }
     },
+    "This card disappears two weeks after the last day of the injury." : {
+      "comment" : "On the card about how the athlete walks, once the injury is over.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta tarjeta desaparece dos semanas después del último día de la lesión."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze kaart verdwijnt twee weken na de laatste dag van de blessure."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este cartão desaparece duas semanas depois do último dia da lesão."
+          }
+        }
+      }
+    },
     "This device has no camera Loopback can scan with. Go back and sign in with your username and password." : {
       "localizations" : {
         "es-ES" : {
@@ -23603,6 +24052,29 @@
         }
       }
     },
+    "This stays on your iPhone. It isn't sent to your server, and your coach doesn't see it." : {
+      "comment" : "About how even the athlete's steps are and how fast they walk, read from Apple Health.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto se queda en tu iPhone. No se envía a tu servidor y tu entrenador no lo ve."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit blijft op je iPhone. Het gaat niet naar je server en je coach ziet het niet."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isto fica no teu iPhone. Não é enviado para o teu servidor e o treinador não o vê."
+          }
+        }
+      }
+    },
     "This will re-extract and re-send all workouts to the server." : {
       "localizations" : {
         "es-ES" : {
@@ -23847,6 +24319,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poucas dessas corridas têm este dado para um intervalo habitual"
+          }
+        }
+      }
+    },
+    "Too few readings for a figure: there are some on %lld of the last %lld days, and it takes %lld." : {
+      "comment" : "On the card about how the athlete walks. Numbers of days: those with readings, the days looked at (3 to 7), and the days with readings that are needed (always 3).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Too few readings for a figure: there are some on %1$lld of the last %2$lld days, and it takes %3$lld."
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muy pocas lecturas para dar una cifra: las hay en %1$lld de los últimos %2$lld días y hacen falta %3$lld."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te weinig metingen voor een cijfer: ze zijn er op %1$lld van de laatste %2$lld dagen, en er zijn er %3$lld nodig."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leituras insuficientes para um valor: há em %1$lld dos últimos %2$lld dias e são precisos %3$lld."
           }
         }
       }
@@ -24648,6 +25149,75 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caminhada"
+          }
+        }
+      }
+    },
+    "Walking Asymmetry" : {
+      "comment" : "The name of a measurement, as Apple's Health app writes it in your language.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asimetría de la marcha"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asymmetrie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assimetria a andar"
+          }
+        }
+      }
+    },
+    "Walking Speed" : {
+      "comment" : "The name of a measurement, as Apple's Health app writes it in your language.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidad de la marcha"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wandelsnelheid"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidade a andar"
+          }
+        }
+      }
+    },
+    "Walking asymmetry is the share of your walking in which one foot moves faster or slower than the other. The lower it is, the more even your steps." : {
+      "comment" : "Explains a measurement. Name it as Apple's Health app does in your language.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La asimetría de la marcha es la parte de tu caminar en la que un pie se mueve más rápido o más lento que el otro. Cuanto más baja, más parejos son tus pasos."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asymmetrie is het deel van je lopen waarin de ene voet sneller of langzamer beweegt dan de andere. Hoe lager, hoe gelijkmatiger je stappen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A assimetria a andar é a parte do tempo em que um pé se move mais depressa ou mais devagar do que o outro. Quanto mais baixa, mais regulares são os teus passos."
           }
         }
       }
@@ -27173,6 +27743,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O teu feedback ficou guardado para o treinador."
+          }
+        }
+      }
+    },
+    "Your iPhone measures this by itself on days when you walk with it near your waist, in a trouser pocket for example." : {
+      "comment" : "About how even the athlete's steps are and how fast they walk.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu iPhone lo mide solo los días en que caminas llevándolo cerca de la cintura, por ejemplo en un bolsillo del pantalón."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je iPhone meet dit vanzelf op dagen dat je loopt met de telefoon bij je middel, bijvoorbeeld in je broekzak."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O iPhone mede isto sozinho nos dias em que andas com ele perto da cintura, por exemplo num bolso das calças."
           }
         }
       }

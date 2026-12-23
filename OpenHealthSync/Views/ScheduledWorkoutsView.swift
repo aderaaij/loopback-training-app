@@ -17,6 +17,8 @@ struct TrainingTabView: View {
     var missedWorkoutDetector: MissedWorkoutDetector
     @Environment(\.modelContext) private var modelContext
     @Environment(SetbackStore.self) private var setbackStore
+    @Environment(WalkingStore.self) private var walking
+    @AppStorage(DataConsent.appStorageKey) private var domainsRaw: Int = DataDomains.required.rawValue
     @Environment(TimeAwayStore.self) private var timeAway
     @Environment(RunCheckInStore.self) private var runCheckIns
     @Query private var feedbackEntries: [WorkoutFeedback]
@@ -146,7 +148,7 @@ struct TrainingTabView: View {
                     }
 
                     // Open illness or injury: daily status and "I've recovered".
-                    if !setbackStore.onTrainingTab.isEmpty {
+                    if SetbackBanner.isShown(setbackStore, walking, sharing: domainsRaw) {
                         LBSection(bare: true, gap: LB.Space.md) {
                             VStack(spacing: LB.Space.sm) { SetbackBanner() }
                                 .listRowInsets(EdgeInsets())

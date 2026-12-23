@@ -14,6 +14,8 @@ struct TrainingCalendarView: View {
 
     @AppStorage("weekStartsOnMonday") private var weekStartsOnMonday: Bool = true
     @Environment(SetbackStore.self) private var setbackStore
+    @Environment(WalkingStore.self) private var walking
+    @AppStorage(DataConsent.appStorageKey) private var domainsRaw: Int = DataDomains.required.rawValue
     @Environment(RunCheckInStore.self) private var runCheckIns
     @Environment(TimeAwayStore.self) private var timeAway
 
@@ -45,7 +47,7 @@ struct TrainingCalendarView: View {
                 }
 
                 // Open illness or injury: daily status and "I've recovered".
-                if !setbackStore.onTrainingTab.isEmpty {
+                if SetbackBanner.isShown(setbackStore, walking, sharing: domainsRaw) {
                     VStack(spacing: LB.Space.sm) { SetbackBanner() }
                         .padding(.horizontal, LB.Space.lg)
                         .padding(.bottom, LB.Space.md)

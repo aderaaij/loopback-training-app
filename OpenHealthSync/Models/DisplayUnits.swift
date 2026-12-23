@@ -160,11 +160,16 @@ enum DisplayUnits: String, CaseIterable, Identifiable, Sendable {
             : String(localized: "km/h", comment: "Unit of speed, abbreviated: kilometers per hour.")
     }
 
+    /// km/h or mph from a speed in m/s.
+    func speedValue(metersPerSecond: Double) -> Double {
+        metersPerSecond * 3600 / metersPerUnit
+    }
+
     /// "28.5 – 32 km/h" from a speed range in m/s, for activities where
     /// speed, not pace, is the working number (cycling).
     func speedRange(metersPerSecond lower: Double, _ upper: Double) -> String {
         func number(_ mps: Double) -> String {
-            (mps * 3600 / metersPerUnit).formatted(upTo: 1)
+            speedValue(metersPerSecond: mps).formatted(upTo: 1)
         }
         return "\(number(min(lower, upper))) – \(number(max(lower, upper))) \(speedUnit)"
     }

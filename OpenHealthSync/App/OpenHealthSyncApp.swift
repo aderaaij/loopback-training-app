@@ -18,6 +18,7 @@ struct LoopbackApp: App {
     @State private var scheduleManager: WorkoutScheduleManager
     @State private var shoeStore: ShoeStore
     @State private var setbackStore: SetbackStore
+    @State private var walkingStore: WalkingStore
     @State private var timeAwayStore: TimeAwayStore
     @State private var fuelStore: FuelStore
     @State private var runCheckIns: RunCheckInStore
@@ -95,6 +96,8 @@ struct LoopbackApp: App {
         _shoeStore = State(initialValue: shoes)
         let setbacks = SetbackStore(apiClient: client)
         _setbackStore = State(initialValue: setbacks)
+        let walking = WalkingStore()
+        _walkingStore = State(initialValue: walking)
         let timeAway = TimeAwayStore(apiClient: client)
         _timeAwayStore = State(initialValue: timeAway)
         let fuel = FuelStore(apiClient: client)
@@ -133,6 +136,7 @@ struct LoopbackApp: App {
             await sm.forgetAccount()
             shoes.reset()
             setbacks.reset()
+            walking.reset()
             timeAway.reset()
             fuel.reset()
             checkIns.reset()
@@ -293,6 +297,7 @@ struct LoopbackApp: App {
             .environment(workoutManager)
             .environment(shoeStore)
             .environment(setbackStore)
+            .environment(walkingStore)
             .environment(timeAwayStore)
             .environment(fuelStore)
             .environment(runCheckIns)
