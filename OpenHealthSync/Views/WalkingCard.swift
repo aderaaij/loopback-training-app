@@ -97,8 +97,7 @@ struct WalkingCard: View {
                     Image(systemName: "ellipsis")
                         .font(.lbBody(.body, .semibold))
                         .foregroundStyle(LB.textTertiary)
-                        .frame(width: LB.Space.xl, height: LB.Space.xl)
-                        .lbTapTarget(44)
+                        .lbTapTarget(LB.Space.xl)
                 }
                 .accessibilityLabel(Text("More"))
             }
@@ -242,7 +241,7 @@ struct WalkingCard: View {
                 if let low = found.figures.usual.low, let high = found.figures.usual.high {
                     Text("Before the injury: \(measure.range(low, high, units: units))",
                          comment: "Under a measurement of how the athlete walks. The placeholder is their usual range from before the injury, as in “4.6 – 5.1 km/h”.")
-                } else {
+                } else if recent.mean != nil {
                     Text("Not enough readings from before the injury to compare with",
                          comment: "Under a measurement of how the athlete walks during an injury.")
                 }
@@ -271,14 +270,14 @@ struct WalkingCard: View {
                 carryIt
                 if comparison.asymmetry.hasUsual || comparison.speed.hasUsual,
                    let first = comparison.days.usual.first, let last = comparison.days.usual.last {
-                    note(Text("The shaded band is your own usual range: where about two in three of your days lay, from \(Self.span(first, last)).",
+                    note(Text("The shaded band is your own usual range: where about two in three of your days lay (\(Self.span(first, last))).",
                               comment: "Explains the bar under a measurement of how the athlete walks. The placeholder is a period, as in “2 – 29 Nov 2026”."))
                 }
                 note(Text("The week right before the first day is left out, because an injury is often there before it is logged, and so are days with another illness or injury. If this one began earlier, change its first day.",
                           comment: "Explains which days the usual range of the athlete's walking comes from. The first day is that of the injury, which the athlete can change on its own screen."))
                 if !injury.isActive {
-                    note(Text("This card goes two weeks after the last day of the injury.",
-                              comment: "On the card about how the athlete walks, once the injury is over: “goes” is “disappears”."))
+                    note(Text("This card disappears two weeks after the last day of the injury.",
+                              comment: "On the card about how the athlete walks, once the injury is over."))
                 }
                 staysHere
             }
