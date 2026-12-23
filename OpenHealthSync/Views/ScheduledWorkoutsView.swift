@@ -262,18 +262,10 @@ struct TrainingTabView: View {
                         LBSection {
                             ForEach(missedCurrentPlanWorkouts, id: \.self) { scheduled in
                                 if let feedback = existingFeedback(for: scheduled) {
-                                    // Already checked in — show reason and action
-                                    HStack {
+                                    CheckedInRow(feedback: feedback) {
+                                        feedbackWorkout = info(for: scheduled)
+                                    } content: {
                                         ScheduledWorkoutRow(scheduled: scheduled, isMissed: true)
-                                        Spacer()
-                                        VStack(alignment: .trailing, spacing: LB.Space.xxs) {
-                                            Text(verbatim: "\(feedback.reason.emoji) \(feedback.reason.label)")
-                                                .font(.lbBody(.secondary))
-                                                .foregroundStyle(LB.textSecondary)
-                                            Text(feedback.action.label)
-                                                .font(.lbBody(.secondary, .medium))
-                                                .foregroundStyle(LB.amber)
-                                        }
                                     }
                                 } else if let missedInfo = missedWorkoutDetector.missedInfo(for: scheduled.plan.id) {
                                     Button {
@@ -464,7 +456,7 @@ struct TrainingTabView: View {
 
     private func existingFeedback(for scheduled: ScheduledWorkoutPlan) -> WorkoutFeedback? {
         guard let scheduledDate = Calendar.current.date(from: scheduled.date) else { return nil }
-        return feedbackEntries.first { $0.covers(workoutId: scheduled.plan.id, scheduledOn: scheduledDate) && !$0.dismissed }
+        return feedbackEntries.filter { !$0.dismissed }.latest(for: scheduled.plan.id, scheduledOn: scheduledDate)
     }
 
     private func info(for scheduled: ScheduledWorkoutPlan) -> MissedWorkoutInfo {

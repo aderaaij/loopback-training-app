@@ -36,11 +36,13 @@ struct MissedWorkoutReplyTests {
 
     private func outcome(
         _ button: Reply.Button, about workout: MissedWorkoutInfo?,
-        isStillMissed: Bool = true, isSignedIn: Bool = true, isSameAccount: Bool = true
+        isStillMissed: Bool = true, answer: Reply.Answer = .none, tomorrow: Reply.Tomorrow = .free,
+        isSignedIn: Bool = true, isSameAccount: Bool = true
     ) -> Reply.Outcome {
         Reply.outcome(
             of: button, on: .init(workout: workout, accountId: "1", accountName: "sam"),
-            isStillMissed: isStillMissed, isSignedIn: isSignedIn, isSameAccount: isSameAccount
+            isStillMissed: isStillMissed, answer: answer, tomorrow: tomorrow,
+            isSignedIn: isSignedIn, isSameAccount: isSameAccount
         )
     }
 
@@ -56,6 +58,9 @@ struct MissedWorkoutReplyTests {
         #expect(Reply.quickReasons.count == 3)
         #expect(Reply.Button(identifier: Reply.Button.openIdentifier) == .open)
         #expect(Reply.Button(identifier: UNNotificationDefaultActionIdentifier) == .open)
+        #expect(Reply.Button(identifier: Reply.Button.moveToTomorrowIdentifier) == .moveToTomorrow)
+        #expect(Reply.Button(identifier: Reply.Button.pickDayIdentifier) == .pickDay)
+        #expect(Reply.Button(identifier: Reply.Button.skipIdentifier) == .skip)
     }
 
     @Test("Dismissing, or a button this build doesn't have, is no answer", arguments: [
@@ -100,10 +105,10 @@ struct MissedWorkoutReplyTests {
 
     // MARK: - Whether it is still missed
 
-    @Test("A workout done, moved, removed or answered since needs no reason")
+    @Test("A workout done, moved or removed since is no longer missed")
     func stillMissed() {
-        func isStillMissed(_ schedule: [MissedWorkoutBadge.Session]?, isAnswered: Bool = false) -> Bool {
-            Reply.isStillMissed(run, in: schedule, isAnswered: isAnswered, calendar: calendar)
+        func isStillMissed(_ schedule: [MissedWorkoutBadge.Session]?) -> Bool {
+            Reply.isStillMissed(run, in: schedule, calendar: calendar)
         }
         func session(_ day: Date?, isDone: Bool = false) -> MissedWorkoutBadge.Session {
             .init(id: run.id, name: run.displayName, date: day, isDone: isDone)
@@ -112,15 +117,12 @@ struct MissedWorkoutReplyTests {
 
         #expect(isStillMissed([other, session(date(8))]))
         #expect(isStillMissed([session(date(8, 18))]))
-        #expect(!isStillMissed([session(date(8))], isAnswered: true))
         #expect(!isStillMissed([session(date(8), isDone: true)]))
         #expect(!isStillMissed([session(date(11))]))
         #expect(!isStillMissed([other]))
         #expect(!isStillMissed([]))
         // The schedule can't be read: the notification is believed.
-        #expect(isStillMissed(nil))
-        #expect(!isStillMissed(nil, isAnswered: true))
-    }
+        #expect(isStillMissed(nil))    }
 
     // MARK: - Outcomes
 
@@ -129,6 +131,9 @@ struct MissedWorkoutReplyTests {
         #expect(outcome(.reason(.tired), about: run) == .save(run, .tired, sending: true))
         #expect(outcome(.reason(.tired), about: run, isSignedIn: false) == .save(run, .tired, sending: false))
         #expect(outcome(.reason(.tired), about: run, isStillMissed: false) == .nothing)
+        // A second tap, on the watch or after the app was used.
+        #expect(outcome(.reason(.tired), about: run, answer: .reasonOnly) == .nothing)
+        #expect(outcome(.reason(.tired), about: run, answer: .settled) == .nothing)
         #expect(outcome(.reason(.tired), about: run, isSameAccount: false) == .nothing)
         // One tap can't say which of several it is about.
         #expect(outcome(.reason(.tired), about: nil) == .nothing)
@@ -136,11 +141,95 @@ struct MissedWorkoutReplyTests {
 
     @Test("Opening asks about the workout, or about all of several")
     func open() {
-        #expect(outcome(.open, about: run) == .ask(run))
+        #expect(outcome(.open, about: run) == .ask(run, pickingDay: false))
+        #expect(outcome(.open, about: run, answer: .reasonOnly) == .ask(run, pickingDay: false))
+        #expect(outcome(.open, about: run, answer: .settled) == .nothing)
         #expect(outcome(.open, about: nil, isStillMissed: false) == .askAboutAll)
         #expect(outcome(.open, about: run, isStillMissed: false) == .nothing)
         #expect(outcome(.open, about: run, isSignedIn: false) == .nothing)
         #expect(outcome(.open, about: run, isSameAccount: false) == .nothing)
+    }
+
+    @Test("With its reason given, the workout can be moved or skipped, once")
+    func decide() {
+        #expect(outcome(.moveToTomorrow, about: run, answer: .reasonOnly) == .moveToTomorrow(run))
+        #expect(outcome(.skip, about: run, answer: .reasonOnly) == .skip(run))
+        #expect(outcome(.pickDay, about: run, answer: .reasonOnly) == .ask(run, pickingDay: true))
+        // Skipping and picking a day don't depend on tomorrow.
+        #expect(outcome(.skip, about: run, answer: .reasonOnly, tomorrow: .unknown) == .skip(run))
+
+        for button in [Reply.Button.moveToTomorrow, .skip, .pickDay] {
+            #expect(outcome(button, about: run, answer: .settled) == .nothing)
+            #expect(outcome(button, about: run, answer: .none) == .nothing)
+            #expect(outcome(button, about: nil, answer: .reasonOnly) == .nothing)
+            #expect(outcome(button, about: run, isStillMissed: false, answer: .reasonOnly) == .nothing)
+            #expect(outcome(button, about: run, answer: .reasonOnly, isSignedIn: false) == .nothing)
+            #expect(outcome(button, about: run, answer: .reasonOnly, isSameAccount: false) == .nothing)
+        }
+        // iOS starts the app in the background for these, or opens it.
+        #expect(!Reply.Button.moveToTomorrow.opensApp && !Reply.Button.skip.opensApp)
+        #expect(Reply.Button.pickDay.opensApp && Reply.Button.open.opensApp)
+    }
+
+    @Test("Nothing moves onto a tomorrow that has a workout, or can't be read")
+    func tomorrow() {
+        func tomorrow(_ sessions: [MissedWorkoutBadge.Session]?) -> Reply.Tomorrow {
+            Reply.Tomorrow(in: sessions, for: run, now: date(9, 20), calendar: calendar)
+        }
+        func session(_ day: Int, isDone: Bool = false, id: UUID = UUID()) -> MissedWorkoutBadge.Session {
+            .init(id: id, name: "Tempo", date: date(day), isDone: isDone)
+        }
+        #expect(tomorrow([session(9), session(11)]) == .free)
+        #expect(tomorrow([session(10)]) == .taken(["Tempo"]))
+        #expect(tomorrow([session(10, isDone: true), session(10, id: run.id)]) == .free)
+        #expect(tomorrow(nil) == .unknown)
+
+        for tomorrow in [Reply.Tomorrow.taken(["Tempo"]), .unknown] {
+            #expect(outcome(.moveToTomorrow, about: run, answer: .reasonOnly, tomorrow: tomorrow) == .askWhatNext(run))
+        }
+    }
+
+    @Test("A decision keeps the reason and the note, and comes after it")
+    func decision() {
+        let given = WorkoutFeedback(quickReason: .busy, for: run)
+        given.reasonNote = "Late meeting"
+        given.detectedAt = date(9)
+        #expect(given.answer == .reasonOnly)
+
+        let moved = WorkoutFeedback(deciding: .move, newDate: date(10), after: given)
+        #expect(moved.id != given.id)
+        #expect(moved.workoutId == run.id && moved.scheduledDate == run.scheduledDate)
+        #expect(moved.reason == .busy && moved.reasonNote == "Late meeting")
+        #expect(moved.action == .move && moved.newDate == date(10) && !moved.synced)
+        #expect(moved.answer == .settled)
+
+        given.dismissed = true
+        #expect(given.answer == .settled)
+    }
+
+    @Test("The last check-in of a missed workout holds, and it counts once")
+    func lastCheckIn() {
+        let given = WorkoutFeedback(quickReason: .busy, for: run)
+        given.detectedAt = date(9)
+        let skipped = WorkoutFeedback(deciding: .skip, after: given)
+        skipped.detectedAt = date(9, 8)
+        // The same workout, missed again on the day it was moved to.
+        let again = WorkoutFeedback(
+            quickReason: .tired, for: MissedWorkoutInfo(id: run.id, displayName: "Easy run", scheduledDate: date(12))
+        )
+        again.detectedAt = date(13)
+        let other = WorkoutFeedback(quickReason: .weather, for: otherRun)
+
+        let all = [again, skipped, given, other]
+        #expect(all.latest(for: run.id, scheduledOn: run.scheduledDate)?.id == skipped.id)
+        #expect(all.latest(for: UUID(), scheduledOn: run.scheduledDate) == nil)
+        #expect(all.lastOfEach().map(\.id) == [again.id, skipped.id, other.id])
+    }
+
+    @Test("Only what follows a reason shows with the app open")
+    func presentation() {
+        #expect(Reply.presentation(of: Reply.whatNextRequestId) == [.banner, .list])
+        #expect(Reply.presentation(of: "missed-workout-batch") == [])
     }
 
     @Test("Giving only a reason never skips or moves the workout")

@@ -27,6 +27,8 @@ extension MissedWorkoutBadge.Session {
 struct CheckInQuestion: Identifiable {
     let id = UUID()
     let workouts: [MissedWorkoutInfo]
+    /// "Pick another day…" was tapped: the days come up at once.
+    let pickingDay: Bool
 }
 
 @MainActor
@@ -55,9 +57,9 @@ class MissedWorkoutDetector {
     var asking: CheckInQuestion?
 
     /// Puts the question on screen, unless one already is.
-    func ask(about workouts: [MissedWorkoutInfo]) {
+    func ask(about workouts: [MissedWorkoutInfo], pickingDay: Bool = false) {
         guard !workouts.isEmpty, !isCheckingIn else { return }
-        asking = CheckInQuestion(workouts: workouts)
+        asking = CheckInQuestion(workouts: workouts, pickingDay: pickingDay)
     }
 
     /// A workout got its reason from the notification. The list may not have
@@ -105,6 +107,17 @@ class MissedWorkoutDetector {
             AppLog.sync.error("Couldn't read the check-ins: \(String(describing: error), privacy: .public)")
             return nil
         }
+    }
+
+    /// Whether a workout that got its reason still waits for a decision. As
+    /// long as the schedule or the check-ins can't be read, it does.
+    func awaitsDecision(_ workout: MissedWorkoutInfo) -> Bool {
+        guard let scheduleManager, scheduleManager.didLoadScheduledWorkouts, scheduleManager.knowsSessionLinks,
+              let checkIns = try? feedbackContext().fetch(FetchDescriptor<WorkoutFeedback>()) else { return true }
+        let calendar = Calendar.current
+        let sessions = scheduleManager.scheduledWorkouts.map { MissedWorkoutBadge.Session($0, calendar: calendar) }
+        return MissedWorkoutReply.isStillMissed(workout, in: sessions, calendar: calendar)
+            && checkIns.latest(for: workout.id, scheduledOn: workout.scheduledDate)?.answer == .reasonOnly
     }
 
     /// Dismiss a missed workout without providing feedback.

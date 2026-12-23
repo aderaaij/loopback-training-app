@@ -2,10 +2,10 @@
 //  MissedWorkoutAnswers.swift
 //  OpenHealthSync
 //
-//  Carries out what was tapped on the notification about a missed workout
-//  (`Models/MissedWorkoutReply.swift` decides what that is). For a reason iOS
-//  starts the app in the background, with no screen and little time, so the
-//  reason is saved on the phone before the server is tried.
+//  Carries out what was tapped on the notifications about a missed workout
+//  (`Models/MissedWorkoutReply.swift` decides what that is). For most buttons
+//  iOS starts the app in the background, with no screen and little time, so
+//  the answer is saved on the phone before the server is tried.
 //
 
 import SwiftData
@@ -20,15 +20,18 @@ final class MissedWorkoutAnswers {
 
     private let scheduleManager: WorkoutScheduleManager
     private let detector: MissedWorkoutDetector
+    private let notifications: NotificationManager
     private let isSignedIn: () -> Bool
 
     init(
         scheduleManager: WorkoutScheduleManager,
         detector: MissedWorkoutDetector,
+        notifications: NotificationManager,
         isSignedIn: @escaping () -> Bool
     ) {
         self.scheduleManager = scheduleManager
         self.detector = detector
+        self.notifications = notifications
         self.isSignedIn = isSignedIn
     }
 
@@ -52,33 +55,55 @@ final class MissedWorkoutAnswers {
         // From here to the save nothing waits, so of two taps, one on the
         // phone and one on the watch, the second finds the first's answer.
         let context: ModelContext
-        let isAnswered: Bool
+        let given: WorkoutFeedback?
         do {
             context = try feedbackContext()
             let checkIns = try context.fetch(FetchDescriptor<WorkoutFeedback>())
-            isAnswered = notice.workout.map { workout in
-                checkIns.contains { $0.covers(workoutId: workout.id, scheduledOn: workout.scheduledDate) }
-            } ?? false
+            given = notice.workout.flatMap { checkIns.latest(for: $0.id, scheduledOn: $0.scheduledDate) }
         } catch {
-            // Nothing is lost but the tap: the workout stays missed, and the
-            // app goes on asking.
-            AppLog.sync.error("Couldn't open the check-ins for a reason: \(String(describing: error), privacy: .public)")
+            // Nothing is lost but the tap: the workout stays as it was, and
+            // the app goes on asking.
+            AppLog.sync.error("Couldn't open the check-ins for an answer: \(String(describing: error), privacy: .public)")
             return
         }
 
+        let now = Date()
+        let tomorrow = notice.workout.map {
+            MissedWorkoutReply.Tomorrow(in: schedule, for: $0, now: now, calendar: .current)
+        } ?? .unknown
         let outcome = MissedWorkoutReply.outcome(
             of: button, on: notice,
             isStillMissed: notice.workout.map {
-                MissedWorkoutReply.isStillMissed($0, in: schedule, isAnswered: isAnswered, calendar: .current)
+                MissedWorkoutReply.isStillMissed($0, in: schedule, calendar: .current)
             } ?? false,
+            answer: given?.answer ?? .none,
+            tomorrow: tomorrow,
             isSignedIn: isSignedIn(),
             isSameAccount: notice.isFor(SessionStore.lastAccount)
         )
         switch outcome {
         case .save(let workout, let reason, let sending):
-            await save(reason, for: workout, sending: sending, in: context, since: began)
-        case .ask(let workout):
-            detector.ask(about: [workout])
+            let feedback = WorkoutFeedback(quickReason: reason, for: workout)
+            guard await save(feedback, in: context) else { return }
+            guard sending else { return }
+            await notifications.askWhatNext(about: workout, reason: reason, tomorrow: tomorrow)
+            await send(feedback, in: context, since: began)
+        case .askWhatNext(let workout):
+            guard let given else { return }
+            await notifications.askWhatNext(about: workout, reason: given.reason, tomorrow: tomorrow)
+        case .moveToTomorrow(let workout):
+            guard let given, let day = Calendar.current.date(byAdding: .day, value: 1, to: now) else { return }
+            let newDate = workout.time(on: day, now: now)
+            let feedback = WorkoutFeedback(deciding: .move, newDate: newDate, after: given)
+            guard await save(feedback, in: context) else { return }
+            await send(feedback, in: context, since: began, movingTo: newDate)
+        case .skip:
+            guard let given else { return }
+            let feedback = WorkoutFeedback(deciding: .skip, after: given)
+            guard await save(feedback, in: context) else { return }
+            await send(feedback, in: context, since: began)
+        case .ask(let workout, let pickingDay):
+            detector.ask(about: [workout], pickingDay: pickingDay)
         case .askAboutAll:
             let manager = scheduleManager
             await manager.loadScheduledWorkouts()
@@ -86,32 +111,46 @@ final class MissedWorkoutAnswers {
             detector.refresh()
             detector.ask(about: detector.missedWorkouts)
         case .nothing:
-            AppLog.notifications.info("Nothing to do for a tap on the missed-workout notification")
+            AppLog.notifications.info("Nothing to do for a tap on a missed-workout notification")
         }
     }
 
-    private func save(
-        _ reason: MissedWorkoutReason, for workout: MissedWorkoutInfo, sending: Bool,
-        in context: ModelContext, since began: ContinuousClock.Instant
-    ) async {
-        let feedback = WorkoutFeedback(quickReason: reason, for: workout)
+    /// False when the phone couldn't keep it, and then nothing has changed.
+    private func save(_ feedback: WorkoutFeedback, in context: ModelContext) async -> Bool {
         context.insert(feedback)
         do {
             try context.save()
         } catch {
-            AppLog.sync.error("Couldn't save a reason: \(String(describing: error), privacy: .public)")
-            return
+            AppLog.sync.error("Couldn't save an answer: \(String(describing: error), privacy: .public)")
+            return false
         }
-        detector.settle(workout.id)
+        let id = feedback.workoutId
+        detector.settle(id)
         await detector.badge?.settled()
-        AppLog.notifications.info("Reason saved for \(workout.id, privacy: .public)")
+        AppLog.notifications.info("Saved '\(feedback.action.rawValue, privacy: .public)' for \(id, privacy: .public)")
+        return true
+    }
 
-        guard sending else { return }
+    /// Tells the server, and for a move the watch first, which the check-in
+    /// does too: the watch needs no connection to the server.
+    private func send(
+        _ feedback: WorkoutFeedback, in context: ModelContext,
+        since began: ContinuousClock.Instant, movingTo newDate: Date? = nil
+    ) async {
         let (payload, id) = (feedback.payload, feedback.id)
-        let upload = Task {
-            await scheduleManager.feedbackSync.upload(payload, feedbackId: id, modelContext: context)
+        let manager = scheduleManager
+        let work = Task {
+            await SyncPositions.asOnePass {
+                if let newDate, !(await manager.rescheduleWorkout(id: payload.workoutId, to: newDate)) {
+                    // Every sync puts back what the server expects and the
+                    // watch lacks.
+                    AppLog.scheduling.error("Moved workout \(payload.workoutId, privacy: .public) from the notification, but not on the watch")
+                }
+                guard !SyncPositions.passIsOver else { return }
+                await manager.feedbackSync.upload(payload, feedbackId: id, modelContext: context)
+            }
         }
         let left = Self.timeLimit - (ContinuousClock.now - began) / .seconds(1)
-        await waitAtMost(max(left, 1), for: upload)
+        await waitAtMost(max(left, 1), for: work)
     }
 }

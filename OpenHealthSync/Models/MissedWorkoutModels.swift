@@ -205,6 +205,8 @@ struct CheckInQueue {
     var current: MissedWorkoutInfo? { index < runs.count ? runs[index] : nil }
 
     mutating func advance() { index += 1 }
+
+    func contains(_ id: UUID) -> Bool { runs.contains { $0.id == id } }
 }
 
 // MARK: - Lightweight Info for Detection

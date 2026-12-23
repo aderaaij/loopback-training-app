@@ -282,6 +282,52 @@ class NotificationManager {
         center.removeDeliveredNotifications(withIdentifiers: [missedWorkoutRequestId])
     }
 
+    /// Asks what should happen with a missed workout, right after its reason
+    /// was given on a notification. Without a sound, and it can be left: the
+    /// coach has the reason. One at a time, the last.
+    func askWhatNext(
+        about workout: MissedWorkoutInfo, reason: MissedWorkoutReason, tomorrow: MissedWorkoutReply.Tomorrow
+    ) async {
+        let content = UNMutableNotificationContent()
+        let account = SessionStore.lastAccount
+        content.userInfo = MissedWorkoutReply.Notice(
+            workout: workout, accountId: account.id, accountName: account.username
+        ).userInfo
+        content.categoryIdentifier = tomorrow == .free
+            ? MissedWorkoutReply.whatNextCategory : MissedWorkoutReply.whatNextOtherDayCategory
+        content.title = String(
+            localized: "Noted: \(reason.label)",
+            comment: "Title of the notification after the athlete gave the reason for a missed run on the one before it. The placeholder is that reason, as 'Too busy' or 'Weather'."
+        )
+        if case .taken(let names) = tomorrow {
+            content.body = String(
+                localized: "You already have \(names.formatted(.list(type: .and))) tomorrow. Pick another day for \(workout.displayName), or skip it.",
+                comment: "Notification after the reason for a missed run was given. First placeholder: what is planned tomorrow. Second: the missed run."
+            )
+        } else {
+            content.body = String(
+                localized: "What should happen with \(workout.displayName)? If you leave it, your coach brings it up.",
+                comment: "Notification after the reason for a missed run was given, with buttons to move the run or skip it. The placeholder is the run's name."
+            )
+        }
+        do {
+            try await center.add(UNNotificationRequest(
+                identifier: MissedWorkoutReply.whatNextRequestId, content: content, trigger: nil
+            ))
+        } catch {
+            AppLog.notifications.error("Couldn't ask what to do with a missed workout: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    /// Takes that question back once there is nothing left to decide.
+    func clearWhatNext(unless stillOpen: (MissedWorkoutInfo) -> Bool) async {
+        let id = MissedWorkoutReply.whatNextRequestId
+        guard let shown = await center.deliveredNotifications().first(where: { $0.request.identifier == id }),
+              let workout = MissedWorkoutReply.Notice(userInfo: shown.request.content.userInfo).workout,
+              !stillOpen(workout) else { return }
+        center.removeDeliveredNotifications(withIdentifiers: [id])
+    }
+
     // MARK: - Categories
 
     /// The buttons on the notifications about missed workouts. Registered at
@@ -307,6 +353,31 @@ class NotificationManager {
             title: String(localized: "Check in", comment: "Button on a notification about a missed workout: opens the app to say why."),
             options: [.foreground]
         )
+        // These change the plan, so not from a locked phone, as in Siri.
+        let moveToTomorrow = UNNotificationAction(
+            identifier: MissedWorkoutReply.Button.moveToTomorrowIdentifier,
+            title: String(
+                localized: "Move to tomorrow",
+                comment: "Button on a notification about a missed run."
+            ),
+            options: [.authenticationRequired]
+        )
+        let pickDay = UNNotificationAction(
+            identifier: MissedWorkoutReply.Button.pickDayIdentifier,
+            title: String(
+                localized: "Pick another day…",
+                comment: "Button on a notification about a missed run: opens the app on the choice of a new day."
+            ),
+            options: [.foreground]
+        )
+        let skip = UNNotificationAction(
+            identifier: MissedWorkoutReply.Button.skipIdentifier,
+            title: String(
+                localized: "Skip it for good",
+                comment: "Button on a notification about a missed run: takes the run off the plan, which can't be undone."
+            ),
+            options: [.authenticationRequired, .destructive]
+        )
         let dismiss = UNNotificationAction(
             identifier: MissedWorkoutReply.Button.dismissIdentifier,
             title: String(localized: "Dismiss"),
@@ -321,6 +392,14 @@ class NotificationManager {
             UNNotificationCategory(
                 identifier: MissedWorkoutReply.severalWorkoutsCategory,
                 actions: [checkIn, dismiss], intentIdentifiers: []
+            ),
+            UNNotificationCategory(
+                identifier: MissedWorkoutReply.whatNextCategory,
+                actions: [moveToTomorrow, pickDay, skip], intentIdentifiers: []
+            ),
+            UNNotificationCategory(
+                identifier: MissedWorkoutReply.whatNextOtherDayCategory,
+                actions: [pickDay, skip], intentIdentifiers: []
             ),
         ])
     }
