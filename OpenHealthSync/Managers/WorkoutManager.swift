@@ -252,13 +252,14 @@ class WorkoutManager {
     private func extractAndSendOnce(_ workoutID: UUID) async -> Attempt {
         guard !SyncPositions.passIsOver else { return .outOfReach }
 
+        // Before the first wait: `sentOnceSettled` goes by it.
+        extractionStatuses[workoutID] = .extracting
+
         // Find the HKWorkout object
         guard let workout = await fetchHKWorkout(id: workoutID) else {
             extractionStatuses[workoutID] = .failed(String(localized: "Workout not found"))
             return .later
         }
-
-        extractionStatuses[workoutID] = .extracting
 
         // Try to match this workout to a scheduled plan workout
         let planId = await findPlanWorkoutId(for: workout)

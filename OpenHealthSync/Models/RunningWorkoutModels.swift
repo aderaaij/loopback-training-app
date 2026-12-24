@@ -17,6 +17,24 @@ enum WorkoutExtractionStatus: Equatable {
     case failed(String)
 }
 
+extension Collection where Element == WorkoutExtractionStatus {
+    /// How many workouts have gone, once none is on its way any more; nil
+    /// while one is. For what is read back from the server after an upload:
+    /// a first sync sends hundreds, and one read at the end tells as much as
+    /// one after each.
+    var sentOnceSettled: Int? {
+        var sent = 0
+        for status in self {
+            switch status {
+            case .extracting, .sending: return nil
+            case .sent: sent += 1
+            case .notExtracted, .failed: break
+            }
+        }
+        return sent
+    }
+}
+
 // MARK: - Detailed Workout
 
 // `nonisolated`, with everything in it, because the extractor's actor puts
