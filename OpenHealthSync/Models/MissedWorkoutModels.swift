@@ -185,13 +185,8 @@ extension WorkoutFeedback {
 
     /// Filed on or before the run's own day: a change of plans rather than a
     /// miss, since a missed run can only be checked in from the next day on.
-    var wasFiledAheadOfTime: Bool { wasFiledAheadOfTime(calendar: .current) }
-
-    private func wasFiledAheadOfTime(calendar: Calendar) -> Bool {
-        guard let acknowledgedAt,
-              let dayAfter = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: scheduledDate))
-        else { return false }
-        return acknowledgedAt < dayAfter
+    func wasFiledAheadOfTime(calendar: Calendar) -> Bool {
+        payload.wasFiledAheadOfTime(calendar: calendar)
     }
 
     var payload: WorkoutFeedbackPayload {

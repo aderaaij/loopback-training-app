@@ -129,7 +129,7 @@ struct TrendsView: View {
                     .tint(LB.accent)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .failed:
-                errorCard
+                TrendsErrorCard { await load() }
             case .loaded:
                 if rows.isEmpty {
                     ContentUnavailableView(
@@ -297,9 +297,23 @@ struct TrendsView: View {
         .lbCompactText()
     }
 
-    // MARK: - Error state
+    // MARK: - Formatting
 
-    private var errorCard: some View {
+    private func formatDistance(_ value: Double) -> String {
+        value >= 100 ? value.formatted(decimals: 0) : value.formatted(decimals: 1)
+    }
+
+    private func formatHours(_ seconds: Double) -> String {
+        DurationText.wholeHours(seconds)
+    }
+}
+
+// MARK: - Error state
+
+struct TrendsErrorCard: View {
+    let onRetry: () async -> Void
+
+    var body: some View {
         VStack(spacing: LB.Space.md) {
             Image(systemName: "wifi.exclamationmark")
                 .font(.system(size: 28))
@@ -312,7 +326,7 @@ struct TrendsView: View {
                 .foregroundStyle(LB.textSecondary)
                 .multilineTextAlignment(.center)
             Button {
-                Task { await load() }
+                Task { await onRetry() }
             } label: {
                 Text("Retry")
                     .font(.lbBody(.body, .semibold))
@@ -330,15 +344,5 @@ struct TrendsView: View {
         .lbCard()
         .padding(.horizontal, LB.Space.lg)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
-    // MARK: - Formatting
-
-    private func formatDistance(_ value: Double) -> String {
-        value >= 100 ? value.formatted(decimals: 0) : value.formatted(decimals: 1)
-    }
-
-    private func formatHours(_ seconds: Double) -> String {
-        DurationText.wholeHours(seconds)
     }
 }

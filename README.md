@@ -111,7 +111,7 @@ Detects past-due incomplete workouts and collects structured feedback:
 - **Export a run**: the route of a finished run as a GPX file, from the share button on its page, for Files, a route planner or another training app. With time and height, and heart rate and cadence where the run has them. The places where you started and finished are left out unless you choose to keep them
 - **Themes**: six colour themes, each with a light and a dark mode, or light and dark with your phone. The widgets, the Apple Watch app and the picture you share of a run take the theme too, and there is an app icon to match each. In Settings under Appearance
 - **Larger text and VoiceOver**: the app's type follows the text size set in iOS, up to about twice the standard size, and VoiceOver reads the calendar, the charts and the effort gauge in words
-- **Trends**: mileage and missed sessions over time, plus nutrition if you share it
+- **Trends**: mileage and missed sessions over time, plus nutrition if you share it. On a new phone, or after installing the app again, the missed sessions come back from your server with the reasons you gave (the latest hundred)
 - **Recovery trends**: under Trends, if you share recovery data: resting heart rate, HRV, sleep, breathing rate, blood oxygen and wrist temperature over the last week next to your own usual range, and steps and active energy if you share those; and when you slept, night by night, with your usual times. It describes and gives no score (needs Loopback Server 0.1.56 or newer)
 - **Pace calculator**: work out pace, distance or finish time from the other two, with splits, in kilometres or miles
 - **Data received**: under Settings → Sync, the latest day your server has of each kind of data you share, and on how many of the last 30 days there was any, so data that stopped arriving doesn't go unnoticed (needs Loopback Server 0.1.56 or newer)
@@ -169,6 +169,7 @@ Open the dashboard at `http://localhost:8001`, choose a password for the `admin`
 | `GET` | `/api/plans?status=active` | Returns active training plan with phases and goals |
 | `GET` | `/api/plans/{id}/workouts` | Returns all workouts for a plan |
 | `POST` | `/api/workouts/feedback` | Records missed workout feedback |
+| `GET` | `/api/workouts/feedback?limit=100` | Returns the latest missed workout feedback |
 
 All endpoints require a per-user bearer token, which the app mints via `POST /api/auth/login` when you sign in (tokens can also be created in the server dashboard under **Settings → Create token**).
 
