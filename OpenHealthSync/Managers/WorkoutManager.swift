@@ -1020,15 +1020,35 @@ class WorkoutManager {
 
     /// One workout as the lists show it, read from Health by id.
     func summary(ofWorkout id: UUID) async -> WorkoutSummary? {
-        guard let workout = await fetchHKWorkout(id: id) else { return nil }
-        return WorkoutSummary(
-            id: workout.uuid,
-            activityType: Self.activityTypeName(workout.workoutActivityType),
-            activityName: Self.activityDisplayName(workout.workoutActivityType),
-            startDate: workout.startDate,
-            duration: workout.duration,
-            distance: workout.totalDistance?.doubleValue(for: .meter())
-        )
+        await summaries(ofWorkouts: [id])[id]
+    }
+
+    /// Several of them in one read, by id. One Health on this phone doesn't
+    /// have is left out.
+    func summaries(ofWorkouts ids: Set<UUID>) async -> [UUID: WorkoutSummary] {
+        guard !ids.isEmpty else { return [:] }
+        let workouts: [HKWorkout] = await withCheckedContinuation { continuation in
+            let query = HKSampleQuery(
+                sampleType: HKWorkoutType.workoutType(),
+                predicate: HKQuery.predicateForObjects(with: ids),
+                limit: HKObjectQueryNoLimit,
+                sortDescriptors: nil
+            ) { _, samples, _ in
+                continuation.resume(returning: samples as? [HKWorkout] ?? [])
+            }
+            healthStore.execute(query)
+        }
+        let summaries = workouts.map { workout in
+            WorkoutSummary(
+                id: workout.uuid,
+                activityType: Self.activityTypeName(workout.workoutActivityType),
+                activityName: Self.activityDisplayName(workout.workoutActivityType),
+                startDate: workout.startDate,
+                duration: workout.duration,
+                distance: workout.totalDistance?.doubleValue(for: .meter())
+            )
+        }
+        return Dictionary(summaries.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
     func fetchHKWorkout(id: UUID) async -> HKWorkout? {
