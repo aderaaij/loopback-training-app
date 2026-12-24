@@ -209,16 +209,20 @@ nonisolated struct ScheduleSession: Decodable, Sendable, Identifiable {
 // MARK: - Day-string parsing
 
 nonisolated enum ScheduleDay {
-    private static let localDays = formatter()
-
     /// The day at midnight in the phone's time zone.
     static func date(from string: String) -> Date? {
-        localDays.date(from: string)
+        date(from: string, in: .current)
     }
 
-    /// The day at midnight in `timeZone`.
+    /// The day at midnight in `timeZone`. Read as `formatter(timeZone:)`
+    /// reads it, without making one: views ask for days on every redraw, and
+    /// making a formatter takes hundreds of times as long as reading the day.
+    /// On a day that has 00:00 twice, as in the Azores when the clocks go
+    /// back, it is the first of the two, which is where the day starts.
     static func date(from string: String, in timeZone: TimeZone) -> Date? {
-        formatter(timeZone: timeZone).date(from: string)
+        // The style stops reading after the day and lets anything follow it.
+        guard string.utf8.count <= 10 else { return nil }
+        return try? Date.ISO8601FormatStyle(timeZone: timeZone).year().month().day().parse(string)
     }
 
     /// A formatter for a day as the server writes and reads it, "yyyy-MM-dd".
