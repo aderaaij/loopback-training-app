@@ -281,10 +281,7 @@ private struct DayDetailSection: View {
                     NavigationLink {
                         ScheduledWorkoutDetailView(scheduled: plan)
                     } label: {
-                        VStack(alignment: .leading, spacing: LB.Space.xs) {
-                            ScheduledWorkoutRow(scheduled: plan, isSkipped: true, isUnderItsDay: true)
-                            workoutStructureHint(plan)
-                        }
+                        ScheduledWorkoutRow(scheduled: plan, isSkipped: true, isUnderItsDay: true)
                         .padding(LB.Space.lg)
                         .cardStyle()
                     }
