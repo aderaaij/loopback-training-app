@@ -29,6 +29,10 @@ final class SessionStore {
     /// advisory — a warning never blocks sign-in.
     private(set) var serverCompatibility: ServerCompatibility = .unknown
 
+    /// An account that skips onboarding has never been asked what health data
+    /// to share: the app root asks that before it shows the app.
+    private(set) var asksWhatToShare = false
+
     private let apiClient: WorkoutAPIClient
     private weak var workoutManager: WorkoutManager?
 
@@ -73,8 +77,11 @@ final class SessionStore {
         // A session restored from the Keychain means this account already used
         // the app (e.g. a reinstall wiped UserDefaults but not the Keychain) —
         // never re-run first-athlete onboarding for it.
+        // Only what to share is asked again, when the app was quit before
+        // that was answered.
         if isAuthenticated {
             defaults.set(true, forKey: Self.onboardedKey)
+            asksWhatToShare = DataConsent.isQuestionDue()
         }
 
         // Lives as long as the app, so the observer is never removed.
@@ -122,6 +129,7 @@ final class SessionStore {
         serverCompatibility = ServerCompatibility.evaluate(serverVersion)
         await configureClients(serverURL: creds.serverURL, token: creds.token)
         defaults.set(true, forKey: Self.onboardedKey)
+        asksWhatToShare = DataConsent.isQuestionDue()
         serverURL = creds.serverURL
         isAuthenticated = true
     }
@@ -326,6 +334,21 @@ final class SessionStore {
         clearSession()
     }
 
+    // MARK: - What the account shares
+
+    /// Takes over what the account shares while that isn't known here, and
+    /// has the athlete asked when the server says the account never chose.
+    func settleWhatIsShared() async {
+        await DataConsentSync.settle(with: apiClient)
+        if isAuthenticated, DataConsent.isQuestionDue() { asksWhatToShare = true }
+    }
+
+    /// Onboarding, or the one question of it, is through.
+    func finishOnboarding() {
+        UserDefaults.standard.set(true, forKey: Self.onboardedKey)
+        asksWhatToShare = DataConsent.isQuestionDue()
+    }
+
     // MARK: - Data received
 
     /// What data the server has been getting, for Settings → Sync. Nil from a
@@ -399,9 +422,12 @@ final class SessionStore {
         displayName = user.displayName
         role = user.role
 
-        // Before the app root starts reading Health: an account that skips
-        // onboarding below is not asked again what it shares.
+        // Before the app root starts reading Health: what the account shares
+        // is taken over, and asked only when it never chose. When the server
+        // doesn't say, it is asked again later (`settleWhatIsShared`).
+        DataConsent.openQuestion()
         await DataConsentSync.settle(with: apiClient)
+        asksWhatToShare = DataConsent.isQuestionDue()
 
         // An account that already has training plans is established — skip the
         // first-athlete onboarding for it. Decided before `isAuthenticated`
@@ -500,6 +526,7 @@ final class SessionStore {
         // in, and with the id to tell whether the next account is this one.
         displayName = ""
         role = ""
+        asksWhatToShare = false
         isAuthenticated = false
     }
 

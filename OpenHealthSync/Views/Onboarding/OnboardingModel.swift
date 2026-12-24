@@ -156,6 +156,14 @@ final class OnboardingModel {
     private let apiClient: WorkoutAPIClient
     private let healthMetricsSyncer: HealthMetricsSyncer
 
+    /// Only what to share: the account has a plan, and needs none of the
+    /// questions for making a first one.
+    let sharingOnly: Bool
+    /// Not for an account that chose before, here or on another phone, nor
+    /// while it isn't known whether it did.
+    private let asksWhatToShare: Bool
+    private var hasAnsweredSharing = false
+
     // Step navigation
     var stepIndex: Int = 0
 
@@ -186,18 +194,27 @@ final class OnboardingModel {
     enum WriteState { case idle, writing, success, failed }
     var writeState: WriteState = .idle
 
-    init(apiClient: WorkoutAPIClient, healthMetricsSyncer: HealthMetricsSyncer) {
+    init(
+        apiClient: WorkoutAPIClient,
+        healthMetricsSyncer: HealthMetricsSyncer,
+        sharingOnly: Bool,
+        asksWhatToShare: Bool = DataConsent.isQuestionDue()
+    ) {
         self.apiClient = apiClient
         self.healthMetricsSyncer = healthMetricsSyncer
+        self.sharingOnly = sharingOnly
+        self.asksWhatToShare = asksWhatToShare
     }
 
     // MARK: Step sequence (derived — 30-min check is dropped for first_5k)
 
     var steps: [OnboardingStep] {
+        if sharingOnly { return [.dataSharing] }
         // Data sharing follows the goal on purpose: "what should your coach be
         // able to see?" is a question an athlete can only answer once they've
         // said what they want a coach for.
-        var s: [OnboardingStep] = [.welcome, .goal, .dataSharing]
+        var s: [OnboardingStep] = [.welcome, .goal]
+        if asksWhatToShare { s.append(.dataSharing) }
         if goal != .first5k { s.append(.thirtyMin) }
         s.append(contentsOf: [.injuries, .availability, .finishing])
         return s
@@ -240,6 +257,7 @@ final class OnboardingModel {
     /// it stands whatever the athlete does in the system prompt. iOS never
     /// reports what they chose there — see `DataDomains`.
     func connectHealthKit() async {
+        hasAnsweredSharing = true
         DataConsent.set(sharedDomains)
         await healthMetricsSyncer.requestAuthorization(for: sharedDomains)
         // Characteristic perms can't be queried — just attempt the read.
@@ -254,11 +272,20 @@ final class OnboardingModel {
     /// scheduling, completed runs, feedback. Settings can widen it later, and
     /// the history backfill there fills in whatever a domain missed.
     func declineHealthSharing() async {
+        hasAnsweredSharing = true
         sharedDomains = .required
         DataConsent.set(.required)
         await healthMetricsSyncer.requestAuthorization(for: .required)
         birthYear = await healthMetricsSyncer.dateOfBirthComponents()?.year
         await noteHistoryLimit()
+    }
+
+    /// The question can have waited since an earlier day, and the account may
+    /// have been given its answer on another phone in the meantime.
+    func wasAnsweredElsewhere() async -> Bool {
+        guard sharingOnly else { return false }
+        await DataConsentSync.settle(with: apiClient)
+        return !hasAnsweredSharing && !DataConsent.isUnasked()
     }
 
     private func noteHistoryLimit() async {
