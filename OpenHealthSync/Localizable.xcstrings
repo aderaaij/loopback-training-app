@@ -8424,73 +8424,6 @@
         }
       }
     },
-    "Extract & send" : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Extraer y enviar"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uitlezen en versturen"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Extrair e enviar"
-          }
-        }
-      }
-    },
-    "Extracting…" : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Extrayendo…"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uitlezen…"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A extrair…"
-          }
-        }
-      }
-    },
-    "Extraction" : {
-      "comment" : "Label of a row: reading a workout out of Apple Health and sending it to the server.",
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Extracción"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uitlezen"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Extração"
-          }
-        }
-      }
-    },
     "Fallback Server" : {
       "localizations" : {
         "es-ES" : {
@@ -14295,28 +14228,6 @@
         }
       }
     },
-    "Not extracted" : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin extraer"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Niet uitgelezen"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não extraído"
-          }
-        }
-      }
-    },
     "Not feeling it" : {
       "comment" : "A reason a run was missed: no motivation that day.",
       "localizations" : {
@@ -14567,7 +14478,7 @@
       }
     },
     "Not sent" : {
-      "comment" : "Read aloud for a mark on a workout in a list: sending it to the server failed.",
+      "comment" : "On a workout, or read aloud for a mark on one in a list: it hasn't been sent to the server, or sending it failed.",
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {
@@ -17253,28 +17164,6 @@
         }
       }
     },
-    "Re-extract & send" : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Volver a extraer y enviar"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opnieuw uitlezen en versturen"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voltar a extrair e enviar"
-          }
-        }
-      }
-    },
     "Re-reads the last 12 months of everything you share above and uploads it to your server, which rebuilds its records. Run this after switching a domain on to backfill its history. Safe to run repeatedly." : {
       "localizations" : {
         "es-ES" : {
@@ -17373,6 +17262,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leituras em %1$lld dos últimos %2$lld dias"
+          }
+        }
+      }
+    },
+    "Reading…" : {
+      "comment" : "On a workout: the app is reading it from Apple Health, before it sends it to the server.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leyendo…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uitlezen…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ler…"
           }
         }
       }
@@ -17656,6 +17568,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardado, mas o relógio ainda tem a versão anterior. O Loopback tenta de novo quando sincronizar com o servidor."
+          }
+        }
+      }
+    },
+    "Send again" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a enviar"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opnieuw versturen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar de novo"
+          }
+        }
+      }
+    },
+    "Send to server" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar al servidor"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naar server versturen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar para o servidor"
           }
         }
       }
