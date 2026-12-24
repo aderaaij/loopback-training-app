@@ -5,9 +5,9 @@
 //  Statistics and history for missed workout days: which weekdays
 //  get missed most, the reasons given at check-in, and the full
 //  check-in history. Older misses that no longer belong to the
-//  current plan live here instead of the Training list. Embedded as
-//  the "Missed Days" segment of the Trends tab, which owns the
-//  navigation chrome.
+//  current plan live here instead of the Training list, with those
+//  only the server still has. Embedded as the "Missed Days" segment
+//  of the Trends tab, which owns the navigation chrome.
 //
 
 import SwiftUI
@@ -17,6 +17,7 @@ struct MissedDayStatsView: View {
     var detector: MissedWorkoutDetector
     @Query(sort: \WorkoutFeedback.scheduledDate, order: .reverse)
     private var allFeedback: [WorkoutFeedback]
+    @Environment(MissedDayStore.self) private var store
 
     @AppStorage("weekStartsOnMonday") private var weekStartsOnMonday: Bool = true
     @State private var checkInWorkout: MissedWorkoutInfo?
@@ -29,12 +30,12 @@ struct MissedDayStatsView: View {
 
     /// Check-ins on runs that actually lapsed. Runs moved or skipped ahead of
     /// time were plan changes, not missed days.
-    private var feedbackEntries: [WorkoutFeedback] {
-        allFeedback.lastOfEach().filter { !$0.wasFiledAheadOfTime }
+    private var feedbackEntries: [MissedDay] {
+        MissedDay.history(phone: allFeedback, server: store.checkIns, waiting: detector.missedWorkouts)
     }
 
     /// Check-ins where the user actually picked a reason.
-    private var checkedIn: [WorkoutFeedback] {
+    private var checkedIn: [MissedDay] {
         feedbackEntries.filter { !$0.dismissed }
     }
 
@@ -44,7 +45,8 @@ struct MissedDayStatsView: View {
 
     /// Every known missed date: recorded feedback plus pending
     /// (not-yet-checked-in) misses from the detector. The detector
-    /// already excludes workouts that have feedback, so no overlap.
+    /// already excludes workouts that have feedback, and the history what the
+    /// server has on a pending one, so no overlap.
     private var allMissedDates: [Date] {
         feedbackEntries.map(\.scheduledDate) + detector.missedWorkouts.map(\.scheduledDate)
     }
@@ -79,7 +81,8 @@ struct MissedDayStatsView: View {
     private var reasonCounts: [(reason: MissedWorkoutReason, count: Int)] {
         var counts: [MissedWorkoutReason: Int] = [:]
         for entry in checkedIn {
-            counts[entry.reason, default: 0] += 1
+            guard let reason = entry.reason else { continue }
+            counts[reason, default: 0] += 1
         }
         var result: [(reason: MissedWorkoutReason, count: Int)] = []
         for reason in MissedWorkoutReason.allCases {
@@ -93,7 +96,8 @@ struct MissedDayStatsView: View {
     private var actionCounts: [(action: MissedWorkoutAction, count: Int)] {
         var counts: [MissedWorkoutAction: Int] = [:]
         for entry in checkedIn {
-            counts[entry.action, default: 0] += 1
+            guard let action = entry.action else { continue }
+            counts[action, default: 0] += 1
         }
         var result: [(action: MissedWorkoutAction, count: Int)] = []
         for action in MissedWorkoutAction.allCases {
@@ -107,11 +111,21 @@ struct MissedDayStatsView: View {
     var body: some View {
         Group {
             if totalMissed == 0 {
-                ContentUnavailableView(
-                    "No Missed Days",
-                    systemImage: "checkmark.seal",
-                    description: Text("When a scheduled workout goes by without being completed, it shows up here.")
-                )
+                switch store.loadState {
+                case .loading:
+                    ProgressView()
+                        .tint(LB.accent)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                case .failed:
+                    // Nothing on the phone isn't the same as nothing missed.
+                    TrendsErrorCard { await store.load() }
+                case .loaded:
+                    ContentUnavailableView(
+                        "No Missed Days",
+                        systemImage: "checkmark.seal",
+                        description: Text("When a scheduled workout goes by without being completed, it shows up here.")
+                    )
+                }
             } else {
                 ScrollView {
                     VStack(spacing: LB.Space.md) {
@@ -130,8 +144,10 @@ struct MissedDayStatsView: View {
                     .padding(.horizontal, LB.Space.lg)
                     .padding(.vertical, LB.Space.md)
                 }
+                .refreshable { await store.load() }
             }
         }
+        .task { await store.load() }
         .sheet(item: $checkInWorkout) { workout in
             MissedWorkoutFeedbackFlow(
                 missedWorkouts: [workout],
@@ -401,16 +417,16 @@ struct MissedDayStatsView: View {
                                 text: String(localized: "Dismissed", comment: "On a small chip: a missed run that was waved away without giving a reason."),
                                 color: LB.textMuted
                             )
-                        } else {
-                            LBStatusChip(text: entry.action.label, color: chipColor(for: entry.action))
+                        } else if let action = entry.action {
+                            LBStatusChip(text: action.label, color: chipColor(for: action))
                         }
                     }
                     if !entry.dismissed {
                         HStack(spacing: LB.Space.xs) {
-                            Text(verbatim: "\(entry.reason.emoji) \(entry.reason.label)")
+                            Text(verbatim: entry.reasonText)
                                 .font(.lbBody(.secondary))
                                 .foregroundStyle(LB.textSecondary)
-                            if let note = entry.reasonNote, !note.isEmpty {
+                            if let note = entry.note, !note.isEmpty {
                                 Text(verbatim: "— \(note)")
                                     .font(.lbBody(.secondary))
                                     .foregroundStyle(LB.textTertiary)

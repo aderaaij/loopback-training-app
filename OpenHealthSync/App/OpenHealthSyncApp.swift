@@ -20,6 +20,7 @@ struct LoopbackApp: App {
     @State private var setbackStore: SetbackStore
     @State private var walkingStore: WalkingStore
     @State private var timeAwayStore: TimeAwayStore
+    @State private var missedDayStore: MissedDayStore
     @State private var fuelStore: FuelStore
     @State private var runCheckIns: RunCheckInStore
     @State private var analysisNudger: AnalysisNudger
@@ -101,6 +102,8 @@ struct LoopbackApp: App {
         _walkingStore = State(initialValue: walking)
         let timeAway = TimeAwayStore(apiClient: client)
         _timeAwayStore = State(initialValue: timeAway)
+        let missedDays = MissedDayStore(apiClient: client)
+        _missedDayStore = State(initialValue: missedDays)
         let fuel = FuelStore(apiClient: client)
         _fuelStore = State(initialValue: fuel)
         let checkIns = RunCheckInStore(apiClient: client)
@@ -139,6 +142,7 @@ struct LoopbackApp: App {
             setbacks.reset()
             walking.reset()
             timeAway.reset()
+            missedDays.reset()
             fuel.reset()
             checkIns.reset()
             nm.clearAll()
@@ -300,6 +304,7 @@ struct LoopbackApp: App {
             .environment(setbackStore)
             .environment(walkingStore)
             .environment(timeAwayStore)
+            .environment(missedDayStore)
             .environment(fuelStore)
             .environment(runCheckIns)
             // A session that just got a workout is no longer missed, and one
@@ -318,6 +323,7 @@ struct LoopbackApp: App {
                 shoeStore.reset()
                 setbackStore.reset()
                 timeAwayStore.reset()
+                missedDayStore.reset()
                 fuelStore.reset()
                 // A tap on "why was this run shorter?" lands here, also
                 // when it was what launched the app.
