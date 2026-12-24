@@ -62,7 +62,7 @@ struct OnboardingView: View {
             ))
             .id(model.stepIndex)
         }
-        .animation(.easeInOut(duration: 0.25), value: model.stepIndex)
+        .animation(LB.Motion.settle, value: model.stepIndex)
         // The steps slide across the whole screen, which Reduce Motion is for.
         .transaction { if reduceMotion { $0.animation = nil } }
     }
