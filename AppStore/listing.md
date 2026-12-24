@@ -132,7 +132,7 @@ IN THE APP
 • A calendar of runs and strength sessions, also in iOS Calendar if you want
 • Trends for mileage and missed sessions, and for nutrition if you share it
 • A pace calculator in kilometres or miles
-• Eight Siri and Shortcuts actions, such as "What's my next run in Loopback"
+• Nine Siri and Shortcuts actions, such as "What's my next run in Loopback"
 
 APPLE HEALTH
 Loopback reads from Apple Health only the kinds of data you choose to share, and sends them only to your server:
