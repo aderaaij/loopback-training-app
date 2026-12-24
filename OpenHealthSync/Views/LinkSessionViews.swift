@@ -187,6 +187,7 @@ struct SessionPickerSheet: View {
             defer { savingId = nil }
             do {
                 let context = try await scheduleManager.setPlanLink(workoutId: workout.id, sessionId: session.id)
+                Haptics.done()
                 onLinked(context)
                 dismiss()
             } catch {
@@ -319,6 +320,7 @@ struct WorkoutPickerSheet: View {
             defer { savingId = nil }
             do {
                 try await scheduleManager.setPlanLink(workoutId: workout.id, sessionId: session.id)
+                Haptics.done()
                 dismiss()
                 onLinked()
             } catch {

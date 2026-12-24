@@ -32,6 +32,8 @@ struct NutritionTrendsView: View {
     }
 
     @State private var days: [DailyNutrition] = []
+    /// The day `days` was read on: its last bar is a day that wasn't over.
+    @State private var loadedOn: Date?
     @State private var bodyMassKg: Double?
     @State private var loadState: LoadState = .loading
     @State private var isSyncing = false
@@ -56,8 +58,11 @@ struct NutritionTrendsView: View {
         .task { await load() }
     }
 
+    /// Runs again each time the tab comes back on screen. What it showed
+    /// stays there meanwhile, and for the rest of the day also when the server
+    /// can't be reached. Later, half a day would pass for a whole one.
     private func load() async {
-        loadState = .loading
+        if days.isEmpty { loadState = .loading }
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
         guard let start = calendar.date(byAdding: .day, value: -(Self.windowDays - 1), to: today) else {
@@ -73,9 +78,10 @@ struct NutritionTrendsView: View {
             // Local read — the protein-per-kg figure needs body mass, and the
             // app already holds that authorization.
             bodyMassKg = await healthMetricsSyncer.latestBodyMassKg()
+            loadedOn = today
             loadState = .loaded
         } catch {
-            loadState = .failed
+            if days.isEmpty || loadedOn != today { loadState = .failed }
         }
     }
 
@@ -185,7 +191,7 @@ struct NutritionTrendsView: View {
                 loggingCard
                 Text("Intake comes from whichever app writes food to Apple Health, and self-reported logging typically runs low. Today is excluded from averages until the day is complete.")
                     .font(.lbBody(.secondary))
-                    .foregroundStyle(LB.textMuted)
+                    .foregroundStyle(LB.textTertiary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, LB.Space.xs)
             }
@@ -211,7 +217,7 @@ struct NutritionTrendsView: View {
             if proteinPerKg == nil, avgProtein != nil {
                 Text("Protein per kilo needs a recent weight in Apple Health.")
                     .font(.lbBody(.secondary))
-                    .foregroundStyle(LB.textMuted)
+                    .foregroundStyle(LB.textTertiary)
                     .padding(.horizontal, LB.Space.xs)
             }
         }
@@ -305,7 +311,7 @@ struct NutritionTrendsView: View {
                 LBSectionHeader(title: String(localized: "Daily energy", comment: "Title over a chart of the calories eaten each day."))
                 Text("\(Self.chartDays) days")
                     .font(.lbMono(.caption))
-                    .foregroundStyle(LB.textMuted)
+                    .foregroundStyle(LB.textTertiary)
             }
             HStack(alignment: .bottom, spacing: LB.Space.xs) {
                 ForEach(series, id: \.date) { entry in
@@ -316,7 +322,7 @@ struct NutritionTrendsView: View {
             if let peak = values.max() {
                 Text("Peak \(formatInt(peak)) kcal. Gaps are days with nothing logged — not days with nothing eaten.")
                     .font(.lbBody(.secondary))
-                    .foregroundStyle(LB.textMuted)
+                    .foregroundStyle(LB.textTertiary)
             }
         }
         .padding(LB.Space.lg)
@@ -373,7 +379,7 @@ struct NutritionTrendsView: View {
                 Text("Logged in \(sources.formatted(.list(type: .and))).",
                      comment: "Which apps the food entries were written in. The placeholder is a list of app names.")
                     .font(.lbBody(.secondary))
-                    .foregroundStyle(LB.textMuted)
+                    .foregroundStyle(LB.textTertiary)
                     .padding(.horizontal, LB.Space.xs)
             }
         }

@@ -176,7 +176,9 @@ struct RunShareSheet: View {
         }
         .presentationBackground(LB.bg)
         .presentationDragIndicator(.visible)
-        .task {
+        // Again when the server's name for the session comes in late: the
+        // sheet can be opened before that.
+        .task(id: sessionTitle) {
             run = await RunShareRun.prepared(summary: summary, detailed: detailed, sessionTitle: sessionTitle)
         }
         .task(id: request) {

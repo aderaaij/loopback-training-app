@@ -27,7 +27,7 @@ Displays your active training plan with phase tracking, completion progress, and
 
 - Plan overview card with current phase, week progress, and completion rate
 - Tappable phase pills showing workouts per phase
-- Completed workouts show actual metrics (distance, duration, pace) alongside the plan
+- Completed workouts show actual metrics (distance, duration, pace) alongside the plan, and a completed session in a plan's list opens the run you recorded
 - A finished running plan opens on a summary: what you ran in its weeks, its goals and what became of them, and weekly distance, longest run, VO2 max and resting heart rate at the start, at their best and at the end. The review your coach saves after looking back on the plan with you is kept there too (needs Loopback Server 0.1.44 or newer)
 
 ### Workout Scheduling & Tracking
@@ -102,7 +102,7 @@ Detects past-due incomplete workouts and collects structured feedback:
 - **Fuelling**: save the gels and drinks you use, log what you took on a run, and plan what to take on a long one
 - **Shoes**: see how far each pair has gone
 - **Strength app**: say in Settings that you log strength training in Hevy, and your coach is told. With Hevy connected to your assistant as well, a recent strength session from Hevy offers a sentence that asks your coach to go through it with you, set by set, and keep its analysis on the workout (needs Loopback Server 0.1.50 or newer)
-- **Calendar**: runs and strength sessions in one month view, and in iOS Calendar if you want them there
+- **Calendar**: runs and strength sessions in one month view, and in iOS Calendar if you want them there. A run the app isn't allowed to put on your watch is there too, with where to change that
 - **Next Run widget**: your next planned run on the Home Screen or the Lock Screen, with its day, how long it is and the shoes you planned for it; a tap opens the run. On the Lock Screen it is three lines, one line of text, or a small circle like the one on the Apple Watch: the day and the length, with the week ahead as a ring around them. The strength sessions in your plan show too, each on its day
 - **Race Countdown widget**: the days left until the race your plan builds to, on the Home Screen (small, or medium with the races on the way or the race's goal beside it: its goal time, pace and the plan's week, picked in Edit Widget) or the Lock Screen (a circle, three lines or one line of text). It counts down to the plan's main race, and says Race day on the day itself (needs Loopback Server 0.1.52 or newer)
 - **Apple Watch app**: your next planned runs on your wrist, the first one with its day, how long it is, the shoes you planned for it and its steps. A button opens that run in the Workout app, which is where runs are started and recorded; on the day of the run a double tap presses it. Planned strength sessions are listed among the runs. The iPhone app hands the runs to the watch; the watch app has no sign-in of its own
@@ -114,7 +114,7 @@ Detects past-due incomplete workouts and collects structured feedback:
 - **Recovery trends**: under Trends, if you share recovery data: resting heart rate, HRV, sleep, breathing rate, blood oxygen and wrist temperature over the last week next to your own usual range, and steps and active energy if you share those; and when you slept, night by night, with your usual times. It describes and gives no score (needs Loopback Server 0.1.56 or newer)
 - **Pace calculator**: work out pace, distance or finish time from the other two, with splits, in kilometres or miles
 - **Data received**: under Settings → Sync, the latest day your server has of each kind of data you share, and on how many of the last 30 days there was any, so data that stopped arriving doesn't go unnoticed (needs Loopback Server 0.1.56 or newer)
-- **Sharing by kind of data**: Training is required; Recovery, Body, Daily activity and Nutrition are each a switch, and what you share goes to your server and nowhere else
+- **Sharing by kind of data**: Training is required; Recovery, Body, Daily activity and Nutrition are each a switch, and what you share goes to your server and nowhere else. The choice is kept with your account, so it is there again after a reinstall or on a new phone
 
 ### Siri & Shortcuts
 

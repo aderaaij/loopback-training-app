@@ -32,6 +32,12 @@ struct TrainingCalendarView: View {
         ScrollView {
             VStack(spacing: 0) {
 
+                if scheduleManager.refreshFailed {
+                    RefreshFailedNote()
+                        .lbScreenEdge()
+                        .padding(.bottom, LB.Space.md)
+                }
+
                 // Missed workout banner
                 if !missedWorkoutDetector.missedWorkouts.isEmpty {
                     MissedWorkoutBanner(detector: missedWorkoutDetector)
@@ -68,13 +74,10 @@ struct TrainingCalendarView: View {
                             planWorkouts: scheduleManager.planWorkouts,
                             scheduledWorkouts: scheduledWorkouts
                         )
-                        .transition(.opacity.combined(with: .scale(scale: 0.98)))
                     } else if scheduleManager.isLoadingPlan {
                         PlanLoadingPlaceholder()
-                            .transition(.opacity)
                     }
                 }
-                .animation(.easeInOut(duration: 0.3), value: scheduleManager.activePlan != nil)
                 .lbScreenEdge()
                 .padding(.bottom, LB.Space.md)
 
@@ -109,6 +112,9 @@ struct TrainingCalendarView: View {
                 }
             }
             .padding(.bottom, LB.Space.lg)
+            // A card that comes or goes makes room, instead of the days under
+            // it being somewhere else at once.
+            .animation(LB.Motion.settle, value: cards)
             // The page is exactly as wide as the screen, whatever a child
             // asks for, and has nowhere to go sideways. Only the week strip
             // scrolls that way, inside its own frame.
@@ -126,12 +132,28 @@ struct TrainingCalendarView: View {
         }
     }
 
+    /// Which cards stand on the page around the days.
+    private var cards: [String] {
+        var cards = runCheckIns.pending.map(\.workoutId.uuidString)
+        if scheduleManager.refreshFailed { cards.append("refresh") }
+        if !missedWorkoutDetector.missedWorkouts.isEmpty { cards.append("missed") }
+        cards += setbackStore.onTrainingTab.map { "setback-\($0.id)" }
+        if let injury = walking.injury(in: setbackStore.setbacks, sharing: DataDomains(rawValue: domainsRaw)) {
+            cards.append("walking-\(injury.id)")
+        }
+        let plans = [scheduleManager.finishablePlan, scheduleManager.activePlan, scheduleManager.activeStrengthPlan]
+        cards += plans.map { $0?.id.uuidString ?? "none" }
+        if TimeAwayCard.isShown(scheduleManager, timeAway) { cards.append("away") }
+        return cards
+    }
+
     // MARK: - Merged Data
 
     private var timelineItemsByDay: [DateComponents: [TrainingTimelineItem]] {
         TrainingTimeline.itemsByDay(
             scheduled: scheduledWorkouts,
             calendarEntries: scheduleManager.calendarEntries,
+            runsOffWatch: scheduleManager.runsOffWatch,
             workouts: workoutManager.allWorkouts,
             links: scheduleManager.sessionLinks,
             calendar: calendar
@@ -186,6 +208,13 @@ private struct DayDetailSection: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .lbScreenEdge()
+            // Another day fades in where the last one was. The last one goes
+            // at once: two days through each other can't be read.
+            // By the day: today's date can come with a time or without.
+            .id(Calendar.current.startOfDay(for: date))
+            .transition(.asymmetric(insertion: .opacity, removal: .identity))
+            // On the day itself, a session that was moved, skipped or done.
+            .animation(LB.Motion.settle, value: items.map(\.id))
         }
         .sheet(item: $feedbackWorkout) { workout in
             MissedWorkoutFeedbackFlow(
@@ -216,7 +245,7 @@ private struct DayDetailSection: View {
     private func info(for plan: ScheduledWorkoutPlan) -> MissedWorkoutInfo {
         MissedWorkoutInfo(
             id: plan.plan.id,
-            displayName: workoutDisplayName(for: plan),
+            displayName: plan.plan.displayTitle,
             scheduledDate: Calendar.current.date(from: plan.date) ?? Date()
         )
     }
@@ -254,16 +283,24 @@ private struct DayDetailSection: View {
         switch item {
         case .scheduledPlan(let plan):
             if isPastDue(plan) {
-                if let feedback = existingFeedback(for: plan) {
+                let feedback = existingFeedback(for: plan)
+                if scheduleManager.skippedSessions.contains(plan.plan.id), feedback?.answer != .settled {
+                    // Skipped on the server: nothing left to ask or choose.
+                    NavigationLink {
+                        ScheduledWorkoutDetailView(scheduled: plan)
+                    } label: {
+                        ScheduledWorkoutRow(scheduled: plan, isSkipped: true, isUnderItsDay: true)
+                            .padding(LB.Space.lg)
+                            .cardStyle()
+                    }
+                    .buttonStyle(.plain)
+                } else if let feedback {
                     // Already checked in — show reason and action. With only
                     // a reason, a tap opens the choice to move or skip it.
                     CheckedInRow(feedback: feedback) {
                         feedbackWorkout = info(for: plan)
                     } content: {
-                        VStack(alignment: .leading, spacing: LB.Space.xs) {
-                            ScheduledWorkoutRow(scheduled: plan, isMissed: true)
-                            workoutStructureHint(plan)
-                        }
+                        ScheduledWorkoutRow(scheduled: plan, isMissed: true, isUnderItsDay: true)
                     }
                     .padding(LB.Space.lg)
                     .cardStyle(tint: LB.amber)
@@ -274,10 +311,7 @@ private struct DayDetailSection: View {
                         feedbackWorkout = missedInfo
                     } label: {
                         HStack {
-                            VStack(alignment: .leading, spacing: LB.Space.xs) {
-                                ScheduledWorkoutRow(scheduled: plan, isMissed: true)
-                                workoutStructureHint(plan)
-                            }
+                            ScheduledWorkoutRow(scheduled: plan, isMissed: true, isUnderItsDay: true)
                             Spacer()
                             Text("Check in", comment: "On a missed run: opens the questions about why it was missed.")
                                 .font(.lbBody(.secondary, .medium))
@@ -303,12 +337,11 @@ private struct DayDetailSection: View {
                 } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: LB.Space.xs) {
-                            ScheduledWorkoutRow(scheduled: plan)
+                            // What was run says more than what was planned.
+                            ScheduledWorkoutRow(scheduled: plan, isUnderItsDay: true, showsPlan: matched == nil)
                             if let summary = matched {
                                 completedWorkoutMetrics(summary)
                                 doneOnAnotherDayHint(summary, plan: plan)
-                            } else {
-                                workoutStructureHint(plan)
                             }
                         }
                         Spacer()
@@ -326,10 +359,7 @@ private struct DayDetailSection: View {
                     ScheduledWorkoutDetailView(scheduled: plan)
                 } label: {
                     HStack {
-                        VStack(alignment: .leading, spacing: LB.Space.xs) {
-                            ScheduledWorkoutRow(scheduled: plan)
-                            workoutStructureHint(plan)
-                        }
+                        ScheduledWorkoutRow(scheduled: plan, isUnderItsDay: true)
                         Spacer()
                         Image(systemName: "chevron.right")
                             .font(.lbBody(.secondary))
@@ -380,6 +410,13 @@ private struct DayDetailSection: View {
                     .padding(LB.Space.lg)
                     .cardStyle(tint: entry.completed ? LB.green : nil)
             }
+        case .runOffWatch(let entry):
+            VStack(alignment: .leading, spacing: LB.Space.md) {
+                RunOffWatchRow(entry: entry)
+                RunOffWatchNote()
+            }
+            .padding(LB.Space.lg)
+            .cardStyle()
         case .pastWorkout(let summary):
             NavigationLink {
                 WorkoutDetailView(
@@ -388,14 +425,10 @@ private struct DayDetailSection: View {
                 )
             } label: {
                 HStack {
-                    VStack(alignment: .leading, spacing: LB.Space.xs) {
-                        WorkoutRow(
-                            summary: summary,
-                            status: workoutManager.extractionStatuses[summary.id]
-                        )
-                        pastWorkoutMetrics(summary)
-                    }
-                    Spacer()
+                    WorkoutRow(
+                        summary: summary,
+                        status: workoutManager.extractionStatuses[summary.id]
+                    )
                     Image(systemName: "chevron.right")
                         .font(.lbBody(.secondary))
                         .foregroundStyle(LB.textTertiary)
@@ -407,66 +440,8 @@ private struct DayDetailSection: View {
         }
     }
 
-    // MARK: - Workout Display Name
-
-    private func workoutDisplayName(for scheduled: ScheduledWorkoutPlan) -> String {
-        switch scheduled.plan.workout {
-        case .custom(let custom):
-            return custom.displayName ?? String(localized: "Custom Workout")
-        case .goal(let goal):
-            return String(
-                localized: "Goal: \(goal.activity.displayName)",
-                comment: "Name of a workout with a single goal and no name of its own. The placeholder is the activity, such as Running."
-            )
-        case .pacer:
-            return scheduled.plan.displayTitle
-        case .swimBikeRun:
-            return String(localized: "Swim-Bike-Run")
-        @unknown default:
-            return String(localized: "Workout")
-        }
-    }
-
-    // MARK: - Scheduled Workout Hint
-
-    @ViewBuilder
-    private func workoutStructureHint(_ plan: ScheduledWorkoutPlan) -> some View {
-        if case .custom(let custom) = plan.plan.workout {
-            let parts = buildStructureParts(custom)
-            if !parts.isEmpty {
-                HStack(spacing: LB.Space.xs) {
-                    Image(systemName: "list.bullet")
-                        .font(.lbBody(.caption))
-                        .foregroundStyle(LB.textTertiary)
-                    Text(parts.joined(separator: " · "))
-                        .font(.lbBody(.secondary))
-                        .foregroundStyle(LB.textTertiary)
-                }
-                .padding(.leading, 40)
-            }
-        }
-    }
-
-    private func buildStructureParts(_ custom: CustomWorkout) -> [String] {
-        var parts: [String] = []
-        if custom.warmup != nil { parts.append(String(localized: "Warmup")) }
-        for block in custom.blocks {
-            let stepCount = block.steps.count
-            if block.iterations > 1 {
-                parts.append(String(
-                    localized: "\(block.iterations)x \(stepCount) steps",
-                    comment: "A repeated block in a workout's outline: how many times it repeats, then how many steps it has, as in 4x 2 steps."
-                ))
-            } else {
-                parts.append(String(
-                    localized: "\(stepCount) steps",
-                    comment: "A block in a workout's outline: how many steps it has."
-                ))
-            }
-        }
-        if custom.cooldown != nil { parts.append(String(localized: "Cooldown")) }
-        return parts
-    }
+    /// Where a row's text begins: past its icon and the space beside it.
+    private static let textInset: CGFloat = 40 + LB.Space.md
 
     // MARK: - Completed Plan Metrics
 
@@ -489,7 +464,7 @@ private struct DayDetailSection: View {
                     .foregroundStyle(LB.textSecondary)
             }
         }
-        .padding(.leading, 40)
+        .padding(.leading, Self.textInset)
     }
 
     /// "Done Wed 18 Nov" under a session whose workout was linked from
@@ -504,7 +479,7 @@ private struct DayDetailSection: View {
             )
             .font(.lbBody(.secondary))
             .foregroundStyle(LB.textTertiary)
-            .padding(.leading, 40)
+            .padding(.leading, Self.textInset)
         }
     }
 
@@ -519,23 +494,6 @@ private struct DayDetailSection: View {
 
     private func formatDuration(_ seconds: TimeInterval) -> String {
         DurationText.compact(seconds)
-    }
-
-    // MARK: - Past Workout Metrics
-
-    @ViewBuilder
-    private func pastWorkoutMetrics(_ summary: WorkoutSummary) -> some View {
-        if let distance = summary.distance, distance > 0 {
-            HStack(spacing: LB.Space.xs) {
-                Image(systemName: "speedometer")
-                    .font(.lbBody(.caption))
-                    .foregroundStyle(LB.textTertiary)
-                Text("Pace: \(formatPace(duration: summary.duration, distance: distance))")
-                    .font(.lbBody(.secondary))
-                    .foregroundStyle(LB.textTertiary)
-            }
-            .padding(.leading, 40)
-        }
     }
 
     private func formatPace(duration: TimeInterval, distance: Double) -> String {

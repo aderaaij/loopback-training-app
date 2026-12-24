@@ -264,7 +264,7 @@ struct MissedWorkoutFeedbackSheet: View {
                         reason: reason,
                         isSelected: selectedReason == reason
                     ) {
-                        withAnimation(.easeInOut(duration: 0.15)) {
+                        withAnimation(LB.Motion.settle) {
                             selectedReason = reason
                             if reason != .other && reason.setbackKind == nil {
                                 reasonNote = ""
@@ -313,7 +313,7 @@ struct MissedWorkoutFeedbackSheet: View {
                         style: .secondary
                     ) {
                         saveFeedback(action: .adjust)
-                        showAdjustConfirmation = true
+                        withAnimation(LB.Motion.settle) { showAdjustConfirmation = true }
                     }
 
                     actionButton(
@@ -323,6 +323,7 @@ struct MissedWorkoutFeedbackSheet: View {
                         style: .secondary
                     ) {
                         saveFeedback(action: .skip)
+                        Haptics.done()
                         onComplete(workout)
                     }
                 }
@@ -377,6 +378,7 @@ struct MissedWorkoutFeedbackSheet: View {
         .padding(40)
         .transition(.opacity.combined(with: .scale(scale: 0.9)))
         .onAppear {
+            Haptics.done()
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
                 showAdjustConfirmation = false
                 onComplete(workout)
@@ -473,6 +475,7 @@ struct MissedWorkoutFeedbackSheet: View {
             }
             noteSetbackIfNeeded()
             Task { await scheduleManager.refreshAfterPlanChange() }
+            Haptics.done()
             onComplete(workout)
         }
     }
@@ -522,6 +525,7 @@ struct MissedWorkoutFeedbackSheet: View {
             if isOffWatch { problems.append(Self.offWatchMessage(moved: workout)) }
             if !stillOn.isEmpty { problems.append(Self.partialMoveMessage(moved: workout, stillOn: stillOn)) }
             if problems.isEmpty {
+                Haptics.done()
                 onComplete(workout)
             } else {
                 partialFailure = problems.joined(separator: "\n\n")

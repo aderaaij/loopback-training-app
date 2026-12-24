@@ -14,10 +14,11 @@ import WorkoutKit
 import os
 
 extension MissedWorkoutBadge.Session {
-    init(_ scheduled: ScheduledWorkoutPlan, calendar: Calendar) {
+    init(_ scheduled: ScheduledWorkoutPlan, isSkipped: Bool, calendar: Calendar) {
         self.init(
             id: scheduled.plan.id, name: scheduled.plan.displayTitle,
-            date: calendar.date(from: scheduled.date), isDone: scheduled.complete
+            date: calendar.date(from: scheduled.date), isDone: scheduled.complete,
+            isSkipped: isSkipped
         )
     }
 }
@@ -85,7 +86,7 @@ class MissedWorkoutDetector {
         }
         guard let scheduleManager, scheduleManager.didLoadScheduledWorkouts,
               scheduleManager.knowsSessionLinks,
-              let found = missed(in: scheduleManager.scheduledWorkouts) else { return }
+              let found = missed(in: scheduleManager.missableSessions) else { return }
         if isCheckingIn {
             badge?.show(found)
         } else {
@@ -95,9 +96,8 @@ class MissedWorkoutDetector {
 
     /// Nil when the check-ins can't be read, which is not the same as there
     /// being none.
-    private func missed(in scheduled: [ScheduledWorkoutPlan]) -> [MissedWorkoutInfo]? {
+    private func missed(in sessions: [MissedWorkoutBadge.Session]) -> [MissedWorkoutInfo]? {
         let calendar = Calendar.current
-        let sessions = scheduled.map { MissedWorkoutBadge.Session($0, calendar: calendar) }
         do {
             let checkIns = try feedbackContext().fetch(FetchDescriptor<WorkoutFeedback>())
             return MissedWorkoutBadge.missed(in: sessions, now: Date(), calendar: calendar) { id, date in
@@ -114,9 +114,7 @@ class MissedWorkoutDetector {
     func awaitsDecision(_ workout: MissedWorkoutInfo) -> Bool {
         guard let scheduleManager, scheduleManager.didLoadScheduledWorkouts, scheduleManager.knowsSessionLinks,
               let checkIns = try? feedbackContext().fetch(FetchDescriptor<WorkoutFeedback>()) else { return true }
-        let calendar = Calendar.current
-        let sessions = scheduleManager.scheduledWorkouts.map { MissedWorkoutBadge.Session($0, calendar: calendar) }
-        return MissedWorkoutReply.isStillMissed(workout, in: sessions, calendar: calendar)
+        return MissedWorkoutReply.isStillMissed(workout, in: scheduleManager.missableSessions, calendar: .current)
             && checkIns.latest(for: workout.id, scheduledOn: workout.scheduledDate)?.answer == .reasonOnly
     }
 

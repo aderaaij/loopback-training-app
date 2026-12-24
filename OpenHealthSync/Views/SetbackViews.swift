@@ -233,6 +233,7 @@ private struct SetbackCard: View {
         Task {
             do {
                 try await store.checkIn(setback, status: status)
+                Haptics.done()
             } catch {
                 failed = true
             }
@@ -311,6 +312,7 @@ struct SetbackRecoveredSheet: View {
             do {
                 store.finishing = setback
                 try await store.close(setback, lastDay: SetbackDay(lastDay))
+                Haptics.done()
                 if let options = await store.planReturn(after: setback) {
                     planReturn = options
                 } else {
@@ -713,6 +715,7 @@ struct SetbackFormView: View {
         Task {
             do {
                 try await change()
+                Haptics.done()
                 dismiss()
             } catch {
                 errorMessage = String(localized: "Couldn't save. Check the connection to your server and try again.")

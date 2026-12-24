@@ -1738,83 +1738,6 @@
         }
       }
     },
-    "%lld steps" : {
-      "comment" : "A block in a workout's outline: how many steps it has.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld step"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld steps"
-                }
-              }
-            }
-          }
-        },
-        "es-ES" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld paso"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld pasos"
-                }
-              }
-            }
-          }
-        },
-        "nl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld stap"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld stappen"
-                }
-              }
-            }
-          }
-        },
-        "pt-PT" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld etapa"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld etapas"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld wk" : {
       "comment" : "A plan's length in weeks, abbreviated, as in 12 wk. On the status chip of an archived plan, and on the card of a plan that is over or has not begun.",
       "localizations" : {
@@ -1907,82 +1830,6 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld treinos"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld workouts scheduled" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld workout scheduled"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld workouts scheduled"
-                }
-              }
-            }
-          }
-        },
-        "es-ES" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld entrenamiento programado"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld entrenamientos programados"
-                }
-              }
-            }
-          }
-        },
-        "nl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld training ingepland"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld trainingen ingepland"
-                }
-              }
-            }
-          }
-        },
-        "pt-PT" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld treino agendado"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld treinos agendados"
                 }
               }
             }
@@ -2096,123 +1943,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lldh %2$lldm %3$llds"
-          }
-        }
-      }
-    },
-    "%lldx %lld steps" : {
-      "comment" : "A repeated block in a workout's outline: how many times it repeats, then how many steps it has, as in 4x 2 steps.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lldx %#@steps@"
-          },
-          "substitutions" : {
-            "steps" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg step"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg steps"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lldx %#@steps@"
-          },
-          "substitutions" : {
-            "steps" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg paso"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg pasos"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld× %#@steps@"
-          },
-          "substitutions" : {
-            "steps" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg stap"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg stappen"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lldx %#@steps@"
-          },
-          "substitutions" : {
-            "steps" : {
-              "argNum" : 2,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg etapa"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg etapas"
-                    }
-                  }
-                }
-              }
-            }
           }
         }
       }
@@ -3482,28 +3212,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todos os treinos (%lld)"
-          }
-        }
-      }
-    },
-    "All workouts up to date" : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos los entrenamientos al día"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle trainingen zijn bijgewerkt"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos os treinos estão atualizados"
           }
         }
       }
@@ -5329,29 +5037,6 @@
         }
       }
     },
-    "Checking for workouts…" : {
-      "comment" : "Progress while refreshing: looking for new workouts from the coach.",
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buscando entrenamientos…"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoeken naar trainingen…"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A procurar treinos…"
-          }
-        }
-      }
-    },
     "Choose how your plan goes on" : {
       "comment" : "Row on the screen of an illness or injury that is over: opens the ways to go on with the training plan.",
       "localizations" : {
@@ -6453,6 +6138,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível ler as corridas no Apple Health. Desbloqueia o iPhone e tenta de novo."
+          }
+        }
+      }
+    },
+    "Couldn't refresh from your server. What you see here may be out of date." : {
+      "comment" : "At the top of the Training tab, after pulling down to refresh failed.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo actualizar desde tu servidor. Puede que lo que ves aquí no esté al día."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vernieuwen vanaf je server is niet gelukt. Wat je hier ziet, kan verouderd zijn."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível atualizar a partir do teu servidor. O que vês aqui pode estar desatualizado."
           }
         }
       }
@@ -8739,73 +8447,6 @@
         }
       }
     },
-    "Extract & send" : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Extraer y enviar"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uitlezen en versturen"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Extrair e enviar"
-          }
-        }
-      }
-    },
-    "Extracting…" : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Extrayendo…"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uitlezen…"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A extrair…"
-          }
-        }
-      }
-    },
-    "Extraction" : {
-      "comment" : "Label of a row: reading a workout out of Apple Health and sending it to the server.",
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Extracción"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uitlezen"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Extração"
-          }
-        }
-      }
-    },
     "Fallback Server" : {
       "localizations" : {
         "es-ES" : {
@@ -9871,7 +9512,7 @@
       }
     },
     "Goal: %@" : {
-      "comment" : "Name for a watch workout with a single goal. The placeholder is the activity, as 'Running'.\nName of a workout with a single goal and no name of its own. The placeholder is the activity, such as Running.",
+      "comment" : "Name for a watch workout with a single goal. The placeholder is the activity, as 'Running'.",
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {
@@ -12377,6 +12018,29 @@
         }
       }
     },
+    "Loopback isn't allowed to plan workouts on your watch. To change that, open the Watch app on this iPhone, tap Workout and allow Loopback there." : {
+      "comment" : "With planned runs that can't go to the Apple Watch. The Watch app is Apple's, on the iPhone, and Workout is a page in it: use the names they have in your language.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback no tiene permiso para planificar entrenamientos en tu reloj. Para cambiarlo, abre la app Watch en este iPhone, toca Entreno y permite el acceso de Loopback."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback mag geen trainingen op je horloge zetten. Open de Watch-app op deze iPhone, tik op Work-out en geef Loopback daar toestemming om dat te veranderen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Loopback não tem autorização para planear treinos no teu relógio. Para mudar isso, abre a app Watch neste iPhone, toca em Treino e autoriza o Loopback."
+          }
+        }
+      }
+    },
     "Loopback needs the camera to read the QR code. Allow it in Settings, or go back and sign in with your username and password." : {
       "localizations" : {
         "es-ES" : {
@@ -14341,50 +14005,6 @@
         }
       }
     },
-    "No workouts found for this filter: %@" : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay entrenamientos con este filtro: %@"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geen trainingen gevonden voor dit filter: %@"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nenhum treino encontrado com este filtro: %@"
-          }
-        }
-      }
-    },
-    "No workouts found." : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se encontraron entrenamientos."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geen trainingen gevonden."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nenhum treino encontrado."
-          }
-        }
-      }
-    },
     "No workouts match these filters." : {
       "localizations" : {
         "es-ES" : {
@@ -14631,28 +14251,6 @@
         }
       }
     },
-    "Not extracted" : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin extraer"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Niet uitgelezen"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não extraído"
-          }
-        }
-      }
-    },
     "Not feeling it" : {
       "comment" : "A reason a run was missed: no motivation that day.",
       "localizations" : {
@@ -14787,6 +14385,29 @@
         }
       }
     },
+    "Not on your watch" : {
+      "comment" : "Under a planned run that the app isn't allowed to put on the Apple Watch.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está en tu reloj"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet op je horloge"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não está no relógio"
+          }
+        }
+      }
+    },
     "Not run" : {
       "comment" : "On a step of an interval workout that the run never got to.",
       "localizations" : {
@@ -14880,7 +14501,7 @@
       }
     },
     "Not sent" : {
-      "comment" : "Read aloud for a mark on a workout in a list: sending it to the server failed.",
+      "comment" : "On a workout, or read aloud for a mark on one in a list: it hasn't been sent to the server, or sending it failed.",
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {
@@ -15876,7 +15497,7 @@
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir en Entrenamiento"
+            "value" : "Abrir en Entreno"
           }
         },
         "nl" : {
@@ -17186,29 +16807,6 @@
         }
       }
     },
-    "Processing changes…" : {
-      "comment" : "Progress while refreshing: applying the coach's edits and deletions.",
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Procesando cambios…"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wijzigingen verwerken…"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A processar alterações…"
-          }
-        }
-      }
-    },
     "Product" : {
       "localizations" : {
         "es-ES" : {
@@ -17589,28 +17187,6 @@
         }
       }
     },
-    "Re-extract & send" : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Volver a extraer y enviar"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opnieuw uitlezen en versturen"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voltar a extrair e enviar"
-          }
-        }
-      }
-    },
     "Re-reads the last 12 months of everything you share above and uploads it to your server, which rebuilds its records. Run this after switching a domain on to backfill its history. Safe to run repeatedly." : {
       "localizations" : {
         "es-ES" : {
@@ -17629,148 +17205,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Volta a ler os últimos 12 meses de tudo o que está partilhado acima e envia-os para o servidor, que refaz os seus registos. É útil depois de ligar um tipo de dados, para preencher o histórico. Pode repetir-se sem risco."
-          }
-        }
-      }
-    },
-    "Re-sync All" : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resincronizar todo"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alles opnieuw synchroniseren"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ressincronizar tudo"
-          }
-        }
-      }
-    },
-    "Re-sync All (%lld workouts)" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Re-sync All (%lld workout)"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Re-sync All (%lld workouts)"
-                }
-              }
-            }
-          }
-        },
-        "es-ES" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Resincronizar todo (%lld entrenamiento)"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Resincronizar todo (%lld entrenamientos)"
-                }
-              }
-            }
-          }
-        },
-        "nl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Alles opnieuw synchroniseren (%lld training)"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Alles opnieuw synchroniseren (%lld trainingen)"
-                }
-              }
-            }
-          }
-        },
-        "pt-PT" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Ressincronizar tudo (%lld treino)"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Ressincronizar tudo (%lld treinos)"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "Re-sync all workouts under this filter: %@?" : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Resincronizar todos los entrenamientos de este filtro: %@?"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle trainingen onder dit filter opnieuw synchroniseren: %@?"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ressincronizar todos os treinos com este filtro: %@?"
-          }
-        }
-      }
-    },
-    "Re-sync all workouts?" : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Resincronizar todos los entrenamientos?"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle trainingen opnieuw synchroniseren?"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ressincronizar todos os treinos?"
           }
         }
       }
@@ -17851,6 +17285,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leituras em %1$lld dos últimos %2$lld dias"
+          }
+        }
+      }
+    },
+    "Reading…" : {
+      "comment" : "On a workout: the app is reading it from Apple Health, before it sends it to the server.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leyendo…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uitlezen…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ler…"
           }
         }
       }
@@ -18134,6 +17591,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardado, mas o relógio ainda tem a versão anterior. O Loopback tenta de novo quando sincronizar com o servidor."
+          }
+        }
+      }
+    },
+    "Send again" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a enviar"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opnieuw versturen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar de novo"
+          }
+        }
+      }
+    },
+    "Send to server" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar al servidor"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naar server versturen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar para o servidor"
           }
         }
       }
@@ -19220,7 +18721,7 @@
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las carreras se inician en la app Entrenamiento."
+            "value" : "Las carreras se inician en la app Entreno."
           }
         },
         "nl" : {
@@ -19524,35 +19025,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agendada %@"
-          }
-        }
-      }
-    },
-    "Scheduling %lld of %lld…" : {
-      "comment" : "Progress while workouts are put on the watch: the one being scheduled now, then how many there are.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Scheduling %1$lld of %2$lld…"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Programando %1$lld de %2$lld…"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld van %2$lld inplannen…"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A agendar %1$lld de %2$lld…"
           }
         }
       }
@@ -21894,28 +21366,6 @@
         }
       }
     },
-    "Sync Workouts" : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sincronizar entrenamientos"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synchroniseer trainingen"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sincronizar treinos"
-          }
-        }
-      }
-    },
     "Synced" : {
       "comment" : "Status of a planned session: it is on the watch.",
       "localizations" : {
@@ -21935,29 +21385,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sincronizado"
-          }
-        }
-      }
-    },
-    "Syncing inventory…" : {
-      "comment" : "Progress while refreshing: telling the server which workouts are on the watch.",
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sincronizando inventario…"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Overzicht synchroniseren…"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A sincronizar o inventário…"
           }
         }
       }
@@ -22147,7 +21574,7 @@
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Te da un toque en la muñeca al pasar cada distancia, como hace la app Entrenamiento en una carrera normal. Loopback lo consigue dividiendo la carrera en pasos más cortos, para que tu reloj los cuente (3 de 8) y luego muestre cada uno como su propio intervalo. Funciona con pasos definidos por distancia, no por tiempo, y no durante el calentamiento ni la vuelta a la calma."
+            "value" : "Te da un toque en la muñeca al pasar cada distancia, como hace la app Entreno en una carrera normal. Loopback lo consigue dividiendo la carrera en pasos más cortos, para que tu reloj los cuente (3 de 8) y luego muestre cada uno como su propio intervalo. Funciona con pasos definidos por distancia, no por tiempo, y no durante el calentamiento ni la vuelta a la calma."
           }
         },
         "nl" : {
@@ -23186,7 +22613,7 @@
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La carrera no se ha abierto. Iníciala desde la app Entrenamiento."
+            "value" : "La carrera no se ha abierto. Iníciala desde la app Entreno."
           }
         },
         "nl" : {
@@ -24186,28 +23613,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Isto fica no teu iPhone. Não é enviado para o teu servidor e o treinador não o vê."
-          }
-        }
-      }
-    },
-    "This will re-extract and re-send all workouts to the server." : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esto volverá a extraer y a enviar todos los entrenamientos al servidor."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hiermee worden alle trainingen opnieuw uitgelezen en naar de server gestuurd."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Isto volta a extrair e a enviar todos os treinos para o servidor."
           }
         }
       }

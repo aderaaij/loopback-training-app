@@ -105,7 +105,7 @@ struct ScheduledWorkoutDetailView: View {
             )
         }
         .background(LB.bg)
-        .navigationTitle(workoutName)
+        .navigationTitle(scheduled.plan.displayTitle)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $changingPlans, onDismiss: leaveIfChanged) { workout in
             MissedWorkoutFeedbackFlow(missedWorkouts: [workout])
@@ -144,7 +144,7 @@ struct ScheduledWorkoutDetailView: View {
     private func changePlansSection(scheduledDate: Date) -> some View {
         let info = MissedWorkoutInfo(
             id: scheduled.plan.id,
-            displayName: workoutName,
+            displayName: scheduled.plan.displayTitle,
             scheduledDate: scheduledDate
         )
         return VStack(spacing: LB.Space.sm) {
@@ -229,7 +229,7 @@ struct ScheduledWorkoutDetailView: View {
     private var titleHeader: some View {
         VStack(alignment: .leading, spacing: LB.Space.xs) {
             HStack(alignment: .top, spacing: LB.Space.sm) {
-                Text(workoutName)
+                Text(scheduled.plan.displayTitle)
                     .font(.lbDisplay(.title, .bold))
                     .tracking(-0.6)
                     .foregroundStyle(LB.textPrimary)
@@ -543,24 +543,6 @@ struct ScheduledWorkoutDetailView: View {
         default: return true
         }
         return StepWording.isOnFoot(activity)
-    }
-
-    private var workoutName: String {
-        switch workout {
-        case .custom(let custom):
-            return custom.displayName ?? String(localized: "Custom Workout")
-        case .goal(let goal):
-            return String(
-                localized: "Goal: \(goal.activity.displayName)",
-                comment: "Name of a workout with a single goal and no name of its own. The placeholder is the activity, such as Running."
-            )
-        case .pacer:
-            return scheduled.plan.displayTitle
-        case .swimBikeRun:
-            return String(localized: "Swim-Bike-Run")
-        @unknown default:
-            return String(localized: "Workout")
-        }
     }
 
     private var activityName: String {

@@ -9,7 +9,6 @@
 import SwiftUI
 import SwiftData
 import WorkoutKit
-import HealthKit
 
 struct TrainingTabView: View {
     var scheduleManager: WorkoutScheduleManager
@@ -48,13 +47,6 @@ struct TrainingTabView: View {
         onboardingSeededGoal && !onboardingNudgeDismissed && scheduleManager.activePlan == nil
     }
 
-    private var isSyncing: Bool {
-        switch scheduleManager.refreshState {
-        case .syncing, .scheduling: return true
-        case .idle, .done, .failed: return false
-        }
-    }
-
     private var startOfToday: Date {
         Calendar.current.startOfDay(for: Date())
     }
@@ -85,9 +77,15 @@ struct TrainingTabView: View {
 
     /// Misses that still belong to the active plan get an inline section;
     /// everything older lives in the Trends tab's Missed Days segment.
+    /// One skipped on the server has nothing left to choose, and only stays
+    /// when the athlete skipped it here.
     private var missedCurrentPlanWorkouts: [ScheduledWorkoutPlan] {
         let currentPlanIds = Set(scheduleManager.planWorkouts.map(\.id))
-        return missedWorkoutsInList.filter { currentPlanIds.contains($0.plan.id) }
+        let skipped = scheduleManager.skippedSessions
+        return missedWorkoutsInList.filter {
+            currentPlanIds.contains($0.plan.id)
+                && (!skipped.contains($0.plan.id) || existingFeedback(for: $0)?.answer == .settled)
+        }
     }
 
     private var completedWorkouts: [ScheduledWorkoutPlan] {
@@ -129,6 +127,15 @@ struct TrainingTabView: View {
                 )
             case .list:
                 List {
+                    if scheduleManager.refreshFailed {
+                        LBSection(bare: true, gap: LB.Space.md) {
+                            RefreshFailedNote()
+                                .listRowInsets(EdgeInsets())
+                                .listRowBackground(Color.clear)
+                                .listRowSeparator(.hidden)
+                        }
+                    }
+
                     if !missedWorkoutDetector.missedWorkouts.isEmpty {
                         LBSection(bare: true, gap: LB.Space.md) {
                             MissedWorkoutBanner(detector: missedWorkoutDetector)
@@ -161,7 +168,7 @@ struct TrainingTabView: View {
                     if showOnboardingNudge {
                         LBSection(bare: true, gap: LB.Space.md) {
                             OnboardingNudgeCard {
-                                withAnimation { onboardingNudgeDismissed = true }
+                                withAnimation(LB.Motion.settle) { onboardingNudgeDismissed = true }
                             }
                             .listRowInsets(EdgeInsets())
                             .listRowBackground(Color.clear)
@@ -221,7 +228,8 @@ struct TrainingTabView: View {
                         }
                     }
 
-                    if !upcomingWorkouts.isEmpty {
+                    let runsOffWatch = scheduleManager.runsOffWatch
+                    if !upcomingWorkouts.isEmpty || !runsOffWatch.isEmpty {
                         LBSection {
                             ForEach(upcomingWorkouts, id: \.self) { scheduled in
                                 NavigationLink {
@@ -244,8 +252,40 @@ struct TrainingTabView: View {
                                     }
                                 }
                             }
+                            ForEach(runsOffWatch) { entry in
+                                RunOffWatchRow(entry: entry, showsDate: true)
+                            }
                         } header: {
                             LBSectionHeader(title: "Upcoming Workouts")
+                        } footer: {
+                            if !runsOffWatch.isEmpty {
+                                RunOffWatchNote()
+                            }
+                        }
+                    }
+
+                    // A row and not an overlay, which lay over whatever else
+                    // the list had to show.
+                    if hasNoWorkouts {
+                        LBSection(bare: true) {
+                            ContentUnavailableView {
+                                Label {
+                                    Text("No Workouts")
+                                        .font(.lbDisplay(.headline, .semibold))
+                                        .foregroundStyle(LB.textPrimary)
+                                } icon: {
+                                    Image(systemName: "figure.run.circle")
+                                        .foregroundStyle(LB.textMuted)
+                                }
+                            } description: {
+                                Text("Pull down to fetch your plans, or complete a workout to see it here.")
+                                    .font(.lbBody(.body))
+                                    .foregroundStyle(LB.textSecondary)
+                            }
+                            .padding(.vertical, LB.Space.xl)
+                            .listRowInsets(EdgeInsets())
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
                         }
                     }
 
@@ -429,18 +469,17 @@ struct TrainingTabView: View {
             await scheduleManager.ensureSessionLinks()
             missedWorkoutDetector.refresh()
         }
-        .overlay {
-            if viewMode == .list
-                && scheduleManager.scheduledWorkouts.isEmpty
-                && workoutManager.allWorkouts.isEmpty
-                && !isSyncing {
-                ContentUnavailableView(
-                    "No Workouts",
-                    systemImage: "figure.run.circle",
-                    description: Text("Pull down to fetch your plans, or complete a workout to see it here.")
-                )
-            }
-        }
+    }
+
+    /// Nothing planned and nothing recorded. A banner can still head the list.
+    private var hasNoWorkouts: Bool {
+        scheduleManager.scheduledWorkouts.isEmpty
+            && workoutManager.allWorkouts.isEmpty
+            && scheduleManager.runsOffWatch.isEmpty
+            && strengthSessions.isEmpty
+            && !hasRunPlanCard
+            && scheduleManager.activeStrengthPlan == nil
+            && !scheduleManager.isRefreshing
     }
 
     /// Opens the screen of the run a link asked for. A run the schedule
@@ -464,27 +503,30 @@ struct TrainingTabView: View {
     private func info(for scheduled: ScheduledWorkoutPlan) -> MissedWorkoutInfo {
         MissedWorkoutInfo(
             id: scheduled.plan.id,
-            displayName: workoutDisplayName(for: scheduled),
+            displayName: scheduled.plan.displayTitle,
             scheduledDate: Calendar.current.date(from: scheduled.date) ?? Date()
         )
     }
 
-    private func workoutDisplayName(for scheduled: ScheduledWorkoutPlan) -> String {
-        switch scheduled.plan.workout {
-        case .custom(let custom):
-            return custom.displayName ?? String(localized: "Custom Workout")
-        case .goal(let goal):
-            return String(
-                localized: "Goal: \(goal.activity.name)",
-                comment: "Name of a workout with a single goal and no name of its own. The placeholder is the activity, such as Running."
-            )
-        case .pacer:
-            return scheduled.plan.displayTitle
-        case .swimBikeRun:
-            return String(localized: "Swim-Bike-Run")
-        @unknown default:
-            return String(localized: "Workout")
+}
+
+// MARK: - A refresh that failed
+
+/// At the top of Training after a pull to refresh that didn't get through,
+/// until the server answers again.
+struct RefreshFailedNote: View {
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: LB.Space.sm) {
+            Image(systemName: "exclamationmark.icloud")
+                .foregroundStyle(LB.amber)
+                .accessibilityHidden(true)
+            Text("Couldn't refresh from your server. What you see here may be out of date.",
+                 comment: "At the top of the Training tab, after pulling down to refresh failed.")
+                .foregroundStyle(LB.textSecondary)
         }
+        .font(.lbBody(.secondary))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -521,8 +563,15 @@ private struct LinkedWorkout: Hashable {
 struct ScheduledWorkoutRow: View {
     let scheduled: ScheduledWorkoutPlan
     var isMissed: Bool = false
+    var isSkipped: Bool = false
+    /// Under a heading that names the day, the row has the time and what the
+    /// session consists of instead of the date.
+    var isUnderItsDay: Bool = false
+    /// Off for a session that has its run beside it.
+    var showsPlan: Bool = true
 
     @Environment(WorkoutScheduleManager.self) private var scheduleManager
+    @AppStorage(DisplayUnits.storageKey) private var units: DisplayUnits = .deviceDefault
 
     /// The run's plan, when it is not the one whose card heads the Training
     /// tab. The next block is queued before the current one ends, and its
@@ -544,13 +593,21 @@ struct ScheduledWorkoutRow: View {
                 .accessibilityHidden(!isMissed)
 
             VStack(alignment: .leading, spacing: LB.Space.xs) {
-                Text(workoutName)
+                Text(scheduled.plan.displayTitle)
                     .font(.lbDisplay(.subheadline, .semibold))
                     .foregroundStyle(LB.textPrimary)
-                if let dateString = formattedDate {
-                    Text(dateString)
+                if let when {
+                    Text(when)
                         .font(.lbMono(.caption))
                         .foregroundStyle(LB.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if isUnderItsDay, showsPlan, let outline = wording.outline(
+                    scheduled.plan.workout, alertEvery: DistanceAlert.currentInterval()?.meters
+                ) {
+                    Text(outline)
+                        .font(.lbBody(.secondary))
+                        .foregroundStyle(LB.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let otherPlanName {
@@ -567,27 +624,35 @@ struct ScheduledWorkoutRow: View {
                 Image(systemName: "checkmark.circle.fill")
                     .foregroundStyle(LB.green)
                     .accessibilityLabel("Completed")
+            } else if isSkipped {
+                LBStatusChip(text: "Skipped", color: LB.textMuted)
             }
         }
         .padding(.vertical, LB.Space.xxs)
     }
 
-    private var workoutName: String {
-        switch scheduled.plan.workout {
-        case .custom(let custom):
-            return custom.displayName ?? String(localized: "Custom Workout")
-        case .goal(let goal):
-            return String(
-                localized: "Goal: \(goal.activity.name)",
-                comment: "Name of a workout with a single goal and no name of its own. The placeholder is the activity, such as Running."
-            )
-        case .pacer:
-            return scheduled.plan.displayTitle
-        case .swimBikeRun:
-            return String(localized: "Swim-Bike-Run")
-        @unknown default:
-            return String(localized: "Workout")
+    private var wording: StepWording {
+        let isOnFoot = switch scheduled.plan.workout {
+        case .custom(let custom): StepWording.isOnFoot(custom.activity)
+        default: true
         }
+        return StepWording(units: units, isOnFoot: isOnFoot)
+    }
+
+    /// "26 Dec 2026 at 06:30", or under its day "06:30 · ≈ 57 min total".
+    private var when: String? {
+        guard isUnderItsDay else { return formattedDate }
+        var parts: [String] = []
+        if scheduled.date.hour != nil, let date = Calendar.current.date(from: scheduled.date) {
+            parts.append(date.formatted(date: .omitted, time: .shortened))
+        }
+        if showsPlan, let time = wording.wholeLength(scheduled.plan.workout) {
+            parts.append(String(
+                localized: "\(time) total",
+                comment: "The planned time of a whole workout, in its heading. The placeholder is a duration such as 45 min, with ≈ in front when it is an estimate and ≥ when it is a lower bound."
+            ))
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     private var formattedDate: String? {
@@ -607,6 +672,60 @@ struct ScheduledWorkoutRow: View {
         formatter.dateStyle = .medium
         formatter.timeStyle = dc.hour != nil ? .short : .none
         return formatter.string(from: date)
+    }
+}
+
+// MARK: - A run that isn't on the watch
+
+/// A planned run the app may not put on the watch, as the server's agenda
+/// has it. Nothing opens: the steps come from the watch's schedule.
+struct RunOffWatchRow: View {
+    let entry: CalendarEntry
+    /// List contexts show the run's date; the day timeline doesn't need it.
+    var showsDate: Bool = false
+
+    var body: some View {
+        HStack(spacing: LB.Space.md) {
+            Image(systemName: "applewatch.slash")
+                .font(.system(size: 20))
+                .foregroundStyle(LB.amber)
+                .frame(width: 40, height: 40)
+                .background(
+                    RoundedRectangle(cornerRadius: LB.Radius.inner, style: .continuous).fill(LB.surfaceTile)
+                )
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: LB.Space.xs) {
+                Text(entry.title)
+                    .font(.lbDisplay(.subheadline, .semibold))
+                    .foregroundStyle(LB.textPrimary)
+                if showsDate, let day = entry.day {
+                    Text(PlanFormat.medium.string(from: day))
+                        .font(.lbMono(.caption))
+                        .foregroundStyle(LB.textTertiary)
+                }
+                Text("Not on your watch", comment: "Under a planned run that the app isn't allowed to put on the Apple Watch.")
+                    .font(.lbBody(.secondary, .medium))
+                    .foregroundStyle(LB.amber)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, LB.Space.xxs)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Why, and where to change it: iOS asks once, and has no link that opens
+/// the place.
+struct RunOffWatchNote: View {
+    var body: some View {
+        Text(
+            "Loopback isn't allowed to plan workouts on your watch. To change that, open the Watch app on this iPhone, tap Workout and allow Loopback there.",
+            comment: "With planned runs that can't go to the Apple Watch. The Watch app is Apple's, on the iPhone, and Workout is a page in it: use the names they have in your language."
+        )
+        .font(.lbBody(.secondary))
+        .foregroundStyle(LB.textTertiary)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -652,20 +771,5 @@ private struct OnboardingNudgeCard: View {
         }
         .padding(LB.Space.lg)
         .lbCard(border: LB.accent.opacity(0.3))
-    }
-}
-
-// MARK: - HKWorkoutActivityType name helper
-
-private extension HKWorkoutActivityType {
-    var name: String {
-        switch self {
-        case .running: return String(localized: "Running", comment: "Name of an activity.")
-        case .cycling: return String(localized: "Cycling", comment: "Name of an activity.")
-        case .walking: return String(localized: "Walking", comment: "Name of an activity.")
-        case .hiking: return String(localized: "Hiking", comment: "Name of an activity.")
-        case .swimming: return String(localized: "Swimming", comment: "Name of an activity.")
-        default: return String(localized: "Workout")
-        }
     }
 }

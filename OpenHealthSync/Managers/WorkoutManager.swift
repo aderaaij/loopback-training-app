@@ -14,10 +14,8 @@ import os
 @MainActor
 @Observable
 class WorkoutManager {
-    var workouts: [WorkoutSummary] = []
     var allWorkouts: [WorkoutSummary] = []
     var extractionStatuses: [UUID: WorkoutExtractionStatus] = [:]
-    var activeFilter: HKWorkoutActivityType? = .running
 
     let extractor = WorkoutExtractor()
     @ObservationIgnored
@@ -97,50 +95,31 @@ class WorkoutManager {
 
     // MARK: - Fetch Workouts
 
-    func fetchRecentWorkouts() {
-        Task { await fetchRecentWorkoutsAsync() }
-    }
-
-    // MARK: - Fetch All Workouts (Unfiltered)
-
-    /// Fetches recent workouts regardless of activity type filter.
+    /// Fetches recent workouts of every kind.
     /// Used by the Training tab to show past workouts alongside scheduled plans.
     /// Covers the history window chosen in Settings → Sync.
     func fetchAllRecentWorkouts() {
         Task { await fetchAllRecentWorkoutsAsync() }
     }
 
-    private func fetchRecentWorkoutsAsync() async {
-        let filter = activeFilter
-        // Another filter may have been picked, and answered, meanwhile.
-        guard let summaries = await readRecentWorkouts(filter), filter == activeFilter else { return }
-        workouts = summaries
-        markSentStatuses(for: summaries)
-    }
-
     /// False when Health couldn't be read. The list then stays as it was.
     @discardableResult
     private func fetchAllRecentWorkoutsAsync() async -> Bool {
-        guard let summaries = await readRecentWorkouts(nil) else { return false }
+        guard let summaries = await readRecentWorkouts() else { return false }
         allWorkouts = summaries
         markSentStatuses(for: summaries)
         return true
     }
 
-    /// The workouts in the history window, newest first, of one kind or of
-    /// all. Nil when Health can't be read, as on a locked phone, which is not
-    /// the same as having none.
-    private func readRecentWorkouts(_ activity: HKWorkoutActivityType?) async -> [WorkoutSummary]? {
-        var predicate = HKQuery.predicateForSamples(
+    /// The workouts in the history window, newest first. Nil when
+    /// Health can't be read, as on a locked phone, which is not the same as
+    /// having none.
+    private func readRecentWorkouts() async -> [WorkoutSummary]? {
+        let predicate = HKQuery.predicateForSamples(
             withStart: WorkoutHistoryWindow.current.startDate(),
             end: nil,
             options: .strictStartDate
         )
-        if let activity {
-            predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
-                predicate, HKQuery.predicateForWorkouts(with: activity),
-            ])
-        }
 
         return await withCheckedContinuation { continuation in
             let query = HKSampleQuery(
@@ -231,6 +210,12 @@ class WorkoutManager {
     /// ask for it at once.
     @discardableResult
     private func attempt(_ workoutID: UUID, forItsRating: Bool = false) async -> Attempt {
+        // Without knowing what the account shares, a workout the server has
+        // would go without its cadence and lose it there.
+        guard !DataConsent.isUnasked() else {
+            leftUnfinished = true
+            return .later
+        }
         guard beingSent.insert(workoutID).inserted else { return .sent }
         defer { beingSent.remove(workoutID) }
         let result = forItsRating ? await sendForItsRating(workoutID) : await extractAndSendOnce(workoutID)
@@ -246,18 +231,20 @@ class WorkoutManager {
     private func extractAndSendOnce(_ workoutID: UUID) async -> Attempt {
         guard !SyncPositions.passIsOver else { return .outOfReach }
 
+        // Before the first wait: `sentOnceSettled` goes by it.
+        extractionStatuses[workoutID] = .extracting
+
         // Find the HKWorkout object
         guard let workout = await fetchHKWorkout(id: workoutID) else {
             extractionStatuses[workoutID] = .failed(String(localized: "Workout not found"))
             return .later
         }
 
-        extractionStatuses[workoutID] = .extracting
-
         // Try to match this workout to a scheduled plan workout
         let planId = await findPlanWorkoutId(for: workout)
 
         do {
+            let shared = DataConsent.current
             let upload = try await extractor.upload(of: workout, planWorkoutId: planId)
 
             guard await apiClient.isConfigured else {
@@ -266,6 +253,23 @@ class WorkoutManager {
             }
 
             extractionStatuses[workoutID] = .sending
+            // After a reinstall the server can have the workout from a time
+            // when Health shared more of it, a route or a heart rate that
+            // can't be read now. It then stays as it is there.
+            if try await apiClient.hasMore(of: workoutID, than: upload, sharing: shared) {
+                AppLog.sync.info("Workout \(workoutID, privacy: .public) not sent: the server has more of it than Health shares now")
+                markAsSent(workoutID)
+                tries[workoutID] = nil
+                noteLateFigures(for: workout)
+                noteOwedAgain { $0.remove(workoutID.uuidString) }
+                extractionStatuses[workoutID] = .sent(Date())
+                return .sent
+            }
+
+            guard mayStillGo(readWhile: shared) else {
+                extractionStatuses[workoutID] = nil
+                return .later
+            }
             let stored = try await apiClient.send(data: upload.body)
 
             // If this HK workout fulfilled a prescribed plan workout, mark it completed.
@@ -539,6 +543,8 @@ class WorkoutManager {
     func extractNewWorkouts() async {
         try? await passes.run { [weak self] in
             await SyncPositions.asOnePass {
+                // What goes with a workout depends on what is shared.
+                if let client = self?.apiClient { await DataConsentSync.settle(with: client) }
                 await self?.learnWhatTheServerHas()
                 await self?.extractNewWorkoutsOnce()
             }
@@ -575,6 +581,11 @@ class WorkoutManager {
         guard !DebugWorkoutSeeder.isHoldingUploads else { return }
         #endif
         guard await apiClient.isConfigured else { return }
+
+        guard !DataConsent.isUnasked() else {
+            leftUnfinished = true
+            return
+        }
 
         guard let history = await sharedHistory() else {
             leftUnfinished = true
@@ -717,15 +728,17 @@ class WorkoutManager {
                 noteSentRating(try await extractor.rating(of: workout), for: workoutID)
                 return .sent
             }
+            let shared = DataConsent.current
             let upload = try await extractor.upload(of: workout, planWorkoutId: there.planWorkoutId)
             // The rating was there a moment ago. A read that failed since must
             // not pass for one that was taken away.
             guard upload.effortScore != nil || ratings[workoutID] == nil else { return .later }
-            guard there.isKept(by: upload, sharing: DataConsent.current) else {
+            guard there.isKept(by: upload, sharing: shared) else {
                 AppLog.sync.info("Workout \(workoutID, privacy: .public) not sent again for its rating: the server has more of it than Health shares now")
                 staysAsItIs.insert(workoutID)
                 return .failed
             }
+            guard mayStillGo(readWhile: shared) else { return .later }
             try await apiClient.send(data: upload.body)
             noteSentRating(upload.effortScore, for: workoutID)
             tries[workoutID] = nil
@@ -741,6 +754,13 @@ class WorkoutManager {
             staysAsItIs.insert(workoutID)
             return .failed
         }
+    }
+
+    /// Reading a workout and asking the server about it take a while. When a
+    /// kind of data was switched off meanwhile, the upload may still hold it:
+    /// it doesn't go, and a later pass reads the workout anew without it.
+    private func mayStillGo(readWhile shared: DataDomains) -> Bool {
+        DataConsent.current.isSuperset(of: shared)
     }
 
     private func noteSentRating(_ rating: Double?, for id: UUID) {
@@ -905,35 +925,6 @@ class WorkoutManager {
         return Set(awaiting.filter { now - $0.value >= Self.lateFiguresSettleTime }.keys)
     }
 
-    // MARK: - Re-sync All
-
-    func resyncAll() async {
-        // They stay the ones to go by: sending the other copy of a session
-        // now would put it on the server a second time.
-        SyncPositions.write(Self.workoutsOnServer().map(\.uuidString), forKey: Self.onServerKey)
-        // Clear sent tracking so every workout is treated as new
-        UserDefaults.standard.removeObject(forKey: sentKey)
-        UserDefaults.standard.removeObject(forKey: awaitingLateFiguresKey)
-        UserDefaults.standard.removeObject(forKey: foundRunAsSessionKey)
-        UserDefaults.standard.removeObject(forKey: owedAgainKey)
-        RatingsSent.forget()
-        tries.removeAll()
-        staysAsItIs.removeAll()
-        extractionStatuses.removeAll()
-
-        // Re-fetch the list, then extract & send each one
-        await fetchRecentWorkoutsAsync()
-        await SyncPositions.asOnePass {
-            // As in `extractNewWorkouts`: one that the limit cuts is left out.
-            // Nil when Health is closed, and then nothing can be read anyway.
-            guard let history = await sharedHistory() else {
-                leftUnfinished = true
-                return
-            }
-            await extractInBatches(workouts.filter { $0.startDate >= history.workoutsFrom })
-        }
-    }
-
     // MARK: - Batch Extraction
 
     /// Processes workouts concurrently in groups of `maxConcurrentExtractions`.
@@ -1029,15 +1020,35 @@ class WorkoutManager {
 
     /// One workout as the lists show it, read from Health by id.
     func summary(ofWorkout id: UUID) async -> WorkoutSummary? {
-        guard let workout = await fetchHKWorkout(id: id) else { return nil }
-        return WorkoutSummary(
-            id: workout.uuid,
-            activityType: Self.activityTypeName(workout.workoutActivityType),
-            activityName: Self.activityDisplayName(workout.workoutActivityType),
-            startDate: workout.startDate,
-            duration: workout.duration,
-            distance: workout.totalDistance?.doubleValue(for: .meter())
-        )
+        await summaries(ofWorkouts: [id])[id]
+    }
+
+    /// Several of them in one read, by id. One Health on this phone doesn't
+    /// have is left out.
+    func summaries(ofWorkouts ids: Set<UUID>) async -> [UUID: WorkoutSummary] {
+        guard !ids.isEmpty else { return [:] }
+        let workouts: [HKWorkout] = await withCheckedContinuation { continuation in
+            let query = HKSampleQuery(
+                sampleType: HKWorkoutType.workoutType(),
+                predicate: HKQuery.predicateForObjects(with: ids),
+                limit: HKObjectQueryNoLimit,
+                sortDescriptors: nil
+            ) { _, samples, _ in
+                continuation.resume(returning: samples as? [HKWorkout] ?? [])
+            }
+            healthStore.execute(query)
+        }
+        let summaries = workouts.map { workout in
+            WorkoutSummary(
+                id: workout.uuid,
+                activityType: Self.activityTypeName(workout.workoutActivityType),
+                activityName: Self.activityDisplayName(workout.workoutActivityType),
+                startDate: workout.startDate,
+                duration: workout.duration,
+                distance: workout.totalDistance?.doubleValue(for: .meter())
+            )
+        }
+        return Dictionary(summaries.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
     func fetchHKWorkout(id: UUID) async -> HKWorkout? {

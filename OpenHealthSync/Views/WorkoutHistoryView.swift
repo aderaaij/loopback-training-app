@@ -70,12 +70,9 @@ struct WorkoutHistoryView: View {
                         }
                     }
                 } header: {
-                    HStack {
-                        LBSectionHeader(title: month.start.formatted(.dateTime.month(.wide).year()))
-                        Text(Self.totalsLine(for: month.workouts, units: units))
-                            .font(.lbMono(.caption))
-                            .foregroundStyle(LB.textTertiary)
-                            .fixedSize()
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: LB.Space.sm) { monthHeader(month) }
+                        VStack(alignment: .leading, spacing: LB.Space.xs) { monthHeader(month) }
                     }
                 }
             }
@@ -103,6 +100,15 @@ struct WorkoutHistoryView: View {
         .onAppear {
             if workoutManager.allWorkouts.isEmpty { workoutManager.fetchAllRecentWorkouts() }
         }
+    }
+
+    @ViewBuilder
+    private func monthHeader(_ month: Month) -> some View {
+        LBSectionHeader(title: month.start.formatted(.dateTime.month(.wide).year()))
+        Text(verbatim: Self.totalsLine(for: month.workouts, units: units))
+            .textCase(nil)
+            .font(.lbMono(.caption))
+            .foregroundStyle(LB.textTertiary)
     }
 
     // MARK: - Activity chips

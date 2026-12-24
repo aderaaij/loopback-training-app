@@ -99,6 +99,14 @@ nonisolated struct LBLook: Codable, Equatable, Sendable {
         set { modeName = newValue.rawValue }
     }
 
+    /// The mode a Home Screen widget is drawn in. In StandBy and in CarPlay iOS
+    /// takes the widget's background away, and its text stands on the system's:
+    /// the colours follow that one, or light mode's dark text would be on
+    /// StandBy's black.
+    func mode(onOwnBackground: Bool) -> LBMode {
+        onOwnBackground ? mode : .system
+    }
+
     private enum CodingKeys: String, CodingKey {
         case themeName = "theme"
         case modeName = "mode"

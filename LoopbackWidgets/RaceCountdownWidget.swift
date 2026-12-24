@@ -120,7 +120,7 @@ nonisolated extension RaceCountdown {
     static func example(at now: Date, calendar: Calendar) -> RaceCountdown {
         let days = 27
         let day = calendar.date(byAdding: .day, value: days, to: now) ?? now
-        let parts = calendar.dateComponents([.year, .month, .day], from: day)
+        let parts = calendar.gregorian.dateComponents([.year, .month, .day], from: day)
         return .ahead(
             NextRunSnapshot.Race(
                 name: String(localized: "Your race"),
@@ -183,6 +183,7 @@ struct RaceCountdownWidget: Widget {
 struct RaceCountdownWidgetView: View {
     let entry: RaceCountdownEntry
     @Environment(\.widgetFamily) private var family
+    @Environment(\.showsWidgetContainerBackground) private var hasBackground
 
     var body: some View {
         Group {
@@ -212,7 +213,7 @@ struct RaceCountdownWidgetView: View {
     /// it to the system. On the Lock Screen iOS picks the colours.
     private var mode: LBMode {
         switch family {
-        case .systemSmall, .systemMedium: entry.look.mode
+        case .systemSmall, .systemMedium: entry.look.mode(onOwnBackground: hasBackground)
         default: .dark
         }
     }

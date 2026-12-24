@@ -145,6 +145,7 @@ struct RunCheckInSheet: View {
         let noteToSend = trimmed.isEmpty ? nil : trimmed
         // Leave first: the banner that presented this goes once it is answered.
         dismiss()
+        Haptics.done()
         store.answer(workoutId: checkIn.workoutId, reason: selected, note: noteToSend)
 
         // Pain or illness opens (or extends) the setback itself, so it is on
@@ -228,7 +229,7 @@ struct RunCheckInBanner: View {
                 Spacer()
 
                 Button {
-                    withAnimation { store.dismiss(workoutId: checkIn.workoutId) }
+                    withAnimation(LB.Motion.settle) { store.dismiss(workoutId: checkIn.workoutId) }
                 } label: {
                     Image(systemName: "xmark")
                         .font(.system(size: 13, weight: .semibold))
@@ -305,6 +306,7 @@ struct RunCheckInSection: View {
                                  : Text("Say why"))
                                     .font(.lbBody(.secondary, .semibold))
                                     .foregroundStyle(LB.accent)
+                                    .lbLineTarget()
                             }
                             .buttonStyle(.plain)
                         }

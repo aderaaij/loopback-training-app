@@ -53,6 +53,23 @@ nonisolated struct CalendarEntry: Codable, Sendable, Identifiable {
 }
 
 extension Sequence where Element == CalendarEntry {
+    /// The planned runs from `today` on that are still to do and that the
+    /// phone's schedule doesn't have. With the app not allowed to schedule
+    /// workouts that is every one of them, and without them a day with a run
+    /// reads as a rest day. `done` are the sessions a recorded run counts for:
+    /// after a run those are read again sooner than the agenda is.
+    func runsOffWatch(
+        scheduled: Set<UUID>, done: Set<UUID> = [], today: Date = Date(), calendar: Calendar = .current
+    ) -> [CalendarEntry] {
+        let startOfToday = calendar.startOfDay(for: today)
+        return filter { entry in
+            guard entry.kind == .run, !entry.completed, entry.status != "skipped",
+                  let day = entry.day, day >= startOfToday else { return false }
+            return entry.queueId.map { !scheduled.contains($0) && !done.contains($0) } ?? true
+        }
+        .sorted { $0.date < $1.date }
+    }
+
     /// The name of the plan a run on the watch belongs to, found by the
     /// run's id. Nil for a run in no plan, and for one the calendar doesn't
     /// hold.
@@ -192,16 +209,20 @@ nonisolated struct ScheduleSession: Decodable, Sendable, Identifiable {
 // MARK: - Day-string parsing
 
 nonisolated enum ScheduleDay {
-    private static let localDays = formatter()
-
     /// The day at midnight in the phone's time zone.
     static func date(from string: String) -> Date? {
-        localDays.date(from: string)
+        date(from: string, in: .current)
     }
 
-    /// The day at midnight in `timeZone`.
+    /// The day at midnight in `timeZone`. Read as `formatter(timeZone:)`
+    /// reads it, without making one: views ask for days on every redraw, and
+    /// making a formatter takes hundreds of times as long as reading the day.
+    /// On a day that has 00:00 twice, as in the Azores when the clocks go
+    /// back, it is the first of the two, which is where the day starts.
     static func date(from string: String, in timeZone: TimeZone) -> Date? {
-        formatter(timeZone: timeZone).date(from: string)
+        // The style stops reading after the day and lets anything follow it.
+        guard string.utf8.count <= 10 else { return nil }
+        return try? Date.ISO8601FormatStyle(timeZone: timeZone).year().month().day().parse(string)
     }
 
     /// A formatter for a day as the server writes and reads it, "yyyy-MM-dd".

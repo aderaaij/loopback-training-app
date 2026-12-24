@@ -257,6 +257,20 @@ struct LBColors {
 #if !os(watchOS)
 
 extension LB {
+    // MARK: Motion
+    //
+    // Two timings. Both are nil under Reduce Motion, and then a change is
+    // simply there: `withAnimation` and `.animation` take nil for that, so a
+    // view that uses these doesn't have to ask.
+    enum Motion {
+        /// A choice under the finger: a day, a chip, a reason.
+        static var choice: Animation? { reduced ? nil : .easeInOut(duration: 0.15) }
+        /// Something comes, goes, or makes room for another.
+        static var settle: Animation? { reduced ? nil : .snappy(duration: 0.3) }
+
+        private static var reduced: Bool { UIAccessibility.isReduceMotionEnabled }
+    }
+
     // UIKit bridges
     static var uiCream: UIColor { LBColors.uiColor(LBThemeStore.shared.look.theme, \.textPrimary) }
     static var uiAccent: UIColor { LBColors.uiColor(LBThemeStore.shared.look.theme, \.accent) }
@@ -340,6 +354,17 @@ enum LBAppearance {
 
 // MARK: - Screen / list helpers
 
+/// Left to itself a form is an inset grouped list, whatever list style is set
+/// around it, and the system cuts that one's outer corners round: through the
+/// first letter of a header, and through the border of a card at the top. The
+/// grouped style has square ones, and like a form it draws a button in the
+/// accent, which the plain style does not.
+private struct LBPlainForm: FormStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        List { configuration.content }.listStyle(.grouped)
+    }
+}
+
 extension View {
     /// For what is drawn to measure: a widget, a picture to share.
     func lbFixedTextSize(_ isFixed: Bool = true) -> some View {
@@ -359,6 +384,12 @@ extension View {
         frame(width: 44, height: 44)
             .contentShape(Rectangle())
             .padding((side - 44) / 2)
+    }
+
+    /// Makes a line of text that is a button easier to hit: the room above and
+    /// below it counts too. Goes on the button's label.
+    func lbLineTarget() -> some View {
+        contentShape(.rect.inset(by: -LB.Space.md))
     }
 
     /// The screen background that ignores safe area.
@@ -386,8 +417,10 @@ extension View {
     /// A list on the screen background whose sections are `LBSection`
     /// cards. Plain style, because the grouped style brings its own section
     /// fill and corner radius; the screen edge comes from the content margin.
+    /// A `Form` takes it as well and comes out the same.
     func lbList() -> some View {
         self
+            .formStyle(LBPlainForm())
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .contentMargins(.horizontal, LB.Space.lg, for: .scrollContent)
@@ -847,31 +880,6 @@ struct LBCornerTicks: View {
             .stroke(color, lineWidth: lineWidth)
         }
         .allowsHitTesting(false)
-    }
-}
-
-// MARK: - Pill toggle for view-mode switching (calendar / list)
-
-struct LBSegmentToggle<T: Hashable>: View {
-    @Binding var selection: T
-    let options: [(value: T, systemImage: String)]
-
-    var body: some View {
-        HStack(spacing: LB.Space.xs) {
-            ForEach(options, id: \.value) { opt in
-                let on = selection == opt.value
-                Image(systemName: opt.systemImage)
-                    .font(.system(size: 19, weight: .regular))
-                    .foregroundStyle(on ? LB.accent : LB.textTertiary)
-                    .frame(width: 54, height: 34)
-                    .background(Capsule().fill(on ? LB.accentTint() : .clear))
-                    .contentShape(Rectangle())
-                    .onTapGesture { selection = opt.value }
-            }
-        }
-        .padding(LB.Space.xs)
-        .background(Capsule().fill(LB.surfaceControl))
-        .overlay(Capsule().strokeBorder(LB.line, lineWidth: 1))
     }
 }
 

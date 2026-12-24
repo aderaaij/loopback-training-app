@@ -10,6 +10,24 @@ import Foundation
 import Testing
 @testable import OpenHealthSync
 
+@Suite struct ListDays {
+    /// A day this year has its weekday; one in another year, its year.
+    @Test func theYearComesOnlyWithAnotherYear() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Europe/Lisbon"))
+        let now = try Date("2027-01-02T09:00:00Z", strategy: .iso8601)
+        let newYear = try Date("2027-01-01T08:00:00Z", strategy: .iso8601)
+        let lastYear = try Date("2026-12-23T08:00:00Z", strategy: .iso8601)
+
+        func text(_ date: Date, _ language: String) -> String {
+            DayText.inList(date, now: now, calendar: calendar, locale: Locale(identifier: language))
+        }
+        #expect(text(newYear, "nl_NL") == "vr 1 jan")
+        #expect(text(lastYear, "en_GB") == "23 Dec 2026")
+        #expect(text(lastYear, "nl_NL") == "23 dec 2026")
+    }
+}
+
 @Suite struct PaceFigures {
     /// A target pace reaches the watch as a speed. Read back, it is the pace
     /// the coach wrote.
@@ -50,11 +68,31 @@ import Testing
             splitMeters: 1000
         )
         #expect(table.splits.map(table.isFastest) == [false, true, false])
-        #expect(table.splits.map(table.barFraction) == [0.45, 1, 1])
+        #expect(table.splits.map(table.barFraction)[1...] == [1, 1])
         #expect(table.splits.indices.map(table.label) == ["1", "2", 0.1.formatted(decimals: 1)])
         // By length: a plain mean of the three paces would say 280.
         let average = try #require(table.averagePace)
         #expect(abs(average - 316.6) < 0.2)
+    }
+
+    /// Seconds apart look like seconds apart, and a hard kilometer next to a
+    /// jogged one like that.
+    @Test func theBarsShowHowEvenARunWas() throws {
+        func bars(_ paces: Double...) -> [Double] {
+            let table = SplitTable(splits: paces.map { Self.split(1000, pace: $0) }, splitMeters: 1000)
+            return table.splits.map(table.barFraction)
+        }
+        let even = bars(388, 387, 390, 391)
+        #expect(even[1] == 1)
+        #expect(even.allSatisfy { $0 > 0.9 })
+        #expect(even[3] < even[2] && even[2] < even[0])
+
+        let intervals = bars(270, 390, 330)
+        #expect(intervals[0] == 1)
+        #expect(abs(intervals[1] - 0.45) < 0.001)
+        #expect(abs(intervals[2] - 0.725) < 0.001)
+
+        #expect(bars(300, 300) == [1, 1])
     }
 
     /// One point a second straight north at 4 m/s, for 5 km.

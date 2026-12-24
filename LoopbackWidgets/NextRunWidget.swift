@@ -34,6 +34,7 @@ struct NextRunWidget: Widget {
 struct NextRunWidgetView: View {
     let entry: NextRunEntry
     @Environment(\.widgetFamily) private var family
+    @Environment(\.showsWidgetContainerBackground) private var hasBackground
 
     var body: some View {
         Group {
@@ -65,7 +66,7 @@ struct NextRunWidgetView: View {
     /// it to the system. On the Lock Screen iOS picks the colours.
     private var mode: LBMode {
         switch family {
-        case .systemSmall, .systemMedium: entry.look.mode
+        case .systemSmall, .systemMedium: entry.look.mode(onOwnBackground: hasBackground)
         default: .dark
         }
     }

@@ -677,6 +677,15 @@ actor WorkoutAPIClient {
         return workout
     }
 
+    /// Whether the server would lose something of a workout by this upload,
+    /// which it puts in place of what it has. Asked only for an upload that
+    /// lacks something, and answered with no when the workout isn't there.
+    func hasMore(of id: UUID, than upload: WorkoutUpload, sharing shared: DataDomains) async throws -> Bool {
+        guard !upload.recorded.isSuperset(of: RecordedKind.allCases),
+              let there = try await fetchWorkout(id: id) else { return false }
+        return !there.isKept(by: upload, sharing: shared)
+    }
+
     // MARK: - Workout History (server-side aggregates & linkage)
 
     /// Per-period aggregates over the full server-side workout history,
@@ -1110,10 +1119,6 @@ actor WorkoutAPIClient {
         return session
     }
 
-    func deleteQueueItem(id: UUID) async throws {
-        try await perform("DELETE", "api/workouts/queue/\(id.uuidString)")
-    }
-
     /// Marks a queued plan workout as completed, server stamps completed_at idempotently
     /// (only writes when currently null, so dual-write with inventory sync is safe).
     func markPlanWorkoutCompleted(id: UUID) async throws {
@@ -1166,6 +1171,12 @@ actor WorkoutAPIClient {
     /// way nutrition tolerated a server that predated its endpoint.
     func sendDataConsent(_ payload: DataConsentPayload) async throws {
         try await perform("PUT", "api/me/data-consent", body: Self.encoder.encode(payload))
+    }
+
+    /// What the account shares, as the app last reported it. Nil from a
+    /// server that predates it, which answers 404 or 405.
+    func fetchDataConsent() async throws -> DataConsentAnswer? {
+        try await fetchIfSupported("api/me/data-consent")
     }
 
     // MARK: - Data coverage

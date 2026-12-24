@@ -69,7 +69,7 @@ struct WeekStripView: View {
             ForEach(daysInWeek(from: weekStart), id: \.self) { date in
                 let isSelected = calendar.isDate(date, inSameDayAs: selectedDate)
                 Button {
-                    selectedDate = date
+                    withAnimation(LB.Motion.choice) { selectedDate = date }
                 } label: {
                     WeekDayCell(
                         date: date,

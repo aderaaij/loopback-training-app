@@ -59,8 +59,11 @@ actor HealthDeletionSync {
     /// `limits` is from when on Health shares each kind of data. What lies
     /// before it can't be looked up: a reading that is held back looks just
     /// like one that is gone. A deletion there waits until more is shared.
+    ///
+    /// `shared` is asked again before every request: what is switched off
+    /// while this runs doesn't go. Without it `domains` holds throughout.
     func run(
-        domains: DataDomains, limits: HealthHistoryLimits = HealthHistoryLimits(),
+        domains: DataDomains, shared: (@Sendable () -> DataDomains)? = nil, limits: HealthHistoryLimits = HealthHistoryLimits(),
         timeZone: TimeZone = .current, now: Date = Date()
     ) async throws {
         let session = store.session
@@ -76,10 +79,11 @@ actor HealthDeletionSync {
         // Each half by itself: sleep that goes wrong every time must not
         // keep a weight from being taken back.
         var failure: (any Error)?
+        let shared = shared ?? { domains }
         for send in [sendSleep, sendValues] {
             let before = index
             do {
-                try await send(&index, limits, timeZone, now)
+                try await send(&index, shared, limits, timeZone, now)
             } catch {
                 failure = failure ?? error
             }
@@ -124,10 +128,11 @@ actor HealthDeletionSync {
     // MARK: - Sending
 
     private func sendSleep(
-        _ index: inout HealthRecordIndex, _ limits: HealthHistoryLimits, _ timeZone: TimeZone, _ now: Date
+        _ index: inout HealthRecordIndex, _ shared: @Sendable () -> DataDomains,
+        _ limits: HealthHistoryLimits, _ timeZone: TimeZone, _ now: Date
     ) async throws {
-        let shared = limits[HKCategoryType(.sleepAnalysis).identifier] ?? .distantPast
-        let waiting = index.waitingSleep.filter { $0.start >= shared }
+        let readable = limits[HKCategoryType(.sleepAnalysis).identifier] ?? .distantPast
+        let waiting = index.waitingSleep.filter { $0.start >= readable }
         guard index.mayAsk(at: now),
               let start = waiting.map(\.start).min(),
               let end = waiting.map(\.end).max()
@@ -142,6 +147,7 @@ actor HealthDeletionSync {
         var first = 0
         while first < gone.count {
             let chunk = Array(gone[first ..< min(first + Self.chunkSize, gone.count)])
+            guard shared().contains(.recovery) else { throw CancellationError() }
             let deleted = try await apiClient.sendSleepDeletions(SleepSamplesUploadPayload(
                 timezone: timeZone.identifier, samples: [], deleted: chunk
             ))
@@ -157,7 +163,8 @@ actor HealthDeletionSync {
     }
 
     private func sendValues(
-        _ index: inout HealthRecordIndex, _ limits: HealthHistoryLimits, _ timeZone: TimeZone, _ now: Date
+        _ index: inout HealthRecordIndex, _ shared: @Sendable () -> DataDomains,
+        _ limits: HealthHistoryLimits, _ timeZone: TimeZone, _ now: Date
     ) async throws {
         let mayClear = index.mayAsk(at: now)
         var sent: [Figure: Double] = [:]
@@ -174,6 +181,7 @@ actor HealthDeletionSync {
 
         let rows = DailyHealthMetrics.corrections(sent: sent, cleared: cleared)
         guard !rows.isEmpty else { return }
+        guard shared().contains(.body) else { throw CancellationError() }
         let answer = try await apiClient.sendHealthMetrics(HealthMetricsBulkPayload(metrics: rows))
         if !cleared.isEmpty { index.serverKnowsDeletions(answer?.cleared != nil, at: now) }
         let done = answer?.cleared != nil ? cleared : []

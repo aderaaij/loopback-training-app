@@ -102,7 +102,7 @@ struct PairingScannerSheet: View {
             return
         }
         found = true
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.done()
         onLink(link)
     }
 

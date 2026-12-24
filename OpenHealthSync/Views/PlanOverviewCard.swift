@@ -90,6 +90,8 @@ struct PlanOverviewCard: View {
             RoundedRectangle(cornerRadius: LB.Radius.card, style: .continuous)
                 .strokeBorder(LB.textPrimary.opacity(0.09), lineWidth: 1)
         )
+        // A session that gets done: its segment fills and the count goes up.
+        .animation(LB.Motion.settle, value: progress.marks)
         // As one shape: else every pill and label in the card casts its own.
         .compositingGroup()
         .shadow(color: LB.shadow, radius: 17, x: 0, y: 16)
@@ -118,6 +120,7 @@ struct PlanOverviewCard: View {
                 if progress.total > 0 {
                     HStack(spacing: 0) {
                         Text(verbatim: "\(progress.done)").foregroundStyle(LB.accent)
+                            .contentTransition(.numericText(value: Double(progress.done)))
                         Text(verbatim: "/\(progress.total)").foregroundStyle(LB.textMuted)
                     }
                     .font(.lbMono(.metric, .semibold))
@@ -278,7 +281,7 @@ struct PlanOverviewCard: View {
                 let highlight = isCurrent || isSelected
 
                 Button {
-                    withAnimation(.easeInOut(duration: 0.2)) {
+                    withAnimation(LB.Motion.settle) {
                         selectedPhaseIndex = isSelected ? nil : index
                     }
                 } label: {

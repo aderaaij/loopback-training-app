@@ -27,6 +27,9 @@ struct LoopbackApp: App {
     @State private var refreshRun = SharedRun()
     /// `startHealthPipeline` has synced Health once since the app started.
     @State private var didStartHealthPipeline = false
+    /// One report of what is shared at a time, so that an older one can't
+    /// arrive after a newer one.
+    @State private var consentReports = SyncTurns()
     @State private var notificationManager: NotificationManager
     @State private var backgroundSyncManager: BackgroundSyncManager
     @State private var nextRunWidget: NextRunWidgetWriter
@@ -43,8 +46,6 @@ struct LoopbackApp: App {
     /// The athlete's intent. `migrateIfNeeded()` in `init` guarantees the key
     /// exists, so the default here is only a formality.
     @AppStorage(DataConsent.appStorageKey) private var domainsRaw: Int = DataDomains.required.rawValue
-
-    private var domains: DataDomains { DataDomains(rawValue: domainsRaw).union(.required) }
 
     /// Empty until the athlete picks or the account's choice is adopted.
     @AppStorage(DisplayUnits.storageKey) private var unitsRaw: String = ""
@@ -339,12 +340,13 @@ struct LoopbackApp: App {
                 // A longer window brings older workouts into view: list
                 // them and upload the ones the server hasn't had.
                 workoutManager.fetchAllRecentWorkouts()
-                workoutManager.fetchRecentWorkouts()
                 Task { await workoutManager.extractNewWorkouts() }
             }
             // A run that just reached the server got its pair there; read it
             // back so a run needing a look is flagged without a relaunch.
-            .onChange(of: uploadedWorkoutCount) { _, _ in
+            // Once the uploads are through, not after each.
+            .onChange(of: workoutManager.extractionStatuses.values.sentOnceSettled) { _, sent in
+                guard let sent, sent > 0 else { return }
                 Task { await shoeStore.load() }
             }
             // "Log Maurten Gel 100 on my last run" works by Siri knowing the
@@ -437,13 +439,6 @@ struct LoopbackApp: App {
         }
     }
 
-    private var uploadedWorkoutCount: Int {
-        workoutManager.extractionStatuses.values.count { status in
-            if case .sent = status { return true }
-            return false
-        }
-    }
-
     /// HealthKit authorization + first metrics sync + background-observer
     /// registration, all scoped to the domains the athlete shares. Called from
     /// the post-login `.task` for onboarded users, from `OnboardingView` on
@@ -455,7 +450,11 @@ struct LoopbackApp: App {
     /// observers are running since launch; they start anew here when the
     /// athlete had something to answer.
     private func startHealthPipeline() async {
-        let domains = self.domains
+        await DataConsentSync.settle(with: apiClient)
+        let domains = DataConsent.current
+        // First, and beside the rest: the sync can take minutes, and the
+        // coach is not to read what was just switched off for as long.
+        async let report: Void = reportWhatIsShared()
         let asks = await healthMetricsSyncer.wouldAskPermission(for: domains)
         await healthMetricsSyncer.requestAuthorization(for: domains)
         try? await healthMetricsSyncer.syncMetrics()
@@ -463,14 +462,22 @@ struct LoopbackApp: App {
         guard session.isAuthenticated else { return }
         didStartHealthPipeline = true
         // The domains may have changed too, and a newer call dealt with it.
-        backgroundSyncManager.setUp(domains: self.domains, restart: asks)
+        backgroundSyncManager.setUp(domains: DataConsent.current, restart: asks)
+        await report
+    }
 
-        // Best-effort: a server that predates the endpoint 404s, and the app
-        // stays fully usable — the coach just sees the tools it saw before.
-        do {
-            try await apiClient.sendDataConsent(DataConsentPayload(domains))
-        } catch {
-            AppLog.health.error("Data-consent push failed: \(String(describing: error), privacy: .public)")
+    /// Best-effort: a server that predates the endpoint 404s, and the app
+    /// stays fully usable — the coach just sees the tools it saw before.
+    private func reportWhatIsShared() async {
+        await consentReports.run {
+            // Nobody has been asked yet: the floor would take the place of
+            // the choice the server may have.
+            guard !DataConsent.isUnasked() else { return }
+            do {
+                try await apiClient.sendDataConsent(DataConsentPayload(DataConsent.current))
+            } catch {
+                AppLog.health.error("Data-consent push failed: \(String(describing: error), privacy: .public)")
+            }
         }
     }
 
@@ -502,6 +509,9 @@ struct LoopbackApp: App {
     private func reconcileSettings() async {
         await UnitsSync.reconcile(with: apiClient)
         await StrengthAppSync.reconcile(with: apiClient)
+        // A choice that couldn't be read at the sign-in. Taking it over
+        // changes `domainsRaw`, which starts the rest.
+        await DataConsentSync.settle(with: apiClient)
     }
 
     /// Refreshes everything after a credential change so it takes effect

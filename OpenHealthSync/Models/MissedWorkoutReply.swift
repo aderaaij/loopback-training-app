@@ -158,8 +158,9 @@ nonisolated enum MissedWorkoutReply {
         calendar: Calendar
     ) -> Bool {
         guard let schedule else { return true }
-        // Taken off the schedule, done after all, or on another day now.
-        guard let session = schedule.first(where: { $0.id == workout.id }), !session.isDone,
+        // Taken off the schedule, done after all, skipped, or on another day
+        // now.
+        guard let session = schedule.first(where: { $0.id == workout.id }), session.isStillToDo,
               let date = session.date else { return false }
         return calendar.isDate(date, inSameDayAs: workout.scheduledDate)
     }
@@ -191,7 +192,7 @@ nonisolated enum MissedWorkoutReply {
                 return
             }
             let names = schedule.filter { session in
-                session.id != workout.id && !session.isDone
+                session.id != workout.id && session.isStillToDo
                     && session.date.map { calendar.isDate($0, inSameDayAs: tomorrow) } == true
             }.map(\.name)
             self = names.isEmpty ? .free : .taken(names)
@@ -280,6 +281,8 @@ extension WorkoutFeedback {
             reasonNote: given.reasonNote,
             newDate: newDate
         )
+        // The same miss, also when the phone has travelled in between.
+        scheduledDay = given.scheduledDay
     }
 
     var answer: MissedWorkoutReply.Answer {
@@ -290,15 +293,15 @@ extension WorkoutFeedback {
 /// A workout missed on a day. Moved and missed again, it is another one.
 private nonisolated struct Miss: Hashable {
     let workoutId: UUID
-    let day: Date
+    let day: String
 }
 
 extension Sequence where Element == WorkoutFeedback {
     /// The check-in that holds for the workout scheduled on `date`: the last,
     /// since one with only a reason can be followed by one that moves or
     /// skips it.
-    func latest(for workoutId: UUID, scheduledOn date: Date) -> WorkoutFeedback? {
-        filter { $0.covers(workoutId: workoutId, scheduledOn: date) }.max { $0.detectedAt < $1.detectedAt }
+    func latest(for workoutId: UUID, scheduledOn date: Date, calendar: Calendar = .current) -> WorkoutFeedback? {
+        filter { $0.covers(workoutId: workoutId, scheduledOn: date, calendar: calendar) }.max { $0.detectedAt < $1.detectedAt }
     }
 
     /// One check-in per missed workout, the last of each, in the order they
@@ -306,7 +309,7 @@ extension Sequence where Element == WorkoutFeedback {
     func lastOfEach(calendar: Calendar = .current) -> [WorkoutFeedback] {
         var last: [Miss: WorkoutFeedback] = [:]
         for entry in self {
-            let miss = Miss(workoutId: entry.workoutId, day: calendar.startOfDay(for: entry.scheduledDate))
+            let miss = Miss(workoutId: entry.workoutId, day: entry.day(calendar: calendar))
             if let known = last[miss], known.detectedAt >= entry.detectedAt { continue }
             last[miss] = entry
         }

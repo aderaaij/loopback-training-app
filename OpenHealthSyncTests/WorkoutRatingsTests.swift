@@ -105,8 +105,6 @@ struct WorkoutRatingsTests {
         let before = sent([run: 6.5, swim: nil])
         before.save(in: defaults)
         #expect(RatingsSent(in: defaults) == before)
-        RatingsSent.forget(in: defaults)
-        #expect(!RatingsSent(in: defaults).knows(run))
     }
 
     // MARK: - Never with less
@@ -204,6 +202,31 @@ struct WorkoutRatingsTests {
         #expect(try await client(there).fetchWorkout(id: run)?.recorded == [.distance])
         #expect(try await client(gone).fetchWorkout(id: run) == nil)
         await #expect(throws: WorkoutAPIError.self) { try await client(broken).fetchWorkout(id: run) }
+    }
+
+    @Test("An upload that lacks what the server has is held back; one the server doesn't have goes")
+    func heldBack() async throws {
+        let body = String(decoding: answer(data: #"{"heartRate": [{"value": 140}], "route": [{"latitude": 1}]}"#), as: UTF8.self)
+        let there = try await LocalHTTPServer { _ in .respond(status: 200, body: body) }
+        let gone = try await LocalHTTPServer { _ in .respond(status: 404, body: "{}") }
+        let broken = try await LocalHTTPServer { _ in .respond(status: 500, body: "{}") }
+        defer { [there, gone, broken].forEach { $0.stop() } }
+        func client(_ server: LocalHTTPServer) -> WorkoutAPIClient { WorkoutAPIClient(baseURL: server.url, apiKey: "made-up") }
+
+        // Reinstalled, and this time without sharing routes.
+        let noRoute = upload([.distance, .heartRate])
+        #expect(try await client(there).hasMore(of: run, than: noRoute, sharing: .all))
+        #expect(try await !client(there).hasMore(of: run, than: upload([.distance, .heartRate, .route]), sharing: .all))
+        #expect(try await !client(gone).hasMore(of: run, than: noRoute, sharing: .all))
+        // Not known is not the same as nothing there.
+        await #expect(throws: WorkoutAPIError.self) {
+            _ = try await client(broken).hasMore(of: run, than: noRoute, sharing: .all)
+        }
+
+        // One that has everything needn't be asked about.
+        let asked = there.requests.count
+        #expect(try await !client(there).hasMore(of: run, than: upload(Set(RecordedKind.allCases)), sharing: .all))
+        #expect(there.requests.count == asked)
     }
 
     @Test("The server's list says which workouts went without a rating")

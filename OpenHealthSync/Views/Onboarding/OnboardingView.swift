@@ -23,6 +23,7 @@ struct OnboardingView: View {
     /// Whatever the gated `.task` HK block would have done — called on finish.
     let startHealthPipeline: () async -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("weekStartsOnMonday") var weekStartsOnMonday: Bool = true
     @AppStorage("onboardingSeededGoal") var onboardingSeededGoal: Bool = false
 
@@ -61,6 +62,8 @@ struct OnboardingView: View {
             ))
             .id(model.stepIndex)
         }
-        .animation(.easeInOut(duration: 0.25), value: model.stepIndex)
+        .animation(LB.Motion.settle, value: model.stepIndex)
+        // The steps slide across the whole screen, which Reduce Motion is for.
+        .transaction { if reduceMotion { $0.animation = nil } }
     }
 }

@@ -15,32 +15,6 @@ import UIKit
 import WorkoutKit
 import os
 
-enum RefreshState: Equatable {
-    case idle
-    case syncing(step: SyncStep)
-    case scheduling(current: Int, total: Int)
-    case done(count: Int)
-    case failed(message: String)
-}
-
-enum SyncStep: Int, Equatable, CaseIterable {
-    case inventory = 0
-    case actions = 1
-    case fetching = 2
-
-    var label: String {
-        switch self {
-        case .inventory: return String(localized: "Syncing inventory…", comment: "Progress while refreshing: telling the server which workouts are on the watch.")
-        case .actions: return String(localized: "Processing changes…", comment: "Progress while refreshing: applying the coach's edits and deletions.")
-        case .fetching: return String(localized: "Checking for workouts…", comment: "Progress while refreshing: looking for new workouts from the coach.")
-        }
-    }
-
-    var progress: Double {
-        Double(rawValue + 1) / Double(SyncStep.allCases.count + 1)
-    }
-}
-
 @MainActor
 @Observable
 class WorkoutScheduleManager {
@@ -80,7 +54,12 @@ class WorkoutScheduleManager {
     /// links, so as recent as they are and no further back. For a mark in
     /// lists; the workout's own screen asks the server.
     private(set) var analysedWorkoutIds: Set<UUID> = []
-    var refreshState: RefreshState = .idle
+    /// Whether a refresh from the server is under way.
+    private(set) var isRefreshing = false
+
+    /// The last refresh the athlete asked for didn't get through, and nothing
+    /// has since: what is on screen may be out of date.
+    private(set) var refreshFailed = false
     var authorizationState: WorkoutScheduler.AuthorizationState = .notDetermined
     var activePlan: TrainingPlan?
     /// The active strength cycle, if any — display-only (Hevy routine markers),
@@ -187,6 +166,16 @@ class WorkoutScheduleManager {
         return before == .notDetermined && state == .authorized
     }
 
+    /// Planned runs the app may not put on the watch. Only while it isn't
+    /// allowed to: otherwise a run is off the watch for a moment at most, on
+    /// its way there or to another day.
+    var runsOffWatch: [CalendarEntry] {
+        guard authorizationState == .denied || authorizationState == .restricted else { return [] }
+        return calendarEntries.runsOffWatch(
+            scheduled: Set(scheduledWorkouts.map(\.plan.id)), done: Set(sessionLinks.keys)
+        )
+    }
+
     // MARK: - Load Scheduled Workouts
 
     func loadScheduledWorkouts() async {
@@ -196,7 +185,10 @@ class WorkoutScheduleManager {
     private func readSchedule() async {
         await reconcileWatchWithLinks()
         let current = await WorkoutScheduler.shared.scheduledWorkouts
+        // The athlete can change their mind in the Watch app meanwhile.
+        let authorization = await WorkoutScheduler.shared.authorizationState
         guard !SyncPositions.passIsOver else { return }
+        authorizationState = authorization
         deviceScheduledWorkouts = current
         completionLog.note(current)
         applySessionLinks()
@@ -275,11 +267,14 @@ class WorkoutScheduleManager {
         didRestoreFromCache = true
 
         if let plans = await apiClient.cachedActivePlans() {
-            applyActivePlans(plans)
-            if let plan = activePlan,
-               let workouts = await apiClient.cachedPlanWorkouts(planId: plan.id) {
-                planWorkouts = workouts
+            // The plan and its sessions together: shown before them, its card
+            // has no progress yet and grows a moment later.
+            var workouts: [PlanWorkout]?
+            if let plan = plans.first(where: { !$0.isStrength }) {
+                workouts = await apiClient.cachedPlanWorkouts(planId: plan.id)
             }
+            applyActivePlans(plans)
+            if let workouts { planWorkouts = workouts }
             // A cache hit is a known state (even "no plans") — no spinner.
             isLoadingPlan = false
         }
@@ -385,7 +380,20 @@ class WorkoutScheduleManager {
         guard await watchScheduleIsReadable() else { return nil }
         await restoreFromCache()
         await loadScheduledWorkouts()
-        return scheduledWorkouts.map { MissedWorkoutBadge.Session($0, calendar: .current) }
+        return missableSessions
+    }
+
+    /// The sessions the server has as skipped.
+    var skippedSessions: Set<UUID> {
+        MissedWorkoutBadge.skipped(in: planWorkouts, and: calendarEntries)
+    }
+
+    /// The watch's schedule, as far as missed workouts are about it.
+    var missableSessions: [MissedWorkoutBadge.Session] {
+        let skipped = skippedSessions
+        return scheduledWorkouts.map {
+            MissedWorkoutBadge.Session($0, isSkipped: skipped.contains($0.plan.id), calendar: .current)
+        }
     }
 
     func loadSessionLinks() async {
@@ -681,6 +689,8 @@ class WorkoutScheduleManager {
         // The agenda says which pair of shoes is planned for a run.
         nextRunWidget?.refresh()
         runReminders?.refresh()
+        // And, with the plan read before it, which sessions are skipped.
+        missedWorkouts?.refresh()
         await syncCalendar()
     }
 
@@ -757,7 +767,7 @@ class WorkoutScheduleManager {
             return WorkoutInventoryItem(
                 id: scheduled.plan.id,
                 displayName: scheduled.plan.displayTitle,
-                date: scheduled.date,
+                date: Calendar.current.gregorian(scheduled.date),
                 complete: scheduled.complete
             )
         }
@@ -812,15 +822,13 @@ class WorkoutScheduleManager {
         do {
             let queue = try await apiClient.fetchQueue()
             let actions = try await apiClient.fetchPendingActions()
+            show(refreshFailed: false)
 
             if !queue.isEmpty || !actions.isEmpty {
                 AppLog.sync.info("Auto-sync found \(queue.count) queued workouts, \(actions.count) pending actions")
                 await refresh()
                 await loadActivePlan()
             } else {
-                // The server answers again, so an earlier refresh that
-                // failed is no longer news.
-                if case .failed = refreshState { refreshState = .idle }
                 // Nothing new, but this device may still lack runs it never
                 // received (reinstall, new phone). Before the inventory, so
                 // the server hears about what was restored.
@@ -847,48 +855,49 @@ class WorkoutScheduleManager {
                 if let modelContext {
                     await self.feedbackSync.syncUnsyncedFeedback(modelContext: modelContext)
                 }
-                await self.refresh()
+                let gotThrough = await self.refresh()
+                self.show(refreshFailed: !gotThrough)
             }
         }
     }
 
-    /// Shows how far a refresh is. One whose account is gone has nothing to
-    /// say, and a state it left behind would hold up the next one.
-    private func show(_ state: RefreshState) {
+    private func show(refreshFailed failed: Bool) {
         guard !SyncPositions.passIsOver else { return }
-        refreshState = state
+        refreshFailed = failed
+    }
+
+    /// One whose account is gone has nothing to say, and a state it left
+    /// behind would hold up the next one.
+    private func show(refreshing: Bool) {
+        guard !SyncPositions.passIsOver else { return }
+        isRefreshing = refreshing
     }
 
     /// Every loop in here and in what it calls stops once another account
     /// signs in: what it still had to do is the previous one's.
-    private func refresh() async {
-        show(.syncing(step: .inventory))
+    /// False when the server couldn't be read.
+    @discardableResult
+    private func refresh() async -> Bool {
+        show(refreshing: true)
+        defer { show(refreshing: false) }
         await syncWorkoutInventory()
-
-        show(.syncing(step: .actions))
         await syncEditsAndDeletes()
 
-        show(.syncing(step: .fetching))
         do {
             // Soonest first: of more sessions than the watch holds, the
             // nearest are the ones to get on.
             let queue = try await apiClient.fetchQueue()
                 .sorted { $0.scheduledDate < $1.scheduledDate }
 
-            var scheduled = 0
-            for (index, composition) in queue.enumerated() {
-                guard !SyncPositions.passIsOver else { return }
-                show(.scheduling(current: index + 1, total: queue.count))
+            for composition in queue {
+                guard !SyncPositions.passIsOver else { return true }
 
                 do {
-                    let onWatch = try await scheduleOnWatch(composition)
+                    try await scheduleOnWatch(composition)
                     // Delivered either way. One the watch had no room for
                     // is then among the sessions the restore pass expects,
                     // and that brings it once there is room.
                     try await apiClient.updateQueueItemStatus(id: composition.id, status: "synced")
-                    if onWatch {
-                        scheduled += 1
-                    }
                 } catch {
                     AppLog.scheduling.error("Failed to schedule '\(composition.displayName, privacy: .public)': \(String(describing: error), privacy: .public)")
                 }
@@ -904,10 +913,10 @@ class WorkoutScheduleManager {
             }
 
             await loadScheduledWorkouts()
-            show(.done(count: scheduled + restored))
-
+            return true
         } catch {
-            show(.failed(message: error.localizedDescription))
+            AppLog.sync.error("Refresh from the server failed: \(String(describing: error), privacy: .public)")
+            return false
         }
     }
 
@@ -1426,7 +1435,8 @@ class WorkoutScheduleManager {
         celebrationPlan = nil
         celebrationSnoozedIds = []
         requestedRunId = nil
-        refreshState = .idle
+        isRefreshing = false
+        refreshFailed = false
         // The next account's sync must not join, or wait for, this one's.
         passes = SyncTurns()
     }

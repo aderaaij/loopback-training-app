@@ -167,6 +167,7 @@ struct PlanReturnView: View {
             do {
                 try await store.choosePlanReturn(choice, after: setback)
                 made = option
+                Haptics.done()
                 isSaving = false
                 if option.weeksMoved > 0 {
                     // The server queued the new dates; put them on the watch.

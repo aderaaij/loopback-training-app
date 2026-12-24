@@ -144,13 +144,15 @@ struct TrendsView: View {
         }
     }
 
+    /// Runs again each time the tab comes back on screen. What it showed
+    /// stays there meanwhile, and also when the server can't be reached.
     private func load() async {
-        loadState = .loading
+        if rows.isEmpty { loadState = .loading }
         do {
             rows = try await apiClient.fetchWorkoutSummary(period: "month", activityType: "running")
             loadState = .loaded
         } catch {
-            loadState = .failed
+            if rows.isEmpty { loadState = .failed }
         }
     }
 
@@ -221,7 +223,7 @@ struct TrendsView: View {
                 monthlyCard
                 Text("Trends cover synced workouts only — runs from before the app existed were never uploaded.")
                     .font(.lbBody(.secondary))
-                    .foregroundStyle(LB.textMuted)
+                    .foregroundStyle(LB.textTertiary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, LB.Space.xs)
             }
@@ -249,7 +251,13 @@ struct TrendsView: View {
 
     private var monthlyCard: some View {
         VStack(alignment: .leading, spacing: LB.Space.md) {
-            LBSectionHeader(title: "Monthly distance")
+            HStack(spacing: LB.Space.sm) {
+                LBSectionHeader(title: "Monthly distance")
+                // The figures over the bars have no room for their unit.
+                Text(verbatim: units.distanceUnit)
+                    .font(.lbMono(.caption))
+                    .foregroundStyle(LB.textTertiary)
+            }
             monthlyBars
         }
         .padding(LB.Space.lg)

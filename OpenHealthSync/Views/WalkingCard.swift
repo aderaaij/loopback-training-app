@@ -85,7 +85,7 @@ struct WalkingCard: View {
             if canHide {
                 Menu {
                     Button {
-                        withAnimation { walking.hide(for: injury) }
+                        withAnimation(LB.Motion.settle) { walking.hide(for: injury) }
                     } label: {
                         Label {
                             Text("Hide for this injury", comment: "In the menu of the card about how the athlete walks during an injury: takes the card away.")
@@ -143,7 +143,7 @@ struct WalkingCard: View {
     @ViewBuilder
     private func answers(wraps: Bool) -> some View {
         answer(Text("Not for this injury", comment: "Button on a card during an injury: the athlete doesn't want to see how they walk, for example with a sore shoulder."), wraps: wraps) {
-            withAnimation { walking.hide(for: injury) }
+            withAnimation(LB.Motion.settle) { walking.hide(for: injury) }
         }
         answer(Text("Show how I walk", comment: "Button on a card during an injury: asks Apple Health for the readings and shows them."), isMain: true, wraps: wraps) {
             isAsking = true

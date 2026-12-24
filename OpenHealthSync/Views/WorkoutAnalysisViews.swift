@@ -214,7 +214,7 @@ struct CoachMessage: View {
 
     private func copy() {
         UIPasteboard.general.string = sentence
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.done()
         copied = true
         Task {
             try? await Task.sleep(for: .seconds(2))

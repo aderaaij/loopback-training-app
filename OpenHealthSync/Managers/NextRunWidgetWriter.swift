@@ -40,7 +40,9 @@ final class NextRunWidgetWriter {
             return NextRunSnapshot.Session(
                 id: scheduled.plan.id,
                 title: scheduled.plan.displayTitle,
-                date: scheduled.date,
+                // As the phone's calendar counts it, like every date the app
+                // schedules with.
+                date: Calendar.current.gregorian(scheduled.date),
                 length: amount?.length(units: units),
                 figure: amount?.figure(units: units, locale: .current),
                 steps: scheduled.plan.workout.snapshotSteps(units: units),
@@ -207,7 +209,7 @@ nonisolated extension NextRunSnapshot.Strength {
         var found: [(date: Date, session: NextRunSnapshot.Strength)] = []
         for entry in entries where entry.kind == .strength && !entry.completed {
             guard let date = ScheduleDay.date(from: entry.date, in: calendar.timeZone), date >= today else { continue }
-            let day = calendar.dateComponents([.year, .month, .day], from: date)
+            let day = calendar.gregorian.dateComponents([.year, .month, .day], from: date)
             guard let year = day.year, let month = day.month, let dayOfMonth = day.day else { continue }
             let session = NextRunSnapshot.Strength(title: entry.title, year: year, month: month, day: dayOfMonth)
             if !found.contains(where: { $0.session == session }) { found.append((date, session)) }
@@ -232,7 +234,7 @@ nonisolated extension NextRunSnapshot.RacePlan {
     init(_ plan: TrainingPlan, calendar: Calendar) {
         var weeks: NextRunSnapshot.PlanWeeks?
         if let start = plan.start(in: calendar) {
-            let day = calendar.dateComponents([.year, .month, .day], from: start)
+            let day = calendar.gregorian.dateComponents([.year, .month, .day], from: start)
             if let year = day.year, let month = day.month, let date = day.day {
                 weeks = NextRunSnapshot.PlanWeeks(
                     year: year, month: month, day: date, count: plan.totalWeeks(calendar: calendar)

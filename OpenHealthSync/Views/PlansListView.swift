@@ -133,7 +133,6 @@ struct PlanRow: View {
                 Text(plan.name)
                     .font(.lbDisplay(.subheadline, .semibold))
                     .foregroundStyle(LB.textPrimary)
-                    .lineLimit(isLargeType ? nil : 1)
                 HStack(spacing: LB.Space.sm) {
                     if let dateRange = PlanFormat.dateRange(plan) {
                         Text(dateRange)
@@ -216,7 +215,12 @@ struct PlanDetailView: View {
     let plan: TrainingPlan
     var scheduleManager: WorkoutScheduleManager
 
+    @Environment(WorkoutManager.self) private var workoutManager
+
     @State private var workouts: [PlanWorkout] = []
+    /// The recorded workouts that count for the plan's sessions, by their
+    /// own id, as far as Health on this phone has them.
+    @State private var recorded: [UUID: WorkoutSummary] = [:]
     @State private var isLoading = true
     @State private var planSchedule: PlanScheduleResponse?
 
@@ -226,6 +230,14 @@ struct PlanDetailView: View {
 
     private func scheduledPlan(for workout: PlanWorkout) -> ScheduledWorkoutPlan? {
         scheduleManager.scheduledWorkouts.first { $0.plan.id == workout.id }
+    }
+
+    private func recordedWorkout(for workout: PlanWorkout) -> WorkoutSummary? {
+        scheduleManager.linkedWorkoutId(forSession: workout.id).flatMap { recorded[$0] }
+    }
+
+    private var recordedIds: Set<UUID> {
+        Set(workouts.compactMap { scheduleManager.linkedWorkoutId(forSession: $0.id) })
     }
 
     /// Footer for the cadence section: the cycle horizon, cueing when it's
@@ -317,10 +329,17 @@ struct PlanDetailView: View {
             } else if !sortedWorkouts.isEmpty {
                 LBSection {
                     ForEach(sortedWorkouts) { workout in
-                        // Only rows still present in the WorkoutKit scheduler
-                        // have a structured detail to open; the rest render
-                        // plain (no disclosure chevron).
-                        if let scheduled = scheduledPlan(for: workout) {
+                        // One that was done opens on what was recorded, as in
+                        // the calendar. Of the others only those still in the
+                        // WorkoutKit scheduler have a structured detail to
+                        // open; the rest render plain (no disclosure chevron).
+                        if let summary = recordedWorkout(for: workout) {
+                            NavigationLink {
+                                WorkoutDetailView(summary: summary, workoutManager: workoutManager)
+                            } label: {
+                                PlanWorkoutRow(workout: workout)
+                            }
+                        } else if let scheduled = scheduledPlan(for: workout) {
                             NavigationLink {
                                 ScheduledWorkoutDetailView(scheduled: scheduled)
                             } label: {
@@ -372,6 +391,12 @@ struct PlanDetailView: View {
             if plan.isStrength || plan.metadata?.schedule != nil {
                 planSchedule = await scheduleManager.schedule(forPlan: plan.id)
             }
+        }
+        .task(id: recordedIds) {
+            await scheduleManager.ensureSessionLinks()
+            let found = await workoutManager.summaries(ofWorkouts: recordedIds)
+            guard !Task.isCancelled else { return }
+            recorded = found
         }
     }
 }

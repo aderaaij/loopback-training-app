@@ -6,123 +6,7 @@
 //
 
 import SwiftUI
-import HealthKit
 import os
-
-// MARK: - Workout List
-
-struct WorkoutListView: View {
-    var workoutManager: WorkoutManager
-    @State private var showResyncConfirmation = false
-    @State private var isResyncing = false
-
-    private let filterOptions: [(String, HKWorkoutActivityType?)] = [
-        (String(localized: "All", comment: "Filter choice in a list of workouts: every kind of activity."), nil),
-        (String(localized: "Run", comment: "A kind of workout, as a noun: a run."), .running),
-        (String(localized: "Walk", comment: "A kind of workout, as a noun: a walk."), .walking),
-        (String(localized: "Cycle", comment: "A kind of workout, as a noun: a bike ride."), .cycling),
-        (String(localized: "Hike", comment: "A kind of workout, as a noun: a hike."), .hiking),
-        (String(localized: "Swim", comment: "A kind of workout, as a noun: a swim."), .swimming),
-        (String(localized: "Strength", comment: "A kind of workout: strength training."), .functionalStrengthTraining),
-    ]
-
-    var body: some View {
-        List {
-            if workoutManager.workouts.isEmpty {
-                ContentUnavailableView(
-                    "No Workouts",
-                    systemImage: "figure.run",
-                    description: Text(workoutManager.activeFilter == nil
-                                      ? "No workouts found."
-                                      : "No workouts found for this filter: \(filterLabel)")
-                )
-            } else {
-                ForEach(workoutManager.workouts) { summary in
-                    NavigationLink {
-                        WorkoutDetailView(
-                            summary: summary,
-                            workoutManager: workoutManager
-                        )
-                    } label: {
-                        WorkoutRow(
-                            summary: summary,
-                            status: workoutManager.extractionStatuses[summary.id]
-                        )
-                    }
-                }
-            }
-        }
-        .lbList()
-        .navigationTitle("Workouts")
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                HStack(spacing: LB.Space.md) {
-                    Button {
-                        showResyncConfirmation = true
-                    } label: {
-                        if isResyncing {
-                            ProgressView()
-                                .controlSize(.small)
-                        } else {
-                            Label("Re-sync All", systemImage: "arrow.triangle.2.circlepath")
-                        }
-                    }
-                    .disabled(isResyncing || workoutManager.workouts.isEmpty)
-
-                    Menu {
-                        // Told apart by activity, not by label: two labels
-                        // can come out the same in a translation.
-                        ForEach(filterOptions, id: \.1) { label, type in
-                            Button {
-                                workoutManager.activeFilter = type
-                                workoutManager.fetchRecentWorkouts()
-                            } label: {
-                                if workoutManager.activeFilter == type {
-                                    Label(label, systemImage: "checkmark")
-                                } else {
-                                    Text(label)
-                                }
-                            }
-                        }
-                    } label: {
-                        Label(filterLabel, systemImage: "line.3.horizontal.decrease.circle")
-                    }
-                }
-            }
-        }
-        .confirmationDialog(
-            resyncTitle,
-            isPresented: $showResyncConfirmation,
-            titleVisibility: .visible
-        ) {
-            Button("Re-sync All (\(workoutManager.workouts.count) workouts)") {
-                isResyncing = true
-                Task {
-                    await workoutManager.resyncAll()
-                    isResyncing = false
-                }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("This will re-extract and re-send all workouts to the server.")
-        }
-        .onAppear {
-            workoutManager.fetchRecentWorkouts()
-        }
-    }
-
-    private var filterLabel: String {
-        filterOptions.first(where: { $0.1 == workoutManager.activeFilter })?.0 ?? filterOptions[0].0
-    }
-
-    /// The filter's name stands after a colon, so a translation never has to
-    /// fit it into the sentence.
-    private var resyncTitle: Text {
-        workoutManager.activeFilter == nil
-            ? Text("Re-sync all workouts?")
-            : Text("Re-sync all workouts under this filter: \(filterLabel)?")
-    }
-}
 
 // MARK: - Workout Row
 
@@ -131,7 +15,6 @@ struct WorkoutRow: View {
     @AppStorage(DisplayUnits.storageKey) private var units: DisplayUnits = .deviceDefault
     @Environment(ShoeStore.self) private var shoeStore
     @Environment(WorkoutScheduleManager.self) private var scheduleManager
-    @Environment(\.dynamicTypeSize) private var textSize
     var status: WorkoutExtractionStatus?
 
     var body: some View {
@@ -145,24 +28,24 @@ struct WorkoutRow: View {
                 )
 
             VStack(alignment: .leading, spacing: LB.Space.xs) {
-                Text(summary.activityName)
-                    .font(.lbDisplay(.subheadline, .semibold))
-                    .foregroundStyle(LB.textPrimary)
-
-                let figures = textSize > .large
-                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: LB.Space.xs))
-                    : AnyLayout(HStackLayout(spacing: LB.Space.sm))
-                figures {
-                    Text(summary.startDate, style: .date)
-                    if let distance = summary.distance {
-                        Text(formatDistance(distance))
+                // The distance is what tells one run from the next, so it
+                // stands as large as the name, in a column of its own.
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: LB.Space.sm) {
+                        name
+                        Spacer(minLength: 0)
+                        distance
                     }
-                    Text(formatDuration(summary.duration))
-                    if scheduleManager.analysedWorkoutIds.contains(summary.id) {
-                        WorkoutAnalysisMark()
+                    VStack(alignment: .leading, spacing: LB.Space.xs) {
+                        name
+                        distance
                     }
                 }
-                .fixedSize(horizontal: false, vertical: true)
+
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: LB.Space.md) { figures }
+                    VStack(alignment: .leading, spacing: LB.Space.xs) { figures }
+                }
                 .font(.lbMono(.caption))
                 .foregroundStyle(LB.textTertiary)
 
@@ -173,10 +56,50 @@ struct WorkoutRow: View {
                 }
             }
 
-            Spacer()
+            Spacer(minLength: 0)
+        }
+    }
 
+    private var name: some View {
+        HStack(spacing: LB.Space.sm) {
+            Text(summary.activityName)
+                .font(.lbDisplay(.subheadline, .semibold))
+                .foregroundStyle(LB.textPrimary)
+            if scheduleManager.analysedWorkoutIds.contains(summary.id) {
+                WorkoutAnalysisMark()
+                    .font(.lbMono(.caption))
+                    .foregroundStyle(LB.textTertiary)
+            }
+            // Here and not at the row's end, where it would push the distance
+            // out of its column on some rows and not on others.
             statusIndicator
         }
+    }
+
+    @ViewBuilder
+    private var distance: some View {
+        if let distance = summary.distance, distance > 0 {
+            Text(verbatim: units.distance(meters: distance))
+                .font(.lbDisplay(.subheadline, .semibold))
+                .foregroundStyle(LB.textPrimary)
+        }
+    }
+
+    @ViewBuilder
+    private var figures: some View {
+        Text(verbatim: DayText.inList(summary.startDate))
+        Text(verbatim: DurationText.compact(summary.duration))
+        if let pace {
+            Text(verbatim: pace)
+        }
+    }
+
+    /// Only for what is done on foot: nobody reads a bike ride or a swim in
+    /// minutes per kilometer.
+    private var pace: String? {
+        guard ["running", "walking", "hiking"].contains(summary.activityType),
+              let distance = summary.distance, distance > 0 else { return nil }
+        return units.pace(duration: summary.duration, meters: distance)
     }
 
     private var iconName: String {
@@ -228,18 +151,10 @@ struct WorkoutRow: View {
             Image(systemName: "exclamationmark.circle.fill")
                 .foregroundStyle(LB.red)
                 .font(.lbBody(.secondary))
-                .accessibilityLabel(Text("Not sent", comment: "Read aloud for a mark on a workout in a list: sending it to the server failed."))
+                .accessibilityLabel(Text("Not sent", comment: "On a workout, or read aloud for a mark on one in a list: it hasn't been sent to the server, or sending it failed."))
         default:
             EmptyView()
         }
-    }
-
-    private func formatDistance(_ meters: Double) -> String {
-        units.distance(meters: meters)
-    }
-
-    private func formatDuration(_ seconds: TimeInterval) -> String {
-        DurationText.compact(seconds)
     }
 }
 
@@ -310,6 +225,9 @@ struct WorkoutDetailView: View {
                 titleHeader
 
                 if loading {
+                    // The list knew these already, so they stand where they
+                    // will stay while the rest is read.
+                    summaryStatGrid
                     loadingTile
                 } else {
                     if let d = detailed {
@@ -351,7 +269,11 @@ struct WorkoutDetailView: View {
                     WorkoutFuelSection(workoutId: summary.id, initial: workoutFuel)
                 }
 
-                extractionCard
+                // The last card on the page: before the others are there it
+                // would stand at the top and be pushed off again.
+                if !loading {
+                    extractionCard
+                }
             }
             .padding(LB.Space.lg)
         }
@@ -371,10 +293,10 @@ struct WorkoutDetailView: View {
             }
         }
         .sheet(isPresented: $sharing) {
-            RunShareSheet(summary: summary, detailed: detailed, sessionTitle: context?.queueItem?.title)
+            RunShareSheet(summary: summary, detailed: detailed, sessionTitle: sessionTitle)
         }
         .sheet(isPresented: $exporting) {
-            RunExportSheet(summary: summary, sessionTitle: context?.queueItem?.title, workoutManager: workoutManager)
+            RunExportSheet(summary: summary, sessionTitle: sessionTitle, workoutManager: workoutManager)
         }
         .onChange(of: scenePhase) { _, phase in
             // Back from the assistant the sentence went to: the analysis it
@@ -414,6 +336,13 @@ struct WorkoutDetailView: View {
                 intervals = await workoutManager.getIntervalResults(for: read)
                 detailed = read
             }
+            // The page waits a moment for the server, so that what it knows
+            // comes in with the rest, but not for one that can't be reached.
+            let patience = Task {
+                try? await Task.sleep(for: .seconds(1))
+                if !Task.isCancelled { loading = false }
+            }
+            defer { patience.cancel() }
             if let answer = try? await contextTask {
                 context = answer
                 analysis = answer.analysis
@@ -530,7 +459,12 @@ struct WorkoutDetailView: View {
                             Text("Change", comment: "Button, a verb: opens the choices for which planned session a workout counts for.")
                                 .font(.lbBody(.secondary, .semibold))
                                 .foregroundStyle(LB.accent)
+                                // A menu is hit where its label is, whatever
+                                // shape that has: larger, and laid out as if
+                                // it were not.
+                                .padding(.vertical, LB.Space.md)
                         }
+                        .padding(.vertical, -LB.Space.md)
                     }
                 }
 
@@ -695,9 +629,21 @@ struct WorkoutDetailView: View {
 
     // MARK: Header
 
+    /// The planned session's name for a workout that counts for one, as on the
+    /// picture to share: "Tempo 6 km" says more than "Run". Not for one that
+    /// was swapped for another kind of activity.
+    private var title: String { sessionTitle ?? summary.activityName }
+
+    private var sessionTitle: String? {
+        guard let item = context?.queueItem, let name = item.title, !name.isEmpty,
+              item.activityType == nil || item.activityType == summary.activityType
+        else { return nil }
+        return name
+    }
+
     private var titleHeader: some View {
         VStack(alignment: .leading, spacing: LB.Space.xs) {
-            Text(summary.activityName)
+            Text(title)
                 .font(.lbDisplay(.title, .bold))
                 .tracking(-0.6)
                 .foregroundStyle(LB.textPrimary)
@@ -853,7 +799,10 @@ struct WorkoutDetailView: View {
     @ViewBuilder
     private func afterWorkoutTiles(_ d: DetailedWorkout) -> some View {
         let specs = afterWorkoutSpecs(d)
-        if !specs.isEmpty {
+        if textSize.isAccessibilitySize, specs.count > 2 {
+            // Three across cut the two labels off at the same letter.
+            statColumn(specs, stretch: false)
+        } else if !specs.isEmpty {
             LBTileRow {
                 ForEach(specs) { spec in
                     LBStatTile(label: spec.label, value: spec.value, unit: spec.unit)
@@ -966,7 +915,7 @@ struct WorkoutDetailView: View {
     private var extractionCard: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Extraction", comment: "Label of a row: reading a workout out of Apple Health and sending it to the server.")
+                Text("Server")
                     .font(.lbBody(.body))
                     .foregroundStyle(LB.textBright)
                 Spacer()
@@ -987,13 +936,13 @@ struct WorkoutDetailView: View {
     private var extractionStatusRow: some View {
         switch status {
         case .notExtracted:
-            Text("Not extracted")
+            Text("Not sent", comment: "On a workout, or read aloud for a mark on one in a list: it hasn't been sent to the server, or sending it failed.")
                 .font(.lbMono(.value))
                 .foregroundStyle(LB.textTertiary)
         case .extracting:
             HStack(spacing: LB.Space.sm) {
                 ProgressView().controlSize(.small).tint(LB.accent)
-                Text("Extracting…").font(.lbMono(.value)).foregroundStyle(LB.textSecondary)
+                Text("Reading…", comment: "On a workout: the app is reading it from Apple Health, before it sends it to the server.").font(.lbMono(.value)).foregroundStyle(LB.textSecondary)
             }
         case .sending:
             HStack(spacing: LB.Space.sm) {
@@ -1038,7 +987,7 @@ struct WorkoutDetailView: View {
                 Task { await workoutManager.extractAndSend(workoutID: summary.id) }
             } label: {
                 HStack {
-                    Text(isSent ? "Re-extract & send" : "Extract & send")
+                    Text(isSent ? "Send again" : "Send to server")
                         .font(.lbBody(.body, .semibold))
                         .foregroundStyle(LB.accent)
                     Spacer()
@@ -1046,6 +995,7 @@ struct WorkoutDetailView: View {
                         .font(.system(size: 16))
                         .foregroundStyle(LB.accent)
                 }
+                .lbLineTarget()
             }
             .buttonStyle(.plain)
         }

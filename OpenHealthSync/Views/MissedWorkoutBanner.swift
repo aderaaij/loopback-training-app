@@ -45,7 +45,7 @@ struct MissedWorkoutBanner: View {
                     Spacer()
 
                     Button {
-                        dismissAll()
+                        withAnimation(LB.Motion.settle) { dismissAll() }
                     } label: {
                         Image(systemName: "xmark")
                             .font(.system(size: 13, weight: .semibold))
