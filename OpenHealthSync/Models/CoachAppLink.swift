@@ -67,4 +67,35 @@ nonisolated enum CoachAppLink {
         if let app = app(for: text) { return .app(app) }
         return text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? .none : .other
     }
+
+    /// Said when the message was copied and nothing answered to the link: a
+    /// button that does nothing looks broken.
+    static func notOpened(for text: String) -> String {
+        if let app = app(for: text) {
+            return String(
+                localized: "\(app.name) didn't open, but the message is copied. Check that the app is installed.",
+                comment: "After the athlete asked to open their assistant app and it did not open: under the button, or said by Siri. The placeholder is the app's name, such as Claude."
+            )
+        }
+        return String(
+            localized: "Nothing opened for that link, but the sentence is copied. Check the link under Settings → Training.",
+            comment: "After the athlete asked to open their assistant app and no app answered to the link they typed in Settings: under the button, or said by Siri."
+        )
+    }
+
+    /// What the action that copies the message says when it is done: where to
+    /// paste it, or that the chosen app did not open.
+    static func copiedMessage(for text: String, opened: Bool) -> String {
+        if url(from: text) != nil, !opened { return notOpened(for: text) }
+        if opened, let app = app(for: text) {
+            return String(
+                localized: "The message is copied. Paste it in \(app.name).",
+                comment: "Siri, after copying the message for the AI coach and opening the assistant app. The placeholder is the app's name, such as Claude."
+            )
+        }
+        return String(
+            localized: "The message is copied. Paste it in a chat with your coach.",
+            comment: "Siri, after copying the message for the AI coach, when no assistant app is chosen or the app's name isn't known."
+        )
+    }
 }

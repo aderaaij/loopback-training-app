@@ -58,6 +58,8 @@ nonisolated enum LoopbackIntentError: Error, CustomLocalizedStringResourceConver
     case analysisAlreadyThere
     /// The server holds the run but doesn't keep analyses (an older server).
     case analysesNotKept
+    /// Copying takes the app on screen, and the shortcut keeps it from opening.
+    case appMustOpen
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
@@ -99,6 +101,8 @@ nonisolated enum LoopbackIntentError: Error, CustomLocalizedStringResourceConver
             "Your coach has already written an analysis of your last run."
         case .analysesNotKept:
             "Your server doesn't keep analyses. Update it to use this."
+        case .appMustOpen:
+            "Loopback has to open to copy the message. Allow that in the shortcut, then try again."
         }
     }
 }

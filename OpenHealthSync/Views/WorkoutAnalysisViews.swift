@@ -133,7 +133,7 @@ struct CoachMessage: View {
             }
 
             if linkDidNotOpen {
-                notOpened
+                Text(verbatim: CoachAppLink.notOpened(for: coachAppLink))
                     .font(.lbBody(.secondary))
                     .foregroundStyle(LB.amber)
                     .fixedSize(horizontal: false, vertical: true)
@@ -179,20 +179,6 @@ struct CoachMessage: View {
                 actionLabel(systemImage: "square.and.arrow.up") { Text("Share") }
             }
             .buttonStyle(.plain)
-        }
-    }
-
-    private var notOpened: Text {
-        if let app = CoachAppLink.app(for: coachAppLink) {
-            Text(
-                "\(app.name) didn't open, but the message is copied. Check that the app is installed.",
-                comment: "Under the button that opens the athlete's assistant app, when it did not open. The placeholder is the app's name, such as Claude."
-            )
-        } else {
-            Text(
-                "Nothing opened for that link, but the sentence is copied. Check the link under Settings → Training.",
-                comment: "Under the Open coach button, when no app answered to the link the athlete typed in Settings."
-            )
         }
     }
 

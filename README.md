@@ -119,10 +119,11 @@ Detects past-due incomplete workouts and collects structured feedback:
 
 ### Siri & Shortcuts
 
-Eight actions, available by voice, in Spotlight and in the Shortcuts app:
+Nine actions, available by voice, in Spotlight and in the Shortcuts app:
 
 - "What's my next run in Loopback": the next planned run and when, answered from the phone's copy of the watch schedule, so it works offline
 - "How was my last run in Loopback": distance, time and pace of the latest run in Health
+- "Ask my coach about my last run in Loopback": copies the message that asks your coach to go through your latest run and opens your coach app when you chose one in Settings, so you only have to paste it
 - "Do my next run today in Loopback": brings a later run forward to today, after confirming which one
 - "Move my next run in Loopback": moves a run to another day in the next two weeks, asking for the day and the reason
 - "Skip my next run in Loopback": skips a run, asking for the reason
@@ -132,7 +133,7 @@ Eight actions, available by voice, in Spotlight and in the Shortcuts app:
 
 More actions are in the Shortcuts app under Loopback, for shortcuts you build yourself. They have no phrase of their own:
 
-- **Copy Last Run Message**: the sentence that asks your coach to go through your latest run, for a shortcut to copy and open your assistant with
+- **Copy Last Run Message**: the sentence that asks your coach to go through your latest run, for a shortcut of your own to pass on
 - **Set Last Run Shoes**: puts one of your pairs on your latest run, asking which one when the shortcut doesn't name it
 - **Link Last Run to Its Session**: counts your latest run for a planned session when the app couldn't tell which one it was, asking which when the shortcut doesn't name it
 - **Confirm Last Run's Fuel Plan**: says what the fuel plan on your latest run was, asks whether you took it and logs it as taken on a yes; it returns the outcome, so a shortcut can ask more only when it went differently

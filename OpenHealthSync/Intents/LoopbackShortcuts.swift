@@ -34,6 +34,16 @@ struct LoopbackShortcuts: AppShortcutsProvider {
             systemImageName: "stopwatch"
         )
         AppShortcut(
+            intent: AskCoachAboutLastRunIntent(),
+            phrases: [
+                "Ask my coach about my last run in \(.applicationName)",
+                "Ask my coach about my last \(.applicationName) run",
+                "Ask my coach in \(.applicationName)",
+            ],
+            shortTitle: "Ask Coach",
+            systemImageName: "text.bubble"
+        )
+        AppShortcut(
             intent: DoRunTodayIntent(),
             phrases: [
                 "Do my next run today in \(.applicationName)",
