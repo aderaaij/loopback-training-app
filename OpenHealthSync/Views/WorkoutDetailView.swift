@@ -151,7 +151,7 @@ struct WorkoutRow: View {
             Image(systemName: "exclamationmark.circle.fill")
                 .foregroundStyle(LB.red)
                 .font(.lbBody(.secondary))
-                .accessibilityLabel(Text("Not sent", comment: "Read aloud for a mark on a workout in a list: sending it to the server failed."))
+                .accessibilityLabel(Text("Not sent", comment: "On a workout, or read aloud for a mark on one in a list: it hasn't been sent to the server, or sending it failed."))
         default:
             EmptyView()
         }
@@ -915,7 +915,7 @@ struct WorkoutDetailView: View {
     private var extractionCard: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Extraction", comment: "Label of a row: reading a workout out of Apple Health and sending it to the server.")
+                Text("Server")
                     .font(.lbBody(.body))
                     .foregroundStyle(LB.textBright)
                 Spacer()
@@ -936,13 +936,13 @@ struct WorkoutDetailView: View {
     private var extractionStatusRow: some View {
         switch status {
         case .notExtracted:
-            Text("Not extracted")
+            Text("Not sent", comment: "On a workout, or read aloud for a mark on one in a list: it hasn't been sent to the server, or sending it failed.")
                 .font(.lbMono(.value))
                 .foregroundStyle(LB.textTertiary)
         case .extracting:
             HStack(spacing: LB.Space.sm) {
                 ProgressView().controlSize(.small).tint(LB.accent)
-                Text("Extracting…").font(.lbMono(.value)).foregroundStyle(LB.textSecondary)
+                Text("Reading…", comment: "On a workout: the app is reading it from Apple Health, before it sends it to the server.").font(.lbMono(.value)).foregroundStyle(LB.textSecondary)
             }
         case .sending:
             HStack(spacing: LB.Space.sm) {
@@ -987,7 +987,7 @@ struct WorkoutDetailView: View {
                 Task { await workoutManager.extractAndSend(workoutID: summary.id) }
             } label: {
                 HStack {
-                    Text(isSent ? "Re-extract & send" : "Extract & send")
+                    Text(isSent ? "Send again" : "Send to server")
                         .font(.lbBody(.body, .semibold))
                         .foregroundStyle(LB.accent)
                     Spacer()
