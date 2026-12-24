@@ -9280,6 +9280,29 @@
         }
       }
     },
+    "Goal time: %@" : {
+      "comment" : "Under a race among a plan's goals, after its date: the finish time to aim for, as in 1:55:00. Read aloud the time is in words, as in 1 hour, 55 minutes.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo objetivo: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doeltijd: %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo do objetivo: %@"
+          }
+        }
+      }
+    },
     "GPX file" : {
       "comment" : "A run as a file in the GPX format, which other apps read. A choice in a menu, and the title of the screen it opens.",
       "localizations" : {

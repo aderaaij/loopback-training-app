@@ -26,6 +26,7 @@ There is no AI built into Loopback and no Loopback subscription: the coach is th
 Displays your active training plan with phase tracking, completion progress, and workout details. Plans are created by your AI coach via MCP and automatically synced to the app.
 
 - Plan overview card with current phase, week progress, and completion rate
+- The plan's goals, a race with its date and goal time
 - Tappable phase pills showing workouts per phase
 - Completed workouts show actual metrics (distance, duration, pace) alongside the plan, and a completed session in a plan's list opens the run you recorded
 - A finished running plan opens on a summary: what you ran in its weeks, its goals and what became of them, and weekly distance, longest run, VO2 max and resting heart rate at the start, at their best and at the end. The review your coach saves after looking back on the plan with you is kept there too (needs Loopback Server 0.1.44 or newer)
