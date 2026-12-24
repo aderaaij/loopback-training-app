@@ -32,6 +32,8 @@ struct NutritionTrendsView: View {
     }
 
     @State private var days: [DailyNutrition] = []
+    /// The day `days` was read on: its last bar is a day that wasn't over.
+    @State private var loadedOn: Date?
     @State private var bodyMassKg: Double?
     @State private var loadState: LoadState = .loading
     @State private var isSyncing = false
@@ -57,7 +59,8 @@ struct NutritionTrendsView: View {
     }
 
     /// Runs again each time the tab comes back on screen. What it showed
-    /// stays there meanwhile, and also when the server can't be reached.
+    /// stays there meanwhile, and for the rest of the day also when the server
+    /// can't be reached. Later, half a day would pass for a whole one.
     private func load() async {
         if days.isEmpty { loadState = .loading }
         let calendar = Calendar.current
@@ -75,9 +78,10 @@ struct NutritionTrendsView: View {
             // Local read — the protein-per-kg figure needs body mass, and the
             // app already holds that authorization.
             bodyMassKg = await healthMetricsSyncer.latestBodyMassKg()
+            loadedOn = today
             loadState = .loaded
         } catch {
-            if days.isEmpty { loadState = .failed }
+            if days.isEmpty || loadedOn != today { loadState = .failed }
         }
     }
 
