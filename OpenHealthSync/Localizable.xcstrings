@@ -12084,6 +12084,28 @@
         }
       }
     },
+    "Loopback has to open to copy the message. Allow that in the shortcut, then try again." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback tiene que abrirse para copiar el mensaje. Permítelo en el atajo e inténtalo de nuevo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback moet open om het bericht te kopiëren. Sta dat toe in de opdracht en probeer het opnieuw."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Loopback tem de abrir para copiar a mensagem. Permite isso no atalho e tenta novamente."
+          }
+        }
+      }
+    },
     "Loopback isn't allowed to plan workouts on your watch. To change that, open the Watch app on this iPhone, tap Workout and allow Loopback there." : {
       "comment" : "With planned runs that can't go to the Apple Watch. The Watch app is Apple's, on the iPhone, and Workout is a page in it: use the names they have in your language.",
       "localizations" : {

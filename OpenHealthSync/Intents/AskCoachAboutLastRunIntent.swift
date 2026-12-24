@@ -35,7 +35,10 @@ struct AskCoachAboutLastRunIntent: AppIntent {
         let sentence = try await workoutManager.messageAboutLatestRun(signedIn: session.isAuthenticated)
 
         // Run while the app is on screen, it is there already.
-        if systemContext.currentMode == .background {
+        let mode = systemContext.currentMode
+        if mode == .background {
+            // A shortcut can have opening the app switched off.
+            guard mode.canContinueInForeground else { throw LoopbackIntentError.appMustOpen }
             try await continueInForeground(alwaysConfirm: false)
         }
         UIPasteboard.general.string = sentence
