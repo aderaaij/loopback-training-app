@@ -60,30 +60,10 @@ struct TrainingCalendarView: View {
                         .padding(.bottom, LB.Space.md)
                 }
 
-                // Plan overview
-                Group {
-                    if let plan = scheduleManager.activePlan {
-                        PlanOverviewCard(
-                            plan: plan,
-                            planWorkouts: scheduleManager.planWorkouts,
-                            scheduledWorkouts: scheduledWorkouts
-                        )
-                    } else if scheduleManager.isLoadingPlan {
-                        PlanLoadingPlaceholder()
-                    }
-                }
-                .lbScreenEdge()
-                .padding(.bottom, LB.Space.md)
-
-                // Active strength cycle (display-only Hevy cadence)
-                if let strengthPlan = scheduleManager.activeStrengthPlan {
-                    StrengthCycleCard(plan: strengthPlan, scheduleManager: scheduleManager)
-                        .lbScreenEdge()
-                        .padding(.bottom, LB.Space.md)
-                }
-
-                // Week strip. The cards above each end a sibling gap short of
-                // it; this makes up the rest of a section gap.
+                // Week strip, right under what asks for an answer, so that
+                // today's run is on the first screen. The banners above each
+                // end a sibling gap short of it; this makes up the rest of a
+                // section gap.
                 WeekStripView(
                     timelineItems: itemsByDay,
                     selectedDate: $resolvedSelectedDate
@@ -98,6 +78,28 @@ struct TrainingCalendarView: View {
                     missedWorkoutDetector: missedWorkoutDetector
                 )
                 .padding(.top, LB.Space.md)
+
+                // Plan overview
+                if let plan = scheduleManager.activePlan {
+                    PlanOverviewCard(
+                        plan: plan,
+                        planWorkouts: scheduleManager.planWorkouts,
+                        scheduledWorkouts: scheduledWorkouts
+                    )
+                    .lbScreenEdge()
+                    .padding(.top, LB.Space.xl)
+                } else if scheduleManager.isLoadingPlan {
+                    PlanLoadingPlaceholder()
+                        .lbScreenEdge()
+                        .padding(.top, LB.Space.xl)
+                }
+
+                // Active strength cycle (display-only Hevy cadence)
+                if let strengthPlan = scheduleManager.activeStrengthPlan {
+                    StrengthCycleCard(plan: strengthPlan, scheduleManager: scheduleManager)
+                        .lbScreenEdge()
+                        .padding(.top, hasRunPlanCard ? LB.Space.md : LB.Space.xl)
+                }
 
                 if TimeAwayCard.isShown(scheduleManager, timeAway) {
                     TimeAwayCard()
@@ -124,6 +126,10 @@ struct TrainingCalendarView: View {
         .onChange(of: resolvedSelectedDate) { _, newValue in
             selectedDate = newValue
         }
+    }
+
+    private var hasRunPlanCard: Bool {
+        scheduleManager.activePlan != nil || scheduleManager.isLoadingPlan
     }
 
     /// Which cards stand on the page around the days.
