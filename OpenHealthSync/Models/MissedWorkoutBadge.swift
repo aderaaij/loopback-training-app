@@ -30,7 +30,7 @@ nonisolated enum MissedWorkoutBadge {
     /// of the plan and of the agenda.
     static func skipped(in plan: [PlanWorkout], and agenda: [CalendarEntry]) -> Set<UUID> {
         Set(plan.filter { $0.status == "skipped" }.map(\.id))
-            .union(agenda.filter { $0.kind == .run && $0.status == "skipped" }.compactMap(\.queueId))
+            .union(agenda.filter(\.isSkippedRun).compactMap(\.queueId))
     }
 
     /// The sessions of days before today that are still to do and that no

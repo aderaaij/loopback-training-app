@@ -27,7 +27,7 @@ nonisolated struct CalendarEntry: Codable, Sendable, Identifiable {
     let kind: ScheduleKind
     let title: String
     let activityType: String?
-    /// Runs only: pending / fetched / synced / completed.
+    /// Runs only: pending / fetched / synced / completed / skipped.
     let status: String?
     let planId: UUID?
     /// The name of the plan the entry belongs to. Nil for a run that is in
@@ -50,6 +50,8 @@ nonisolated struct CalendarEntry: Codable, Sendable, Identifiable {
 
     /// The entry's day at local midnight.
     var day: Date? { ScheduleDay.date(from: date) }
+
+    var isSkippedRun: Bool { kind == .run && status == "skipped" }
 }
 
 extension Sequence where Element == CalendarEntry {

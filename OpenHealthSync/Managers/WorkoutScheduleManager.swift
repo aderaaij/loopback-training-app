@@ -905,10 +905,10 @@ class WorkoutScheduleManager {
 
             // After the pending items, so a new run gets its place before
             // any older one is restored.
-            let restored = await restoreMissingWorkouts()
-            if restored > 0 {
+            let changed = await restoreMissingWorkouts()
+            if changed > 0 {
                 // The inventory went up at the start of this refresh, before
-                // the restored runs existed.
+                // the restored runs existed and the skipped ones went.
                 await syncWorkoutInventory()
             }
 
@@ -1127,7 +1127,8 @@ class WorkoutScheduleManager {
     /// "Upcoming" list stay empty. It is also what brings the later runs of
     /// a plan with more of them than the watch holds, as earlier ones make
     /// room. Nothing is confirmed back, since the items are already
-    /// `synced`. Returns how many runs were scheduled.
+    /// `synced`. The other way round, a run that was skipped without this
+    /// phone leaves the watch. Returns how many runs came or went.
     @discardableResult
     func restoreMissingWorkouts() async -> Int {
         // Without WorkoutKit authorization nothing can be scheduled, and an
@@ -1146,6 +1147,8 @@ class WorkoutScheduleManager {
         }
         await alignLocations(with: expected, changesBefore: changesBefore)
         await rebuildForAlertSettings(expected)
+        // First, for the room it makes.
+        let removed = await takeOffSkippedElsewhere(expected: expected)
 
         let onDevice = await WorkoutScheduler.shared.scheduledWorkouts
         let missing = Self.workoutsToRestore(
@@ -1155,7 +1158,7 @@ class WorkoutScheduleManager {
             // that is being swapped is off the watch for a moment only.
             onDevice: Set(onDevice.map(\.plan.id)).union(retired.sessions.keys).union(changingVersion)
         )
-        guard !missing.isEmpty else { return 0 }
+        guard !missing.isEmpty else { return removed }
 
         var restored = 0
         for composition in missing {
@@ -1172,10 +1175,29 @@ class WorkoutScheduleManager {
         }
         // A plan longer than the watch holds leaves some waiting on every
         // sync; that is no change worth a reload.
-        guard restored > 0 else { return 0 }
+        guard restored > 0 else { return removed }
         AppLog.sync.info("Restored \(restored) of \(missing.count) workouts missing from this device")
         await loadScheduledWorkouts()
-        return restored
+        return removed + restored
+    }
+
+    /// Takes the runs off the watch that the coach, or the athlete on another
+    /// phone, has skipped (`SkippedElsewhere`). The server is only asked when
+    /// the watch has a run it no longer expects. Skipped no longer, a run is
+    /// among the expected ones again, and is restored like any other.
+    private func takeOffSkippedElsewhere(expected: [QueuedWorkoutComposition]) async -> Int {
+        let sessions = SkippedElsewhere.toAskAbout(
+            onWatch: await WorkoutScheduler.shared.scheduledWorkouts,
+            expected: Set(expected.map(\.id)).union(sessionLinks.keys)
+        )
+        guard !sessions.isEmpty else { return 0 }
+        return await SkippedElsewhere(
+            agenda: { try await self.apiClient.fetchScheduleCalendar(from: $0, to: $1, keepsCopy: false).entries },
+            sendRuns: { await self.sendRunsFirst() },
+            isDone: { await self.isDone($0) },
+            remove: { await self.removeWorkout(id: $0) },
+            turns: sessionTurns
+        ).takeOff(sessions)
     }
 
     /// The expected runs missing from the device, soonest first: when a plan
@@ -1729,8 +1751,8 @@ class WorkoutScheduleManager {
 
     // MARK: - Sync Edits and Deletes from Server
 
-    /// How long an edit waits for the runs that are still to be sent. The
-    /// upload goes on after it.
+    /// How long an edit or a skip waits for the runs that are still to be
+    /// sent. The upload goes on after it.
     private static let uploadHeadStart: Double = 20
 
     func syncEditsAndDeletes() async {
@@ -1741,10 +1763,7 @@ class WorkoutScheduleManager {
             // session stood. It goes first, so that it is matched and
             // compared with that; acknowledging the edit replaces the
             // session on the server too.
-            if !actions.isEmpty, let workoutManager {
-                await waitAtMost(Self.uploadHeadStart, for: Task { await workoutManager.sendNewWorkouts() })
-                await ensureSessionLinks()
-            }
+            if !actions.isEmpty { await sendRunsFirst() }
 
             for action in actions {
                 guard !SyncPositions.passIsOver else { return }
@@ -1753,6 +1772,12 @@ class WorkoutScheduleManager {
         } catch {
             AppLog.sync.error("Failed to sync edits/deletes: \(String(describing: error), privacy: .public)")
         }
+    }
+
+    private func sendRunsFirst() async {
+        guard let workoutManager else { return }
+        await waitAtMost(Self.uploadHeadStart, for: Task { await workoutManager.sendNewWorkouts() })
+        await ensureSessionLinks()
     }
 
     /// Applies one edit or delete on the watch and acknowledges it, which
