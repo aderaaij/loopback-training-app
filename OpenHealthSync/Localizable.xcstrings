@@ -15728,7 +15728,7 @@
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir en Entrenamiento"
+            "value" : "Abrir en Entreno"
           }
         },
         "nl" : {
@@ -19072,7 +19072,7 @@
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las carreras se inician en la app Entrenamiento."
+            "value" : "Las carreras se inician en la app Entreno."
           }
         },
         "nl" : {
@@ -21999,7 +21999,7 @@
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Te da un toque en la muñeca al pasar cada distancia, como hace la app Entrenamiento en una carrera normal. Loopback lo consigue dividiendo la carrera en pasos más cortos, para que tu reloj los cuente (3 de 8) y luego muestre cada uno como su propio intervalo. Funciona con pasos definidos por distancia, no por tiempo, y no durante el calentamiento ni la vuelta a la calma."
+            "value" : "Te da un toque en la muñeca al pasar cada distancia, como hace la app Entreno en una carrera normal. Loopback lo consigue dividiendo la carrera en pasos más cortos, para que tu reloj los cuente (3 de 8) y luego muestre cada uno como su propio intervalo. Funciona con pasos definidos por distancia, no por tiempo, y no durante el calentamiento ni la vuelta a la calma."
           }
         },
         "nl" : {
@@ -23038,7 +23038,7 @@
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La carrera no se ha abierto. Iníciala desde la app Entrenamiento."
+            "value" : "La carrera no se ha abierto. Iníciala desde la app Entreno."
           }
         },
         "nl" : {
