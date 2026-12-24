@@ -53,4 +53,28 @@ struct CoachAppLinkTests {
         #expect(CoachAppLink.choice(for: "https://chatgpt.com") == .other)
         #expect(CoachAppLink.choice(for: "claude") == .other)
     }
+
+    @Test("after copying, the app that opened is named as the place to paste")
+    func copiedAndOpened() {
+        let said = CoachAppLink.copiedMessage(for: "claude://", opened: true)
+        #expect(said.contains("Claude"))
+        #expect(said != CoachAppLink.notOpened(for: "claude://"))
+    }
+
+    @Test("a chosen app or link that did not open is said, not passed over")
+    func copiedNotOpened() {
+        for link in ["claude://", "someassistant://"] {
+            #expect(CoachAppLink.copiedMessage(for: link, opened: false) == CoachAppLink.notOpened(for: link))
+        }
+        #expect(CoachAppLink.notOpened(for: "claude://").contains("Claude"))
+    }
+
+    @Test("without a chosen app nothing is said about opening one")
+    func copiedOnly() {
+        let said = CoachAppLink.copiedMessage(for: "", opened: false)
+        #expect(said != CoachAppLink.notOpened(for: ""))
+        // Text without a scheme is no link, so there was nothing to open.
+        #expect(CoachAppLink.copiedMessage(for: "claude", opened: false) == said)
+        #expect(CoachAppLink.copiedMessage(for: "someassistant://", opened: true) == said)
+    }
 }

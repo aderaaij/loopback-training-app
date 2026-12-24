@@ -30,12 +30,14 @@ struct OnboardingView: View {
     init(
         apiClient: WorkoutAPIClient,
         healthMetricsSyncer: HealthMetricsSyncer,
+        sharingOnly: Bool,
         onFinished: @escaping () -> Void,
         startHealthPipeline: @escaping () async -> Void
     ) {
         _model = State(initialValue: OnboardingModel(
             apiClient: apiClient,
-            healthMetricsSyncer: healthMetricsSyncer
+            healthMetricsSyncer: healthMetricsSyncer,
+            sharingOnly: sharingOnly
         ))
         self.onFinished = onFinished
         self.startHealthPipeline = startHealthPipeline
@@ -65,5 +67,6 @@ struct OnboardingView: View {
         .animation(LB.Motion.settle, value: model.stepIndex)
         // The steps slide across the whole screen, which Reduce Motion is for.
         .transaction { if reduceMotion { $0.animation = nil } }
+        .task { if await model.wasAnsweredElsewhere() { finish() } }
     }
 }

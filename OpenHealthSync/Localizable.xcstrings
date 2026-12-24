@@ -96,7 +96,7 @@
       }
     },
     "%@ didn't open, but the message is copied. Check that the app is installed." : {
-      "comment" : "Under the button that opens the athlete's assistant app, when it did not open. The placeholder is the app's name, such as Claude.",
+      "comment" : "After the athlete asked to open their assistant app and it did not open: under the button, or said by Siri. The placeholder is the app's name, such as Claude.",
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {
@@ -3712,6 +3712,50 @@
         }
       }
     },
+    "Ask Coach" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preguntar al entrenador"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vraag je coach"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perguntar ao treinador"
+          }
+        }
+      }
+    },
+    "Ask Coach About Last Run" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preguntar al entrenador por la última carrera"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach vragen over laatste run"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perguntar ao treinador sobre a última corrida"
+          }
+        }
+      }
+    },
     "Ask when a run differs from the plan" : {
       "localizations" : {
         "es-ES" : {
@@ -5529,6 +5573,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copiado"
+          }
+        }
+      }
+    },
+    "Copies the message that asks your AI coach to go through your latest run, and opens your coach app if you chose one." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia el mensaje que le pide a tu entrenador de IA que repase tu última carrera, y abre la app de tu entrenador si has elegido una."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopieert het bericht dat je AI coach vraagt je laatste run door te nemen, en opent je coach-app als je die hebt gekozen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia a mensagem que pede ao treinador de IA para analisar contigo a última corrida e abre a app do treinador, se tiveres escolhido uma."
           }
         }
       }
@@ -9280,6 +9346,29 @@
         }
       }
     },
+    "Goal time: %@" : {
+      "comment" : "Under a race among a plan's goals, after its date: the finish time to aim for, as in 1:55:00. Read aloud the time is in words, as in 1 hour, 55 minutes.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo objetivo: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doeltijd: %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo do objetivo: %@"
+          }
+        }
+      }
+    },
     "GPX file" : {
       "comment" : "A run as a file in the GPX format, which other apps read. A choice in a menu, and the title of the screen it opens.",
       "localizations" : {
@@ -12014,6 +12103,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Procura no %3$@ a minha sessão de força de %1$@ às %2$@, analisa-a comigo e guarda a tua análise."
+          }
+        }
+      }
+    },
+    "Loopback has to open to copy the message. Allow that in the shortcut, then try again." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback tiene que abrirse para copiar el mensaje. Permítelo en el atajo e inténtalo de nuevo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback moet open om het bericht te kopiëren. Sta dat toe in de opdracht en probeer het opnieuw."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Loopback tem de abrir para copiar a mensagem. Permite isso no atalho e tenta novamente."
           }
         }
       }
@@ -14862,7 +14973,7 @@
       }
     },
     "Nothing opened for that link, but the sentence is copied. Check the link under Settings → Training." : {
-      "comment" : "Under the Open coach button, when no app answered to the link the athlete typed in Settings.",
+      "comment" : "After the athlete asked to open their assistant app and no app answered to the link they typed in Settings: under the button, or said by Siri.",
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {
@@ -17710,6 +17821,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De mais lento do que %1$@ a mais rápido do que %2$@ %3$@. Quanto mais rápido, mais larga a linha."
+          }
+        }
+      }
+    },
+    "The message is copied. Paste it in %@." : {
+      "comment" : "Siri, after copying the message for the AI coach and opening the assistant app. The placeholder is the app's name, such as Claude.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El mensaje está copiado. Pégalo en %@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het bericht is gekopieerd. Plak het in %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mensagem foi copiada. Cola-a na app %@."
+          }
+        }
+      }
+    },
+    "The message is copied. Paste it in a chat with your coach." : {
+      "comment" : "Siri, after copying the message for the AI coach, when no assistant app is chosen or the app's name isn't known.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El mensaje está copiado. Pégalo en un chat con tu entrenador."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het bericht is gekopieerd. Plak het in een chat met je coach."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mensagem foi copiada. Cola-a numa conversa com o treinador."
           }
         }
       }

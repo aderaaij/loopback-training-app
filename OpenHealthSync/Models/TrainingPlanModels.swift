@@ -329,16 +329,22 @@ nonisolated struct PlanGoal: Codable, Sendable {
     let unit: String?
     let byWeek: Int?
     let description: String?
+    /// The name the server takes for the race when this goal is one (`name`,
+    /// or else `race`): what ties the goal to its race in `TrainingPlan.races`.
+    let raceName: String?
+
+    var isRace: Bool { type.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "race" }
 
     enum CodingKeys: String, CodingKey {
         case type, target, unit, description
         case byWeek = "by_week"
+        case raceName = "name"
     }
 
     /// The coach words a goal under `description`, `detail` or `name`: its
     /// own examples use the second, and a race is given by its name.
     private enum WordingKeys: String, CodingKey {
-        case detail, name
+        case detail, name, race
     }
 
     /// Only the type is needed for a goal to be one. The rest is read a key
@@ -357,6 +363,14 @@ nonisolated struct PlanGoal: Codable, Sendable {
             try? wording?.decodeIfPresent(String.self, forKey: .name),
         ]
         description = candidates
+            .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .first { !$0.isEmpty }
+
+        let names: [String?] = [
+            try? wording?.decodeIfPresent(String.self, forKey: .name),
+            try? wording?.decodeIfPresent(String.self, forKey: .race),
+        ]
+        raceName = names
             .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
             .first { !$0.isEmpty }
     }

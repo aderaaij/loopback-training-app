@@ -11,6 +11,9 @@
 //  for yet. When the latest run doesn't qualify the action stops and says
 //  why, so the shortcut never copies an explanation in place of the sentence.
 //
+//  It copies nothing and opens nothing itself, because the shortcuts people
+//  built around it do that. `AskCoachAboutLastRunIntent` does both.
+//
 
 import AppIntents
 import Foundation
@@ -28,11 +31,21 @@ struct CopyLastRunMessageIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
-        guard session.isAuthenticated else { throw LoopbackIntentError.notSignedIn }
+        let sentence = try await workoutManager.messageAboutLatestRun(signedIn: session.isAuthenticated)
+        return answer(sentence)
+    }
+}
+
+extension WorkoutManager {
+    /// The sentence that asks the coach for an analysis of the latest run, or
+    /// the reason there is none, thrown. For this action and for the one that
+    /// copies it and opens the coach's app (`AskCoachAboutLastRunIntent`).
+    func messageAboutLatestRun(signedIn: Bool) async throws -> String {
+        guard signedIn else { throw LoopbackIntentError.notSignedIn }
 
         let run: WorkoutSummary?
         do {
-            run = try await workoutManager.latestRun()
+            run = try await latestRun()
         } catch {
             throw LoopbackIntentError.healthUnreadable
         }
@@ -41,12 +54,12 @@ struct CopyLastRunMessageIntent: AppIntent {
             throw LoopbackIntentError.analysisRunTooOld
         }
         // The coach reads the run from the server.
-        try await workoutManager.requireOnServer(run)
+        try await requireOnServer(run)
 
         let context: WorkoutContext?
         do {
             context = try await withTimeLimit(10) {
-                try await workoutManager.apiClient.fetchWorkoutContext(id: run.id)
+                try await self.apiClient.fetchWorkoutContext(id: run.id)
             }
         } catch {
             throw LoopbackIntentError.serverUnreachable
@@ -64,6 +77,6 @@ struct CopyLastRunMessageIntent: AppIntent {
             throw LoopbackIntentError.analysesNotKept
         }
 
-        return answer(AnalysisAsk.sentence(started: run.startDate))
+        return AnalysisAsk.sentence(started: run.startDate)
     }
 }

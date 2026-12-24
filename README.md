@@ -26,6 +26,7 @@ There is no AI built into Loopback and no Loopback subscription: the coach is th
 Displays your active training plan with phase tracking, completion progress, and workout details. Plans are created by your AI coach via MCP and automatically synced to the app.
 
 - Plan overview card with current phase, week progress, and completion rate
+- The plan's goals, a race with its date and goal time
 - Tappable phase pills showing workouts per phase
 - Completed workouts show actual metrics (distance, duration, pace) alongside the plan, and a completed session in a plan's list opens the run you recorded
 - A finished running plan opens on a summary: what you ran in its weeks, its goals and what became of them, and weekly distance, longest run, VO2 max and resting heart rate at the start, at their best and at the end. The review your coach saves after looking back on the plan with you is kept there too (needs Loopback Server 0.1.44 or newer)
@@ -110,18 +111,19 @@ Detects past-due incomplete workouts and collects structured feedback:
 - **Export a run**: the route of a finished run as a GPX file, from the share button on its page, for Files, a route planner or another training app. With time and height, and heart rate and cadence where the run has them. The places where you started and finished are left out unless you choose to keep them
 - **Themes**: six colour themes, each with a light and a dark mode, or light and dark with your phone. The widgets, the Apple Watch app and the picture you share of a run take the theme too, and there is an app icon to match each. In Settings under Appearance
 - **Larger text and VoiceOver**: the app's type follows the text size set in iOS, up to about twice the standard size, and VoiceOver reads the calendar, the charts and the effort gauge in words
-- **Trends**: mileage and missed sessions over time, plus nutrition if you share it
+- **Trends**: mileage and missed sessions over time, plus nutrition if you share it. On a new phone, or after installing the app again, the missed sessions come back from your server with the reasons you gave (the latest hundred)
 - **Recovery trends**: under Trends, if you share recovery data: resting heart rate, HRV, sleep, breathing rate, blood oxygen and wrist temperature over the last week next to your own usual range, and steps and active energy if you share those; and when you slept, night by night, with your usual times. It describes and gives no score (needs Loopback Server 0.1.56 or newer)
 - **Pace calculator**: work out pace, distance or finish time from the other two, with splits, in kilometres or miles
 - **Data received**: under Settings → Sync, the latest day your server has of each kind of data you share, and on how many of the last 30 days there was any, so data that stopped arriving doesn't go unnoticed (needs Loopback Server 0.1.56 or newer)
-- **Sharing by kind of data**: Training is required; Recovery, Body, Daily activity and Nutrition are each a switch, and what you share goes to your server and nowhere else. The choice is kept with your account, so it is there again after a reinstall or on a new phone
+- **Sharing by kind of data**: Training is required; Recovery, Body, Daily activity and Nutrition are each a switch, and what you share goes to your server and nowhere else. The app asks once, also when your plan was made before you first signed in on the phone. The choice is kept with your account, so it is there again after a reinstall or on a new phone
 
 ### Siri & Shortcuts
 
-Eight actions, available by voice, in Spotlight and in the Shortcuts app:
+Nine actions, available by voice, in Spotlight and in the Shortcuts app:
 
 - "What's my next run in Loopback": the next planned run and when, answered from the phone's copy of the watch schedule, so it works offline
 - "How was my last run in Loopback": distance, time and pace of the latest run in Health
+- "Ask my coach about my last run in Loopback": copies the message that asks your coach to go through your latest run and opens your coach app when you chose one in Settings, so you only have to paste it
 - "Do my next run today in Loopback": brings a later run forward to today, after confirming which one
 - "Move my next run in Loopback": moves a run to another day in the next two weeks, asking for the day and the reason
 - "Skip my next run in Loopback": skips a run, asking for the reason
@@ -131,7 +133,7 @@ Eight actions, available by voice, in Spotlight and in the Shortcuts app:
 
 More actions are in the Shortcuts app under Loopback, for shortcuts you build yourself. They have no phrase of their own:
 
-- **Copy Last Run Message**: the sentence that asks your coach to go through your latest run, for a shortcut to copy and open your assistant with
+- **Copy Last Run Message**: the sentence that asks your coach to go through your latest run, for a shortcut of your own to pass on
 - **Set Last Run Shoes**: puts one of your pairs on your latest run, asking which one when the shortcut doesn't name it
 - **Link Last Run to Its Session**: counts your latest run for a planned session when the app couldn't tell which one it was, asking which when the shortcut doesn't name it
 - **Confirm Last Run's Fuel Plan**: says what the fuel plan on your latest run was, asks whether you took it and logs it as taken on a yes; it returns the outcome, so a shortcut can ask more only when it went differently
@@ -168,6 +170,7 @@ Open the dashboard at `http://localhost:8001`, choose a password for the `admin`
 | `GET` | `/api/plans?status=active` | Returns active training plan with phases and goals |
 | `GET` | `/api/plans/{id}/workouts` | Returns all workouts for a plan |
 | `POST` | `/api/workouts/feedback` | Records missed workout feedback |
+| `GET` | `/api/workouts/feedback?limit=100` | Returns the latest missed workout feedback |
 
 All endpoints require a per-user bearer token, which the app mints via `POST /api/auth/login` when you sign in (tokens can also be created in the server dashboard under **Settings → Create token**).
 

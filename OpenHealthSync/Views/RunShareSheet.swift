@@ -59,6 +59,8 @@ struct RunShareSheet: View {
     @State private var photoLoading = false
     @State private var photoFailed = false
 
+    @State private var previewHeight: CGFloat = 380
+
     private var content: RunShareCardContent? {
         run.map {
             RunShareCardContent(
@@ -98,79 +100,97 @@ struct RunShareSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                LBSection(bare: true, gap: LB.Space.lg) {
-                    preview
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets())
-                }
-
-                LBSection {
-                    Picker(selection: $format) {
-                        ForEach(RunShareFormat.allCases) { format in
-                            Text(format.label).tag(format)
-                        }
-                    } label: {
-                        Text("Format", comment: "Name of a choice between two shapes of a picture to share: tall for a story, or less tall for a post.")
+            ScrollViewReader { page in
+                Form {
+                    LBSection(bare: true, gap: LB.Space.lg) {
+                        preview
+                            .listRowBackground(Color.clear)
+                            .listRowInsets(EdgeInsets())
                     }
-                    .pickerStyle(.segmented)
 
-                    photoRows
-                } footer: {
-                    if photoFailed {
-                        Text("That photo couldn't be loaded. Try another one.")
-                    }
-                }
-
-                if run?.route != nil || run?.averageHeartRate != nil {
                     LBSection {
-                        if run?.route != nil {
-                            Toggle("Show route", isOn: $showRoute)
-                            // Over a photo the route is a small line, and
-                            // there is no room for a map.
-                            if showRoute, photo == nil {
-                                Toggle(isOn: $showMap) {
-                                    Text("Show map", comment: "Switch on the screen that shares a picture of a run: puts a map behind the line of the route.")
+                        Picker(selection: $format) {
+                            ForEach(RunShareFormat.allCases) { format in
+                                Text(format.label).tag(format)
+                            }
+                        } label: {
+                            Text("Format", comment: "Name of a choice between two shapes of a picture to share: tall for a story, or less tall for a post.")
+                        }
+                        .pickerStyle(.segmented)
+
+                        photoRows
+                    } footer: {
+                        if photoFailed {
+                            Text("That photo couldn't be loaded. Try another one.")
+                        }
+                    }
+
+                    if run?.route != nil || run?.averageHeartRate != nil {
+                        LBSection {
+                            if run?.route != nil {
+                                Toggle("Show route", isOn: $showRoute)
+                                // Over a photo the route is a small line, and
+                                // there is no room for a map.
+                                if showRoute, photo == nil {
+                                    Toggle(isOn: $showMap) {
+                                        Text("Show map", comment: "Switch on the screen that shares a picture of a run: puts a map behind the line of the route.")
+                                    }
                                 }
                             }
-                        }
-                        if run?.averageHeartRate != nil {
-                            Toggle("Show heart rate", isOn: $showHeartRate)
-                        }
-                    } footer: {
-                        if run?.route != nil {
-                            routeNote
+                            if run?.averageHeartRate != nil {
+                                Toggle("Show heart rate", isOn: $showHeartRate)
+                            }
+                        } footer: {
+                            if run?.route != nil {
+                                routeNote
+                                .id(Self.routeNoteRow)
+                            }
                         }
                     }
-                }
 
-                LBSection(bare: true) {
-                    shareButton
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets())
-                } footer: {
-                    if wantsMap {
-                        Text("The picture is made on this phone. For the map, the phone asks Apple Maps for the area of your run. The run itself is not sent anywhere.")
-                    } else {
-                        Text("The picture is made on this phone. Nothing is uploaded.")
-                    }
-                }
-            }
-            .lbList()
-            .navigationTitle("Share run")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Label {
-                            Text("Close", comment: "Button that closes a sheet.")
-                        } icon: {
-                            Image(systemName: "xmark")
+                    LBSection(bare: true, gap: LB.Space.md) {
+                    } footer: {
+                        if wantsMap {
+                            Text("The picture is made on this phone. For the map, the phone asks Apple Maps for the area of your run. The run itself is not sent anywhere.")
+                        } else {
+                            Text("The picture is made on this phone. Nothing is uploaded.")
                         }
                     }
-                    .tint(LB.textPrimary)
+                }
+                .lbList()
+                // What a map gives away is said under the switches, where the
+                // Share button can cover it: it comes into view with the map.
+                .onChange(of: showMap) { _, isOn in
+                    guard isOn else { return }
+                    withAnimation { page.scrollTo(Self.routeNoteRow, anchor: .bottom) }
+                }
+                // The room between the title and the Share button.
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.size.height
+                } action: { height in
+                    previewHeight = Self.previewHeight(inRoomOf: height)
+                }
+                // Stays on screen while the picture and its options scroll behind.
+                .safeAreaBar(edge: .bottom) {
+                    shareButton
+                        .padding(.horizontal, LB.Space.lg)
+                        .padding(.vertical, LB.Space.sm)
+                }
+                .navigationTitle("Share run")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            dismiss()
+                        } label: {
+                            Label {
+                                Text("Close", comment: "Button that closes a sheet.")
+                            } icon: {
+                                Image(systemName: "xmark")
+                            }
+                        }
+                        .tint(LB.textPrimary)
+                    }
                 }
             }
         }
@@ -300,12 +320,17 @@ struct RunShareSheet: View {
             RoundedRectangle(cornerRadius: LB.Radius.card, style: .continuous)
                 .strokeBorder(LB.lineStrong, lineWidth: 1)
         )
-        .frame(maxWidth: .infinity, maxHeight: Self.previewHeight)
+        .frame(maxWidth: .infinity, maxHeight: previewHeight)
     }
 
     /// Tall enough to judge the card, short enough to leave the switches on
-    /// screen with it.
-    private static let previewHeight: CGFloat = 380
+    /// screen with it, also on a small phone. On its side a phone has no
+    /// room for both, and the picture goes first.
+    private static func previewHeight(inRoomOf height: CGFloat) -> CGFloat {
+        min(380, max(240, (height * 0.6).rounded()))
+    }
+
+    private static let routeNoteRow = "routeNote"
 
     // MARK: Share
 

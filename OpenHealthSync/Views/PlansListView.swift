@@ -279,7 +279,7 @@ struct PlanDetailView: View {
             if let goals = plan.metadata?.goals, !goals.isEmpty {
                 LBSection {
                     ForEach(Array(goals.enumerated()), id: \.offset) { _, goal in
-                        GoalRow(goal: goal, dueWeek: plan.metadata?.dueWeek(of: goal))
+                        GoalRow(goal: goal, dueWeek: plan.metadata?.dueWeek(of: goal), race: plan.race(for: goal))
                     }
                 } header: {
                     LBSectionHeader(title: "Goals")
@@ -407,15 +407,30 @@ private struct GoalRow: View {
     let goal: PlanGoal
     /// The week the goal is due by, counted from 1 (`TrainingPlanMetadata.dueWeek`).
     let dueWeek: Int?
+    /// The race this goal is, for its day and its goal time.
+    let race: PlanRace?
+    @Environment(\.calendar) private var calendar
+    @Environment(\.locale) private var locale
 
     var body: some View {
+        let line = race.map { RaceGoalLine($0, title: text, calendar: calendar, locale: locale) }
         HStack(spacing: LB.Space.sm) {
             Image(systemName: "target")
                 .font(.lbBody(.secondary))
                 .foregroundStyle(LB.blue)
-            Text(text)
-                .font(.lbBody(.secondary, .medium))
-                .foregroundStyle(LB.textPrimary)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: LB.Space.xs) {
+                Text(text)
+                    .font(.lbBody(.secondary, .medium))
+                    .foregroundStyle(LB.textPrimary)
+                if let below = line?.text {
+                    Text(verbatim: below)
+                        .font(.lbMono(.caption))
+                        .foregroundStyle(LB.textTertiary)
+                }
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(Text(verbatim: line?.spoken ?? text))
             Spacer()
         }
     }

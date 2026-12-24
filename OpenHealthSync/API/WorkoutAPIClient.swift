@@ -1156,6 +1156,13 @@ actor WorkoutAPIClient {
         try await perform("POST", "api/workouts/feedback", body: Self.encoder.encode(fallback), accepting: [409])
     }
 
+    /// The check-ins the server has, newest first: the last one on each run.
+    /// A hundred is the most it gives, and it has no way to ask for the ones
+    /// before those.
+    func fetchFeedback() async throws -> [WorkoutFeedbackPayload] {
+        try await requestItems("api/workouts/feedback", query: [URLQueryItem(name: "limit", value: "100")])
+    }
+
     // MARK: - Data Consent
 
     /// Tells the server which health domains the athlete shares, so the MCP
@@ -1587,7 +1594,9 @@ nonisolated struct MeResponse: Decodable, Sendable {
 
 // MARK: - Feedback Payload
 
-/// Codable payload mirroring WorkoutFeedback for API submission.
+/// Codable payload mirroring WorkoutFeedback for API submission, and what
+/// the server gives back. Reason and action are text: the server may know
+/// values this build doesn't.
 nonisolated struct WorkoutFeedbackPayload: Codable, Sendable {
     let id: UUID
     let workoutId: UUID
@@ -1600,6 +1609,14 @@ nonisolated struct WorkoutFeedbackPayload: Codable, Sendable {
     let action: String
     let newDate: Date?
     let dismissed: Bool
+
+    /// Filed on or before the run's own day.
+    func wasFiledAheadOfTime(calendar: Calendar) -> Bool {
+        guard let acknowledgedAt,
+              let dayAfter = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: scheduledDate))
+        else { return false }
+        return acknowledgedAt < dayAfter
+    }
 
     /// The same check-in with a reason every server version accepts; nil when
     /// the reason is already one of those.

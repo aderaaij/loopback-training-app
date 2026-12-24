@@ -1,6 +1,51 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Ask my coach about my last run in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Ask my coach about my last run in ${applicationName}",
+              "Ask my coach about my last ${applicationName} run",
+              "Ask my coach in ${applicationName}"
+            ]
+          }
+        },
+        "es-ES" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Preguntar a mi entrenador por mi última carrera en ${applicationName}",
+              "Preguntar a mi entrenador por mi última carrera de ${applicationName}",
+              "Preguntar a mi entrenador en ${applicationName}"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Vraag mijn coach naar mijn laatste run in ${applicationName}",
+              "Vraag mijn coach naar mijn laatste ${applicationName}-run",
+              "Vraag mijn coach in ${applicationName}"
+            ]
+          }
+        },
+        "pt-PT" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Perguntar ao meu treinador sobre a minha última corrida no ${applicationName}",
+              "Perguntar ao meu treinador sobre a minha última corrida do ${applicationName}",
+              "Perguntar ao meu treinador no ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
     "Do my next run today in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
