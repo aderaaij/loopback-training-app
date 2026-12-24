@@ -6142,6 +6142,29 @@
         }
       }
     },
+    "Couldn't refresh from your server. What you see here may be out of date." : {
+      "comment" : "At the top of the Training tab, after pulling down to refresh failed.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo actualizar desde tu servidor. Puede que lo que ves aquí no esté al día."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vernieuwen vanaf je server is niet gelukt. Wat je hier ziet, kan verouderd zijn."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível atualizar a partir do teu servidor. O que vês aqui pode estar desatualizado."
+          }
+        }
+      }
+    },
     "Couldn't save your answers" : {
       "localizations" : {
         "es-ES" : {

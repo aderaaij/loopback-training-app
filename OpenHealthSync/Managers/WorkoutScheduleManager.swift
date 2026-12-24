@@ -56,6 +56,10 @@ class WorkoutScheduleManager {
     private(set) var analysedWorkoutIds: Set<UUID> = []
     /// Whether a refresh from the server is under way.
     private(set) var isRefreshing = false
+
+    /// The last refresh the athlete asked for didn't get through, and nothing
+    /// has since: what is on screen may be out of date.
+    private(set) var refreshFailed = false
     var authorizationState: WorkoutScheduler.AuthorizationState = .notDetermined
     var activePlan: TrainingPlan?
     /// The active strength cycle, if any — display-only (Hevy routine markers),
@@ -818,6 +822,7 @@ class WorkoutScheduleManager {
         do {
             let queue = try await apiClient.fetchQueue()
             let actions = try await apiClient.fetchPendingActions()
+            show(refreshFailed: false)
 
             if !queue.isEmpty || !actions.isEmpty {
                 AppLog.sync.info("Auto-sync found \(queue.count) queued workouts, \(actions.count) pending actions")
@@ -850,9 +855,15 @@ class WorkoutScheduleManager {
                 if let modelContext {
                     await self.feedbackSync.syncUnsyncedFeedback(modelContext: modelContext)
                 }
-                await self.refresh()
+                let gotThrough = await self.refresh()
+                self.show(refreshFailed: !gotThrough)
             }
         }
+    }
+
+    private func show(refreshFailed failed: Bool) {
+        guard !SyncPositions.passIsOver else { return }
+        refreshFailed = failed
     }
 
     /// One whose account is gone has nothing to say, and a state it left
@@ -864,7 +875,9 @@ class WorkoutScheduleManager {
 
     /// Every loop in here and in what it calls stops once another account
     /// signs in: what it still had to do is the previous one's.
-    private func refresh() async {
+    /// False when the server couldn't be read.
+    @discardableResult
+    private func refresh() async -> Bool {
         show(refreshing: true)
         defer { show(refreshing: false) }
         await syncWorkoutInventory()
@@ -877,7 +890,7 @@ class WorkoutScheduleManager {
                 .sorted { $0.scheduledDate < $1.scheduledDate }
 
             for composition in queue {
-                guard !SyncPositions.passIsOver else { return }
+                guard !SyncPositions.passIsOver else { return true }
 
                 do {
                     try await scheduleOnWatch(composition)
@@ -900,8 +913,10 @@ class WorkoutScheduleManager {
             }
 
             await loadScheduledWorkouts()
+            return true
         } catch {
             AppLog.sync.error("Refresh from the server failed: \(String(describing: error), privacy: .public)")
+            return false
         }
     }
 
@@ -1421,6 +1436,7 @@ class WorkoutScheduleManager {
         celebrationSnoozedIds = []
         requestedRunId = nil
         isRefreshing = false
+        refreshFailed = false
         // The next account's sync must not join, or wait for, this one's.
         passes = SyncTurns()
     }

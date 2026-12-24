@@ -49,4 +49,15 @@ import WorkoutKit
         #expect(manager.plansLoadFailed)
         #expect(!manager.isLoadingPlans)
     }
+
+    @Test func aRefreshThatDidNotGetThroughIsSaid() async {
+        let manager = WorkoutScheduleManager(apiClient: WorkoutAPIClient(baseURL: "http://127.0.0.1:9", apiKey: "made-up"))
+        #expect(!manager.refreshFailed)
+        await manager.refreshFromServer()
+        #expect(manager.refreshFailed)
+        #expect(!manager.isRefreshing)
+        // Another account starts without it.
+        manager.reset()
+        #expect(!manager.refreshFailed)
+    }
 }

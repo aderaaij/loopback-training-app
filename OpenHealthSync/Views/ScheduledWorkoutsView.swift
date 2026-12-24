@@ -127,6 +127,15 @@ struct TrainingTabView: View {
                 )
             case .list:
                 List {
+                    if scheduleManager.refreshFailed {
+                        LBSection(bare: true, gap: LB.Space.md) {
+                            RefreshFailedNote()
+                                .listRowInsets(EdgeInsets())
+                                .listRowBackground(Color.clear)
+                                .listRowSeparator(.hidden)
+                        }
+                    }
+
                     if !missedWorkoutDetector.missedWorkouts.isEmpty {
                         LBSection(bare: true, gap: LB.Space.md) {
                             MissedWorkoutBanner(detector: missedWorkoutDetector)
@@ -499,6 +508,26 @@ struct TrainingTabView: View {
         )
     }
 
+}
+
+// MARK: - A refresh that failed
+
+/// At the top of Training after a pull to refresh that didn't get through,
+/// until the server answers again.
+struct RefreshFailedNote: View {
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: LB.Space.sm) {
+            Image(systemName: "exclamationmark.icloud")
+                .foregroundStyle(LB.amber)
+                .accessibilityHidden(true)
+            Text("Couldn't refresh from your server. What you see here may be out of date.",
+                 comment: "At the top of the Training tab, after pulling down to refresh failed.")
+                .foregroundStyle(LB.textSecondary)
+        }
+        .font(.lbBody(.secondary))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
 }
 
 // MARK: - A run opened from a link

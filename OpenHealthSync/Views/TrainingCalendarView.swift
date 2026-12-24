@@ -32,6 +32,12 @@ struct TrainingCalendarView: View {
         ScrollView {
             VStack(spacing: 0) {
 
+                if scheduleManager.refreshFailed {
+                    RefreshFailedNote()
+                        .lbScreenEdge()
+                        .padding(.bottom, LB.Space.md)
+                }
+
                 // Missed workout banner
                 if !missedWorkoutDetector.missedWorkouts.isEmpty {
                     MissedWorkoutBanner(detector: missedWorkoutDetector)
@@ -129,6 +135,7 @@ struct TrainingCalendarView: View {
     /// Which cards stand on the page around the days.
     private var cards: [String] {
         var cards = runCheckIns.pending.map(\.workoutId.uuidString)
+        if scheduleManager.refreshFailed { cards.append("refresh") }
         if !missedWorkoutDetector.missedWorkouts.isEmpty { cards.append("missed") }
         cards += setbackStore.onTrainingTab.map { "setback-\($0.id)" }
         if let injury = walking.injury(in: setbackStore.setbacks, sharing: DataDomains(rawValue: domainsRaw)) {
