@@ -435,6 +435,42 @@ private func makePlan(
         #expect(ScheduleDay.formatter(timeZone: timeZone).string(from: read.addingTimeInterval(-1)) != day)
     }
 
+    /// Reading a day makes no formatter, and has to come to what the
+    /// formatter that writes the days makes of it: every day of two years,
+    /// in zones either side of Greenwich, with and without a clock change,
+    /// and with one at midnight.
+    @Test(arguments: [
+        "Europe/Lisbon", "Atlantic/Azores", "Africa/Cairo", "America/Los_Angeles",
+        "America/Santiago", "Asia/Kolkata", "Australia/Lord_Howe", "Pacific/Kiritimati",
+    ])
+    func aDayIsReadAsTheFormatterReadsIt(zone: String) throws {
+        let calendar = makeCalendar(zone)
+        let formatter = ScheduleDay.formatter(timeZone: calendar.timeZone)
+        for offset in 0..<731 {
+            let noon = try #require(calendar.date(byAdding: .day, value: offset, to: day(2026, 1, 1, 12, in: calendar)))
+            let string = formatter.string(from: noon)
+            let read = ScheduleDay.date(from: string, in: calendar.timeZone)
+            #expect(read == calendar.startOfDay(for: noon), "\(string)")
+            // The formatter takes the second 00:00 of a day that has two.
+            let hadTwoMidnights = read.map { calendar.component(.hour, from: $0.addingTimeInterval(3600)) == 0 } ?? false
+            if !hadTwoMidnights { #expect(read == formatter.date(from: string), "\(string)") }
+        }
+    }
+
+    @Test(arguments: ["", "race day", "2026-11", "2026-13-01", "2026-11-32", "2026-11-02T10:00:00", "2026-11-02x"])
+    func whatIsNotADayIsNotRead(string: String) {
+        #expect(ScheduleDay.date(from: string, in: makeCalendar().timeZone) == nil)
+    }
+
+    /// The server's periods are moments, of which the first ten characters
+    /// are the day.
+    @Test func aPeriodStartsOnTheDayItNames() throws {
+        let json = #"{"period":"2026-11-01T00:00:00+00:00","activity_type":"running","count":3}"#
+        let row = try JSONDecoder().decode(ServerWorkoutSummaryRow.self, from: Data(json.utf8))
+        #expect(row.periodStart != nil)
+        #expect(row.periodStart == ScheduleDay.date(from: "2026-11-01"))
+    }
+
     /// A day string names a day in a time zone: the same string is a
     /// different moment in Lisbon and in Auckland.
     @Test func aDayStringIsReadInTheTimeZoneGiven() throws {
