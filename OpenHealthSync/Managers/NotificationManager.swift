@@ -74,11 +74,6 @@ class NotificationManager {
         }
     }
 
-    func checkAuthorizationStatus() async {
-        let settings = await center.notificationSettings()
-        isAuthorized = settings.authorizationStatus == .authorized
-    }
-
     // MARK: - Scheduling
 
     /// Schedule a local notification for missed workouts, for the next time

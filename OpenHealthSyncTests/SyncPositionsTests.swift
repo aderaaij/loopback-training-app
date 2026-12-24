@@ -177,7 +177,7 @@ struct SyncPositionsTests {
         #expect(server.requests.filter { $0.method == "PATCH" }.count == 1)
         #expect(server.requests.allSatisfy { $0.token == "first" })
         // Left as it was, or the new account's sync would not start.
-        #expect(manager.refreshState == .idle)
+        #expect(!manager.isRefreshing)
     }
 
     /// The schedule's syncs take turns, and one asked for during another

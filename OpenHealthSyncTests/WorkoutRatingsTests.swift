@@ -105,8 +105,6 @@ struct WorkoutRatingsTests {
         let before = sent([run: 6.5, swim: nil])
         before.save(in: defaults)
         #expect(RatingsSent(in: defaults) == before)
-        RatingsSent.forget(in: defaults)
-        #expect(!RatingsSent(in: defaults).knows(run))
     }
 
     // MARK: - Never with less

@@ -238,7 +238,7 @@ private struct DayDetailSection: View {
     private func info(for plan: ScheduledWorkoutPlan) -> MissedWorkoutInfo {
         MissedWorkoutInfo(
             id: plan.plan.id,
-            displayName: workoutDisplayName(for: plan),
+            displayName: plan.plan.displayTitle,
             scheduledDate: Calendar.current.date(from: plan.date) ?? Date()
         )
     }
@@ -430,26 +430,6 @@ private struct DayDetailSection: View {
                 .cardStyle()
             }
             .buttonStyle(.plain)
-        }
-    }
-
-    // MARK: - Workout Display Name
-
-    private func workoutDisplayName(for scheduled: ScheduledWorkoutPlan) -> String {
-        switch scheduled.plan.workout {
-        case .custom(let custom):
-            return custom.displayName ?? String(localized: "Custom Workout")
-        case .goal(let goal):
-            return String(
-                localized: "Goal: \(goal.activity.displayName)",
-                comment: "Name of a workout with a single goal and no name of its own. The placeholder is the activity, such as Running."
-            )
-        case .pacer:
-            return scheduled.plan.displayTitle
-        case .swimBikeRun:
-            return String(localized: "Swim-Bike-Run")
-        @unknown default:
-            return String(localized: "Workout")
         }
     }
 

@@ -1119,10 +1119,6 @@ actor WorkoutAPIClient {
         return session
     }
 
-    func deleteQueueItem(id: UUID) async throws {
-        try await perform("DELETE", "api/workouts/queue/\(id.uuidString)")
-    }
-
     /// Marks a queued plan workout as completed, server stamps completed_at idempotently
     /// (only writes when currently null, so dual-write with inventory sync is safe).
     func markPlanWorkoutCompleted(id: UUID) async throws {

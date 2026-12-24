@@ -15,32 +15,6 @@ import UIKit
 import WorkoutKit
 import os
 
-enum RefreshState: Equatable {
-    case idle
-    case syncing(step: SyncStep)
-    case scheduling(current: Int, total: Int)
-    case done(count: Int)
-    case failed(message: String)
-}
-
-enum SyncStep: Int, Equatable, CaseIterable {
-    case inventory = 0
-    case actions = 1
-    case fetching = 2
-
-    var label: String {
-        switch self {
-        case .inventory: return String(localized: "Syncing inventory…", comment: "Progress while refreshing: telling the server which workouts are on the watch.")
-        case .actions: return String(localized: "Processing changes…", comment: "Progress while refreshing: applying the coach's edits and deletions.")
-        case .fetching: return String(localized: "Checking for workouts…", comment: "Progress while refreshing: looking for new workouts from the coach.")
-        }
-    }
-
-    var progress: Double {
-        Double(rawValue + 1) / Double(SyncStep.allCases.count + 1)
-    }
-}
-
 @MainActor
 @Observable
 class WorkoutScheduleManager {
@@ -80,7 +54,8 @@ class WorkoutScheduleManager {
     /// links, so as recent as they are and no further back. For a mark in
     /// lists; the workout's own screen asks the server.
     private(set) var analysedWorkoutIds: Set<UUID> = []
-    var refreshState: RefreshState = .idle
+    /// Whether a refresh from the server is under way.
+    private(set) var isRefreshing = false
     var authorizationState: WorkoutScheduler.AuthorizationState = .notDetermined
     var activePlan: TrainingPlan?
     /// The active strength cycle, if any — display-only (Hevy routine markers),
@@ -849,9 +824,6 @@ class WorkoutScheduleManager {
                 await refresh()
                 await loadActivePlan()
             } else {
-                // The server answers again, so an earlier refresh that
-                // failed is no longer news.
-                if case .failed = refreshState { refreshState = .idle }
                 // Nothing new, but this device may still lack runs it never
                 // received (reinstall, new phone). Before the inventory, so
                 // the server hears about what was restored.
@@ -883,43 +855,36 @@ class WorkoutScheduleManager {
         }
     }
 
-    /// Shows how far a refresh is. One whose account is gone has nothing to
-    /// say, and a state it left behind would hold up the next one.
-    private func show(_ state: RefreshState) {
+    /// One whose account is gone has nothing to say, and a state it left
+    /// behind would hold up the next one.
+    private func show(refreshing: Bool) {
         guard !SyncPositions.passIsOver else { return }
-        refreshState = state
+        isRefreshing = refreshing
     }
 
     /// Every loop in here and in what it calls stops once another account
     /// signs in: what it still had to do is the previous one's.
     private func refresh() async {
-        show(.syncing(step: .inventory))
+        show(refreshing: true)
+        defer { show(refreshing: false) }
         await syncWorkoutInventory()
-
-        show(.syncing(step: .actions))
         await syncEditsAndDeletes()
 
-        show(.syncing(step: .fetching))
         do {
             // Soonest first: of more sessions than the watch holds, the
             // nearest are the ones to get on.
             let queue = try await apiClient.fetchQueue()
                 .sorted { $0.scheduledDate < $1.scheduledDate }
 
-            var scheduled = 0
-            for (index, composition) in queue.enumerated() {
+            for composition in queue {
                 guard !SyncPositions.passIsOver else { return }
-                show(.scheduling(current: index + 1, total: queue.count))
 
                 do {
-                    let onWatch = try await scheduleOnWatch(composition)
+                    try await scheduleOnWatch(composition)
                     // Delivered either way. One the watch had no room for
                     // is then among the sessions the restore pass expects,
                     // and that brings it once there is room.
                     try await apiClient.updateQueueItemStatus(id: composition.id, status: "synced")
-                    if onWatch {
-                        scheduled += 1
-                    }
                 } catch {
                     AppLog.scheduling.error("Failed to schedule '\(composition.displayName, privacy: .public)': \(String(describing: error), privacy: .public)")
                 }
@@ -935,10 +900,8 @@ class WorkoutScheduleManager {
             }
 
             await loadScheduledWorkouts()
-            show(.done(count: scheduled + restored))
-
         } catch {
-            show(.failed(message: error.localizedDescription))
+            AppLog.sync.error("Refresh from the server failed: \(String(describing: error), privacy: .public)")
         }
     }
 
@@ -1457,7 +1420,7 @@ class WorkoutScheduleManager {
         celebrationPlan = nil
         celebrationSnoozedIds = []
         requestedRunId = nil
-        refreshState = .idle
+        isRefreshing = false
         // The next account's sync must not join, or wait for, this one's.
         passes = SyncTurns()
     }

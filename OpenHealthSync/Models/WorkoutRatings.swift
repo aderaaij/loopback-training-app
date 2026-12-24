@@ -78,10 +78,6 @@ nonisolated struct RatingsSent: Equatable, Sendable {
         guard self != Self(in: defaults) else { return }
         SyncPositions.write(byWorkout, forKey: Self.key, in: defaults)
     }
-
-    static func forget(in defaults: UserDefaults = .standard) {
-        defaults.removeObject(forKey: key)
-    }
 }
 
 /// What of a workout can go missing when it is sent again long after it was

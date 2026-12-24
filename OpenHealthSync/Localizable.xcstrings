@@ -1837,82 +1837,6 @@
         }
       }
     },
-    "%lld workouts scheduled" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld workout scheduled"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld workouts scheduled"
-                }
-              }
-            }
-          }
-        },
-        "es-ES" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld entrenamiento programado"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld entrenamientos programados"
-                }
-              }
-            }
-          }
-        },
-        "nl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld training ingepland"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld trainingen ingepland"
-                }
-              }
-            }
-          }
-        },
-        "pt-PT" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld treino agendado"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld treinos agendados"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld/%lld done" : {
       "comment" : "Status chip on a completed plan: runs done, then runs planned, as in 22/24 done.",
       "localizations" : {
@@ -3288,28 +3212,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todos os treinos (%lld)"
-          }
-        }
-      }
-    },
-    "All workouts up to date" : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos los entrenamientos al día"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle trainingen zijn bijgewerkt"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos os treinos estão atualizados"
           }
         }
       }
@@ -5131,29 +5033,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Confirma a ligação ao servidor de treino e tenta de novo."
-          }
-        }
-      }
-    },
-    "Checking for workouts…" : {
-      "comment" : "Progress while refreshing: looking for new workouts from the coach.",
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buscando entrenamientos…"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoeken naar trainingen…"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A procurar treinos…"
           }
         }
       }
@@ -9677,7 +9556,7 @@
       }
     },
     "Goal: %@" : {
-      "comment" : "Name for a watch workout with a single goal. The placeholder is the activity, as 'Running'.\nName of a workout with a single goal and no name of its own. The placeholder is the activity, such as Running.",
+      "comment" : "Name for a watch workout with a single goal. The placeholder is the activity, as 'Running'.",
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {
@@ -14170,50 +14049,6 @@
         }
       }
     },
-    "No workouts found for this filter: %@" : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay entrenamientos con este filtro: %@"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geen trainingen gevonden voor dit filter: %@"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nenhum treino encontrado com este filtro: %@"
-          }
-        }
-      }
-    },
-    "No workouts found." : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se encontraron entrenamientos."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geen trainingen gevonden."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nenhum treino encontrado."
-          }
-        }
-      }
-    },
     "No workouts match these filters." : {
       "localizations" : {
         "es-ES" : {
@@ -17038,29 +16873,6 @@
         }
       }
     },
-    "Processing changes…" : {
-      "comment" : "Progress while refreshing: applying the coach's edits and deletions.",
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Procesando cambios…"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wijzigingen verwerken…"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A processar alterações…"
-          }
-        }
-      }
-    },
     "Product" : {
       "localizations" : {
         "es-ES" : {
@@ -17481,148 +17293,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Volta a ler os últimos 12 meses de tudo o que está partilhado acima e envia-os para o servidor, que refaz os seus registos. É útil depois de ligar um tipo de dados, para preencher o histórico. Pode repetir-se sem risco."
-          }
-        }
-      }
-    },
-    "Re-sync All" : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resincronizar todo"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alles opnieuw synchroniseren"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ressincronizar tudo"
-          }
-        }
-      }
-    },
-    "Re-sync All (%lld workouts)" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Re-sync All (%lld workout)"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Re-sync All (%lld workouts)"
-                }
-              }
-            }
-          }
-        },
-        "es-ES" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Resincronizar todo (%lld entrenamiento)"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Resincronizar todo (%lld entrenamientos)"
-                }
-              }
-            }
-          }
-        },
-        "nl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Alles opnieuw synchroniseren (%lld training)"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Alles opnieuw synchroniseren (%lld trainingen)"
-                }
-              }
-            }
-          }
-        },
-        "pt-PT" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Ressincronizar tudo (%lld treino)"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Ressincronizar tudo (%lld treinos)"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "Re-sync all workouts under this filter: %@?" : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Resincronizar todos los entrenamientos de este filtro: %@?"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle trainingen onder dit filter opnieuw synchroniseren: %@?"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ressincronizar todos os treinos com este filtro: %@?"
-          }
-        }
-      }
-    },
-    "Re-sync all workouts?" : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Resincronizar todos los entrenamientos?"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle trainingen opnieuw synchroniseren?"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ressincronizar todos os treinos?"
           }
         }
       }
@@ -19376,35 +19046,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agendada %@"
-          }
-        }
-      }
-    },
-    "Scheduling %lld of %lld…" : {
-      "comment" : "Progress while workouts are put on the watch: the one being scheduled now, then how many there are.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Scheduling %1$lld of %2$lld…"
-          }
-        },
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Programando %1$lld de %2$lld…"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld van %2$lld inplannen…"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A agendar %1$lld de %2$lld…"
           }
         }
       }
@@ -21746,28 +21387,6 @@
         }
       }
     },
-    "Sync Workouts" : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sincronizar entrenamientos"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Synchroniseer trainingen"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sincronizar treinos"
-          }
-        }
-      }
-    },
     "Synced" : {
       "comment" : "Status of a planned session: it is on the watch.",
       "localizations" : {
@@ -21787,29 +21406,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sincronizado"
-          }
-        }
-      }
-    },
-    "Syncing inventory…" : {
-      "comment" : "Progress while refreshing: telling the server which workouts are on the watch.",
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sincronizando inventario…"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Overzicht synchroniseren…"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A sincronizar o inventário…"
           }
         }
       }
@@ -24038,28 +23634,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Isto fica no teu iPhone. Não é enviado para o teu servidor e o treinador não o vê."
-          }
-        }
-      }
-    },
-    "This will re-extract and re-send all workouts to the server." : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esto volverá a extraer y a enviar todos los entrenamientos al servidor."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hiermee worden alle trainingen opnieuw uitgelezen en naar de server gestuurd."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Isto volta a extrair e a enviar todos os treinos para o servidor."
           }
         }
       }

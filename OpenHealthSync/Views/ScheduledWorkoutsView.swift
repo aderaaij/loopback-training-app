@@ -9,7 +9,6 @@
 import SwiftUI
 import SwiftData
 import WorkoutKit
-import HealthKit
 
 struct TrainingTabView: View {
     var scheduleManager: WorkoutScheduleManager
@@ -46,13 +45,6 @@ struct TrainingTabView: View {
     /// plan is lined up yet, until the athlete dismisses it.
     private var showOnboardingNudge: Bool {
         onboardingSeededGoal && !onboardingNudgeDismissed && scheduleManager.activePlan == nil
-    }
-
-    private var isSyncing: Bool {
-        switch scheduleManager.refreshState {
-        case .syncing, .scheduling: return true
-        case .idle, .done, .failed: return false
-        }
     }
 
     private var startOfToday: Date {
@@ -478,7 +470,7 @@ struct TrainingTabView: View {
             && strengthSessions.isEmpty
             && !hasRunPlanCard
             && scheduleManager.activeStrengthPlan == nil
-            && !isSyncing
+            && !scheduleManager.isRefreshing
     }
 
     /// Opens the screen of the run a link asked for. A run the schedule
@@ -502,28 +494,11 @@ struct TrainingTabView: View {
     private func info(for scheduled: ScheduledWorkoutPlan) -> MissedWorkoutInfo {
         MissedWorkoutInfo(
             id: scheduled.plan.id,
-            displayName: workoutDisplayName(for: scheduled),
+            displayName: scheduled.plan.displayTitle,
             scheduledDate: Calendar.current.date(from: scheduled.date) ?? Date()
         )
     }
 
-    private func workoutDisplayName(for scheduled: ScheduledWorkoutPlan) -> String {
-        switch scheduled.plan.workout {
-        case .custom(let custom):
-            return custom.displayName ?? String(localized: "Custom Workout")
-        case .goal(let goal):
-            return String(
-                localized: "Goal: \(goal.activity.name)",
-                comment: "Name of a workout with a single goal and no name of its own. The placeholder is the activity, such as Running."
-            )
-        case .pacer:
-            return scheduled.plan.displayTitle
-        case .swimBikeRun:
-            return String(localized: "Swim-Bike-Run")
-        @unknown default:
-            return String(localized: "Workout")
-        }
-    }
 }
 
 // MARK: - A run opened from a link
@@ -589,7 +564,7 @@ struct ScheduledWorkoutRow: View {
                 .accessibilityHidden(!isMissed)
 
             VStack(alignment: .leading, spacing: LB.Space.xs) {
-                Text(workoutName)
+                Text(scheduled.plan.displayTitle)
                     .font(.lbDisplay(.subheadline, .semibold))
                     .foregroundStyle(LB.textPrimary)
                 if let when {
@@ -625,24 +600,6 @@ struct ScheduledWorkoutRow: View {
             }
         }
         .padding(.vertical, LB.Space.xxs)
-    }
-
-    private var workoutName: String {
-        switch scheduled.plan.workout {
-        case .custom(let custom):
-            return custom.displayName ?? String(localized: "Custom Workout")
-        case .goal(let goal):
-            return String(
-                localized: "Goal: \(goal.activity.name)",
-                comment: "Name of a workout with a single goal and no name of its own. The placeholder is the activity, such as Running."
-            )
-        case .pacer:
-            return scheduled.plan.displayTitle
-        case .swimBikeRun:
-            return String(localized: "Swim-Bike-Run")
-        @unknown default:
-            return String(localized: "Workout")
-        }
     }
 
     private var wording: StepWording {
@@ -785,20 +742,5 @@ private struct OnboardingNudgeCard: View {
         }
         .padding(LB.Space.lg)
         .lbCard(border: LB.accent.opacity(0.3))
-    }
-}
-
-// MARK: - HKWorkoutActivityType name helper
-
-private extension HKWorkoutActivityType {
-    var name: String {
-        switch self {
-        case .running: return String(localized: "Running", comment: "Name of an activity.")
-        case .cycling: return String(localized: "Cycling", comment: "Name of an activity.")
-        case .walking: return String(localized: "Walking", comment: "Name of an activity.")
-        case .hiking: return String(localized: "Hiking", comment: "Name of an activity.")
-        case .swimming: return String(localized: "Swimming", comment: "Name of an activity.")
-        default: return String(localized: "Workout")
-        }
     }
 }

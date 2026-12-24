@@ -37,11 +37,6 @@ enum TrainingTimelineItem: Identifiable {
         }
     }
 
-    /// Day-level DateComponents for dictionary keying.
-    var dayComponents: DateComponents {
-        Calendar.current.dateComponents([.year, .month, .day], from: date)
-    }
-
     enum DotCategory {
         case upcomingPlan     // blue
         case completedPlan    // green

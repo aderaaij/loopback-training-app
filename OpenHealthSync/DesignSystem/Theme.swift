@@ -883,29 +883,4 @@ struct LBCornerTicks: View {
     }
 }
 
-// MARK: - Pill toggle for view-mode switching (calendar / list)
-
-struct LBSegmentToggle<T: Hashable>: View {
-    @Binding var selection: T
-    let options: [(value: T, systemImage: String)]
-
-    var body: some View {
-        HStack(spacing: LB.Space.xs) {
-            ForEach(options, id: \.value) { opt in
-                let on = selection == opt.value
-                Image(systemName: opt.systemImage)
-                    .font(.system(size: 19, weight: .regular))
-                    .foregroundStyle(on ? LB.accent : LB.textTertiary)
-                    .frame(width: 54, height: 34)
-                    .background(Capsule().fill(on ? LB.accentTint() : .clear))
-                    .contentShape(Rectangle())
-                    .onTapGesture { selection = opt.value }
-            }
-        }
-        .padding(LB.Space.xs)
-        .background(Capsule().fill(LB.surfaceControl))
-        .overlay(Capsule().strokeBorder(LB.line, lineWidth: 1))
-    }
-}
-
 #endif

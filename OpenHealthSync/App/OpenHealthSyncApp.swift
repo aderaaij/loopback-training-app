@@ -340,7 +340,6 @@ struct LoopbackApp: App {
                 // A longer window brings older workouts into view: list
                 // them and upload the ones the server hasn't had.
                 workoutManager.fetchAllRecentWorkouts()
-                workoutManager.fetchRecentWorkouts()
                 Task { await workoutManager.extractNewWorkouts() }
             }
             // A run that just reached the server got its pair there; read it

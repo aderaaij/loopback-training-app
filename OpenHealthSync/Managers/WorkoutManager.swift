@@ -14,10 +14,8 @@ import os
 @MainActor
 @Observable
 class WorkoutManager {
-    var workouts: [WorkoutSummary] = []
     var allWorkouts: [WorkoutSummary] = []
     var extractionStatuses: [UUID: WorkoutExtractionStatus] = [:]
-    var activeFilter: HKWorkoutActivityType? = .running
 
     let extractor = WorkoutExtractor()
     @ObservationIgnored
@@ -97,50 +95,31 @@ class WorkoutManager {
 
     // MARK: - Fetch Workouts
 
-    func fetchRecentWorkouts() {
-        Task { await fetchRecentWorkoutsAsync() }
-    }
-
-    // MARK: - Fetch All Workouts (Unfiltered)
-
-    /// Fetches recent workouts regardless of activity type filter.
+    /// Fetches recent workouts of every kind.
     /// Used by the Training tab to show past workouts alongside scheduled plans.
     /// Covers the history window chosen in Settings → Sync.
     func fetchAllRecentWorkouts() {
         Task { await fetchAllRecentWorkoutsAsync() }
     }
 
-    private func fetchRecentWorkoutsAsync() async {
-        let filter = activeFilter
-        // Another filter may have been picked, and answered, meanwhile.
-        guard let summaries = await readRecentWorkouts(filter), filter == activeFilter else { return }
-        workouts = summaries
-        markSentStatuses(for: summaries)
-    }
-
     /// False when Health couldn't be read. The list then stays as it was.
     @discardableResult
     private func fetchAllRecentWorkoutsAsync() async -> Bool {
-        guard let summaries = await readRecentWorkouts(nil) else { return false }
+        guard let summaries = await readRecentWorkouts() else { return false }
         allWorkouts = summaries
         markSentStatuses(for: summaries)
         return true
     }
 
-    /// The workouts in the history window, newest first, of one kind or of
-    /// all. Nil when Health can't be read, as on a locked phone, which is not
-    /// the same as having none.
-    private func readRecentWorkouts(_ activity: HKWorkoutActivityType?) async -> [WorkoutSummary]? {
-        var predicate = HKQuery.predicateForSamples(
+    /// The workouts in the history window, newest first. Nil when
+    /// Health can't be read, as on a locked phone, which is not the same as
+    /// having none.
+    private func readRecentWorkouts() async -> [WorkoutSummary]? {
+        let predicate = HKQuery.predicateForSamples(
             withStart: WorkoutHistoryWindow.current.startDate(),
             end: nil,
             options: .strictStartDate
         )
-        if let activity {
-            predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
-                predicate, HKQuery.predicateForWorkouts(with: activity),
-            ])
-        }
 
         return await withCheckedContinuation { continuation in
             let query = HKSampleQuery(
@@ -273,9 +252,9 @@ class WorkoutManager {
             }
 
             extractionStatuses[workoutID] = .sending
-            // After a reinstall, or with Re-sync All, the server can have the
-            // workout from a time when Health shared more of it, a route or a
-            // heart rate that can't be read now. It then stays as it is there.
+            // After a reinstall the server can have the workout from a time
+            // when Health shared more of it, a route or a heart rate that
+            // can't be read now. It then stays as it is there.
             if try await apiClient.hasMore(of: workoutID, than: upload, sharing: shared) {
                 AppLog.sync.info("Workout \(workoutID, privacy: .public) not sent: the server has more of it than Health shares now")
                 markAsSent(workoutID)
@@ -943,35 +922,6 @@ class WorkoutManager {
             SyncPositions.write(awaiting, forKey: awaitingLateFiguresKey)
         }
         return Set(awaiting.filter { now - $0.value >= Self.lateFiguresSettleTime }.keys)
-    }
-
-    // MARK: - Re-sync All
-
-    func resyncAll() async {
-        // They stay the ones to go by: sending the other copy of a session
-        // now would put it on the server a second time.
-        SyncPositions.write(Self.workoutsOnServer().map(\.uuidString), forKey: Self.onServerKey)
-        // Clear sent tracking so every workout is treated as new
-        UserDefaults.standard.removeObject(forKey: sentKey)
-        UserDefaults.standard.removeObject(forKey: awaitingLateFiguresKey)
-        UserDefaults.standard.removeObject(forKey: foundRunAsSessionKey)
-        UserDefaults.standard.removeObject(forKey: owedAgainKey)
-        RatingsSent.forget()
-        tries.removeAll()
-        staysAsItIs.removeAll()
-        extractionStatuses.removeAll()
-
-        // Re-fetch the list, then extract & send each one
-        await fetchRecentWorkoutsAsync()
-        await SyncPositions.asOnePass {
-            // As in `extractNewWorkouts`: one that the limit cuts is left out.
-            // Nil when Health is closed, and then nothing can be read anyway.
-            guard let history = await sharedHistory() else {
-                leftUnfinished = true
-                return
-            }
-            await extractInBatches(workouts.filter { $0.startDate >= history.workoutsFrom })
-        }
     }
 
     // MARK: - Batch Extraction
