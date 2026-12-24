@@ -35,6 +35,7 @@ struct RunExportSheet: View {
     private struct Request: Equatable {
         let hidesEnds: Bool
         let hasTrack: Bool
+        let sessionTitle: String?
     }
 
     /// Only the file the switch asks for can be shared.
@@ -102,7 +103,7 @@ struct RunExportSheet: View {
         .presentationDragIndicator(.visible)
         .task { await read() }
         .onDisappear { RunFile.removeAll() }
-        .task(id: Request(hidesEnds: hidesEnds, hasTrack: track != nil)) {
+        .task(id: Request(hidesEnds: hidesEnds, hasTrack: track != nil, sessionTitle: sessionTitle)) {
             guard let track else { return }
             let hidesEnds = hidesEnds
             let file = await RunFile.make(

@@ -43,7 +43,7 @@ extension OnboardingView {
                 Capsule()
                     .fill(i == pos ? LB.accent : LB.textFaint)
                     .frame(width: i == pos ? 20 : 7, height: 7)
-                    .animation(.easeInOut(duration: 0.2), value: pos)
+                    .animation(LB.Motion.settle, value: pos)
             }
         }
     }

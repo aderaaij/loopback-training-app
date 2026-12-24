@@ -203,7 +203,8 @@ private struct DayDetailSection: View {
             .lbScreenEdge()
             // Another day fades in where the last one was. The last one goes
             // at once: two days through each other can't be read.
-            .id(date)
+            // By the day: today's date can come with a time or without.
+            .id(Calendar.current.startOfDay(for: date))
             .transition(.asymmetric(insertion: .opacity, removal: .identity))
             // On the day itself, a session that was moved, skipped or done.
             .animation(LB.Motion.settle, value: items.map(\.id))
