@@ -345,7 +345,9 @@ struct LoopbackApp: App {
             }
             // A run that just reached the server got its pair there; read it
             // back so a run needing a look is flagged without a relaunch.
-            .onChange(of: uploadedWorkoutCount) { _, _ in
+            // Once the uploads are through, not after each.
+            .onChange(of: workoutManager.extractionStatuses.values.sentOnceSettled) { _, sent in
+                guard let sent, sent > 0 else { return }
                 Task { await shoeStore.load() }
             }
             // "Log Maurten Gel 100 on my last run" works by Siri knowing the
@@ -435,13 +437,6 @@ struct LoopbackApp: App {
                 guard session.isAuthenticated, let units = DisplayUnits(rawValue: raw) else { return }
                 Task { await UnitsSync.push(units, with: apiClient) }
             }
-        }
-    }
-
-    private var uploadedWorkoutCount: Int {
-        workoutManager.extractionStatuses.values.count { status in
-            if case .sent = status { return true }
-            return false
         }
     }
 
