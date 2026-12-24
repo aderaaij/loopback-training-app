@@ -144,10 +144,7 @@ struct RunShareSheet: View {
                     }
                 }
 
-                LBSection(bare: true) {
-                    shareButton
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets())
+                LBSection(bare: true, gap: LB.Space.md) {
                 } footer: {
                     if wantsMap {
                         Text("The picture is made on this phone. For the map, the phone asks Apple Maps for the area of your run. The run itself is not sent anywhere.")
@@ -157,6 +154,12 @@ struct RunShareSheet: View {
                 }
             }
             .lbList()
+            // Stays on screen while the picture and its options scroll behind.
+            .safeAreaBar(edge: .bottom) {
+                shareButton
+                    .padding(.horizontal, LB.Space.lg)
+                    .padding(.vertical, LB.Space.sm)
+            }
             .navigationTitle("Share run")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
