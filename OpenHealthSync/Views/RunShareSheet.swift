@@ -59,6 +59,8 @@ struct RunShareSheet: View {
     @State private var photoLoading = false
     @State private var photoFailed = false
 
+    @State private var previewHeight: CGFloat = 380
+
     private var content: RunShareCardContent? {
         run.map {
             RunShareCardContent(
@@ -144,10 +146,7 @@ struct RunShareSheet: View {
                     }
                 }
 
-                LBSection(bare: true) {
-                    shareButton
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets())
+                LBSection(bare: true, gap: LB.Space.md) {
                 } footer: {
                     if wantsMap {
                         Text("The picture is made on this phone. For the map, the phone asks Apple Maps for the area of your run. The run itself is not sent anywhere.")
@@ -157,6 +156,18 @@ struct RunShareSheet: View {
                 }
             }
             .lbList()
+            // The room between the title and the Share button.
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.size.height
+            } action: { height in
+                previewHeight = Self.previewHeight(inRoomOf: height)
+            }
+            // Stays on screen while the picture and its options scroll behind.
+            .safeAreaBar(edge: .bottom) {
+                shareButton
+                    .padding(.horizontal, LB.Space.lg)
+                    .padding(.vertical, LB.Space.sm)
+            }
             .navigationTitle("Share run")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -300,12 +311,15 @@ struct RunShareSheet: View {
             RoundedRectangle(cornerRadius: LB.Radius.card, style: .continuous)
                 .strokeBorder(LB.lineStrong, lineWidth: 1)
         )
-        .frame(maxWidth: .infinity, maxHeight: Self.previewHeight)
+        .frame(maxWidth: .infinity, maxHeight: previewHeight)
     }
 
     /// Tall enough to judge the card, short enough to leave the switches on
-    /// screen with it.
-    private static let previewHeight: CGFloat = 380
+    /// screen with it, also on a small phone. On its side a phone has no
+    /// room for both, and the picture goes first.
+    private static func previewHeight(inRoomOf height: CGFloat) -> CGFloat {
+        min(380, max(240, (height * 0.6).rounded()))
+    }
 
     // MARK: Share
 
