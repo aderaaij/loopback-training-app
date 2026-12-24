@@ -130,9 +130,10 @@ extension OnboardingView {
             // records a real choice instead of leaving intent undefined.
             ScrollView {
                 VStack(alignment: .leading, spacing: LB.Space.lg) {
-                    progressDots
-                        .padding(.horizontal, LB.Space.lg)
-                        .padding(.top, LB.Space.xl)
+                    if !model.sharingOnly {
+                        progressDots
+                            .padding(.horizontal, LB.Space.lg)
+                    }
                     stepTitle("What should your coach see?")
 
                     Text("Everything stays on your own server. Turn any of this off now or later — the coach simply won't be given those tools.")
@@ -147,21 +148,21 @@ extension OnboardingView {
                     }
                     .padding(.horizontal, LB.Space.lg)
                 }
-                .padding(.bottom, LB.Space.xl)
+                .padding(.vertical, LB.Space.xl)
             }
 
             VStack(spacing: LB.Space.xs) {
                 primaryButton("Connect Apple Health") {
                     Task {
                         await model.connectHealthKit()
-                        withAnimation { model.advance() }
+                        sharingAnswered()
                     }
                 }
 
                 Button {
                     Task {
                         await model.declineHealthSharing()
-                        withAnimation { model.advance() }
+                        sharingAnswered()
                     }
                 } label: {
                     Text("Not now — just coach my running")
@@ -172,6 +173,10 @@ extension OnboardingView {
                 .padding(.bottom, LB.Space.lg)
             }
         }
+    }
+
+    private func sharingAnswered() {
+        if model.sharingOnly { finish() } else { withAnimation { model.advance() } }
     }
 
     private func domainCard(_ domain: DataDomains) -> some View {
@@ -593,8 +598,8 @@ extension OnboardingView {
         }
     }
 
-    private func finish() {
-        onboardingSeededGoal = model.seededGoal
+    func finish() {
+        if !model.sharingOnly { onboardingSeededGoal = model.seededGoal }
         Task { await startHealthPipeline() }
         onFinished()
     }

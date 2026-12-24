@@ -266,16 +266,24 @@ struct LoopbackApp: App {
             NavigationStack {
                 LoginView(session: session, incomingLink: $incomingPairingLink)
             }
-        } else if !hasCompletedOnboarding {
+        } else if !hasCompletedOnboarding || session.asksWhatToShare {
             // First run after login: seed the coach's memory. Skippable, and
             // it owns the HealthKit prompt so the system sheet never covers
             // the intro (the post-login `.task` HK block is gated below).
+            // An account that has a plan, or got past the questions before,
+            // sees only the one about what to share, if it never chose.
             OnboardingView(
                 apiClient: apiClient,
                 healthMetricsSyncer: healthMetricsSyncer,
-                onFinished: { hasCompletedOnboarding = true },
-                startHealthPipeline: { await startHealthPipeline() }
+                sharingOnly: hasCompletedOnboarding,
+                onFinished: { session.finishOnboarding() },
+                startHealthPipeline: {
+                    await startHealthPipeline()
+                    // Workouts wait while what to share is not known.
+                    await workoutManager.finishInterruptedUploads()
+                }
             )
+            .id(hasCompletedOnboarding)
             .onReceive(NotificationCenter.default.publisher(for: .trainingAPIUnauthorized)) { _ in
                 session.handleUnauthorized()
             }
@@ -456,7 +464,10 @@ struct LoopbackApp: App {
     /// observers are running since launch; they start anew here when the
     /// athlete had something to answer.
     private func startHealthPipeline() async {
-        await DataConsentSync.settle(with: apiClient)
+        await session.settleWhatIsShared()
+        // The question comes before iOS asks for anything; its answer leads
+        // back here.
+        guard !DataConsent.isQuestionDue() else { return }
         let domains = DataConsent.current
         // First, and beside the rest: the sync can take minutes, and the
         // coach is not to read what was just switched off for as long.
@@ -517,7 +528,7 @@ struct LoopbackApp: App {
         await StrengthAppSync.reconcile(with: apiClient)
         // A choice that couldn't be read at the sign-in. Taking it over
         // changes `domainsRaw`, which starts the rest.
-        await DataConsentSync.settle(with: apiClient)
+        await session.settleWhatIsShared()
     }
 
     /// Refreshes everything after a credential change so it takes effect

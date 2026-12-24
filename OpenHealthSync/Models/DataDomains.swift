@@ -394,6 +394,7 @@ nonisolated enum DataConsent {
     private static let legacyEnabledKey = "healthMetricsSyncEnabled"
     private static let onboardingKey = "hasCompletedOnboarding"
     private static let notAskedKey = "dataDomainsNotAsked"
+    private static let questionKey = "dataDomainsQuestion"
 
     /// What the athlete has agreed to share right now.
     static var current: DataDomains { current(in: .standard) }
@@ -411,6 +412,7 @@ nonisolated enum DataConsent {
     static func set(_ domains: DataDomains, in defaults: UserDefaults = .standard) {
         // First, so that whoever watches the value finds it answered.
         defaults.removeObject(forKey: notAskedKey)
+        defaults.removeObject(forKey: questionKey)
         defaults.set(domains.union(.required).rawValue, forKey: appStorageKey)
     }
 
@@ -428,6 +430,42 @@ nonisolated enum DataConsent {
     static func forget(in defaults: UserDefaults = .standard) {
         set(.required, in: defaults)
         defaults.set(true, forKey: notAskedKey)
+        openQuestion(in: defaults)
+    }
+
+    // MARK: The question what to share
+
+    /// Where the question stands while nobody on this phone has answered it.
+    /// Kept on the phone, so that quitting the app doesn't lose it.
+    private enum Question: String {
+        /// To be asked, unless the account turns out to have a choice.
+        case open
+        /// The server said that the account never chose.
+        case due
+    }
+
+    /// At a sign-in, and on a fresh install. Not for a phone that is signed
+    /// in already and only gets an update: that goes on as it was.
+    static func openQuestion(in defaults: UserDefaults = .standard) {
+        guard isUnasked(in: defaults) else { return }
+        defaults.set(Question.open.rawValue, forKey: questionKey)
+    }
+
+    /// Whether to ask now: neither this phone nor the server has a choice.
+    /// Not known yet is not due.
+    static func isQuestionDue(in defaults: UserDefaults = .standard) -> Bool {
+        isUnasked(in: defaults) && defaults.string(forKey: questionKey) == Question.due.rawValue
+    }
+
+    /// The server said that the account never chose. The question is due
+    /// then, and the floor holds until it is answered. A phone that has no
+    /// question open takes the floor for its choice.
+    fileprivate static func accountNeverChose(in defaults: UserDefaults) {
+        if defaults.string(forKey: questionKey) == nil {
+            set(.required, in: defaults)
+        } else {
+            defaults.set(Question.due.rawValue, forKey: questionKey)
+        }
     }
 
     /// Establishes intent for installs that predate it. Call once at launch,
@@ -456,18 +494,26 @@ nonisolated enum DataConsent {
 /// The athlete's choice belongs to the account, which outlives the install.
 nonisolated enum DataConsentSync {
     /// Takes over what the account shares while nobody on this phone has been
-    /// asked. iOS still asks for permission to read each of those kinds.
+    /// asked. iOS still asks for permission to read each of those kinds. An
+    /// account that never chose is to be asked (`DataConsent.isQuestionDue`).
     ///
     /// False when the server didn't say. The floor then holds, and must not
-    /// be reported: it would take the place of the choice kept there.
+    /// be reported: it would take the place of the choice kept there. Nor is
+    /// the athlete asked, who may have chosen on another phone.
     @discardableResult
     static func settle(with client: WorkoutAPIClient, in defaults: UserDefaults = .standard) async -> Bool {
         guard DataConsent.isUnasked(in: defaults) else { return true }
         do {
-            let choice = try await client.fetchDataConsent()?.choice
+            let answer = try await client.fetchDataConsent()
             // It may have been answered here while the server was asked.
             guard DataConsent.isUnasked(in: defaults) else { return true }
-            DataConsent.set(choice ?? .required, in: defaults)
+            if let answer, answer.choice == nil {
+                DataConsent.accountNeverChose(in: defaults)
+            } else {
+                // A server without the endpoint can't keep an answer, and
+                // would have it asked again on every new phone.
+                DataConsent.set(answer?.choice ?? .required, in: defaults)
+            }
             return true
         } catch {
             AppLog.health.info("What the account shares is not known yet: \(String(describing: error), privacy: .public)")
