@@ -283,8 +283,8 @@ private struct DayDetailSection: View {
                         ScheduledWorkoutDetailView(scheduled: plan)
                     } label: {
                         ScheduledWorkoutRow(scheduled: plan, isSkipped: true, isUnderItsDay: true)
-                        .padding(LB.Space.lg)
-                        .cardStyle()
+                            .padding(LB.Space.lg)
+                            .cardStyle()
                     }
                     .buttonStyle(.plain)
                 } else if let feedback {
