@@ -41,14 +41,6 @@ nonisolated struct ServerWorkoutSummaryRow: Decodable, Sendable {
     }
 
     /// Start of the period, from the first 10 chars ("yyyy-MM-dd") of the
-    /// date_trunc string. A fresh fixed-locale formatter per call keeps the
-    /// type Sendable-safe.
-    var periodStart: Date? {
-        guard period.count >= 10 else { return nil }
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = TimeZone.current
-        formatter.dateFormat = "yyyy-MM-dd"
-        return formatter.date(from: String(period.prefix(10)))
-    }
+    /// date_trunc string.
+    var periodStart: Date? { ScheduleDay.formatter().date(from: String(period.prefix(10))) }
 }
