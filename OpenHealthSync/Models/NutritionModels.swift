@@ -79,16 +79,8 @@ nonisolated struct DailyNutrition: Codable, Sendable {
         case partial
     }
 
-    /// The day as a local `Date`, parsed from "yyyy-MM-dd". A fresh
-    /// fixed-locale formatter per call keeps the type Sendable-safe, mirroring
-    /// `ServerWorkoutSummaryRow.periodStart`.
-    var day: Date? {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = TimeZone.current
-        formatter.dateFormat = "yyyy-MM-dd"
-        return formatter.date(from: date)
-    }
+    /// The day as a local `Date`, parsed from "yyyy-MM-dd".
+    var day: Date? { ScheduleDay.date(from: date) }
 
     var isPartial: Bool { partial ?? false }
 }
