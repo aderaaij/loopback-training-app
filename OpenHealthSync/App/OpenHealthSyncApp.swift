@@ -243,7 +243,15 @@ struct LoopbackApp: App {
                 }
                 .onChange(of: scenePhase, initial: true) { _, phase in
                     guard phase == .active else { return }
-                    Task { await session.restoreAfterUnlock() }
+                    Task {
+                        await session.restoreAfterUnlock()
+                        // The server may have been updated since the app
+                        // last asked, and the note on the Training tab goes
+                        // by its answer. An update of the app needs no
+                        // answer: the version kept from last time is held
+                        // against the new build as it starts.
+                        await session.refreshServerHealth()
+                    }
                 }
                 .alert("Already signed in", isPresented: $showAlreadySignedIn) {
                     Button("OK", role: .cancel) {}
@@ -315,6 +323,7 @@ struct LoopbackApp: App {
             .environment(missedDayStore)
             .environment(fuelStore)
             .environment(runCheckIns)
+            .environment(session)
             // A session that just got a workout is no longer missed, and one
             // that lost its workout may be again.
             .onChange(of: scheduleManager.sessionLinks) { _, _ in

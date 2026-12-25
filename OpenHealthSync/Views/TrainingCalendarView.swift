@@ -18,6 +18,8 @@ struct TrainingCalendarView: View {
     @AppStorage(DataConsent.appStorageKey) private var domainsRaw: Int = DataDomains.required.rawValue
     @Environment(RunCheckInStore.self) private var runCheckIns
     @Environment(TimeAwayStore.self) private var timeAway
+    @Environment(SessionStore.self) private var session: SessionStore?
+    @AppStorage(ServerCompatibility.putAwayNoteKey) private var serverNotePutAway = ""
 
     private var calendar: Calendar {
         var cal = Calendar.current
@@ -34,6 +36,13 @@ struct TrainingCalendarView: View {
 
                 if scheduleManager.refreshFailed {
                     RefreshFailedNote()
+                        .lbScreenEdge()
+                        .padding(.bottom, LB.Space.md)
+                }
+
+                // The server is older than this build needs.
+                if let session, ServerNoteBanner.isShown(session, putAway: serverNotePutAway) {
+                    ServerNoteBanner(compatibility: session.serverCompatibility)
                         .lbScreenEdge()
                         .padding(.bottom, LB.Space.md)
                 }

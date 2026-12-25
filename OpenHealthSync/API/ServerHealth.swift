@@ -164,6 +164,49 @@ nonisolated enum ServerCompatibility: Sendable, Equatable {
         }
     }
 
+    // MARK: The note on the Training tab
+
+    /// Where the note put away last is kept: the `noteID` it had.
+    static let putAwayNoteKey = "serverNotePutAway"
+
+    /// How to update a Loopback Server, on the app's website.
+    static let updateGuide = URL(string: "https://loopback.ardenlab.dev/docs/upgrading/")!
+
+    /// Names what the note is about: the server's version and the one this
+    /// build holds it against. Nil when there is nothing to say.
+    var noteID: String? {
+        switch self {
+        case .compatible, .unknown:
+            return nil
+        case let .serverTooOld(current, minimum):
+            return "old \(current) \(minimum)"
+        case let .serverMissingFeatures(current, required):
+            return "behind \(current) \(required)"
+        case let .serverNewer(current, appSupports):
+            return "newer \(current) \(appSupports)"
+        }
+    }
+
+    /// Whether the Training tab shows the note, given the one the athlete
+    /// put away (`noteID` at that moment). A note put away stays away for
+    /// that server version against that build's needs, and is back when
+    /// either changes: an app update that needs more, or a server update
+    /// that is still short of it. A severe one can't be put away: the app
+    /// and that server don't understand each other.
+    func showsNote(putAway: String?) -> Bool {
+        guard let noteID else { return false }
+        return isSevere || noteID != putAway
+    }
+
+    /// The guide the note links to when the server is the one to update;
+    /// nil when it is the app that is behind.
+    var noteLink: URL? {
+        switch self {
+        case .serverTooOld, .serverMissingFeatures: return Self.updateGuide
+        case .serverNewer, .compatible, .unknown: return nil
+        }
+    }
+
     /// User-facing copy; nil when there's nothing to warn about.
     var message: String? {
         switch self {

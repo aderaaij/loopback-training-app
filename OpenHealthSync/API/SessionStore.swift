@@ -204,8 +204,9 @@ final class SessionStore {
         return (serverCompatibility, result.baseURL)
     }
 
-    /// Silent version refresh for an established session (Settings → Account),
-    /// so the displayed version doesn't go stale on a server upgraded since
+    /// Silent version refresh for an established session, each time the app
+    /// comes to the front and when Settings → Account opens, so the version
+    /// and the note that goes by it don't go stale on a server upgraded since
     /// login. Uses the configured route — failover included — and records only
     /// a successful Loopback answer; any failure keeps the last known version.
     func refreshServerHealth() async {
@@ -522,6 +523,9 @@ final class SessionStore {
         // evaluated fresh (an established account re-skips it via the plan
         // check on login).
         defaults.removeObject(forKey: Self.onboardedKey)
+        // A note about the server that was put away was put away for that
+        // server.
+        defaults.removeObject(forKey: ServerCompatibility.putAwayNoteKey)
         // Keep serverURL + username to prefill the login form on the way back
         // in, and with the id to tell whether the next account is this one.
         displayName = ""
