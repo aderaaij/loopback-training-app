@@ -259,10 +259,8 @@ confirmed.
 
 What I would do: add **Dutch**, **Portuguese (Portugal)** and **Spanish
 (Spain)**, since someone who finds the app in one of them now opens an app in
-that language. Each needs a description, and this pack has the English one
-only: paste that in until there is a translation, or leave a language out until
-there is. A Dutch subtitle over an English description is allowed and a little
-odd; which of the two you prefer is yours to choose. The one argument for
+that language. Each needs a description of its own, and since
+25 December 2026 each has one below, with a promotional text. The one argument for
 adding Spanish (Mexico) as well is the second set of keywords it gives in the
 United States storefront. The app's Spanish is Spain's (`es-ES`), and I did not
 check what a phone set to Latin American Spanish shows.
@@ -272,6 +270,13 @@ are mine and unreviewed by a native speaker, except that the Dutch follows your
 word choices ("self-hosted" stays English, "schema" for a training plan). No
 English subtitle or keyword changed since build 25, so these did not change
 either, apart from the order of the two Portuguese subtitles.
+
+The three descriptions are the English one translated, in the words the app
+uses for the same things. The same text runs longer in these languages, so
+each is three lines shorter to stay inside 4,000 characters: no line for the
+shoes, none for the pace calculator, and the calendar and the trends share
+one. Everything under Apple Health is there in full. The Siri sentence in each
+is the one the app answers to in that language.
 
 ### Dutch
 
@@ -285,6 +290,58 @@ Trainingsschema op je Watch
 
 ```text keywords
 hardlopen,hardloopschema,marathon,halve,10km,workout,interval,horloge,tempo,wedstrijd,homelab,mcp
+```
+
+```text promo
+Je AI-assistent schrijft het schema, je Apple Watch krijgt de trainingen en elke run gaat terug naar een server die je zelf host. Je eigen Loopback Server is nodig.
+```
+
+```text description
+Loopback neemt het trainingsschema dat je AI-assistent schrijft, zet elke gestructureerde training op je Apple Watch en stuurt je gelopen runs terug, zodat het volgende schema daarop verder bouwt. Het leest dus niet alleen je gegevens: het schema komt terug op je pols.
+
+VOORDAT JE INSTALLEERT
+Loopback is de iPhone-app bij Loopback Server, open-source software die je zelf host: op een thuisserver, een NAS of een gehuurde server. Er is geen dienst om je bij aan te melden, en zonder server doet de app niets. Je hebt ook een eigen abonnement nodig op een AI-assistent die met je server kan verbinden, zoals Claude of ChatGPT. In de app zit geen AI en er is geen Loopback-abonnement.
+
+WAAROM HET ZO IS GEBOUWD
+• Je gebruikt het abonnement op je assistent dat je al hebt.
+• Jij bepaalt welke gegevens je deelt. Training gaat altijd naar je server. Herstel, Lichaam, Dagelijkse activiteit en Voeding zijn elk een schakelaar, en je assistent krijgt alleen wat je hebt aangezet.
+• Je geschiedenis staat op je eigen server. De ontwikkelaar van Loopback krijgt niets van je gegevens.
+
+ZO WERKT HET
+1. Je assistent schrijft een schema op je server, met je trainingsgeschiedenis erbij.
+2. Loopback plant elke training op je Apple Watch: warming-up, intervallen en cooling-down, met meldingen voor tempo of hartslag.
+3. Je loopt met de Work-out-app, zoals altijd. In Loopback hoef je niets te starten.
+4. Daarna gaat de training op de achtergrond naar je server, met route, tussentijden, hartslag en looptechniek, en wordt hij aan de geplande sessie gekoppeld.
+5. Slaap- en herstelgegevens volgen, als je die deelt.
+6. Een sessie gemist? Zeg waarom, verplaats hem of sla hem over, en je assistent kan aanpassen wat daarna komt.
+
+IN DE APP
+• Je schema met zijn fases, je voortgang en elke geplande training stap voor stap
+• Verplaats een run, sla hem over of doe hem vandaag, met een reden die je assistent kan lezen
+• Een korte check-in als een run korter, langer of anders liep dan gepland
+• Een logboek voor ziekte en blessures, met een dagelijkse check-in
+• Sportvoeding: bewaar je gels en drankjes, noteer wat je nam, plan een lange run
+• Een agenda met runs en krachtsessies, ook in de iOS-agenda, en trends voor je afstand
+• Widgets voor het beginscherm en het toegangsscherm: je volgende run en de dagen tot je wedstrijd
+• Een Apple Watch-app en complicatie met je volgende runs en de komende week
+• Zes kleurthema's, elk licht of donker, met een bijpassend appicoon
+• Negen acties voor Siri en Opdrachten, zoals "Wat is mijn volgende run in Loopback"
+
+APPLE HEALTH
+Loopback leest uit Apple Health alleen de soorten gegevens die je wilt delen, en stuurt ze alleen naar je server:
+• Training (verplicht): trainingen met hun gps-route, hartslag, loopsnelheid, vermogen en looptechniek, en inspanningsscores, en je geboortejaar
+• Herstel: slaap, hartslag in rust, hartslagvariabiliteit, ademhalingsfrequentie, zuurstof in het bloed en polstemperatuur
+• Lichaam: gewicht, lichaamssamenstelling en VO2 max
+• Dagelijkse activiteit: stappen en verbruikte energie
+• Voeding: eten en drinken dat je in andere apps bijhoudt
+Deel je Herstel en meld je een blessure, dan kun je vragen om je asymmetrie en je snelheid bij het wandelen te zien. Die worden alleen dan gelezen en blijven op je iPhone.
+Loopback schrijft niets naar Apple Health. Je gezondheidsgegevens worden nooit voor reclame gebruikt en niet in iCloud bewaard.
+
+GOED OM TE WETEN
+• Je hebt iOS 26 nodig, een Apple Watch voor de trainingen en een Loopback Server. Installatiegids: loopback.ardenlab.dev/docs
+• De app bereikt je server via je thuisnetwerk, een privénetwerk zoals Tailscale of het internet. Gebruik HTTPS zodra de verbinding een netwerk verlaat dat je vertrouwt.
+• Loopback geeft geen medisch advies. Heb je een aandoening, overleg dan met een arts voordat je aan een trainingsprogramma begint.
+• Open source onder de MIT-licentie. Loopback is niet verbonden aan Anthropic of OpenAI.
 ```
 
 ### Portuguese (Portugal)
@@ -310,6 +367,58 @@ Planos de treino autoalojados
 corrida,correr,maratona,meia,10km,5km,treinador,intervalos,ritmo,relógio,prova,sono,homelab,mcp
 ```
 
+```text promo
+O teu assistente de IA escreve o plano, o Apple Watch recebe os treinos e cada corrida volta para um servidor que alojas tu. Precisa do teu próprio Loopback Server.
+```
+
+```text description
+O Loopback pega no plano de treino que o teu assistente de IA escreve, põe cada treino estruturado no teu Apple Watch e envia de volta as corridas que fizeste, para que o plano seguinte parta delas. Faz mais do que ler os teus dados: o plano volta ao teu pulso.
+
+ANTES DE INSTALAR
+O Loopback é a app para iPhone do Loopback Server, software de código aberto que alojas tu: em casa, num NAS ou num servidor alugado. Não há nenhum serviço onde criar conta, e sem servidor a app não faz nada. Precisas também da tua própria subscrição de um assistente de IA que se ligue ao teu servidor, como o Claude ou o ChatGPT. A app não tem IA dentro e o Loopback não tem subscrição.
+
+PORQUE É FEITO ASSIM
+• Usas a subscrição do assistente que já tens.
+• Tu decides que dados expões. O Treino vai sempre para o teu servidor. Recuperação, Corpo, Atividade diária e Nutrição têm cada um o seu interruptor, e o teu assistente só vê o que ligaste.
+• O teu histórico fica no teu servidor. O programador do Loopback não recebe nenhum dado teu.
+
+COMO FUNCIONA
+1. O teu assistente escreve um plano no teu servidor, a partir do teu histórico de treino.
+2. O Loopback agenda cada treino no teu Apple Watch: aquecimento, intervalos e retorno à calma, com alertas de ritmo ou de frequência cardíaca.
+3. Corres com a app Treino, como sempre. No Loopback não há nada para iniciar.
+4. No fim, o treino segue sozinho para o teu servidor, com percurso, parciais, frequência cardíaca e técnica de corrida, e é associado à sessão planeada.
+5. Os dados de sono e de recuperação seguem depois, se os partilhares.
+6. Falhaste uma sessão? Diz porquê, muda-a de dia ou salta-a, e o teu assistente pode ajustar o que vem a seguir.
+
+NA APP
+• O teu plano com as suas fases, o teu progresso e cada treino planeado passo a passo
+• Muda uma corrida de dia, salta-a ou fá-la hoje, com um motivo que o teu assistente pode ler
+• Um ponto de situação rápido quando uma corrida saiu mais curta, mais longa ou diferente do plano
+• Registo de doenças e lesões, com ponto de situação diário
+• Abastecimento: guarda os teus géis e bebidas, regista o que tomaste, planeia uma corrida longa
+• Calendário de corridas e sessões de força, também no do iOS, e tendências de distância
+• Widgets no ecrã principal e no ecrã bloqueado: a próxima corrida e os dias até à prova
+• App e complicação para o Apple Watch, com as próximas corridas e a semana que se segue
+• Seis temas de cor, em claro ou escuro, com ícone a condizer
+• Nove ações para a Siri e os Atalhos, como «Qual é a minha próxima corrida no Loopback»
+
+APPLE HEALTH
+O Loopback lê do Apple Health apenas os tipos de dados que escolhes partilhar, e envia-os apenas para o teu servidor:
+• Treino (obrigatório): treinos com percurso GPS, frequência cardíaca, velocidade, potência, técnica de corrida e avaliação do esforço, e o teu ano de nascimento
+• Recuperação: sono, frequência cardíaca em repouso e a sua variabilidade, frequência respiratória, oxigénio no sangue e temperatura do pulso
+• Corpo: peso, composição corporal e VO₂ máx
+• Atividade diária: passos e energia gasta
+• Nutrição: comida e bebida que registas noutras apps
+Se partilhares a Recuperação e registares uma lesão, podes pedir para ver a tua assimetria e a tua velocidade a andar. Só são lidas nessa altura e ficam no teu iPhone.
+O Loopback não escreve nada no Apple Health. Os teus dados de saúde nunca são usados para publicidade e não são guardados no iCloud.
+
+BOM SABER
+• Precisas do iOS 26, de um Apple Watch para os treinos e de um Loopback Server. Guia de instalação: loopback.ardenlab.dev/docs
+• A app chega ao teu servidor pela rede de casa, por uma rede privada como a Tailscale ou pela internet. Usa HTTPS se a ligação sair de uma rede em que confias.
+• O Loopback não dá aconselhamento médico. Se tiveres algum problema de saúde, fala com um médico antes de começares a treinar.
+• Código aberto sob a licença MIT. O Loopback não é afiliado da Anthropic nem da OpenAI.
+```
+
 ### Spanish
 
 The same texts would serve Spanish (Spain) and Spanish (Mexico). The app says
@@ -329,6 +438,58 @@ Entrena con tu propio servidor
 
 ```text keywords
 correr,carrera,maratón,10k,entrenador,intervalos,ritmo,reloj,sueño,homelab,mcp,código abierto
+```
+
+```text promo
+Tu asistente de IA escribe el plan, tu Apple Watch recibe los entrenamientos y cada carrera vuelve a un servidor que alojas tú. Necesitas tu propio Loopback Server.
+```
+
+```text description
+Loopback toma el plan de entrenamiento que escribe tu asistente de IA, pone cada entrenamiento estructurado en tu Apple Watch y envía de vuelta tus carreras terminadas para que el siguiente plan parta de ellas. Hace más que leer tus datos: el plan vuelve a tu muñeca.
+
+ANTES DE INSTALAR
+Loopback es la app para iPhone de Loopback Server, software de código abierto que alojas tú: en casa, en un NAS o en un servidor alquilado. No hay servicio en el que registrarse, y sin servidor la app no hace nada. También necesitas tu propia suscripción a un asistente de IA que se conecte a tu servidor, como Claude o ChatGPT. La app no lleva IA dentro y Loopback no tiene suscripción.
+
+POR QUÉ ESTÁ HECHA ASÍ
+• Usas la suscripción a tu asistente que ya tienes.
+• Tú decides qué datos expones. Entrenamiento va siempre a tu servidor. Recuperación, Cuerpo, Actividad diaria y Nutrición tienen cada una su interruptor, y tu asistente solo ve lo que has activado.
+• Tu historial vive en tu servidor. El desarrollador de Loopback no recibe ningún dato tuyo.
+
+CÓMO FUNCIONA
+1. Tu asistente escribe un plan en tu servidor, a partir de tu historial de entrenamiento.
+2. Loopback programa cada entrenamiento en tu Apple Watch: calentamiento, intervalos y vuelta a la calma, con alertas de ritmo o de pulso.
+3. Corres con la app Entreno, como siempre. En Loopback no hay nada que iniciar.
+4. Al terminar, el entrenamiento se sube solo a tu servidor, con ruta, parciales, pulso y técnica de carrera, y se empareja con la sesión planificada.
+5. Los datos de sueño y recuperación van detrás, si los compartes.
+6. ¿No has hecho una sesión? Di por qué, muévela u omítela, y tu asistente puede ajustar lo que viene después.
+
+EN LA APP
+• Tu plan con sus fases, tu progreso y cada entrenamiento planificado paso a paso
+• Mueve una carrera, omítela o hazla hoy, con un motivo que tu asistente puede leer
+• Una pregunta breve cuando una carrera salió más corta, más larga o distinta del plan
+• Registro de enfermedades y lesiones, con seguimiento diario
+• Avituallamiento: guarda tus geles y bebidas, anota lo que tomaste, planifica una tirada larga
+• Calendario de carreras y sesiones de fuerza, también en el de iOS, y tendencias de kilometraje
+• Widgets en la pantalla de inicio y la de bloqueo: tu próxima carrera y los días hasta la competición
+• App y complicación para el Apple Watch, con tus próximas carreras y la semana por delante
+• Seis temas de color, en claro u oscuro, con icono a juego
+• Nueve acciones para Siri y Atajos, como «Cuál es mi próxima carrera en Loopback»
+
+APPLE HEALTH
+Loopback lee de Apple Health solo los tipos de datos que decides compartir, y los envía solo a tu servidor:
+• Entrenamiento (obligatorio): entrenamientos con ruta GPS, frecuencia cardiaca, velocidad, potencia, técnica de carrera y valoración del esfuerzo, y tu año de nacimiento
+• Recuperación: sueño, frecuencia cardiaca en reposo y su variabilidad, frecuencia respiratoria, oxígeno en sangre y temperatura de la muñeca
+• Cuerpo: peso, composición corporal y VO2 máx.
+• Actividad diaria: pasos y energía quemada
+• Nutrición: comida y bebida que registras en otras apps
+Si compartes Recuperación y registras una lesión, puedes pedir ver tu asimetría y tu velocidad de la marcha. Solo se leen entonces y se quedan en tu iPhone.
+Loopback no escribe nada en Apple Health. Tus datos de salud nunca se usan para publicidad y no se guardan en iCloud.
+
+CONVIENE SABER
+• Necesitas iOS 26, un Apple Watch para los entrenamientos y un Loopback Server. Guía de instalación: loopback.ardenlab.dev/docs
+• La app llega a tu servidor por la red de casa, una red privada como Tailscale o internet. Usa HTTPS si la conexión sale de una red en la que confías.
+• Loopback no da consejo médico. Si tienes algún problema de salud, habla con un médico antes de empezar a entrenar.
+• Código abierto con licencia MIT. Loopback no está afiliado a Anthropic ni a OpenAI.
 ```
 
 ## URLs
@@ -720,9 +881,12 @@ Portuguese is complete, and from build 53 the app links to its privacy policy.
   it: some 29,000 symbols with Pulse in their name, and nothing that calls
   them. I did not look inside an archive made for the store. Unlinking it from Release
   would make "no third-party code" literally true.
-- **The listing has one description, in English.** The app is in four
-  languages now, and a listing language that is added needs a description of
-  its own. See [Other languages](#other-languages).
+- **The Dutch, Portuguese and Spanish store texts have not been read by a
+  native speaker**, apart from you for the Dutch. They follow the app's own
+  words. In bytes the Portuguese and the Spanish description are over 4,000
+  (see [Counts](#counts)); Apple states that limit in characters, where both
+  are under it. If App Store Connect refuses one, the line to drop first is
+  the one on themes. See [Other languages](#other-languages).
 - **Guideline 5.1.1(ix)** says apps "that require sensitive user information
   should be submitted by a legal entity". Many health apps in the store come
   from individual developers, so I mention it only as something a reviewer
@@ -747,10 +911,16 @@ keyword and review-note limits in bytes, the others in characters.
 | Subtitle, Dutch | Self-hosted AI-trainingsschema | 30 | 30 | 30 characters |
 | Subtitle, Dutch | Trainingsschema op je Watch | 27 | 27 | 30 characters |
 | Keywords, Dutch | hardlopen,hardloopschema… | 97 | 97 | 100 bytes |
+| Promotional text, Dutch | Je AI-assistent schrijft het schema,… | 164 | 164 | 170 characters |
+| Description, Dutch | Loopback neemt het trainingsschema dat… | 3948 | 3993 | 4000 characters |
 | Subtitle, Portuguese | Treino em servidor próprio | 26 | 27 | 30 characters |
 | Subtitle, Portuguese | Planos de treino autoalojados | 29 | 29 | 30 characters |
 | Keywords, Portuguese | corrida,correr,maratona… | 95 | 96 | 100 bytes |
+| Promotional text, Portuguese | O teu assistente de IA… | 164 | 165 | 170 characters |
+| Description, Portuguese | O Loopback pega no plano… | 3949 | 4118 | 4000 characters |
 | Subtitle, Spanish | Planes de entreno autoalojados | 30 | 30 | 30 characters |
 | Subtitle, Spanish | Entrena con tu propio servidor | 30 | 30 | 30 characters |
 | Keywords, Spanish | correr,carrera,maratón… | 93 | 96 | 100 bytes |
+| Promotional text, Spanish | Tu asistente de IA escribe… | 164 | 165 | 170 characters |
+| Description, Spanish | Loopback toma el plan de… | 3913 | 4024 | 4000 characters |
 | Review notes | Loopback is the client for… | 3927 | 3927 | 4000 bytes |
