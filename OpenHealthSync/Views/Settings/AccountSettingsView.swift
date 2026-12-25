@@ -64,7 +64,7 @@ struct AccountSettingsView: View {
                 if let note = session.serverCompatibility.message {
                     Label(note, systemImage: "exclamationmark.triangle.fill")
                         .font(.lbBody(.secondary))
-                        .foregroundStyle(session.serverCompatibility.isSevere ? LB.amber : .secondary)
+                        .foregroundStyle(session.serverCompatibility.isSevere ? LB.amber : LB.textSecondary)
                 }
             }
 

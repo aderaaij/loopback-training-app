@@ -10515,6 +10515,29 @@
         }
       }
     },
+    "How to update the server" : {
+      "comment" : "Link under the note that the server is older than the app needs. Opens the guide on the website.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo actualizar el servidor"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zo werk je de server bij"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como atualizar o servidor"
+          }
+        }
+      }
+    },
     "How was this block?" : {
       "comment" : "Above the star rating when a plan is wrapped up. A block is a training plan.",
       "localizations" : {
