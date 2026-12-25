@@ -1,7 +1,10 @@
 # App Store screenshots
 
 `screenshots/` holds the five images for the App Store listing, at the 6.9-inch
-iPhone size (1320 × 2868) — the only iPhone set the listing needs.
+iPhone size (1320 × 2868). App Store Connect requires the set for the medium
+display (1206 × 2622 or 1179 × 2556) and takes the large one as an optional
+set beside it: `screenshots/medium/` holds the five scaled to 1206 × 2622, made
+with `sips -z 2622 1206` from the large ones after every retake.
 `screenshots/watch/` holds the three of the watch app, which the listing needs
 too: see [Apple Watch screenshots](#apple-watch-screenshots).
 

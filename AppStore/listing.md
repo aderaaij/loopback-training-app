@@ -1,9 +1,11 @@
 # App Store submission pack
 
-Everything here is a candidate for you to review and enter in App Store Connect.
-Nothing in this file has been entered anywhere. Texts for App Store Connect sit in
+Most of what is here was entered in App Store Connect on 25 December 2026;
+[What is left for you](#what-is-left-for-you-in-order) says what was entered and
+what is still yours. Texts for App Store Connect sit in
 blocks like the ones below; `python3 AppStore/check-listing.py` counts each one
-against its limit, so run it again after you change a text.
+against its limit, so run it again after you change a text, and change it in
+App Store Connect too.
 
 Apple's rules were read on 10 December 2026 and are linked where they are used;
 the screenshot specifications and guidelines 2.3.3 and 2.4.1 were read on 25
@@ -21,40 +23,48 @@ The iPhone and Apple Watch screenshots in `AppStore/screenshots/` were taken on
 
 ## What is left for you, in order
 
-Decided already: the App Privacy answer is "Data Not Collected" (14 December
-2026), and the privacy manifest in the app says the same. See
-[App Privacy](#app-privacy).
+Entered in App Store Connect on 25 December 2026, and saved:
 
-1. **Declare your EU trader status.** It is not declared yet, and it is asked
-   once per account, before the first submission. See
-   [EU trader status](#eu-trader-status).
-2. **Upload the build you will submit.** Build 52 has no link to the privacy
-   policy, and guideline 5.1.1(i) asks for one "within the app in an easily
-   accessible manner". The build that goes to review has to carry the links
-   under Settings and on the sign-in screen: build 53 is the first that does.
-3. **Bring the privacy page up to date** with what the app reads and does
-   today. The list is under [Open points](#open-points). Review reads the policy
-   next to the Health permissions, so I would do this before submitting; that
-   order is my judgement.
-4. Choose a subtitle, read the description once as a stranger would, and choose
-   which listing languages to add. See [Name and subtitle](#name-and-subtitle)
-   and [Other languages](#other-languages).
-5. In App Store Connect, **App Information**: subtitle, category, content
-   rights, age rating.
-6. **App Compliance**: the medical device declaration and the trader status.
-7. **Pricing and Availability**: free, and the countries.
-8. **App Privacy**: the policy URL and "No, we do not collect data from this
-   app", then Publish.
-9. **The version page**: the iPhone screenshots (`AppStore/screenshots/`) and
-   the Apple Watch ones (`AppStore/screenshots/watch/`, under View All Sizes;
-   see [Screenshots](#screenshots)), promotional text, description, keywords,
-   support and marketing URL, copyright, the build, and the App Review
-   information.
-10. Check that the review server is up and that its sign-in works with the build
-    you submit, on a phone with an empty Health app if you can, and with a
-    paired Apple Watch if you can. Then submit.
-11. On the day of release, switch the site's support page and the README from
-    TestFlight to the App Store. See [URLs](#urls).
+- **App Information:** the subtitle in four languages (the first candidate of
+  each), Health & Fitness with Sports, the content rights answer and the age
+  rating, which came out at 9+.
+- **App Compliance:** not a regulated medical device. The page shows your
+  account as a non-trader for this app; see
+  [EU trader status](#eu-trader-status).
+- **Pricing and Availability:** free, in 174 countries or regions: all except
+  China mainland. See
+  [availability](#category-age-rating-copyright-price-availability).
+- **App Privacy:** the policy URL and "No, we do not collect data from this
+  app". Saved, not published.
+- **The version page, 1.0:** promotional text, description and keywords in
+  English, Dutch, Portuguese (Portugal) and Spanish (Spain); the support and
+  marketing URL; the copyright; five iPhone screenshots in the required size
+  and the same five in the large one; three Apple Watch screenshots; build 53;
+  the notes for App Review and the user name of the review account; manual
+  release.
+
+Left for you, in order:
+
+1. **App Privacy → Publish.** Publishing asks you to agree that the answers
+   are accurate. The answer is the one you decided on 14 December 2026; see
+   [App Privacy](#app-privacy).
+2. **The version page → App Review Information:** the password of the review
+   account, and your name, phone number and email address as the contact.
+   Check the user name that is there.
+3. **Merge site PR #27**, so the privacy page describes what build 53 does.
+   The list is under [Open points](#open-points). Review reads the policy next
+   to the Health permissions, so I would do this before submitting; that order
+   is my judgement.
+4. **Look at the name.** App Store Connect has "Loopback - Running Coach" with
+   a plain hyphen; the app, the README and this pack write it with an en dash.
+   It is left as you entered it. See [Name and subtitle](#name-and-subtitle).
+5. Read the description once as a stranger would, in the languages you read.
+6. Check that the review server is up and that its sign-in works with build
+   53, on a phone with an empty Health app if you can, and with a paired Apple
+   Watch if you can.
+7. **Add for Review**, then submit.
+8. On the day of release, switch the site's support page and the README from
+   TestFlight to the App Store. See [URLs](#urls).
 
 ## Name and subtitle
 
@@ -68,6 +78,10 @@ The name is settled:
 ```text name
 Loopback – Running Coach
 ```
+
+App Store Connect holds it as "Loopback - Running Coach", with a plain hyphen
+(seen on 25 December 2026). Both fit the limit; the en dash is what the app
+and the README write.
 
 Subtitle candidates. The name already carries "running" and "coach", so the
 subtitle is the place for the words the name lacks.
@@ -260,7 +274,8 @@ confirmed.
 What I would do: add **Dutch**, **Portuguese (Portugal)** and **Spanish
 (Spain)**, since someone who finds the app in one of them now opens an app in
 that language. Each needs a description of its own, and since
-25 December 2026 each has one below, with a promotional text. The one argument for
+25 December 2026 each has one below, with a promotional text. All three were
+added in App Store Connect that day. The one argument for
 adding Spanish (Mexico) as well is the second set of keywords it gives in the
 United States storefront. The app's Spanish is Spain's (`es-ES`), and I did not
 check what a phone set to Latin American Spanish shows.
@@ -519,7 +534,11 @@ transparency
 Guideline 2.3.3 wants them to show the app in use.
 
 **iPhone.** `AppStore/screenshots/` holds five at 1320 × 2868, one of the
-sizes Apple accepts for the large iPhones; smaller iPhones get them scaled. The
+sizes Apple accepts for the large iPhones. On 25 December 2026 the version page
+did not take that size in the set it requires: that set is "iPhone with Dynamic
+Island (medium display)", at 1206 × 2622 or 1179 × 2556, and the large display
+is an optional set beside it. `AppStore/screenshots/medium/` holds the same
+five scaled to 1206 × 2622 for the required set. Both sets are uploaded. The
 app is for iPhone only (`TARGETED_DEVICE_FAMILY = 1`), so no iPad set is asked
 for. They were retaken from build 52 on 25 December 2026. The map in
 the third shows a stretch from the middle of a real run of yours, well away
@@ -529,8 +548,8 @@ made up. `AppStore/README.md` says how it got there.
 **Apple Watch.** The app carries a watch app (`LoopbackWatch`), and Apple's
 page marks Apple Watch screenshots "Required for Apple Watch apps". I read that
 as covering a watch app that comes inside an iPhone app; the page does not say
-it in those words, and I could not look at the version page in App Store
-Connect to see whether it asks. One size is enough: Apple accepts 422 × 514,
+it in those words. The version page has an Apple Watch set for this app, and
+it took 416 × 496 (25 December 2026). One size is enough: Apple accepts 422 × 514,
 410 × 502, 416 × 496, 396 × 484, 368 × 448 and 312 × 390 pixels, and the size
 you pick has to be the same in every listing language.
 `AppStore/screenshots/watch/` holds three plain captures of the watch app at
@@ -594,14 +613,17 @@ has no clearance, registration or CE mark and makes no medical claim: **No**
 **Price.** Free. No in-app purchases, so the Paid Apps Agreement is not needed
 ([Set a price](https://developer.apple.com/help/app-store-connect/manage-app-pricing/set-a-price)).
 
-**Availability.** All countries or regions is the simple choice
+**Availability.** Set on 25 December 2026 to 174 of the 175 countries or
+regions: all except China mainland
 ([Availability](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/manage-availability-for-your-app-on-the-app-store)).
-One exception to look at: Apple's compliance page says some apps need an ICP
-filing number to be on the store in China mainland. I did not establish whether
-this app does; leaving China mainland out avoids the question.
+For China mainland App Store Connect asks this app for two filings, a Security
+Assessment and a declaration on AI-generated or synthetic content, and the app
+has neither. Its notices about them stay on the version page with China
+mainland left out. Adding it later is a tick under Manage Availability, once
+the filings exist.
 
-**Release.** I would choose manual release, so the site and the README can
-switch from TestFlight to the App Store at the same moment.
+**Release.** Manual release is set, so the site and the README can switch from
+TestFlight to the App Store at the same moment.
 
 ## App Review information
 
@@ -800,8 +822,9 @@ answers"), so that move can be made the same day.
 ## EU trader status
 
 This is your decision, and none of this is legal advice. On 25 December 2026
-it was not declared yet, going by what this pack was told; I cannot see the
-account.
+the app's App Compliance page said the developer "has identified itself as a
+non-trader for this app", so a declaration is in place. What follows is for
+checking that it is the one you mean.
 
 What it is: the EU's Digital Services Act makes Apple show contact details for
 every "trader" who distributes apps in the EU. App Store Connect asks every
@@ -835,7 +858,8 @@ charge for anything connected to Loopback. The status can be set per app later,
 so a future paid app need not change this one.
 
 Where: Business → Agreements → Compliance → Digital Services Act → Complete
-Compliance Requirements.
+Compliance Requirements. For this app alone: App Compliance → Digital Services
+Act → Get Started.
 
 ## Export compliance
 
@@ -885,9 +909,8 @@ Portuguese is complete, and from build 53 the app links to its privacy policy.
 - **The Dutch, Portuguese and Spanish store texts have not been read by a
   native speaker**, apart from you for the Dutch. They follow the app's own
   words. In bytes the Portuguese and the Spanish description are over 4,000
-  (see [Counts](#counts)); Apple states that limit in characters, where both
-  are under it. If App Store Connect refuses one, the line to drop first is
-  the one on themes. See [Other languages](#other-languages).
+  (see [Counts](#counts)); App Store Connect counts characters, and took all
+  three on 25 December 2026. See [Other languages](#other-languages).
 - **Guideline 5.1.1(ix)** says apps "that require sensitive user information
   should be submitted by a legal entity". Many health apps in the store come
   from individual developers, so I mention it only as something a reviewer
