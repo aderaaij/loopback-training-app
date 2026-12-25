@@ -181,6 +181,7 @@ private struct RunStart: View {
                     // A double tap of thumb and finger presses it.
                     .handGestureShortcut(.primaryAction)
                     .disabled(isOpening)
+                    .frame(maxWidth: .infinity)
                 } else {
                     Button {
                         Task { await open(workout) }
@@ -189,6 +190,7 @@ private struct RunStart: View {
                     }
                     .buttonStyle(.bordered)
                     .disabled(isOpening)
+                    .frame(maxWidth: .infinity)
                 }
 
                 if didNotOpen {

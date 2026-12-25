@@ -147,6 +147,114 @@ import Testing
     }
 }
 
+/// The note at the top of the Training tab: shown while the verdict warns,
+/// put away by the athlete for that pair of versions and no longer.
+@Suite struct ServerNoteOnTheTrainingTab {
+    private let minimum = ServerCompatibility.minimumServerVersion
+    private let required = ServerCompatibility.requiredServerVersion
+    private let known = ServerCompatibility.latestKnownServerVersion
+
+    private func behind(by patches: Int = 1) -> ServerVersion {
+        ServerVersion(required.major, required.minor, required.patch - patches)
+    }
+
+    @Test func nothingToSayIsNoNote() {
+        for verdict in [ServerCompatibility.compatible, .unknown] {
+            #expect(verdict.noteID == nil)
+            #expect(!verdict.showsNote(putAway: nil))
+            #expect(!verdict.showsNote(putAway: ""))
+            #expect(verdict.noteLink == nil)
+        }
+    }
+
+    @Test func aServerBehindShowsTheNoteWithTheGuide() throws {
+        try #require(required.patch > 0, "no older patch on this line to test with")
+        let verdict = ServerCompatibility.evaluate(behind())
+        #expect(verdict.showsNote(putAway: nil))
+        // An empty value is what the phone holds before any note was put away.
+        #expect(verdict.showsNote(putAway: ""))
+        #expect(verdict.noteLink == ServerCompatibility.updateGuide)
+    }
+
+    @Test func aNotePutAwayStaysAway() throws {
+        try #require(required.patch > 0, "no older patch on this line to test with")
+        let verdict = ServerCompatibility.evaluate(behind())
+        let putAway = try #require(verdict.noteID)
+        #expect(!verdict.showsNote(putAway: putAway))
+        // And is still away the next time the server gives the same answer.
+        #expect(!ServerCompatibility.evaluate(behind()).showsNote(putAway: putAway))
+    }
+
+    /// The server was updated, but not far enough: that is news.
+    @Test func itIsBackWhenTheServerMovedAndIsStillBehind() throws {
+        try #require(required.patch > 1, "no two older patches on this line to test with")
+        let putAway = try #require(ServerCompatibility.evaluate(behind(by: 2)).noteID)
+        #expect(ServerCompatibility.evaluate(behind(by: 1)).showsNote(putAway: putAway))
+    }
+
+    /// An update of the app that needs a newer server: the same server, held
+    /// against another version. The case the note is on the Training tab for.
+    @Test func itIsBackWhenTheAppNeedsMore() throws {
+        try #require(required.patch > 0, "no older patch on this line to test with")
+        let server = behind()
+        let before = ServerCompatibility.serverMissingFeatures(current: server, required: required)
+        let after = ServerCompatibility.serverMissingFeatures(
+            current: server,
+            required: ServerVersion(required.major, required.minor, required.patch + 1)
+        )
+        let putAway = try #require(before.noteID)
+        #expect(!before.showsNote(putAway: putAway))
+        #expect(after.showsNote(putAway: putAway))
+    }
+
+    /// Once the server has caught up there is no note, and one put away
+    /// before doesn't hide a later one about another pair of versions.
+    @Test func aServerThatCaughtUpHasNoNote() throws {
+        try #require(required.patch > 0, "no older patch on this line to test with")
+        let putAway = try #require(ServerCompatibility.evaluate(behind()).noteID)
+        #expect(!ServerCompatibility.evaluate(required).showsNote(putAway: putAway))
+    }
+
+    /// The app is the one behind: nothing on the server to update, so no
+    /// guide, and the note can be put away.
+    @Test func aNewerServerShowsTheNoteWithoutTheGuide() throws {
+        let verdict = ServerCompatibility.evaluate(ServerVersion(known.major, known.minor + 1, 0))
+        #expect(verdict.showsNote(putAway: nil))
+        #expect(verdict.noteLink == nil)
+        #expect(!verdict.showsNote(putAway: try #require(verdict.noteID)))
+    }
+
+    /// App and server don't understand each other: that note stays.
+    @Test func aSevereNoteCannotBePutAway() throws {
+        let ahead = ServerCompatibility.evaluate(ServerVersion(known.major + 1, 0, 0))
+        #expect(ahead.isSevere)
+        #expect(ahead.showsNote(putAway: try #require(ahead.noteID)))
+
+        let old = ServerCompatibility.serverTooOld(current: ServerVersion(0, 0, 9), minimum: minimum)
+        #expect(old.showsNote(putAway: try #require(old.noteID)))
+        #expect(old.noteLink == ServerCompatibility.updateGuide)
+    }
+
+    /// The three kinds of note never share a name, whatever the versions.
+    @Test func eachKindOfNoteHasItsOwnName() {
+        let a = ServerVersion(0, 1, 2), b = ServerVersion(0, 1, 3)
+        let names = [
+            ServerCompatibility.serverTooOld(current: a, minimum: b).noteID,
+            ServerCompatibility.serverMissingFeatures(current: a, required: b).noteID,
+            ServerCompatibility.serverNewer(current: a, appSupports: b).noteID,
+        ]
+        #expect(Set(names).count == 3)
+        #expect(!names.contains(nil))
+    }
+
+    @Test func theGuideIsOnTheAppsOwnSite() {
+        let guide = ServerCompatibility.updateGuide
+        #expect(guide.scheme == "https")
+        #expect(guide.host() == "loopback.ardenlab.dev")
+        #expect(guide.absoluteString.hasSuffix("/"))
+    }
+}
+
 @Suite struct ServerHealthPayload {
     private func decode(_ json: String) throws -> ServerHealth {
         try WorkoutAPIClient.decoder.decode(ServerHealth.self, from: Data(json.utf8))

@@ -20,6 +20,8 @@ struct TrainingTabView: View {
     @AppStorage(DataConsent.appStorageKey) private var domainsRaw: Int = DataDomains.required.rawValue
     @Environment(TimeAwayStore.self) private var timeAway
     @Environment(RunCheckInStore.self) private var runCheckIns
+    @Environment(SessionStore.self) private var session: SessionStore?
+    @AppStorage(ServerCompatibility.putAwayNoteKey) private var serverNotePutAway = ""
     @Query private var feedbackEntries: [WorkoutFeedback]
     @State private var viewMode: ViewMode = .timeline
     @State private var selectedDate: Date?
@@ -130,6 +132,16 @@ struct TrainingTabView: View {
                     if scheduleManager.refreshFailed {
                         LBSection(bare: true, gap: LB.Space.md) {
                             RefreshFailedNote()
+                                .listRowInsets(EdgeInsets())
+                                .listRowBackground(Color.clear)
+                                .listRowSeparator(.hidden)
+                        }
+                    }
+
+                    // The server is older than this build needs.
+                    if let session, ServerNoteBanner.isShown(session, putAway: serverNotePutAway) {
+                        LBSection(bare: true, gap: LB.Space.md) {
+                            ServerNoteBanner(compatibility: session.serverCompatibility)
                                 .listRowInsets(EdgeInsets())
                                 .listRowBackground(Color.clear)
                                 .listRowSeparator(.hidden)
