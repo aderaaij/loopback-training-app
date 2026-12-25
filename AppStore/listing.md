@@ -521,9 +521,10 @@ Guideline 2.3.3 wants them to show the app in use.
 **iPhone.** `AppStore/screenshots/` holds five at 1320 × 2868, one of the
 sizes Apple accepts for the large iPhones; smaller iPhones get them scaled. The
 app is for iPhone only (`TARGETED_DEVICE_FAMILY = 1`), so no iPad set is asked
-for. They were retaken from build 52 on 25 December 2026. The run in
-the third shows the route the seeder draws, a few straight stretches, where the
-image before it had a stretch of a real run.
+for. They were retaken from build 52 on 25 December 2026. The map in
+the third shows a stretch from the middle of a real run of yours, well away
+from where that run started and ended; the run around it and its figures are
+made up. `AppStore/README.md` says how it got there.
 
 **Apple Watch.** The app carries a watch app (`LoopbackWatch`), and Apple's
 page marks Apple Watch screenshots "Required for Apple Watch apps". I read that
