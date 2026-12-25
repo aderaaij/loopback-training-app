@@ -213,11 +213,16 @@ kilometres, the status bar clean at 9:41. These are the steps of the last retake
     Stop the server, stop Postgres (`"$pg/pg_ctl" stop -D "$demo/pgdata"`) and
     delete the `$demo` folder.
 
-The route in `raw/03-run-top.png` is the one the seeder draws: an out-and-back
-line of straight stretches along the Lisbon riverfront, from Alcântara towards
-Belém. An earlier image (November 2026) showed a stretch of a real run instead,
-swapped into `routeWaypoints` in `OpenHealthSync/Debug/DebugWorkoutSeeder.swift`
-locally and never committed, in case that is wanted again.
+The route in `raw/03-run-top.png` is a stretch of a real run, not the one the
+seeder draws (straight stretches along the Lisbon riverfront). For the capture
+its waypoints took the place of the six entries of `routeWaypoints` in
+`OpenHealthSync/Debug/DebugWorkoutSeeder.swift`, locally and before the build of
+step 2: about 5 km one way and well away from where the run started and ended,
+so that the seeder's out-and-back of up to 10 km stays on it. The coordinates
+are never committed: restore the seeder
+(`git checkout -- OpenHealthSync/Debug/DebugWorkoutSeeder.swift`) before
+committing the images, and delete the build folder, which holds them too.
+Step 10 takes them out of the simulator and off the demo server.
 
 ## Apple Watch screenshots
 
