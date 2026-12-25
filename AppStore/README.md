@@ -53,7 +53,19 @@ the seeder locally; the seeder in the repo draws a generic riverfront line.
 | `social/app.png` | 1280 × 640 | This repository's social preview on GitHub |
 | `social/server.png` | 1280 × 640 | The server repository's social preview on GitHub |
 | `social/og.png` | 1200 × 630 | The website's link preview; copied to `public/og.png` in the site repository |
+| `social/loop.webp` | 1280 × 720 | The animation under "How it works" in this repository's README; the server repository's README has a copy in `.github/assets/` |
 
 GitHub has no API for a repository's social preview: upload the file by hand under
 the repository's Settings → General → Social preview. Render these again after
 retaking a capture, then copy `og.png` to the site and upload the two cards again.
+
+`social/loop.webp` is not drawn from the captures. It is twelve seconds of the Loopback
+film, an animation with a made-up athlete and made-up runs, which is rendered from the
+films project kept outside this repository; the film itself is on the website. It is an
+animated WebP because a GIF of the same picture is six times the size. From the loop's
+master:
+
+```sh
+ffmpeg -i MASTER.mp4 -vf "fps=30,hqdn3d=3:2:6:4,scale=1280:720:flags=lanczos" frames/f-%04d.png
+img2webp -loop 0 -lossy -q 66 -m 6 -d 33 -kmin 0 -kmax 0 frames/f-*.png -o AppStore/social/loop.webp
+```

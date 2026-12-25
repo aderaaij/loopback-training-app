@@ -12,6 +12,10 @@ There is no AI built into Loopback and no Loopback subscription: the coach is th
 
 ## How it works
 
+[![Twelve seconds of the loop on a running track: the coach writes the plan, the server keeps it, the iPhone sends it to the Apple Watch, you run, and the run goes back](AppStore/social/loop.webp)](https://loopback.ardenlab.dev/#loop-title)
+
+[Watch the film](https://loopback.ardenlab.dev/#loop-title) (70 seconds, with sound).
+
 1. **The coach writes a plan.** An AI assistant connected to your server builds a training plan and queues workouts, using your history as context.
 2. **The app sends it to your watch.** Structured workouts with warm-up, intervals, cooldown and pace or heart-rate alerts are scheduled on Apple Watch.
 3. **You run.** The run is waiting in the Workout app on your Apple Watch: you start it there, and the watch records it as usual. Loopback's watch app can open it there for you.
