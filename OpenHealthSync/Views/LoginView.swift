@@ -160,6 +160,19 @@ struct LoginView: View {
                         .disabled(tokenDisabled)
                 }
             }
+
+            // Within reach before anything is shared: signing in is what
+            // starts the sync.
+            LBSection(bare: true) {
+                Link(destination: SiteLinks.privacy) {
+                    Text("Privacy Policy")
+                        .font(.lbBody(.secondary))
+                        .frame(maxWidth: .infinity)
+                }
+                .tint(LB.textSecondary)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+            }
         }
         .lbList()
         .navigationTitle("Sign In")

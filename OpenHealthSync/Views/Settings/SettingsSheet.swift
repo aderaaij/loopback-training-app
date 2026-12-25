@@ -124,6 +124,25 @@ struct SettingsSheet: View {
                     }
                 }
 
+                // Pages on the app's website, opened in the browser. The
+                // privacy policy has to be within reach inside the app.
+                LBSection("About") {
+                    siteLink(
+                        SiteLinks.privacy,
+                        systemImage: "hand.raised.fill",
+                        tint: LB.blue,
+                        title: "Privacy Policy",
+                        subtitle: String(localized: "What the app reads & where it goes", comment: "Under “Privacy Policy” in Settings: what that page is about.")
+                    )
+                    siteLink(
+                        SiteLinks.support,
+                        systemImage: "questionmark.circle.fill",
+                        tint: LB.green,
+                        title: "Support",
+                        subtitle: String(localized: "Help & reporting a problem", comment: "Under “Support” in Settings: what that page is about.")
+                    )
+                }
+
                 LBSection(bare: true) {
                     brandFooter
                         .listRowBackground(Color.clear)
@@ -148,6 +167,26 @@ struct SettingsSheet: View {
                 }
             }
         }
+    }
+
+    // MARK: - Links to the website
+
+    /// A row that leaves the app for a page of its website, with an arrow
+    /// where the rows above have their chevron.
+    private func siteLink(
+        _ url: URL, systemImage: String, tint: Color, title: LocalizedStringKey, subtitle: String
+    ) -> some View {
+        Link(destination: url) {
+            HStack(spacing: LB.Space.md) {
+                PreferenceRow(systemImage: systemImage, tint: tint, title: title, subtitle: subtitle)
+                Spacer(minLength: 0)
+                Image(systemName: "arrow.up.right")
+                    .font(.lbBody(.secondary, .semibold))
+                    .foregroundStyle(LB.textMuted)
+                    .accessibilityHidden(true)
+            }
+        }
+        .accessibilityAddTraits(.isLink)
     }
 
     // MARK: - Brand Footer

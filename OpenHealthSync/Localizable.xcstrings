@@ -2425,6 +2425,28 @@
         }
       }
     },
+    "About" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acerca de la app"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over de app"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acerca da app"
+          }
+        }
+      }
+    },
     "About these figures" : {
       "comment" : "Opens the explanation of the measurements on a card.",
       "localizations" : {
@@ -10043,6 +10065,29 @@
         }
       }
     },
+    "Help & reporting a problem" : {
+      "comment" : "Under “Support” in Settings: what that page is about.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayuda y cómo informar de un problema"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hulp en een probleem melden"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajuda e como comunicar um problema"
+          }
+        }
+      }
+    },
     "Hide for this injury" : {
       "comment" : "In the menu of the card about how the athlete walks during an injury: takes the card away.",
       "localizations" : {
@@ -16918,6 +16963,28 @@
         }
       }
     },
+    "Privacy Policy" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Política de privacidad"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacybeleid"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Política de privacidade"
+          }
+        }
+      }
+    },
     "Product" : {
       "localizations" : {
         "es-ES" : {
@@ -21342,6 +21409,28 @@
         }
       }
     },
+    "Support" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soporte"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Support"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suporte"
+          }
+        }
+      }
+    },
     "Surfing" : {
       "comment" : "Kind of workout.",
       "localizations" : {
@@ -25609,6 +25698,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O que deve o treinador ver?"
+          }
+        }
+      }
+    },
+    "What the app reads & where it goes" : {
+      "comment" : "Under “Privacy Policy” in Settings: what that page is about.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué lee la app y adónde va"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat de app leest en waar het heen gaat"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que a app lê e para onde vai"
           }
         }
       }
