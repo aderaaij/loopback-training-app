@@ -29,9 +29,10 @@ something is my judgement and not a rule, it says so.
 7. **App Compliance**: the medical device declaration and the trader status.
 8. **Pricing and Availability**: free, and the countries.
 9. **App Privacy**: the policy URL and the questionnaire, then Publish.
-10. **The version page**: screenshots (`AppStore/screenshots/`), promotional
-    text, description, keywords, support and marketing URL, copyright, the build,
-    and the App Review information.
+10. **The version page**: screenshots (`AppStore/screenshots/`, and the Apple
+    Watch ones in `AppStore/screenshots/watch/` under View All Sizes),
+    promotional text, description, keywords, support and marketing URL,
+    copyright, the build, and the App Review information.
 11. Check that the review server is up and that its sign-in works with the build
     you submit, on a phone with an empty Health app if you can. Then submit.
 
