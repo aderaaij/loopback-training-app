@@ -12,11 +12,12 @@ Facts about the app come from the code at build 52 (commit `00e7aad` on `main`,
 checked on 25 December 2026) and from the README. Where something is my
 judgement and not a rule, it says so.
 
-Three changes were on their way when this was written, and the pack describes
-the app as if they were in: links to the privacy policy and the support page in
-the app, Apple Watch screenshots, and new iPhone screenshots. Each place that
-leans on one of them has a comment in the source of this file that starts with
-`pending:`. Check those before you rely on the sentence next to them.
+The pack describes the app as it is with three changes that were open pull
+requests on 25 December 2026: the links to the privacy policy and the support
+page (#247), the note on the Training tab about a server that is behind (#248)
+and the watch app's button in the middle (#249). Build 53 is made from them.
+The iPhone and Apple Watch screenshots in `AppStore/screenshots/` were taken on
+25 December 2026.
 
 ## What is left for you, in order
 
@@ -30,8 +31,7 @@ Decided already: the App Privacy answer is "Data Not Collected" (14 December
 2. **Upload the build you will submit.** Build 52 has no link to the privacy
    policy, and guideline 5.1.1(i) asks for one "within the app in an easily
    accessible manner". The build that goes to review has to carry the links
-   under Settings and on the sign-in screen.
-   <!-- pending: the links are on the branch privacy-and-support-links (858a322), not on main. Check that they are merged and which build number carries them, and name that build here. -->
+   under Settings and on the sign-in screen: build 53 is the first that does.
 3. **Bring the privacy page up to date** with what the app reads and does
    today. The list is under [Open points](#open-points). Review reads the policy
    next to the Health permissions, so I would do this before submitting; that
@@ -342,8 +342,8 @@ Checked on 25 December 2026; each answered 200.
 | Privacy Policy URL | `https://loopback.ardenlab.dev/privacy/` | The policy, effective 23 December 2026. |
 
 The app links to the same privacy and support addresses, under Settings, and to
-the privacy policy on the sign-in screen.
-<!-- pending: on the branch privacy-and-support-links (858a322) the two addresses are in OpenHealthSync/Models/SiteLinks.swift. Check after the merge that they equal the table above. -->
+the privacy policy on the sign-in screen. They are in
+`OpenHealthSync/Models/SiteLinks.swift` and equal the table above.
 
 The support page sends people to TestFlight for the app, and so does the
 README. Change both to the App Store once the app is live; the support page is
@@ -360,8 +360,9 @@ Guideline 2.3.3 wants them to show the app in use.
 **iPhone.** `AppStore/screenshots/` holds five at 1320 × 2868, one of the
 sizes Apple accepts for the large iPhones; smaller iPhones get them scaled. The
 app is for iPhone only (`TARGETED_DEVICE_FAMILY = 1`), so no iPad set is asked
-for.
-<!-- pending: the five iPhone screenshots are being retaken. Check that AppStore/screenshots/01.png to 05.png are the new ones, that there are still five, and that they are still 1320 × 2868. -->
+for. They were retaken from build 52 on 25 December 2026. The run in
+the third shows the route the seeder draws, a few straight stretches, where the
+image before it had a stretch of a real run.
 
 **Apple Watch.** The app carries a watch app (`LoopbackWatch`), and Apple's
 page marks Apple Watch screenshots "Required for Apple Watch apps". I read that
@@ -371,8 +372,8 @@ Connect to see whether it asks. One size is enough: Apple accepts 422 × 514,
 410 × 502, 416 × 496, 396 × 484, 368 × 448 and 312 × 390 pixels, and the size
 you pick has to be the same in every listing language.
 `AppStore/screenshots/watch/` holds three plain captures of the watch app at
-416 × 496. On the version page they go in under View All Sizes.
-<!-- pending: the Apple Watch screenshots are being made in another change, and "under View All Sizes" is that change's word, not something I read. Check that AppStore/screenshots/watch/ exists with three captures of 416 × 496 and no alpha channel. -->
+416 × 496. On the version page they go in under View All Sizes. They
+have no alpha channel, which App Store Connect refuses.
 
 ## Category, age rating, copyright, price, availability
 
@@ -410,7 +411,6 @@ The answers that are true for this app:
 | Contests | None | Nobody competes with anybody. |
 | Age Categories and Override | Not Applicable | Not made for kids, no reason to raise it. |
 
-<!-- pending: "open in Safari" in the Unrestricted Web Access row holds for the branch privacy-and-support-links (858a322), where the links are SwiftUI Link views. Check that the merged change still opens them outside the app and not in a web view inside it. -->
 
 Result: **9+** (A10 in Brazil, All in Korea, 12+ in Vietnam). Nike Run Club and
 Runkeeper showed 9+ in the United States store on 10 December 2026; Strava and
@@ -494,7 +494,6 @@ OTHER
 Camera: only to scan the sign-in QR code of the user's server, a link on loopback.ardenlab.dev (the associated domain). Calendar: only if the user switches on "Show in iOS Calendar"; full access, because the app updates and removes the events it added. Photos: add only, to save the picture of a run. Notifications: local only. The privacy policy is linked in Settings and on the sign-in screen. No AI model is in the app and it sends nothing to an AI provider; users connect their own assistant to their own server. No purchases, ads, analytics or tracking. Source code: https://github.com/aderaaij/loopback-training-app
 ```
 
-<!-- pending: "The privacy policy is linked in Settings and on the sign-in screen" in the notes holds once the links are in the build you submit. The brief for this pack placed them under Settings, Account; on the branch privacy-and-support-links (858a322) they are in a section About on the Settings screen itself, and the wording above fits both. -->
 
 What changed in the notes since build 25, and why:
 
@@ -543,9 +542,12 @@ signed in to the review server:
   declining Health access.
 - The watch app on a paired Apple Watch: that the next runs arrive and that
   Open in Workout opens one.
-- That the app runs on an iPad. Guideline 2.4.1 says "iPhone apps should run on
-  iPad whenever possible", and as far as I know review can happen on one. The
-  app is for iPhone only and I have not seen it on an iPad.
+- The app on a real iPad. Guideline 2.4.1 says "iPhone apps should run on
+  iPad whenever possible", and as far as I know review can happen on one. In
+  the iPad (A16) simulator on 25 December 2026 a debug build of the build 53
+  branch started in its iPhone-sized window, showed the sign-in screen, and
+  with a made-up session reached the Apple Health sheet and the question about
+  notifications. Nothing past those was tried there.
 
 The account-deletion argument is about who controls the account, not about who
 stores the data: "we hold no data" is not what the guideline asks. Apple's own
@@ -694,46 +696,21 @@ the U.S. government"; I did not work out whether that applies to you
 
 Checked again at build 52. None is fixed here. Three points of build 25 are
 gone: the app now asks Apple Health for the running dynamics it sends,
-Portuguese is complete, and the app links to its privacy policy.
-<!-- pending: the third holds once the branch privacy-and-support-links (858a322) is merged and in the build you submit. Build 52 has no such link. -->
+Portuguese is complete, and from build 53 the app links to its privacy policy.
 
-- **The privacy page is behind the app.** This is the page of 23 December
-  2026, read from the site's source and from the live page on 25 December,
-  held against what the app reads and sends at build 52:
-  - It does not mention the **date of birth**. The app asks Apple Health for it
-    during onboarding and sends the year of birth and the age to the server as
-    a note for the coach (`OnboardingModel.swift`, `DataDomains.swift`). Either
-    the page gains a line or the app stops.
-  - It describes **a diagnostic network log** "kept on your device". Release
-    builds have none: the log and its screen are compiled into debug builds
-    only (`WorkoutAPIClient.swift`, `AdvancedSettingsView.swift`).
-  - It does not mention **the Calendar option** ("Show in iOS Calendar"), which
-    writes the titles, times and notes of planned sessions to a calendar named
-    Loopback in the phone's default calendar account, and that account may
-    sync (`CalendarSync.swift`).
-  - It covers the watch app and not **the widgets**, which show the next runs
-    and the race on the Home Screen and the Lock Screen, from a file the app
-    keeps on the phone and removes on sign-out.
-  - It says that data already synced "stays on your Loopback Server until it is
-    deleted there". Sleep, weight, body fat, lean body mass and VO2 max that
-    the user **deletes in Apple Health** now leave the server too
-    (`HealthDeletionSync.swift`). For that the app keeps a list on the phone of
-    what each reading was, outside the phone's backup.
-  - Under Training it does not say that a workout is sent with **what Apple
-    Health noted about it**: its metadata as Health holds it, such as the
-    temperature and humidity and whether it was indoors
-    (`WorkoutExtractor.swift`).
-  - It names what the user types by examples. Not among them: the
-    **onboarding answers** (the goal and its date, whether 30 minutes of
-    running is possible, earlier injuries, the days available), **shoes**, and
-    the **strength app** named in Settings, which the server is told.
-  - Smaller, and my judgement whether the page needs them: the user's
-    **heart-rate zones**, read with a workout on iOS 27 and only shown
-    (`HeartRateZones.swift`); the **GPX file** of a run, made on the phone and
-    sent where the user sends it, like the picture that does have a paragraph;
-    **notifications**, all made on the phone; **Siri and Shortcuts**, where
-    Apple handles what is said; and the button that opens the user's assistant
-    app, which puts a message on the **clipboard** for them to paste.
+- **The privacy page is behind the app until site PR #27 is merged.** The
+  live page is the one of 23 December 2026. The pull request, opened on
+  25 December, adds what the page lacked against build 52: the date of birth
+  read during onboarding (the year of birth and the age go to the server), what
+  Apple Health noted about a workout (temperature, humidity, indoors), the
+  Calendar option, the onboarding answers, shoes and the strength app, the
+  readings deleted in Apple Health that leave the server and the list the app
+  keeps for that, the widgets, reminders with Siri and Shortcuts, and the GPX
+  file and the message for the assistant app. It drops the diagnostic network
+  log, which only debug builds have. Left out, as my judgement: the heart-rate
+  zones, which are read with a workout on iOS 27 and only shown. Merge it
+  before submitting; the page then carries 25 December 2026 as its date, and
+  the row under [URLs](#urls) wants the same date.
 - **Accounts by invitation.** The account-deletion note rests on the app having
   no account creation. That still holds, but a person can now make their own
   account on a page of the server, and cannot delete it without the
