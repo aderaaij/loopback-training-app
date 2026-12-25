@@ -139,6 +139,9 @@ nonisolated struct NextRunSnapshot: Codable, Equatable, Sendable {
         let count: Int?
     }
 
+    /// How many races the app writes for Edit Widget to offer.
+    static let raceLimit = 12
+
     /// How many runs the app writes. The widget shows three at most; the
     /// rest are for the days it goes without the app being opened.
     static let limit = 7
@@ -154,6 +157,11 @@ nonisolated struct NextRunSnapshot: Codable, Equatable, Sendable {
     /// medium Race Countdown widget lists beside the count. Nil when there
     /// are none, and in a snapshot from a build that didn't write them.
     var tuneUps: [Race]?
+
+    /// Every race still ahead, "A" and "B" alike, soonest first: what Edit
+    /// Widget offers to count down to. Nil when there are none, and in a
+    /// snapshot from a build that didn't write them.
+    var races: [Race]?
 
     /// The strength sessions still to do, soonest first. Apart from the runs,
     /// so a watch app of an older build, which would take one for a run,
@@ -325,9 +333,33 @@ nonisolated extension NextRunSnapshot.Race {
         return calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: date).day
     }
 
+    /// What Edit Widget stores when the athlete picks this race: its day and
+    /// its name, which is how `NextRunSnapshot.counting(on:)` finds it again.
+    var choiceId: String { "\(year)-\(month)-\(day)-\(name)" }
+
     /// The same race, whatever else two plans say about it.
     func isSameRace(as other: NextRunSnapshot.Race) -> Bool {
         name == other.name && year == other.year && month == other.month && day == other.day
+    }
+}
+
+nonisolated extension NextRunSnapshot {
+    /// The snapshot as the Race Countdown widget reads it when the athlete
+    /// picked the race `id` in Edit Widget: that race is the one counted down
+    /// to, and the races on the way to it are those listed before it. Itself
+    /// when nothing was picked, or the race picked has gone by or is no
+    /// longer in the plans: the widget then goes back to the next main race.
+    func counting(on id: String?, at now: Date, calendar: Calendar) -> NextRunSnapshot {
+        guard let id, let chosen = races?.first(where: { $0.choiceId == id }),
+              let days = chosen.daysLeft(at: now, calendar: calendar), days >= 0,
+              let last = chosen.startOfDay(in: calendar) else { return self }
+        var focused = self
+        focused.race = chosen
+        let before = (races ?? []).filter {
+            !$0.isSameRace(as: chosen) && ($0.startOfDay(in: calendar) ?? .distantFuture) <= last
+        }
+        focused.tuneUps = before.isEmpty ? nil : before
+        return focused
     }
 }
 

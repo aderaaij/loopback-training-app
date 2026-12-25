@@ -279,6 +279,80 @@ struct RaceCountdownTests {
         #expect(made([], known: true).tuneUps == nil)
     }
 
+    // MARK: - Picking a race
+
+    private static let spring = NextRunSnapshot.Race(name: "Spring 10K", year: 2027, month: 3, day: 14)
+
+    private static var picking: NextRunSnapshot {
+        NextRunSnapshot(
+            runs: [], race: race("Marathon", month: 12, day: 31),
+            tuneUps: [race("Half", month: 12, day: 24)],
+            races: [
+                race("Half", month: 12, day: 24), race("Mid 5K", month: 12, day: 28),
+                race("Marathon", month: 12, day: 31), spring,
+            ]
+        )
+    }
+
+    @Test func aPickedRaceIsTheOneCountedDownToWithTheRacesBeforeItOnTheWay() {
+        let snapshot = Self.picking.counting(
+            on: Self.spring.choiceId, at: Self.moment(20), calendar: Self.calendar
+        )
+        #expect(snapshot.race?.name == "Spring 10K")
+        #expect(snapshot.tuneUps?.map(\.name) == ["Half", "Mid 5K", "Marathon"])
+        #expect(RaceCountdown.later(in: snapshot, at: Self.moment(20), calendar: Self.calendar).count == RaceCountdown.maxLater)
+    }
+
+    @Test func aPickedRaceInTheMiddleLeavesTheLaterOnesOut() {
+        let snapshot = Self.picking.counting(
+            on: Self.race("Half", month: 12, day: 24).choiceId, at: Self.moment(20), calendar: Self.calendar
+        )
+        #expect(snapshot.race?.name == "Half")
+        #expect(snapshot.tuneUps == nil)
+    }
+
+    @Test func withoutAPickOrWithOneThatCannotBeFoundTheNextMainRaceStays() {
+        let snapshot = Self.picking
+        #expect(snapshot.counting(on: nil, at: Self.moment(20), calendar: Self.calendar) == snapshot)
+        #expect(snapshot.counting(on: "next", at: Self.moment(20), calendar: Self.calendar) == snapshot)
+        #expect(snapshot.counting(on: "2026-12-1-Gone", at: Self.moment(20), calendar: Self.calendar) == snapshot)
+    }
+
+    @Test func aPickedRaceThatHasGoneByGivesWayToTheNextMainRace() {
+        let id = Self.race("Half", month: 12, day: 24).choiceId
+        let snapshot = Self.picking
+        #expect(snapshot.counting(on: id, at: Self.moment(24, 20), calendar: Self.calendar).race?.name == "Half")
+        #expect(snapshot.counting(on: id, at: Self.moment(25), calendar: Self.calendar) == snapshot)
+    }
+
+    @Test func theRacesToPickFromTravelInTheSnapshotAndStayUntilThePlansAreRead() throws {
+        let races = [Self.race("Half", month: 12, day: 24), Self.race("Marathon", month: 12, day: 31)]
+        let snapshot = NextRunSnapshot(runs: [], race: races[1], races: races)
+        let data = try JSONEncoder().encode(snapshot)
+        #expect(try JSONDecoder().decode(NextRunSnapshot.self, from: data).races == races)
+        #expect(try JSONDecoder().decode(NextRunSnapshot.self, from: Data(#"{"runs":[]}"#.utf8)).races == nil)
+
+        func made(_ races: [NextRunSnapshot.Race], known: Bool) -> NextRunSnapshot {
+            NextRunSnapshot.make(
+                sessions: [], listedSessions: [], plannedShoes: [:], shoeNames: nil,
+                race: races.last, races: races, raceKnown: known, previous: snapshot
+            )
+        }
+        #expect(made([], known: false).races == races)
+        #expect(made([], known: true).races == nil)
+        let many = (1...20).map { Self.race("R\($0)", month: 12, day: min($0 + 10, 31)) }
+        #expect(made(many, known: true).races?.count == NextRunSnapshot.raceLimit)
+    }
+
+    @Test func everyRaceAheadIsListedSoonestFirstWhateverItsKind() throws {
+        let plans: [NextRunSnapshot.RacePlan] = [.init(name: "Plan", races: [
+            try day("2026-12-31", name: "Marathon"), try day("2026-12-24", name: "Half", main: false),
+            try day("2026-12-01", name: "Gone", main: false),
+        ])]
+        let all = NextRunSnapshot.Race.allAhead(among: plans, at: Self.moment(20), calendar: Self.calendar)
+        #expect(all.map(\.name) == ["Half", "Marathon"])
+    }
+
     // MARK: - What the race aims for, and beside the count
 
     @Test func readsWhatTheRaceAimsFor() throws {

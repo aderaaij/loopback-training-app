@@ -5126,24 +5126,24 @@
         }
       }
     },
-    "Choose what the medium widget shows beside the count." : {
+    "Choose the race to count down to, and what the medium widget shows beside the count." : {
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige qué muestra el widget mediano junto a la cuenta atrás."
+            "value" : "Elige la carrera para la cuenta atrás y qué muestra el widget mediano junto a ella."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kies wat de middelgrote widget naast het aftellen laat zien."
+            "value" : "Kies de wedstrijd om naar af te tellen en wat de middelgrote widget daarnaast laat zien."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escolhe o que o widget médio mostra ao lado da contagem."
+            "value" : "Escolhe a prova para a contagem e o que o widget médio mostra ao lado."
           }
         }
       }
@@ -13323,6 +13323,28 @@
         }
       }
     },
+    "Next main race" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próxima carrera principal"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eerstvolgende hoofdwedstrijd"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próxima prova principal"
+          }
+        }
+      }
+    },
     "Next Run" : {
       "localizations" : {
         "es-ES" : {
@@ -17163,6 +17185,29 @@
         }
       }
     },
+    "Race" : {
+      "comment" : "The name of the setting in Edit Widget that picks which race the Race Countdown widget counts down to, and of what is picked.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carrera"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wedstrijd"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prova"
+          }
+        }
+      }
+    },
     "Race Countdown" : {
       "comment" : "The Race Countdown widget's name where widgets are picked, and over its lines on the Lock Screen when there is no race to count down to.",
       "localizations" : {
@@ -17980,6 +18025,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O ritmo guiado segue a distância que o relógio mede, que costuma ser um pouco maior do que a do percurso. Mantém-te ligeiramente à frente para cruzares a meta a tempo."
+          }
+        }
+      }
+    },
+    "The race your plan builds to" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La carrera a la que se dirige tu plan"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De wedstrijd waar je plan naartoe werkt"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A prova para a qual o teu plano trabalha"
           }
         }
       }
