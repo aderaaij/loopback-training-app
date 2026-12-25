@@ -73,6 +73,7 @@ final class NextRunWidgetWriter {
         let now = Date()
         let race = NextRunSnapshot.Race.next(among: plans, at: now, calendar: .current, units: units)
         let tuneUps = NextRunSnapshot.Race.onTheWay(among: plans, to: race, at: now, calendar: .current, units: units)
+        let races = NextRunSnapshot.Race.allAhead(among: plans, at: now, calendar: .current, units: units)
 
         let previous = NextRunStore.read()
         var snapshot = NextRunSnapshot.make(
@@ -82,6 +83,7 @@ final class NextRunWidgetWriter {
             shoeNames: names,
             race: race,
             tuneUps: tuneUps,
+            races: races,
             raceKnown: scheduleManager.didLoadActivePlans,
             strength: NextRunSnapshot.Strength.ahead(in: scheduleManager.calendarEntries, at: now, calendar: .current),
             strengthKnown: scheduleManager.didLoadAgenda,
@@ -134,6 +136,7 @@ nonisolated extension NextRunSnapshot {
     ///   - shoeNames: pair → its name; nil while the pairs aren't loaded.
     ///   - race: the race the plans build to, the soonest one still ahead.
     ///   - tuneUps: the races on the way to it, soonest first.
+    ///   - races: every race still ahead, soonest first, for Edit Widget to offer.
     ///   - raceKnown: whether the plans have been read this launch. Until
     ///     they have, no race in `race` means "not known yet", not "none".
     ///   - strength: the strength sessions still to do, soonest first.
@@ -150,6 +153,7 @@ nonisolated extension NextRunSnapshot {
         shoeNames: [UUID: String]?,
         race: Race? = nil,
         tuneUps: [Race] = [],
+        races: [Race] = [],
         raceKnown: Bool = true,
         strength: [Strength] = [],
         strengthKnown: Bool = true,
@@ -191,6 +195,7 @@ nonisolated extension NextRunSnapshot {
             runs: runs,
             race: raceKnown ? race : previous?.race,
             tuneUps: raceKnown ? (tuneUps.isEmpty ? nil : tuneUps) : previous?.tuneUps,
+            races: raceKnown ? (races.isEmpty ? nil : Array(races.prefix(raceLimit))) : previous?.races,
             strength: sessions.isEmpty ? nil : sessions
         )
     }
@@ -271,6 +276,15 @@ nonisolated extension NextRunSnapshot.Race {
         let onTheWay = plans.map { NextRunSnapshot.RacePlan(name: $0.name, races: $0.races.filter { !$0.isMain }, weeks: $0.weeks) }
         return ahead(among: onTheWay, at: now, calendar: calendar, units: units)
             .filter { !$0.isSameRace(as: race) && ($0.startOfDay(in: calendar) ?? .distantFuture) <= last }
+    }
+
+    /// Every race still ahead, "A" and "B" alike, soonest first and each once:
+    /// what the Race Countdown widget lets the athlete pick from.
+    static func allAhead(
+        among plans: [NextRunSnapshot.RacePlan], at now: Date, calendar: Calendar,
+        units: DisplayUnits = .metric
+    ) -> [NextRunSnapshot.Race] {
+        ahead(among: plans, at: now, calendar: calendar, units: units)
     }
 
     /// Every race still ahead, today's included, soonest first and each
