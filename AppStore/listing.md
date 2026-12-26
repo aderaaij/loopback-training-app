@@ -1,8 +1,10 @@
 # App Store submission pack
 
-Most of what is here was entered in App Store Connect on 25 December 2026;
-[What is left for you](#what-is-left-for-you-in-order) says what was entered and
-what is still yours. Texts for App Store Connect sit in
+Version 1.0 (build 53) has been on the App Store since 26 December 2026:
+<https://apps.apple.com/app/loopback-running-coach/id6833410252>. This pack is
+what was entered for it in App Store Connect on 25 December 2026;
+[Where it stands](#where-it-stands) says what was entered, what happened since
+and what is still open. Texts for App Store Connect sit in
 blocks like the ones below; `python3 AppStore/check-listing.py` counts each one
 against its limit, so run it again after you change a text, and change it in
 App Store Connect too.
@@ -21,7 +23,7 @@ and the watch app's button in the middle (#249). Build 53 is made from them.
 The iPhone and Apple Watch screenshots in `AppStore/screenshots/` were taken on
 25 December 2026.
 
-## What is left for you, in order
+## Where it stands
 
 Entered in App Store Connect on 25 December 2026, and saved:
 
@@ -35,7 +37,8 @@ Entered in App Store Connect on 25 December 2026, and saved:
   China mainland. See
   [availability](#category-age-rating-copyright-price-availability).
 - **App Privacy:** the policy URL and "No, we do not collect data from this
-  app". Saved, not published.
+  app". You published it before submitting; the store page says "Data Not
+  Collected".
 - **The version page, 1.0:** promotional text, description and keywords in
   English, Dutch, Portuguese (Portugal) and Spanish (Spain); the support and
   marketing URL; the copyright; five iPhone screenshots in the required size
@@ -43,28 +46,17 @@ Entered in App Store Connect on 25 December 2026, and saved:
   the notes for App Review and the user name of the review account; manual
   release.
 
-Left for you, in order:
+Since then:
 
-1. **App Privacy → Publish.** Publishing asks you to agree that the answers
-   are accurate. The answer is the one you decided on 14 December 2026; see
-   [App Privacy](#app-privacy).
-2. **The version page → App Review Information:** the password of the review
-   account, and your name, phone number and email address as the contact.
-   Check the user name that is there.
-3. **Merge site PR #27**, so the privacy page describes what build 53 does.
-   The list is under [Open points](#open-points). Review reads the policy next
-   to the Health permissions, so I would do this before submitting; that order
-   is my judgement.
-4. **Look at the name.** App Store Connect has "Loopback - Running Coach" with
-   a plain hyphen; the app, the README and this pack write it with an en dash.
-   It is left as you entered it. See [Name and subtitle](#name-and-subtitle).
-5. Read the description once as a stranger would, in the languages you read.
-6. Check that the review server is up and that its sign-in works with build
-   53, on a phone with an empty Health app if you can, and with a paired Apple
-   Watch if you can.
-7. **Add for Review**, then submit.
-8. On the day of release, switch the site's support page and the README from
-   TestFlight to the App Store. See [URLs](#urls).
+- Site PR #27 was merged on 25 December 2026, so the privacy page describes
+  what build 53 does.
+- You entered the password of the review account and your contact details, and
+  submitted version 1.0 for review on 25 December 2026.
+- The app was released on 26 December 2026. With that the README, the server's
+  README and the site changed from TestFlight to the App Store; see
+  [URLs](#urls).
+
+Still open: what is under [Open points](#open-points).
 
 ## Name and subtitle
 
@@ -515,15 +507,16 @@ Checked on 25 December 2026; each answered 200.
 | --- | --- | --- |
 | Support URL | `https://loopback.ardenlab.dev/support/` | An email address, the two issue trackers, and answers to common questions. Apple asks that it "lead to actual contact information". |
 | Marketing URL (optional) | `https://loopback.ardenlab.dev/` | The landing page. |
-| Privacy Policy URL | `https://loopback.ardenlab.dev/privacy/` | The policy, effective 23 December 2026. |
+| Privacy Policy URL | `https://loopback.ardenlab.dev/privacy/` | The policy, effective 25 December 2026. |
 
 The app links to the same privacy and support addresses, under Settings, and to
 the privacy policy on the sign-in screen. They are in
 `OpenHealthSync/Models/SiteLinks.swift` and equal the table above.
 
-The support page sends people to TestFlight for the app, and so does the
-README. Change both to the App Store once the app is live; the support page is
-a change to the site, not to this repository.
+Since the release the README and the site send people to the App Store for the
+app, at `https://apps.apple.com/app/loopback-running-coach/id6833410252`,
+which opens the store of the visitor's own country. TestFlight is named for the
+beta only. The site is a repository of its own.
 
 ## Screenshots
 
@@ -622,8 +615,8 @@ has neither. Its notices about them stay on the version page with China
 mainland left out. Adding it later is a tick under Manage Availability, once
 the filings exist.
 
-**Release.** Manual release is set, so the site and the README can switch from
-TestFlight to the App Store at the same moment.
+**Release.** Manual release was set, and you released the app on 26 December
+2026.
 
 ## App Review information
 
@@ -754,8 +747,8 @@ today.
 
 Decided on 14 December 2026: **Data Not Collected**. The privacy manifest in
 the app says the same: `NSPrivacyCollectedDataTypes` is empty and
-`NSPrivacyTracking` is false (`OpenHealthSync/PrivacyInfo.xcprivacy`). What is
-left is entering it.
+`NSPrivacyTracking` is false (`OpenHealthSync/PrivacyInfo.xcprivacy`). It was
+entered on 25 December 2026 and published before the submission.
 
 Apple's definition: "'Collect' refers to transmitting data off the device in a
 way that allows you and/or your third-party partners to access it for a period
@@ -880,23 +873,13 @@ the U.S. government"; I did not work out whether that applies to you
 
 ## Open points
 
-Checked again at build 52. None is fixed here. Three points of build 25 are
-gone: the app now asks Apple Health for the running dynamics it sends,
-Portuguese is complete, and from build 53 the app links to its privacy policy.
+Checked again at build 52. None is fixed here. Four points are gone: the app
+now asks Apple Health for the running dynamics it sends, Portuguese is
+complete, from build 53 the app links to its privacy policy, and since site PR
+#27 was merged on 25 December 2026 the privacy page describes what build 53
+does. One thing was left out of that page, as my judgement: the heart-rate
+zones, which are read with a workout on iOS 27 and only shown.
 
-- **The privacy page is behind the app until site PR #27 is merged.** The
-  live page is the one of 23 December 2026. The pull request, opened on
-  25 December, adds what the page lacked against build 52: the date of birth
-  read during onboarding (the year of birth and the age go to the server), what
-  Apple Health noted about a workout (temperature, humidity, indoors), the
-  Calendar option, the onboarding answers, shoes and the strength app, the
-  readings deleted in Apple Health that leave the server and the list the app
-  keeps for that, the widgets, reminders with Siri and Shortcuts, and the GPX
-  file and the message for the assistant app. It drops the diagnostic network
-  log, which only debug builds have. Left out, as my judgement: the heart-rate
-  zones, which are read with a workout on iOS 27 and only shown. Merge it
-  before submitting; the page then carries 25 December 2026 as its date, and
-  the row under [URLs](#urls) wants the same date.
 - **Accounts by invitation.** The account-deletion note rests on the app having
   no account creation. That still holds, but a person can now make their own
   account on a page of the server, and cannot delete it without the

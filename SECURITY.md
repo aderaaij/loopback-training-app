@@ -22,9 +22,9 @@ If you cannot tell which side it is on, report it in either place.
 
 ## Supported versions
 
-Only the newest build gets security fixes. Today that is the current
-[TestFlight build](https://testflight.apple.com/join/fV73tucs); once the app is on the
-App Store it will be the latest version there.
+Only the newest version gets security fixes: the latest one on the
+[App Store](https://apps.apple.com/app/loopback-running-coach/id6833410252), and
+the newest build of the [TestFlight beta](https://testflight.apple.com/join/fV73tucs).
 
 ## What the app holds on your phone
 
