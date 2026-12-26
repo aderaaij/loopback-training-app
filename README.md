@@ -4,7 +4,7 @@ An open-source, self-hosted running coach for iPhone and Apple Watch. Claude, Ch
 
 There is no AI built into Loopback and no Loopback subscription: the coach is the assistant you connect, and you choose which kinds of Apple Health data it can read.
 
-**[Join the beta on TestFlight](https://testflight.apple.com/join/fV73tucs)** · [Website](https://loopback.ardenlab.dev/) · [Loopback Server](https://github.com/aderaaij/loopback-training-server) · [Privacy](https://loopback.ardenlab.dev/privacy/) · [Support](https://loopback.ardenlab.dev/support/)
+**[Download on the App Store](https://apps.apple.com/app/loopback-running-coach/id6833410252)** · [Website](https://loopback.ardenlab.dev/) · [Loopback Server](https://github.com/aderaaij/loopback-training-server) · [Privacy](https://loopback.ardenlab.dev/privacy/) · [Support](https://loopback.ardenlab.dev/support/)
 
 ![Five screens of the Loopback app: the training plan, a planned workout, a finished run, trends, and the settings for what you share](AppStore/social/readme.png)
 
@@ -146,7 +146,7 @@ More actions are in the Shortcuts app under Loopback, for shortcuts you build yo
 ## Requirements
 
 - iOS 26+
-- Xcode 26+, only if you build from source. The [TestFlight beta](https://testflight.apple.com/join/fV73tucs) installs without it.
+- Xcode 26+, only if you build from source. The app from the [App Store](https://apps.apple.com/app/loopback-running-coach/id6833410252) installs without it.
 - A self-hosted [Loopback Server](https://github.com/aderaaij/loopback-training-server)
 
 ## Server Setup
@@ -185,7 +185,7 @@ Loopback Server includes an MCP endpoint at `/mcp` that lets AI assistants (Clau
 
 ## App Setup
 
-The quickest way in is the [TestFlight beta](https://testflight.apple.com/join/fV73tucs): install it, then sign in to your server. To build from source instead:
+The quickest way in is the [App Store](https://apps.apple.com/app/loopback-running-coach/id6833410252): install the app, then sign in to your server. New builds reach the [TestFlight beta](https://testflight.apple.com/join/fV73tucs) first. To build from source instead:
 
 ### 1. Clone the repository
 
