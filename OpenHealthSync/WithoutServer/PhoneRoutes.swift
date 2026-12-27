@@ -117,6 +117,8 @@ nonisolated struct PhoneRoutes: Sendable {
             return (201, link(run))
         case "GET workouts":
             return (200, try await store.read().runs.sorted { $0.start > $1.start }.prefix(200).map(link))
+        case "GET workouts summary":
+            return (200, totals(try await store.read().runs, per: query["period"] ?? "month", of: query["activity_type"] ?? ""))
         case "GET workouts *":
             guard let run = try await store.read().runs.first(where: { $0.id == id }) else { return (404, NSNull()) }
             return (200, link(run))
@@ -150,6 +152,48 @@ nonisolated struct PhoneRoutes: Sendable {
             }
             guard let answer, let context = context(id, answer) else { return (404, NSNull()) }
             return (200, context)
+
+        // MARK: What the athlete told
+
+        // The answers of the first questions and time away. A server gives
+        // them to the coach; here they are kept for whoever writes the plan.
+        case "GET plan-notes":
+            let at = now()
+            let kind = query["kind"].flatMap { $0.isEmpty ? nil : $0 }
+            let conversation = query["conversation_id"].flatMap { $0.isEmpty ? nil : $0 }
+            // The weightiest first, as a server lists them.
+            let listed = (try await store.read().notes ?? [])
+                .filter { (kind == nil || $0.kind == kind) && (conversation == nil || $0.conversation == conversation) }
+                .filter { $0.expires.map { $0 > at } ?? true }
+                .sorted { ($0.importance, $0.written) > ($1.importance, $1.written) }
+            return (200, listed.prefix(Int(query["limit"] ?? "") ?? 50).map(note))
+        case "POST plan-notes":
+            let told = try decoder.decode(NoteBody.self, from: body)
+            guard let kind = told.kind, let summary = told.summary else { return (422, NSNull()) }
+            let kept = PhoneStore.Note(
+                kind: kind, summary: summary, body: told.body, importance: told.importance ?? 2,
+                conversation: told.conversationId, expires: told.expiresAt, written: now()
+            )
+            try await store.change { $0.notes = ($0.notes ?? []) + [kept] }
+            return (201, note(kept))
+        case "PATCH plan-notes *":
+            let told = try decoder.decode(NoteBody.self, from: body)
+            let changed = try await store.change { all -> PhoneStore.Note? in
+                guard let i = all.notes?.firstIndex(where: { $0.id == id }) else { return nil }
+                // What isn't named stays, as on a server.
+                if let summary = told.summary { all.notes?[i].summary = summary }
+                if let text = told.body { all.notes?[i].body = text }
+                return all.notes?[i]
+            }
+            guard let changed else { return (404, NSNull()) }
+            return (200, note(changed))
+        case "DELETE plan-notes *":
+            let had = try await store.change { all -> Bool in
+                guard let i = all.notes?.firstIndex(where: { $0.id == id }) else { return false }
+                all.notes?.remove(at: i)
+                return true
+            }
+            return (had ? 204 : 404, NSNull())
 
         // MARK: Health data
 
@@ -190,6 +234,16 @@ nonisolated struct PhoneRoutes: Sendable {
         let totalDistance: Double?
         let effortScore: Double?
         let splits: [Split]?
+    }
+
+    /// A note as the app writes one, or the part of it that it changes.
+    private struct NoteBody: Decodable {
+        let kind: String?
+        let summary: String?
+        let body: String?
+        let importance: Int?
+        let conversationId: String?
+        let expiresAt: Date?
     }
 
     @discardableResult
@@ -251,9 +305,36 @@ nonisolated struct PhoneRoutes: Sendable {
         return ["from": from, "to": to, "entries": entries]
     }
 
+    private func note(_ n: PhoneStore.Note) -> [String: Any] {
+        ["id": n.id.uuidString, "kind": n.kind, "summary": n.summary, "body": or(n.body), "importance": n.importance,
+         "conversationId": or(n.conversation)]
+    }
+
     private func link(_ run: PhoneStore.Run) -> [String: Any] {
         ["id": run.id.uuidString, "plan_workout_id": or(run.session?.uuidString), "plan_link_manual": run.manual,
          "effort_score": or(run.effort)]
+    }
+
+    /// The runs counted per week, month or year, newest first, for Trends.
+    /// From what was kept of each run, so without the energy. A week starts
+    /// on Monday, as a server counts it, and a run falls on its day here.
+    private func totals(_ runs: [PhoneStore.Run], per period: String, of activity: String) -> [[String: Any]] {
+        var calendar = Calendar(identifier: .iso8601)
+        calendar.timeZone = timeZone
+        let unit: Calendar.Component = period == "week" ? .weekOfYear : period == "year" ? .year : .month
+        func tenth(_ value: Double) -> Double { (value * 10).rounded() / 10 }
+        let groups = Dictionary(grouping: runs.filter { activity.isEmpty || $0.activityType == activity }) { run in
+            [day(calendar.dateInterval(of: unit, for: run.start)?.start ?? run.start), run.activityType]
+        }
+        return groups.sorted { $0.key[0] == $1.key[0] ? $0.key[1] < $1.key[1] : $0.key[0] > $1.key[0] }.map { key, runs in
+            let lengths = runs.compactMap(\.distance)
+            let time = runs.reduce(0) { $0 + $1.duration }
+            return ["period": "\(key[0]) 00:00:00+00:00", "activity_type": key[1], "count": runs.count,
+                    "total_distance": lengths.isEmpty ? NSNull() : tenth(lengths.reduce(0, +)),
+                    "total_duration": tenth(time),
+                    "avg_distance": lengths.isEmpty ? NSNull() : tenth(lengths.reduce(0, +) / Double(lengths.count)),
+                    "avg_duration": tenth(time / Double(runs.count)), "total_energy_burned": NSNull()]
+        }
     }
 
     /// Without the `analysis` key: the app then offers none, as for a

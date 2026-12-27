@@ -3,8 +3,9 @@
 //  OpenHealthSync
 //
 //  What a server would hold for one athlete, in one file on the phone: the
-//  plan, its sessions, and of each run what ties it to a session. The samples
-//  and the route of a run are never written here.
+//  plan, its sessions, what the athlete told about themselves, and of each
+//  run what ties it to a session. The samples and the route of a run are
+//  never written here.
 //
 
 import Foundation
@@ -54,6 +55,21 @@ actor PhoneStore {
         var splits: [Split]?
     }
 
+    /// What the athlete told for the coach: the answers of the first
+    /// questions, and time away. A server hands these to the coach.
+    nonisolated struct Note: Codable, Sendable {
+        var id = UUID()
+        var kind: String
+        var summary: String
+        var body: String?
+        var importance: Int
+        /// What the app finds its own note again by.
+        var conversation: String?
+        /// After this it is no longer listed.
+        var expires: Date?
+        var written: Date
+    }
+
     nonisolated struct Contents: Codable, Sendable {
         var version = PhoneStore.version
         /// Stands for the account. A store that was deleted and begun again
@@ -64,6 +80,8 @@ actor PhoneStore {
         var runs: [Run] = []
         var feedback: [WorkoutFeedbackPayload] = []
         var consent: [String]?
+        /// Nil in a file from before the notes were kept.
+        var notes: [Note]?
     }
 
     nonisolated enum Failure: Error, Equatable {

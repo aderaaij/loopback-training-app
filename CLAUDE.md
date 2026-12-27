@@ -140,7 +140,7 @@ English is the source. Dutch (`nl`), Spanish (`es-ES`) and Portuguese (`pt-PT`) 
 - It is registered in Debug builds only (`OpenHealthSyncApp`), and so are the way in and the page that takes a plan (`WithoutServerDebug.swift`). Until that changes an App Store build answers for no address.
 - Nothing changes for an athlete with a server. Outside the folder the mode is that hook, one lookup in `WorkoutAPIClient`, and a line each in `AccountChange` and `SessionStore`. A screen doesn't ask whether there is a server: what the phone can't offer is a route `PhoneRoutes` doesn't have, which answers 404 as an older server does.
 - A plan is taken whole or not at all. `PlanFile` names every fault at once and keeps nothing while there is one. It is strict where the watch would run a session wrong: `WorkoutCompositionBuilder` reads a length unit it doesn't know as metres.
-- The phone keeps a plan, its sessions and which run ticked off which session. Health data sent to that address is answered and not kept. Signing out deletes the file.
+- The phone keeps a plan, its sessions, which run ticked off which session, and what the athlete told for the coach (the answers of the first questions, time away). Health data sent to that address is answered and not kept. Signing out deletes the file. A field added to the file later is optional, so that a file written before it still reads.
 - Between the phone and a server is another server to the app (`AccountChange`): the watch is cleared and the uploads start over.
 
 ### Siri and Shortcuts actions

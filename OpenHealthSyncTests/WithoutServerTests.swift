@@ -65,10 +65,10 @@ private nonisolated struct Phone {
 }
 
 /// A run as the app sends it, with a sample the phone has no business keeping.
-private func upload(_ run: UUID, session: UUID?) -> Data {
+private func upload(_ run: UUID, session: UUID?, day: String = "2027-01-05", metres: Double = 5000) -> Data {
     var body: [String: Any] = [
         "id": run.uuidString, "activityType": "running", "source": "made up",
-        "startDate": "2027-01-05T07:00:00Z", "endDate": "2027-01-05T07:30:00Z", "duration": 1800, "totalDistance": 5000,
+        "startDate": "\(day)T07:00:00Z", "endDate": "\(day)T07:30:00Z", "duration": 1800, "totalDistance": metres,
         "heartRate": [["timestamp": "2027-01-05T07:00:00Z", "value": 140]],
     ]
     if let session { body["planWorkoutId"] = session.uuidString }
@@ -149,6 +149,28 @@ struct WithoutServerTests {
         #expect(!kept.contains("made up"))
     }
 
+    @Test("Trends: the runs counted per month and per week, from what was kept of each")
+    func trends() async throws {
+        let phone = Phone()
+        defer { phone.close() }
+        for (day, metres) in [("2027-01-05", 5000.0), ("2027-01-07", 8000), ("2026-12-30", 10_000)] {
+            _ = try await phone.client.send(data: upload(UUID(), session: nil, day: day, metres: metres))
+        }
+
+        let months = try await phone.client.fetchWorkoutSummary(period: "month", activityType: "running")
+        #expect(months.map { String($0.period.prefix(10)) } == ["2027-01-01", "2026-12-01"])
+        #expect(months.map(\.count) == [2, 1])
+        #expect(months.first?.totalDistance == 13_000)
+        #expect(months.first?.avgDistance == 6500)
+        #expect(months.first?.totalDuration == 3600)
+        #expect(months.first?.periodStart != nil)
+
+        // A week starts on Monday, as a server counts it.
+        let weeks = try await phone.client.fetchWorkoutSummary(period: "week")
+        #expect(weeks.map { String($0.period.prefix(10)) } == ["2027-01-04", "2026-12-28"])
+        #expect(try await phone.client.fetchWorkoutSummary(period: "month", activityType: "cycling").isEmpty)
+    }
+
     @Test("A session that was skipped, and one that was moved")
     func skipAndMove() async throws {
         let phone = Phone()
@@ -217,6 +239,90 @@ struct WithoutServerTests {
         await #expect(throws: WorkoutAPIError.self) { try await phone.client.fetchShoes() }
     }
 
+    @MainActor
+    @Test("The first questions' answers are saved, and answered again they are the same notes")
+    func firstQuestions() async throws {
+        let phone = Phone()
+        defer { phone.close() }
+        let model = OnboardingModel(
+            apiClient: phone.client, healthMetricsSyncer: HealthMetricsSyncer(apiClient: phone.client),
+            sharingOnly: false, asksWhatToShare: false
+        )
+        model.goal = .halfMarathon
+        model.thirtyMin = .yes
+        model.toggleInjury(.achilles)
+        model.selectedDays = [2, 4, 7]
+        model.trainTime = .morning
+
+        await model.seedNotes(mondayFirst: true)
+        #expect(model.writeState == .success)
+        let kept = try await phone.client.fetchPlanNotes(conversationId: "ios-onboarding")
+        #expect(Set(kept.map(\.summary)) == [
+            "Goal: half marathon — no target date yet (set in app onboarding)",
+            "Says they can run 30 min continuously (app onboarding)",
+            "Injury history: achilles",
+            "Available to train Tue/Thu/Sun, prefers mornings (app onboarding)",
+        ])
+        // The weightiest first, as a server lists them.
+        #expect(kept.map(\.importance) == [3, 3, 2, 2])
+
+        // Gone through again with another goal: reworded, not doubled.
+        model.goal = .tenK
+        await model.seedNotes(mondayFirst: true)
+        #expect(model.writeState == .success)
+        let again = try await phone.client.fetchPlanNotes(conversationId: "ios-onboarding")
+        #expect(again.count == 4)
+        let goal = again.first { $0.kind == "decision" }
+        #expect(goal?.summary == "Goal: 10K — no target date yet (set in app onboarding)")
+        #expect(goal?.body == "Playbook goal: 10k.")
+        #expect(goal?.id == kept.first { $0.kind == "decision" }?.id)
+        // A note changed without a body keeps the one it had.
+        let reworded = try await phone.client.updatePlanNote(
+            id: try #require(goal?.id), PlanNoteUpdate(summary: "Goal: 10K on 2027-05-02 (set in app onboarding)", body: nil)
+        )
+        #expect(reworded.body == "Playbook goal: 10k.")
+
+        // The next launch reads them from the file.
+        #expect(try await PhoneStore(file: phone.file).read().notes?.count == 4)
+    }
+
+    @MainActor
+    @Test("Time away is kept once, read back by the app, and can be taken back")
+    func timeAway() async throws {
+        let phone = Phone()
+        defer { phone.close() }
+        let trip = TimeAway(
+            first: SetbackDay(text: "2027-01-11"), last: SetbackDay(text: "2027-01-17"), canRun: false,
+            text: "Made-up trip", token: "made-up"
+        )
+        let away = TimeAwayStore(apiClient: phone.client)
+        try await away.save(trip)
+        // Tried again after an answer that got lost: not written twice.
+        try await TimeAwayStore(apiClient: phone.client).save(trip)
+        #expect(try await phone.client.fetchPlanNotes(kind: "life_context").count == 1)
+        #expect(try await phone.client.fetchPlanNotes(kind: "decision").isEmpty)
+
+        let nextLaunch = TimeAwayStore(apiClient: phone.client)
+        await nextLaunch.load()
+        #expect(nextLaunch.periods == [trip])
+
+        // One that is over is no longer listed.
+        try await phone.client.createPlanNote(PlanNoteCreate(
+            kind: "life_context", summary: "Away on 2026-12-01 (planned, not ill). No running there.", body: nil,
+            importance: 3, conversationId: "made-up-and-over", expiresAt: Phone.monday.addingTimeInterval(-86_400)
+        ))
+        #expect(try await phone.client.fetchPlanNotes(conversationId: "made-up-and-over").isEmpty)
+        #expect(try await phone.client.fetchPlanNotes(kind: "life_context").count == 1)
+
+        try await nextLaunch.remove(trip)
+        #expect(nextLaunch.periods.isEmpty)
+        #expect(try await phone.client.fetchPlanNotes(kind: "life_context").isEmpty)
+        // Already gone is what was asked for.
+        let note = try await phone.client.createPlanNote(trip.note)
+        try await phone.client.deletePlanNote(id: note.id)
+        try await phone.client.deletePlanNote(id: note.id)
+    }
+
     @Test("The app answers for its own address and for no other")
     func address() {
         let phone = Phone()
@@ -280,6 +386,27 @@ struct PhoneStoreTests {
         await #expect(throws: (any Error).self) { try await store.read() }
         await #expect(throws: (any Error).self) { try await store.change { $0.consent = [] } }
         #expect(try Data(contentsOf: file) == Data("not a store".utf8))
+    }
+
+    @Test("A file from before the notes were kept still reads, and takes one")
+    func beforeNotes() async throws {
+        let file = place()
+        defer { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
+        let account = try await PhoneStore(file: file).read().account
+        var old = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+        #expect(old["notes"] == nil)
+        old["consent"] = ["workouts"]
+        try JSONSerialization.data(withJSONObject: old).write(to: file)
+
+        let store = PhoneStore(file: file)
+        #expect(try await store.read().account == account)
+        #expect(try await store.read().notes == nil)
+        let at = Date(timeIntervalSince1970: 1_800_000_000)
+        try await store.change {
+            $0.notes = ($0.notes ?? []) + [PhoneStore.Note(kind: "decision", summary: "Made up", importance: 2, written: at)]
+        }
+        #expect(try await PhoneStore(file: file).read().notes?.map(\.summary) == ["Made up"])
+        #expect(try await PhoneStore(file: file).read().consent == ["workouts"])
     }
 
     @Test("One written by a later build is left alone")
