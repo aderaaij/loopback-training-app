@@ -234,10 +234,14 @@ struct ScheduledWorkoutDetailView: View {
                     .tracking(-0.6)
                     .foregroundStyle(LB.textPrimary)
                 Spacer()
-                LBStatusChip(
-                    text: scheduled.complete ? "Completed" : "Upcoming",
-                    color: scheduled.complete ? LB.green : LB.blue
-                )
+                if isOptional {
+                    LBStatusChip(text: OptionalSession.label)
+                } else {
+                    LBStatusChip(
+                        text: scheduled.complete ? "Completed" : "Upcoming",
+                        color: scheduled.complete ? LB.green : LB.blue
+                    )
+                }
             }
             Text(metaLine)
                 .textCase(.uppercase)
@@ -250,8 +254,20 @@ struct ScheduledWorkoutDetailView: View {
                     .font(.lbBody(.secondary))
                     .foregroundStyle(LB.textSecondary)
             }
+            if isOptional {
+                Text(OptionalSession.note)
+                    .font(.lbBody(.secondary))
+                    .foregroundStyle(LB.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Planned as one the athlete may leave out, and not done yet: once it
+    /// is done it is a run like any other.
+    private var isOptional: Bool {
+        !scheduled.complete && scheduleManager.isOptional(session: scheduled.plan.id)
     }
 
     /// Activity, date and total time. Shown in capitals, which the text

@@ -45,6 +45,9 @@ nonisolated struct CalendarEntry: Codable, Sendable, Identifiable {
     let completed: Bool
     /// True on both entries when a run and a strength session share a date.
     let conflict: Bool
+    /// Runs only: the athlete may leave it out (`OptionalSession`). Nil from
+    /// a server that predates optional sessions (0.1.65).
+    var optional: Bool? = nil
 
     var id: String { "\(date)-\(kind.rawValue)-\(title)" }
 
@@ -52,6 +55,8 @@ nonisolated struct CalendarEntry: Codable, Sendable, Identifiable {
     var day: Date? { ScheduleDay.date(from: date) }
 
     var isSkippedRun: Bool { kind == .run && status == "skipped" }
+
+    var isOptionalRun: Bool { kind == .run && optional == true }
 }
 
 extension Sequence where Element == CalendarEntry {

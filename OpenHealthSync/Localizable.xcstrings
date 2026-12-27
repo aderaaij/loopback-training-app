@@ -15716,6 +15716,29 @@
         }
       }
     },
+    "Optional. If you leave it, it doesn't count as missed." : {
+      "comment" : "On the page of a planned session that the coach marked as optional.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional. Si no lo haces, no cuenta como entrenamiento no realizado."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optioneel. Doe je hem niet, dan telt hij niet als gemist."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional. Se não o fizeres, não conta como treino falhado."
+          }
+        }
+      }
+    },
     "Other" : {
       "comment" : "A reason a run was missed or went differently than planned: none of the ones listed.\nThe last choice in a list: none of the above.",
       "localizations" : {
@@ -29601,6 +29624,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "s"
+          }
+        }
+      }
+    },
+    "session.optional" : {
+      "comment" : "Status chip on a planned session: the coach planned it as one you may leave out. One word.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Optional"
+          }
+        },
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optioneel"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional"
           }
         }
       }

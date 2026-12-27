@@ -313,6 +313,16 @@ private struct DayDetailSection: View {
                     }
                     .padding(LB.Space.lg)
                     .cardStyle(tint: LB.amber)
+                } else if scheduleManager.isOptional(session: plan.plan.id) {
+                    // Optional and left out: not missed, so nothing to ask.
+                    NavigationLink {
+                        ScheduledWorkoutDetailView(scheduled: plan)
+                    } label: {
+                        ScheduledWorkoutRow(scheduled: plan, isUnderItsDay: true)
+                            .padding(LB.Space.lg)
+                            .cardStyle()
+                    }
+                    .buttonStyle(.plain)
                 } else {
                     // No feedback yet — tap opens feedback sheet
                     let missedInfo = missedWorkoutDetector.missedInfo(for: plan.plan.id) ?? info(for: plan)

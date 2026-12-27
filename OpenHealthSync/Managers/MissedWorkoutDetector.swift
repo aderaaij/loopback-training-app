@@ -14,11 +14,11 @@ import WorkoutKit
 import os
 
 extension MissedWorkoutBadge.Session {
-    init(_ scheduled: ScheduledWorkoutPlan, isSkipped: Bool, calendar: Calendar) {
+    init(_ scheduled: ScheduledWorkoutPlan, isSkipped: Bool, isOptional: Bool, calendar: Calendar) {
         self.init(
             id: scheduled.plan.id, name: scheduled.plan.displayTitle,
             date: calendar.date(from: scheduled.date), isDone: scheduled.complete,
-            isSkipped: isSkipped
+            isSkipped: isSkipped, isOptional: isOptional
         )
     }
 }

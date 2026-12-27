@@ -33,7 +33,8 @@ struct PlanOverviewCard: View {
                 return PlanSessionProgress.Session(
                     day: workout.scheduledDate ?? scheduled.flatMap { calendar.date(from: $0.date) },
                     done: workout.status == "completed" || scheduled?.complete == true,
-                    skipped: workout.status == "skipped"
+                    skipped: workout.status == "skipped",
+                    optional: workout.isOptional
                 )
             },
             planIsOver: lifecycle == .completed || lifecycle == .archived

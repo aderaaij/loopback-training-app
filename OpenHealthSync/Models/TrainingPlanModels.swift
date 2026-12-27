@@ -503,9 +503,14 @@ nonisolated struct PlanWorkout: Codable, Sendable, Identifiable {
     /// For those, fall back to WorkoutScheduleManager.scheduledDate(for:) which reads
     /// the iOS-side scheduledDateMap populated at schedule time.
     let scheduledDate: Date?
+    /// The athlete may leave it out (`OptionalSession`). Nil from a server
+    /// that predates optional sessions (0.1.65).
+    var optional: Bool? = nil
+
+    var isOptional: Bool { optional == true }
 
     enum CodingKeys: String, CodingKey {
-        case id, title, description, status
+        case id, title, description, status, optional
         case activityType = "activity_type"
         case planId = "plan_id"
         case createdAt = "created_at"
@@ -539,6 +544,9 @@ nonisolated struct PlanSessionProgress: Equatable, Sendable {
         let day: Date?
         let done: Bool
         let skipped: Bool
+        /// The athlete may leave it out: past its day it was let go, not
+        /// missed.
+        var optional = false
     }
 
     let marks: [PlanSessionMark]
@@ -559,7 +567,7 @@ nonisolated struct PlanSessionProgress: Equatable, Sendable {
         var marks: [PlanSessionMark] = ordered.map { _, session in
             if session.done { return .done }
             if session.skipped || planIsOver { return .skipped }
-            if let day = session.day, day < today { return .missed }
+            if let day = session.day, day < today { return session.optional ? .skipped : .missed }
             return .upcoming
         }
         if let next = marks.firstIndex(of: .upcoming) {

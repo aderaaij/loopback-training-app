@@ -79,6 +79,47 @@ import Testing
         #expect(names(sessions, now: date(6)) == ["Open"])
     }
 
+    /// The coach planned Sunday's run as one to leave out when the week was
+    /// full. Left out, it is not missed: no banner, no number, no question.
+    @Test func anOptionalSessionThatWasLeftOutIsNotMissed() throws {
+        let (bonus, alsoBonus, tempo, old) = (UUID(), UUID(), UUID(), UUID())
+        let plan = try JSONDecoder().decode([PlanWorkout].self, from: Data("""
+        [{"id": "\(bonus)", "activity_type": "running", "title": "Bonus", "status": "synced", "optional": true},
+         {"id": "\(tempo)", "activity_type": "running", "title": "Tempo", "status": "synced", "optional": false},
+         {"id": "\(old)", "activity_type": "running", "title": "From an older server", "status": "synced"}]
+        """.utf8))
+        // A run in no plan is known from the agenda alone.
+        let agenda = try JSONDecoder().decode([CalendarEntry].self, from: Data("""
+        [{"date": "2026-05-04", "kind": "run", "title": "Also bonus", "status": "synced",
+          "queueId": "\(alsoBonus)", "completed": false, "conflict": false, "optional": true},
+         {"date": "2026-05-04", "kind": "run", "title": "Tempo", "status": "synced",
+          "queueId": "\(tempo)", "completed": false, "conflict": false, "optional": false},
+         {"date": "2026-05-04", "kind": "strength", "title": "Upper A", "status": null,
+          "completed": false, "conflict": false, "optional": false},
+         {"date": "2026-05-04", "kind": "run", "title": "From an older server", "status": "synced",
+          "queueId": "\(old)", "completed": false, "conflict": false}]
+        """.utf8))
+        let optional = OptionalSession.ids(in: plan, and: agenda)
+        #expect(optional == [bonus, alsoBonus])
+
+        let sessions = [(bonus, "Bonus"), (alsoBonus, "Also bonus"), (tempo, "Tempo"), (old, "From an older server")]
+            .map { id, name in
+                MissedWorkoutBadge.Session(
+                    id: id, name: name, date: date(4), isDone: false, isOptional: optional.contains(id)
+                )
+            }
+        #expect(Set(names(sessions, now: date(6))) == ["Tempo", "From an older server"])
+    }
+
+    /// It is still on the watch and still to do until its day is over.
+    @Test func anOptionalSessionIsStillToDoAndCannotBeMissed() {
+        let bonus = MissedWorkoutBadge.Session(id: UUID(), name: "Bonus", date: date(5), isDone: false, isOptional: true)
+        #expect(bonus.isStillToDo)
+        #expect(!bonus.canBeMissed)
+        #expect(session("Tempo", date(5)).canBeMissed)
+        #expect(!session("Done", date(5), done: true).canBeMissed)
+    }
+
     // MARK: - Which are counted
 
     @Test func withTheAppClosedTheNumberOnlyGoesDown() {

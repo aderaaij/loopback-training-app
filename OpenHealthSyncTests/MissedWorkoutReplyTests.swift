@@ -119,6 +119,8 @@ struct MissedWorkoutReplyTests {
         #expect(isStillMissed([session(date(8, 18))]))
         #expect(!isStillMissed([session(date(8), isDone: true)]))
         #expect(!isStillMissed([.init(id: run.id, name: run.displayName, date: date(8), isDone: false, isSkipped: true)]))
+        // The coach made it optional after the notification went out.
+        #expect(!isStillMissed([.init(id: run.id, name: run.displayName, date: date(8), isDone: false, isOptional: true)]))
         #expect(!isStillMissed([session(date(11))]))
         #expect(!isStillMissed([other]))
         #expect(!isStillMissed([]))
