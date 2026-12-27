@@ -57,6 +57,13 @@ actor WorkoutAPIClient {
     private nonisolated static let session = URLSession.shared
     #endif
 
+    /// Over the network, or by the app itself for an address that has no
+    /// server behind it (`StandInServer`).
+    private nonisolated static func answer(_ request: URLRequest) async throws -> (Data, URLResponse) {
+        if let standIn = StandInServer.at(request.url) { return try await standIn.answer(request) }
+        return try await session.data(for: request)
+    }
+
     // Identifies the app to the server on every request. The dashboard records
     // this per-token (`last_user_agent`) and pretty-prints the `Loopback-iOS/`
     // prefix specifically, so the format is exact on purpose.
@@ -240,11 +247,11 @@ actor WorkoutAPIClient {
         var response: URLResponse
         do {
             do {
-                (data, response) = try await Self.session.data(for: makeRequest(on: first))
+                (data, response) = try await Self.answer(makeRequest(on: first))
             } catch let error where second != nil && Self.shouldFailover(on: error, repeatable: repeatable) {
                 let fallback = second!
                 AppLog.sync.warning("Request to \(first.absoluteString, privacy: .public) failed (\(error.localizedDescription, privacy: .public)); retrying on \(fallback.absoluteString, privacy: .public)")
-                (data, response) = try await Self.session.data(for: makeRequest(on: fallback))
+                (data, response) = try await Self.answer(makeRequest(on: fallback))
                 usedBase = fallback
                 usedAlternative.toggle()
                 Self.prefersAlternative.withLock { $0 = usedAlternative }
@@ -282,7 +289,7 @@ actor WorkoutAPIClient {
             redirect = .none
             if authenticated, !(200...299).contains(http.statusCode) {
                 do {
-                    (data, response) = try await Self.session.data(for: makeRequest(on: secureBase))
+                    (data, response) = try await Self.answer(makeRequest(on: secureBase))
                 } catch {
                     Self.reportStatus(.connectionError)
                     throw error

@@ -36,6 +36,7 @@ OpenHealthSync/
   DesignSystem/   Theme.swift (colours, radius, spacing, type, shared components),
                   Palettes.swift (the themes' colours), ListSection.swift, CardStyle.swift
   Intents/        Siri and Shortcuts actions
+  WithoutServer/  the phone in a server's place, to try the app without one (Debug builds only for now)
   Debug/          seeds workouts into the simulator's Health, debug builds only
   Localizable.xcstrings, AppShortcuts.xcstrings, InfoPlist.xcstrings    the three string catalogs
   PrivacyInfo.xcprivacy
@@ -132,6 +133,15 @@ English is the source. Dutch (`nl`), Spanish (`es-ES`) and Portuguese (`pt-PT`) 
 - Its text is in the app's catalog too: `xcstringstool sync` gets its `.stringsdata` as well.
 - Its bundle identifier starts with the watch app's.
 - No watch simulator is installed where this was built: how a form looks on a watch face is checked on a watch.
+
+### Without a server
+
+- The app can stand in for the server itself. It signs in to an address that exists nowhere (`WithoutServer.address`), and `WorkoutAPIClient` hands a request for a registered address to `API/StandInServer.swift` instead of the network. The rest is in `WithoutServer/`: the routes it answers (`PhoneRoutes`), the file it keeps (`PhoneStore`) and the reader of a plan an assistant wrote (`PlanFile`).
+- It is registered in Debug builds only (`OpenHealthSyncApp`), and so are the way in and the page that takes a plan (`WithoutServerDebug.swift`). Until that changes an App Store build answers for no address.
+- Nothing changes for an athlete with a server. Outside the folder the mode is that hook, one lookup in `WorkoutAPIClient`, and a line each in `AccountChange` and `SessionStore`. A screen doesn't ask whether there is a server: what the phone can't offer is a route `PhoneRoutes` doesn't have, which answers 404 as an older server does.
+- A plan is taken whole or not at all. `PlanFile` names every fault at once and keeps nothing while there is one. It is strict where the watch would run a session wrong: `WorkoutCompositionBuilder` reads a length unit it doesn't know as metres.
+- The phone keeps a plan, its sessions and which run ticked off which session. Health data sent to that address is answered and not kept. Signing out deletes the file.
+- Between the phone and a server is another server to the app (`AccountChange`): the watch is cleared and the uploads start over.
 
 ### Siri and Shortcuts actions
 

@@ -46,6 +46,9 @@ nonisolated enum AccountChange: Equatable {
     /// Another name can be anybody's, wherever it is.
     static func from(_ previous: Account?, to next: Account) -> AccountChange {
         guard let previous, !previous.serverURL.isEmpty else { return .same }
+        // To or from the phone standing in for a server: the athlete's own
+        // runs, and nothing of them has been sent where they are going.
+        if StandInServer.isAddress(previous.serverURL) != StandInServer.isAddress(next.serverURL) { return .otherServer }
         let sameAddress = SessionStore.sameAddress(previous.serverURL, next.serverURL)
 
         if let old = previous.id, let new = next.id, old.caseInsensitiveCompare(new) == .orderedSame {

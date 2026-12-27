@@ -1,0 +1,269 @@
+//
+//  PhoneRoutes.swift
+//  OpenHealthSync
+//
+//  The server's routes that have an answer on the phone. Any other is a 404,
+//  which the app already takes for a server that doesn't have the route: what
+//  is added to the app later is off here until somebody lists it.
+//
+
+import Foundation
+
+nonisolated struct PhoneRoutes: Sendable {
+    let store: PhoneStore
+    /// The phone's own, unless a test hands in others.
+    var now: @Sendable () -> Date = { Date() }
+    var timeZone: TimeZone = .current
+
+    func answer(_ request: URLRequest) async throws -> (Data, URLResponse) {
+        let url = request.url!
+        let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        let (status, body) = try await route(
+            request.httpMethod ?? "GET",
+            url.pathComponents.filter { $0 != "/" && $0 != "api" },
+            Dictionary(query.map { ($0.name, $0.value ?? "") }) { $1 },
+            request.httpBody ?? Data()
+        )
+        let data = try JSONSerialization.data(withJSONObject: body, options: [.fragmentsAllowed])
+        return (data, HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)!)
+    }
+
+    private func route(_ method: String, _ path: [String], _ query: [String: String], _ body: Data) async throws -> (Int, Any) {
+        let id = path.lazy.compactMap(UUID.init(uuidString:)).first
+        let shape = ([method] + path.map { UUID(uuidString: $0) == nil ? $0 : "*" }).joined(separator: " ")
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+
+        switch shape {
+        // The version the app asks for: there is nothing here to update.
+        case "GET health":
+            return (200, ["service": "training-api", "version": ServerCompatibility.requiredServerVersion.description, "database": "ok"])
+        case "GET auth me":
+            let account = try await store.read().account
+            return (200, ["user": ["id": account.uuidString, "username": "on-this-phone", "displayName": "", "role": "athlete"]])
+
+        // MARK: The plan
+
+        case "GET plans":
+            let all = try await store.read()
+            return (200, all.plans.filter { query["status"] == nil || query["status"] == $0.status }.map { plan($0, all) })
+        case "GET plans * workouts":
+            return (200, try await store.read().sessions.filter { $0.plan == id && $0.leavesWatch == nil }.map(row))
+        case "GET schedule calendar":
+            return (200, calendar(try await store.read(), from: query["from"] ?? "", to: query["to"] ?? "9999"))
+
+        // MARK: To the watch
+
+        case "GET workouts queue":
+            return (200, try await store.read().sessions.filter { $0.status == "pending" }.map(composition))
+        case "GET workouts queue scheduled":
+            let from = (try? Date(query["from"] ?? "", strategy: .iso8601)) ?? .distantPast
+            return (200, try await store.read().sessions
+                .filter { $0.status == "synced" && $0.leavesWatch == nil && $0.date >= from }.map(composition))
+        case "PATCH workouts queue *":
+            try await session(id) { if $0.status == "pending" { $0.status = "synced" } }
+            return (204, NSNull())
+        case "PATCH queue * status":
+            let at = now()
+            guard try await session(id, { $0.status = "completed"; $0.completedAt = $0.completedAt ?? at }) else {
+                return (404, NSNull())
+            }
+            return (200, NSNull())
+        case "GET workouts actions":
+            return (200, try await store.read().sessions.compactMap { s in
+                s.leavesWatch.map { ["id": $0.uuidString, "workoutId": s.id.uuidString, "action": "delete"] }
+            })
+        case "DELETE workouts actions *":
+            try await store.change { all in all.sessions.removeAll { $0.leavesWatch == id } }
+            return (200, NSNull())
+        case "PUT workouts inventory":
+            return (200, NSNull())
+
+        // MARK: Skipped and moved
+
+        case "POST workouts feedback":
+            let given = try decoder.decode(WorkoutFeedbackPayload.self, from: body)
+            try await store.change { all in
+                all.feedback.removeAll { $0.workoutId == given.workoutId }
+                all.feedback.append(given)
+                guard !given.dismissed, let i = all.sessions.firstIndex(where: { $0.id == given.workoutId }),
+                      !["completed", "skipped"].contains(all.sessions[i].status) else { return }
+                if given.action == "skip" { all.sessions[i].status = "skipped" }
+                if given.action == "move", let day = given.newDate { all.sessions[i].date = day }
+            }
+            return (201, NSNull())
+        case "GET workouts feedback":
+            let encoder = JSONEncoder()
+            encoder.dateEncodingStrategy = .iso8601
+            return (200, try JSONSerialization.jsonObject(with: encoder.encode(await store.read().feedback)))
+
+        // MARK: Runs
+
+        case "POST workouts":
+            // The samples and the route are read past, and never written down.
+            let sent = try decoder.decode(Upload.self, from: body)
+            let run = try await store.change { all -> PhoneStore.Run in
+                let known = all.runs.first { $0.id == sent.id }
+                let manual = known?.manual ?? false
+                let run = PhoneStore.Run(
+                    id: sent.id, session: manual ? known?.session : sent.planWorkoutId, manual: manual,
+                    activityType: sent.activityType, start: sent.startDate, end: sent.endDate, duration: sent.duration,
+                    distance: sent.totalDistance, effort: sent.effortScore, splits: sent.splits
+                )
+                all.runs.removeAll { $0.id == sent.id }
+                all.runs.append(run)
+                return run
+            }
+            return (201, link(run))
+        case "GET workouts":
+            return (200, try await store.read().runs.sorted { $0.start > $1.start }.prefix(200).map(link))
+        case "GET workouts *":
+            guard let run = try await store.read().runs.first(where: { $0.id == id }) else { return (404, NSNull()) }
+            return (200, link(run))
+        case "GET workouts * context":
+            guard let answer = context(id, try await store.read()) else { return (404, NSNull()) }
+            return (200, answer)
+        case "PUT workouts * plan-link":
+            let wanted = ((try JSONSerialization.jsonObject(with: body) as? [String: Any])?["planWorkoutId"] as? String)
+                .flatMap(UUID.init)
+            let answer = try await store.change { all -> Contents? in
+                guard let i = all.runs.firstIndex(where: { $0.id == id }) else { return nil }
+                let left = all.runs[i].session
+                for j in all.runs.indices where j != i && wanted != nil && all.runs[j].session == wanted {
+                    all.runs[j].session = nil
+                    all.runs[j].manual = true
+                }
+                all.runs[i].session = wanted
+                all.runs[i].manual = true
+                for j in all.sessions.indices {
+                    if all.sessions[j].id == wanted {
+                        all.sessions[j].status = "completed"
+                        all.sessions[j].completedAt = all.runs[i].end
+                    }
+                    if all.sessions[j].id == left, left != wanted {
+                        let skipped = all.feedback.contains { $0.workoutId == left && $0.action == "skip" && !$0.dismissed }
+                        all.sessions[j].status = skipped ? "skipped" : "synced"
+                        all.sessions[j].completedAt = nil
+                    }
+                }
+                return all
+            }
+            guard let answer, let context = context(id, answer) else { return (404, NSNull()) }
+            return (200, context)
+
+        // MARK: Health data
+
+        // Taken and not kept: nothing here has a use for it yet, so none of
+        // it is written down.
+        case "POST health metrics", "POST nutrition":
+            return (200, ["upserted": 0])
+        case "POST health sleep samples":
+            return (200, ["stored": 0, "days_updated": [String](), "deleted": 0])
+
+        // MARK: What is shared
+
+        case "GET me data-consent":
+            guard let domains = try await store.read().consent else {
+                return (200, ["domains": ["workouts"], "reportedAt": NSNull()])
+            }
+            return (200, ["domains": domains, "reportedAt": "2027-01-01T00:00:00Z"])
+        case "PUT me data-consent":
+            let domains = (try JSONSerialization.jsonObject(with: body) as? [String: Any])?["domains"] as? [String]
+            try await store.change { $0.consent = domains }
+            return (200, NSNull())
+
+        default:
+            return (404, ["detail": "Not available without a server"])
+        }
+    }
+
+    private typealias Contents = PhoneStore.Contents
+
+    /// The fields of an upload that are kept (`DetailedWorkout`).
+    private struct Upload: Decodable {
+        let id: UUID
+        let planWorkoutId: UUID?
+        let activityType: String
+        let startDate: Date
+        let endDate: Date
+        let duration: Double
+        let totalDistance: Double?
+        let effortScore: Double?
+        let splits: [Split]?
+    }
+
+    @discardableResult
+    private func session(_ id: UUID?, _ work: @Sendable (inout PhoneStore.Session) -> Void) async throws -> Bool {
+        try await store.change { all in
+            guard let i = all.sessions.firstIndex(where: { $0.id == id }) else { return false }
+            work(&all.sessions[i])
+            return true
+        }
+    }
+
+    // MARK: - The shapes the app decodes
+
+    private func stamp(_ date: Date) -> String { date.formatted(.iso8601) }
+    private func day(_ date: Date) -> String { ScheduleDay.formatter(timeZone: timeZone).string(from: date) }
+    private func or(_ value: Any?) -> Any { value ?? NSNull() }
+    private func json(_ value: some Encodable) -> Any {
+        (try? JSONEncoder().encode(value))
+            .flatMap { try? JSONSerialization.jsonObject(with: $0, options: .fragmentsAllowed) } ?? NSNull()
+    }
+
+    private func composition(_ s: PhoneStore.Session) -> [String: Any] {
+        var wire = json(s.composition) as? [String: Any] ?? [:]
+        wire["id"] = s.id.uuidString
+        wire["scheduledDate"] = stamp(s.date)
+        return wire
+    }
+
+    private func row(_ s: PhoneStore.Session) -> [String: Any] {
+        ["id": s.id.uuidString, "activity_type": s.composition.activityType, "title": s.composition.displayName,
+         "description": or(s.note), "status": s.status, "plan_id": s.plan.uuidString, "scheduled_date": stamp(s.date),
+         "completed_at": or(s.completedAt.map(stamp))]
+    }
+
+    private func plan(_ p: PhoneStore.Plan, _ all: Contents) -> [String: Any] {
+        let own = all.sessions.filter { $0.plan == p.id && $0.leavesWatch == nil }
+        func count(_ status: String) -> Int { own.count { $0.status == status } }
+        let left = own.count - count("completed") - count("skipped")
+        let today = day(now())
+        let over = p.end.map { $0 < today } ?? false
+        let later = p.end.map { $0 > today } ?? false
+        let done = !own.isEmpty && left == 0 && count("completed") > 0
+        return ["id": p.id.uuidString, "name": p.name, "activity_type": p.activity, "status": p.status,
+                "start_date": p.start, "end_date": or(p.end), "description": or(p.description),
+                "metadata": p.metadata.map(json) ?? [String: Any](),
+                "progress": ["runs_total": own.count, "runs_completed": count("completed"),
+                             "runs_skipped": count("skipped"), "runs_remaining": left],
+                "finishable": p.status == "active" && p.start <= today && (over || (done && !later))]
+    }
+
+    private func calendar(_ all: Contents, from: String, to: String) -> [String: Any] {
+        let entries: [[String: Any]] = all.sessions.filter { $0.leavesWatch == nil }.sorted { $0.date < $1.date }.compactMap { s in
+            let on = day(s.date)
+            guard on >= from, on <= to else { return nil }
+            return ["date": on, "kind": "run", "title": s.composition.displayName, "activityType": s.composition.activityType,
+                    "status": s.status, "planId": s.plan.uuidString, "planName": or(all.plans.first { $0.id == s.plan }?.name),
+                    "queueId": s.id.uuidString, "completed": s.status == "completed", "conflict": false]
+        }
+        return ["from": from, "to": to, "entries": entries]
+    }
+
+    private func link(_ run: PhoneStore.Run) -> [String: Any] {
+        ["id": run.id.uuidString, "plan_workout_id": or(run.session?.uuidString), "plan_link_manual": run.manual,
+         "effort_score": or(run.effort)]
+    }
+
+    /// Without the `analysis` key: the app then offers none, as for a
+    /// server from before analyses.
+    private func context(_ id: UUID?, _ all: Contents) -> [String: Any]? {
+        guard let run = all.runs.first(where: { $0.id == id }) else { return nil }
+        let session = all.sessions.first { $0.id == run.session }
+        let plan = all.plans.first { $0.id == session?.plan }
+        return ["workout_id": run.id.uuidString, "plan_workout_id": or(run.session?.uuidString), "plan_link_manual": run.manual,
+                "queue_item": or(session.map(row)),
+                "plan": or(plan.map { ["id": $0.id.uuidString, "name": $0.name, "activity_type": $0.activity, "status": $0.status] })]
+    }
+}

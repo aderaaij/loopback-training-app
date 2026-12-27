@@ -514,6 +514,8 @@ final class SessionStore {
         SameRouteStore.shared.clear()
         // Nor what its health readings were.
         HealthRecordStore.shared.clear()
+        // Nor the plan of a phone that stood in for a server.
+        StandInServer.signedOut(of: UserDefaults.standard.string(forKey: Self.baseURLKey))
 
         Keychain.delete(Self.tokenKey)
         let defaults = UserDefaults.standard
