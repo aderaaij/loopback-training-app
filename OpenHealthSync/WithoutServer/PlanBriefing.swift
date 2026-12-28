@@ -148,6 +148,22 @@ nonisolated struct PlanBriefing: Equatable, Sendable {
         underWay(BriefingWording(miles: false, calendar: calendar)) != nil
     }
 
+    /// What the athlete needs from their coach now, for the card that says so.
+    enum Need: Equatable, Sendable {
+        case plan
+        /// The next weeks: the sessions run out on this day, or have.
+        case nextWeeks(last: Date?)
+        /// There are sessions for weeks ahead.
+        case nothing(last: Date?)
+    }
+
+    func need(calendar: Calendar = .current) -> Need {
+        let write = BriefingWording(miles: false, calendar: calendar)
+        guard let plan = underWay(write) else { return .plan }
+        let asked = asked(of: plan, write)
+        return asked.isDue ? .nextWeeks(last: asked.lastToCome) : .nothing(last: asked.lastToCome)
+    }
+
     /// The plan, while its last day is still to come.
     private func underWay(_ write: BriefingWording) -> Standing? {
         guard let plan, !plan.isOver, plan.end.map({ $0 >= write.isoDay(today) }) ?? true else { return nil }

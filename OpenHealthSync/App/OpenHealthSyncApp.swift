@@ -65,11 +65,9 @@ struct LoopbackApp: App {
         // The colours have to be there before the first screen is drawn.
         LBThemeStore.shared.use(AppLook.stored())
 
-        // Without a server: in Debug builds only until it is finished. Before
-        // the credentials, since a phone signed in there asks as it starts.
-        #if DEBUG
-        WithoutServer.register()
-        #endif
+        // Without a server, where that is offered. Before the credentials,
+        // since a phone signed in there asks as it starts.
+        if WithoutServer.isOffered { WithoutServer.register() }
 
         // Resolve the current credentials (migrating any legacy API key into the
         // Keychain) so the live clients are configured synchronously at launch.

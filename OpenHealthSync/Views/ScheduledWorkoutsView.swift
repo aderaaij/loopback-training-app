@@ -21,6 +21,7 @@ struct TrainingTabView: View {
     @Environment(TimeAwayStore.self) private var timeAway
     @Environment(RunCheckInStore.self) private var runCheckIns
     @Environment(SessionStore.self) private var session: SessionStore?
+    @Environment(\.hasServer) private var hasServer
     @AppStorage(ServerCompatibility.putAwayNoteKey) private var serverNotePutAway = ""
     @Query private var feedbackEntries: [WorkoutFeedback]
     @State private var viewMode: ViewMode = .timeline
@@ -179,8 +180,20 @@ struct TrainingTabView: View {
                         }
                     }
 
+                    // Without a server: what the athlete needs from their coach,
+                    // and the way to it.
+                    if !hasServer {
+                        LBSection(bare: true, gap: LB.Space.md) {
+                            CoachCard()
+                                .listRowInsets(EdgeInsets())
+                                .listRowBackground(Color.clear)
+                                .listRowSeparator(.hidden)
+                        }
+                    }
+
                     // First-run nudge — onboarding seeded a goal but no plan yet.
-                    if showOnboardingNudge {
+                    // With a server the coach is told and builds the plan.
+                    if showOnboardingNudge, hasServer {
                         LBSection(bare: true, gap: LB.Space.md) {
                             OnboardingNudgeCard {
                                 withAnimation(LB.Motion.settle) { onboardingNudgeDismissed = true }

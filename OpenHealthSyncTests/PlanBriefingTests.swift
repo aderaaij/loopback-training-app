@@ -619,6 +619,28 @@ struct PlanBriefingTests {
         #expect(text(briefing).hasPrefix("# Loopback update LB-9QWC\n"))
     }
 
+    @Test("what the athlete needs from their coach now, for the card on the Training tab")
+    func need() {
+        // Sessions until Sunday only: the next weeks.
+        #expect(Self.underWay.need(calendar: Self.calendar) == .nextWeeks(last: Self.at(2027, 1, 31, 7)))
+        // Sessions for weeks ahead: nothing.
+        var ahead = Self.underWay
+        ahead.plan?.sessions.append(.init(day: Self.at(2027, 2, 9, 7), name: "Easy 7 km", state: .toCome))
+        #expect(ahead.need(calendar: Self.calendar) == .nothing(last: Self.at(2027, 2, 9, 7)))
+        // None left.
+        var out = Self.underWay
+        out.plan?.sessions.removeAll { $0.state == .toCome }
+        #expect(out.need(calendar: Self.calendar) == .nextWeeks(last: nil))
+        // No plan, one that is over, one the athlete closed: a plan.
+        #expect(Self.runner.need(calendar: Self.calendar) == .plan)
+        var over = Self.underWay
+        over.today = Self.at(2027, 3, 22, 9)
+        #expect(over.need(calendar: Self.calendar) == .plan)
+        var closed = Self.underWay
+        closed.plan?.isOver = true
+        #expect(closed.need(calendar: Self.calendar) == .plan)
+    }
+
     @Test("a plan the athlete closed is their last plan, not one to take the place of")
     func finished() {
         var briefing = Self.underWay

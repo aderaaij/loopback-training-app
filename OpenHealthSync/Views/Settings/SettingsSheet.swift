@@ -28,30 +28,36 @@ struct SettingsSheet: View {
         NavigationStack {
             Form {
                 LBSection("Preferences") {
-                    NavigationLink {
-                        AccountSettingsView(
-                            session: session,
-                            onReconnect: onReconnect,
-                            onSignOut: onSignOut
-                        )
-                    } label: {
-                        PreferenceRow(
-                            systemImage: "person.crop.circle",
-                            tint: LB.accent,
-                            title: "Account",
-                            subtitle: session.accountLabel
-                        )
-                    }
+                    // The account and what is sent are a server's. Without
+                    // one the mode has a page of its own in their place.
+                    if hasServer {
+                        NavigationLink {
+                            AccountSettingsView(
+                                session: session,
+                                onReconnect: onReconnect,
+                                onSignOut: onSignOut
+                            )
+                        } label: {
+                            PreferenceRow(
+                                systemImage: "person.crop.circle",
+                                tint: LB.accent,
+                                title: "Account",
+                                subtitle: session.accountLabel
+                            )
+                        }
 
-                    NavigationLink {
-                        SyncSettingsView(session: session, healthMetricsSyncer: healthMetricsSyncer)
-                    } label: {
-                        PreferenceRow(
-                            systemImage: "arrow.triangle.2.circlepath",
-                            tint: LB.blue,
-                            title: "Sync",
-                            subtitle: String(localized: "Health metrics & fallback server")
-                        )
+                        NavigationLink {
+                            SyncSettingsView(session: session, healthMetricsSyncer: healthMetricsSyncer)
+                        } label: {
+                            PreferenceRow(
+                                systemImage: "arrow.triangle.2.circlepath",
+                                tint: LB.blue,
+                                title: "Sync",
+                                subtitle: String(localized: "Health metrics & fallback server")
+                            )
+                        }
+                    } else {
+                        WithoutServerSettingsRow(onSignOut: onSignOut)
                     }
 
                     NavigationLink {
@@ -224,6 +230,7 @@ struct SettingsSheet: View {
             localized: "Self-hosted training",
             comment: "Line under the app's name at the foot of Settings. Shown in capitals."
         )
-        return "\(words.localizedUppercase) · v1.0"
+        // Without a server nothing is hosted.
+        return hasServer ? "\(words.localizedUppercase) · v1.0" : "v1.0"
     }
 }

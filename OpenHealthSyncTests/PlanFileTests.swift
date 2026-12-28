@@ -116,6 +116,20 @@ struct PlanFileTests {
         #expect(file.remarks.contains { $0.contains("\"surface\" is not in the format") })
         #expect(file.remarks.contains { $0.contains("a second session on 2027-01-05") })
         #expect(file.remarks.contains { $0.contains("2027-01-05 is before today") })
+        // The same, for the athlete's screen to word in their language.
+        #expect(file.notices == [
+            .leftOut(field: "surface"), .leftOut(field: "surface"),
+            .beforeToday(session: "Easy 1", day: "2027-01-05"),
+            .beforeToday(session: "Easy 2", day: "2027-01-05"),
+            .secondSession(session: "Easy 2", day: "2027-01-05"),
+        ])
+    }
+
+    @Test("A name longer than the watch shows is worth a look")
+    func longName() throws {
+        let text = PlanFileFixtures.plan().replacingOccurrences(of: "Easy 1", with: "Long run with a fast finish")
+        let file = try taken(read(text))
+        #expect(file.notices == [.longName(session: "Long run with a fast finish", characters: 27)])
     }
 
     // MARK: - Refused
