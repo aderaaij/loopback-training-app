@@ -60,6 +60,12 @@ nonisolated enum LoopbackIntentError: Error, CustomLocalizedStringResourceConver
     case analysesNotKept
     /// Copying takes the app on screen, and the shortcut keeps it from opening.
     case appMustOpen
+    /// Shoes, fuelling and the log of illness and injury are a server's, and
+    /// the phone is used without one.
+    case needsServer
+    /// Without a server no coach can look the run up: the text that takes it
+    /// along is on the run's page.
+    case runTextInApp
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
@@ -103,6 +109,10 @@ nonisolated enum LoopbackIntentError: Error, CustomLocalizedStringResourceConver
             "Your server doesn't keep analyses. Update it to use this."
         case .appMustOpen:
             "Loopback has to open to copy the message. Allow that in the shortcut, then try again."
+        case .needsServer:
+            "That needs a Loopback Server, and this iPhone is used without one."
+        case .runTextInApp:
+            "Without a server your coach can't look your run up. Open the run in Loopback: the text to take to your coach is on its page."
         }
     }
 }

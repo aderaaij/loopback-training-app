@@ -58,6 +58,7 @@ struct ConfirmLastRunFuelPlanIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<FuelPlanOutcome> & ProvidesDialog {
         guard session.isAuthenticated else { throw LoopbackIntentError.notSignedIn }
+        guard StandInServer.hasServer else { throw LoopbackIntentError.needsServer }
         guard DataConsent.current.contains(.nutrition) else { throw LoopbackIntentError.fuellingNotShared }
 
         let run: WorkoutSummary?

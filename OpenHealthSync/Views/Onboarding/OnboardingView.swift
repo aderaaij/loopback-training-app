@@ -24,6 +24,8 @@ struct OnboardingView: View {
     let startHealthPipeline: () async -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Read by the steps, which are in a file of their own.
+    @Environment(\.hasServer) var hasServer
     @AppStorage("weekStartsOnMonday") var weekStartsOnMonday: Bool = true
     @AppStorage("onboardingSeededGoal") var onboardingSeededGoal: Bool = false
 

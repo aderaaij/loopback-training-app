@@ -136,7 +136,9 @@ struct TrendsView: View {
                     ContentUnavailableView(
                         "No Trends Yet",
                         systemImage: "chart.line.uptrend.xyaxis",
-                        description: Text("Once your runs sync to the server, long-range mileage trends show up here.")
+                        description: hasServer
+                            ? Text("Once your runs sync to the server, long-range mileage trends show up here.")
+                            : Text("Once Loopback has read your runs from Apple Health, long-range mileage trends show up here.")
                     )
                 } else {
                     content
@@ -222,11 +224,15 @@ struct TrendsView: View {
                     yearTiles(title: "\(thisYear - 1)", totals: previous)
                 }
                 monthlyCard
-                Text("Trends cover synced workouts only — runs from before the app existed were never uploaded.")
-                    .font(.lbBody(.secondary))
-                    .foregroundStyle(LB.textTertiary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, LB.Space.xs)
+                // Without a server nothing is uploaded: the phone counts the
+                // runs it reads from Health.
+                if hasServer {
+                    Text("Trends cover synced workouts only — runs from before the app existed were never uploaded.")
+                        .font(.lbBody(.secondary))
+                        .foregroundStyle(LB.textTertiary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, LB.Space.xs)
+                }
             }
             .padding(.horizontal, LB.Space.lg)
             .padding(.vertical, LB.Space.md)

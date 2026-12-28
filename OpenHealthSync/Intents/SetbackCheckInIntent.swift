@@ -43,6 +43,7 @@ struct SetbackCheckInIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard session.isAuthenticated else { throw LoopbackIntentError.notSignedIn }
+        guard StandInServer.hasServer else { throw LoopbackIntentError.needsServer }
 
         // Which setbacks are open is the server's to say, so there is no
         // answering this one offline.
