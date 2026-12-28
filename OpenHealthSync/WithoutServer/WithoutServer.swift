@@ -20,15 +20,9 @@ nonisolated enum WithoutServer {
     static let token = "on-this-phone"
 
     /// Whether the app offers the mode: its way in on the sign-in screen,
-    /// and the address it answers for. In Debug builds only until it has run
-    /// on a phone and a watch, and the README, the privacy page and the
-    /// notes for App Review say what it is. The rest of it is finished text
-    /// and screens, so opening it is this one line.
-    #if DEBUG
+    /// and the address it answers for. The one switch: with it off a build
+    /// shows none of the mode and answers for no address.
     static let isOffered = true
-    #else
-    static let isOffered = false
-    #endif
 
     static let store = PhoneStore(
         file: URL.applicationSupportDirectory.appending(path: "WithoutServer/store.json")
