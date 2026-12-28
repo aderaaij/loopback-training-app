@@ -108,7 +108,8 @@ nonisolated enum ServerCompatibility: Sendable, Equatable {
     ///
     /// Raise this in the same change that makes the app need a newer server,
     /// whether for an endpoint or for what the server does with an upload:
-    /// 0.1.59 is the first that takes back what was deleted in Apple Health,
+    /// 0.1.65 is the first that says which sessions are optional, 0.1.59
+    /// the first that takes back what was deleted in Apple Health,
     /// and 0.1.56 the first that tells which data has been arriving
     /// (`/api/me/data-coverage`), sets the last week beside the athlete's
     /// usual and lists the nights (`/api/health/metrics/usual`,
@@ -116,10 +117,10 @@ nonisolated enum ServerCompatibility: Sendable, Equatable {
     /// days still ahead however long ago it was written. It stood at
     /// 0.1.14 for three months while the app moved on, and an App Store
     /// update installs itself on phones whose servers have not been updated.
-    static let requiredServerVersion = ServerVersion(0, 1, 59)
+    static let requiredServerVersion = ServerVersion(0, 1, 65)
     /// Newest server line this build was written against. A server minor above
     /// this only earns the soft "app is behind" note.
-    static let latestKnownServerVersion = ServerVersion(0, 1, 59)
+    static let latestKnownServerVersion = ServerVersion(0, 1, 65)
 
     static func evaluate(_ version: ServerVersion?) -> ServerCompatibility {
         guard let version else { return .unknown }

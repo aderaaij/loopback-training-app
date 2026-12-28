@@ -93,6 +93,7 @@ Detects past-due incomplete workouts and collects structured feedback:
 ### Also in the app
 
 - **Move, skip or do it today**: change a planned run before it lapses, with a reason the coach can read; the watch follows
+- **Optional runs**: a run your coach planned as optional says so, and leaving it out doesn't count as missed: no reminder, no number on the app's icon and no question why. It is on your watch like any other run, and counts like any other when you do run it. Ask your coach to make a run optional (needs Loopback Server 0.1.65 or newer)
 - **On a treadmill**: switch it on for a planned run, on the run's page, and your watch starts it as an indoor run. The coach sees it too, and you can take it back until you run
 - **Race day pacer**: on the page of the run planned for a race's day, have your watch open it as Apple's Pacer, for the race's distance and the goal time in your plan. It takes the place of the session's steps and alerts, follows the goal when your coach changes it, and you can switch it off until you run. Off unless you choose it, and offered only when the race has a goal time
 - **Time away**: going on holiday or travelling for work? Give the first and the last day, and settle every run planned in between in one go: keep it, move it to a free day just before or after, or skip it. Your coach reads the days and what you wrote about them, and you can take them back

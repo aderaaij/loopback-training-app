@@ -158,9 +158,9 @@ nonisolated enum MissedWorkoutReply {
         calendar: Calendar
     ) -> Bool {
         guard let schedule else { return true }
-        // Taken off the schedule, done after all, skipped, or on another day
-        // now.
-        guard let session = schedule.first(where: { $0.id == workout.id }), session.isStillToDo,
+        // Taken off the schedule, done after all, skipped, made optional, or
+        // on another day now.
+        guard let session = schedule.first(where: { $0.id == workout.id }), session.canBeMissed,
               let date = session.date else { return false }
         return calendar.isDate(date, inSameDayAs: workout.scheduledDate)
     }
