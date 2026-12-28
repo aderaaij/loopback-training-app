@@ -283,7 +283,7 @@ actor WorkoutExtractor {
     // MARK: - Effort Score
 
     /// How hard the athlete said the workout was, from 1 to 10. Nil when they
-    /// didn't say.
+    /// didn't say, or when Health holds a figure off that scale (`EffortScale`).
     func rating(of workout: HKWorkout) async throws -> Double? {
         try await TryAgainLater.unlessClosed {
             try await self.ratings(of: HKQuery.predicateForObject(with: workout.uuid))[workout.uuid]
@@ -313,9 +313,10 @@ actor WorkoutExtractor {
                     let samples = (relationship.samples ?? []).compactMap { $0 as? HKQuantitySample }
                     // The most relevant is the watch's estimate when there
                     // is no rating.
-                    guard let rating = samples.last(where: { $0.quantityType == HKQuantityType(.workoutEffortScore) })
+                    guard let rating = samples.last(where: { $0.quantityType == HKQuantityType(.workoutEffortScore) }),
+                          let score = EffortScale.score(rating.quantity.doubleValue(for: .appleEffortScore()))
                     else { continue }
-                    ratings[relationship.workout.uuid] = rating.quantity.doubleValue(for: .appleEffortScore())
+                    ratings[relationship.workout.uuid] = score
                 }
                 continuation.resume(returning: ratings)
             }
@@ -330,7 +331,7 @@ actor WorkoutExtractor {
         let samples = try await TryAgainLater.unlessClosed {
             try await self.fetchSamples(type: HKQuantityType(.estimatedWorkoutEffortScore), predicate: predicate)
         }
-        return (samples?.last as? HKQuantitySample)?.quantity.doubleValue(for: .appleEffortScore())
+        return EffortScale.score((samples?.last as? HKQuantitySample)?.quantity.doubleValue(for: .appleEffortScore()))
     }
 
     private func nilIfEmpty(_ array: [TimeSeries]?) -> [TimeSeries]? {
