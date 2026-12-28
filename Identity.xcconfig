@@ -1,0 +1,49 @@
+// Identity.xcconfig
+//
+// Which app a build is. The project's two configurations are based on this
+// file, and every target takes its bundle identifier, its App Group, its name
+// and its icon from the settings below.
+//
+// Loopback Dev is a Debug build for a real iPhone or Apple Watch. It installs
+// beside the app from the App Store instead of over it, so what is tried in it
+// stays away from the athlete's own sign-in, their widget, their calendar and
+// the runs their app put on the watch. A simulator has no other copy to keep
+// away from, so a build for one is the app itself, as a Release build is
+// anywhere.
+//
+// To choose by hand, pass the setting to xcodebuild: LOOPBACK_DEV=YES for
+// Loopback Dev in a simulator, LOOPBACK_DEV=NO for a Debug build that takes
+// the place of the app on a phone.
+LOOPBACK_DEV = NO
+LOOPBACK_DEV[config=Debug][sdk=iphoneos*] = YES
+LOOPBACK_DEV[config=Debug][sdk=watchos*] = YES
+
+// The widget extension, the watch app and its widget extension add their own
+// endings to this one.
+LOOPBACK_BUNDLE_ID_NO = dev.ardenlab.loopback
+LOOPBACK_BUNDLE_ID_YES = dev.ardenlab.loopback.dev
+LOOPBACK_BUNDLE_ID = $(LOOPBACK_BUNDLE_ID_$(LOOPBACK_DEV))
+
+// The four entitlements files name the group by this setting. The code names
+// it in NextRunStore.appGroup(dev:), and IdentityTests holds the two together.
+LOOPBACK_APP_GROUP_NO = group.dev.ardenlab.loopback
+LOOPBACK_APP_GROUP_YES = group.dev.ardenlab.loopback.dev
+LOOPBACK_APP_GROUP = $(LOOPBACK_APP_GROUP_$(LOOPBACK_DEV))
+
+LOOPBACK_DISPLAY_NAME_NO = Loopback
+LOOPBACK_DISPLAY_NAME_YES = Loopback Dev
+LOOPBACK_DISPLAY_NAME = $(LOOPBACK_DISPLAY_NAME_$(LOOPBACK_DEV))
+
+// The scheme of the links to a session, SessionLink.scheme(dev:) in the code.
+LOOPBACK_URL_SCHEME_NO = loopbacktraining
+LOOPBACK_URL_SCHEME_YES = loopbacktraining-dev
+LOOPBACK_URL_SCHEME = $(LOOPBACK_URL_SCHEME_$(LOOPBACK_DEV))
+
+LOOPBACK_APP_ICON_NO = AppIcon
+LOOPBACK_APP_ICON_YES = AppIcon-dev
+LOOPBACK_APP_ICON = $(LOOPBACK_APP_ICON_$(LOOPBACK_DEV))
+
+// What the code asks: #if LOOPBACK_DEV (AppIdentity.isDev).
+LOOPBACK_SWIFT_CONDITION_NO =
+LOOPBACK_SWIFT_CONDITION_YES = LOOPBACK_DEV
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) $(LOOPBACK_SWIFT_CONDITION_$(LOOPBACK_DEV))

@@ -12,6 +12,7 @@ The server lives at [aderaaij/loopback-training-server](https://github.com/adera
 - An app target, a widget extension (`LoopbackWidgets`), a watch app (`LoopbackWatch`) that the app carries inside it, the watch app's own widget extension (`LoopbackWatchWidgets`) inside that, and a test target. Workouts reach the Apple Watch through WorkoutKit, not through the watch app.
 - The folders are synchronized with the project, so a new file needs no change to `project.pbxproj`. The one exception: a file that another target needs too is added to that target's list in `project.pbxproj`. For a file in the app's folder that is `Exceptions for "OpenHealthSync" folder in "LoopbackWidgets" target`, `… in "LoopbackWatch" target` or `… in "LoopbackWatchWidgets" target`; for a file of the iPhone widget that the complication shares it is `Exceptions for "LoopbackWidgets" folder in "LoopbackWatchWidgets" target`.
 - Building the app builds the watch app and its widget extension too, for the watch simulator. That needs Xcode's watchOS SDK and no watch simulator.
+- A Debug build for a real iPhone or Apple Watch is Loopback Dev, an app of its own that installs beside the one from the App Store (see "Loopback Dev" below). A build for a simulator is the app itself, and so is a Release build anywhere. `LOOPBACK_DEV=YES` or `NO` on the `xcodebuild` line chooses by hand.
 - The only package is [Pulse](https://github.com/kean/Pulse), the network log under Settings → Advanced.
 
 ```bash
@@ -26,6 +27,7 @@ The simulator has no Health data unless it is seeded (`Debug/DebugWorkoutSeeder.
 ## Layout
 
 ```
+Identity.xcconfig      which app a build is: the bundle identifier, App Group, name, link scheme and icon of Loopback and of Loopback Dev
 OpenHealthSync/
   App/            entry point, tab bar, logging
   API/            WorkoutAPIClient (every request), SessionStore (sign-in, token in the Keychain),
@@ -101,7 +103,7 @@ English is the source. Dutch (`nl`), Spanish (`es-ES`) and Portuguese (`pt-PT`) 
 - The widget's text is in the app's catalog. To update the catalog from the command line, hand `xcstringstool sync` the extension's `.stringsdata` files too.
 - A tap opens `loopbacktraining://open?item=run-<session id>`, the link the app's iOS Calendar events carry (`SessionLink`).
 - The Race Countdown widget draws from the same snapshot: `race` is the soonest "A" race ahead among the running plans, `tuneUps` the "B" races on the way to it (`NextRunSnapshot.Race.next` and `onTheWay`, written by `NextRunWidgetWriter`). The app doesn't read race dates from the plan's metadata: the server lists a plan's races on every plan read (`races`, `PlanRace`), wherever the coach wrote them. Beside the count the medium shows the races on the way or the race's goal card (`RaceGoalCard`: the goal time and pace the server reads from the race goal, written as the widget shows them in the athlete's units, and the plan's week from `Race.plan`), as picked in Edit Widget (`RaceCountdownConfiguration`, offered on the medium only; "Automatic" shows the races on the way when there are any). Until the plans have been read this launch the race written before stays (`didLoadActivePlans`). A tap opens the app. Edit Widget also offers the race to count down to (`RaceEntity`, the parameter `race` of `RaceCountdownConfiguration`): `races` in the snapshot lists every race still ahead, "A" and "B" alike, soonest first and twelve at most (`Race.allAhead`, written by `NextRunWidgetWriter`), and `NextRunSnapshot.counting(on:)` reads the snapshot as if the race picked were `race` and the races listed before it `tuneUps`. A race picked that has gone by, or is no longer in the plans, gives way to the next main race.
-- The App Group's name is in five places that have to agree: the four `.entitlements` files (app, widget extension, watch app, the watch app's widget extension) and `NextRunStore.appGroup`. The version and build number of the three other targets equal the app's: a build bump changes `CURRENT_PROJECT_VERSION` on all four.
+- The App Group's name is in two places that have to agree: `Identity.xcconfig`, which the four `.entitlements` files take it from (`$(LOOPBACK_APP_GROUP)`), and `NextRunStore.appGroup(dev:)`. `IdentityTests` holds the two together. The version and build number of the three other targets equal the app's: a build bump changes `CURRENT_PROJECT_VERSION` on all four.
 
 ### The watch app
 
@@ -133,6 +135,15 @@ English is the source. Dutch (`nl`), Spanish (`es-ES`) and Portuguese (`pt-PT`) 
 - Its text is in the app's catalog too: `xcstringstool sync` gets its `.stringsdata` as well.
 - Its bundle identifier starts with the watch app's.
 - No watch simulator is installed where this was built: how a form looks on a watch face is checked on a watch.
+
+### Loopback Dev
+
+- A Debug build for a real iPhone or Apple Watch is a second app, Loopback Dev, so that trying a build on a phone never takes over the athlete's own app: its sign-in, its record of what was sent, its widget and the runs it put on the watch. `Identity.xcconfig` decides (`LOOPBACK_DEV`) and gives each of the two a bundle identifier, an App Group, a name, a link scheme and an icon; every target takes them from there, and the code asks `AppIdentity.isDev`.
+- A separate bundle identifier already keeps apart what iOS keeps per app: the Keychain, the settings, the files, the Health permission, the watch app and the schedule in the Workout app. What two apps would still share by name gets a name of its own for Loopback Dev: the App Group, the link scheme, and the calendar that `CalendarSync` finds again by its title. Something new that is kept outside the app's own container under a name follows that, with a line in `IdentityTests` when the name is also in `Identity.xcconfig`.
+- The two share one Apple Health and one Apple Watch. The app only reads Health, so Loopback Dev changes nothing there, and it sends what it reads to the server it is signed in to. A run recorded on the watch from one of its sessions is a real workout, which the athlete's own app sends to their own server.
+- Sample workouts (`Debug/DebugWorkoutSeeder.swift`) are offered in a simulator only. On a phone they would be in the athlete's own Health, for every app that reads it.
+- The sign-in link of a QR code scanned with the Camera opens the app from the App Store, because the site's association file names that one. Loopback Dev signs in with its own scanner or by typing.
+- The first signed build registers Loopback Dev's four identifiers and its App Group with the developer account that signs it. Someone building with another account changes the identifiers in `Identity.xcconfig`, in one place.
 
 ### Without a server
 

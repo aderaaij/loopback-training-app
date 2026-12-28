@@ -24,8 +24,10 @@ struct LoginView: View {
     }
 
     /// Dev convenience only: prefill the maintainer's server in Debug builds.
-    /// Release builds must not bake in a personal hostname.
-    #if DEBUG
+    /// Release builds must not bake in a personal hostname. Loopback Dev has
+    /// none either: it is there to keep away from that server, so it doesn't
+    /// offer it first.
+    #if DEBUG && !LOOPBACK_DEV
     private static let defaultServerURL = "https://ardencore.tail38e03e.ts.net:8443"
     #else
     private static let defaultServerURL = ""

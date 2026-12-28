@@ -44,7 +44,12 @@ struct AdvancedSettingsView: View {
 
             #if DEBUG
             networkLogSection
+            // Sample workouts are for a simulator's empty Health. On a phone
+            // they would land among the athlete's own, where every app that
+            // reads Health finds them, the app from the App Store included.
+            #if targetEnvironment(simulator)
             developerSection
+            #endif
             #endif
         }
         .lbList()
