@@ -58,9 +58,10 @@ nonisolated struct RaceEntity: AppEntity {
     let subtitle: String?
 
     var displayRepresentation: DisplayRepresentation {
+        // A name as the coach wrote it, not a text to look up in the catalog.
         DisplayRepresentation(
-            title: LocalizedStringResource(stringLiteral: name),
-            subtitle: subtitle.map { LocalizedStringResource(stringLiteral: $0) }
+            title: "\(name)",
+            subtitle: subtitle.map { subtitle -> LocalizedStringResource in "\(subtitle)" }
         )
     }
 
@@ -102,6 +103,12 @@ nonisolated struct RaceEntityQuery: EntityQuery {
             ($0.daysLeft(at: now, calendar: .current) ?? -1) >= 0
         }
         return [RaceEntity.nextMain] + ahead.map(RaceEntity.init)
+    }
+
+    /// What Edit Widget shows before the athlete has picked: the next main
+    /// race, by its name there, in place of the bare word "Race".
+    func defaultResult() async -> RaceEntity? {
+        RaceEntity.nextMain
     }
 }
 
