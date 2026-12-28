@@ -22,9 +22,14 @@ import os
 struct LinkableSession: Identifiable {
     enum State {
         case missed, upcoming, skipped, completed
+        /// Its day passed without a workout, and the athlete was free to
+        /// leave it out.
+        case optional
 
         var label: String {
             switch self {
+            case .optional:
+                return OptionalSession.label
             case .missed:
                 return String(localized: "Missed", comment: "Status of a planned session: its day passed without a workout.")
             case .upcoming:
@@ -41,6 +46,7 @@ struct LinkableSession: Identifiable {
             case .missed: return LB.amber
             case .upcoming: return LB.blue
             case .skipped: return LB.textMuted
+            case .optional: return LB.textSecondary
             case .completed: return LB.green
             }
         }
@@ -60,11 +66,11 @@ extension WorkoutScheduleManager {
     func linkableSessions(near date: Date, limit: Int = 20) -> [LinkableSession] {
         let startOfToday = Calendar.current.startOfDay(for: Date())
 
-        func state(done: Bool, skipped: Bool, on day: Date?) -> LinkableSession.State {
+        func state(done: Bool, skipped: Bool, optional: Bool, on day: Date?) -> LinkableSession.State {
             if done { return .completed }
             if skipped { return .skipped }
-            guard let day else { return .upcoming }
-            return day < startOfToday ? .missed : .upcoming
+            guard let day, day < startOfToday else { return .upcoming }
+            return optional ? .optional : .missed
         }
 
         var sessions: [LinkableSession] = []
@@ -77,7 +83,10 @@ extension WorkoutScheduleManager {
                 id: workout.id,
                 title: workout.title,
                 date: day,
-                state: state(done: workout.status == "completed", skipped: workout.status == "skipped", on: day)
+                state: state(
+                    done: workout.status == "completed", skipped: workout.status == "skipped",
+                    optional: workout.isOptional, on: day
+                )
             ))
         }
 
@@ -88,7 +97,10 @@ extension WorkoutScheduleManager {
                 id: scheduled.plan.id,
                 title: scheduled.plan.displayTitle,
                 date: day,
-                state: state(done: scheduled.complete, skipped: false, on: day)
+                state: state(
+                    done: scheduled.complete, skipped: false,
+                    optional: isOptional(session: scheduled.plan.id), on: day
+                )
             ))
         }
 

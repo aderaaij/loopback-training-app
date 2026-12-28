@@ -388,11 +388,26 @@ class WorkoutScheduleManager {
         MissedWorkoutBadge.skipped(in: planWorkouts, and: calendarEntries)
     }
 
+    /// The sessions the athlete may leave out.
+    var optionalSessions: Set<UUID> {
+        OptionalSession.ids(in: planWorkouts, and: calendarEntries)
+    }
+
+    /// Whether one session is. For a row, which asks about its own only.
+    func isOptional(session id: UUID) -> Bool {
+        planWorkouts.contains { $0.id == id && $0.isOptional }
+            || calendarEntries.contains { $0.queueId == id && $0.isOptionalRun }
+    }
+
     /// The watch's schedule, as far as missed workouts are about it.
     var missableSessions: [MissedWorkoutBadge.Session] {
         let skipped = skippedSessions
+        let optional = optionalSessions
         return scheduledWorkouts.map {
-            MissedWorkoutBadge.Session($0, isSkipped: skipped.contains($0.plan.id), calendar: .current)
+            MissedWorkoutBadge.Session(
+                $0, isSkipped: skipped.contains($0.plan.id), isOptional: optional.contains($0.plan.id),
+                calendar: .current
+            )
         }
     }
 

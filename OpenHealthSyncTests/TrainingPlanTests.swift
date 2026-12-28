@@ -556,6 +556,20 @@ private func makePlan(
         #expect(bar.marks == [.skipped, .done, .next, .upcoming])
     }
 
+    /// An optional session that was left out was let go, not missed: the bar
+    /// draws it as it draws a skipped one. Until its day is over it is still
+    /// to come, and done it is done.
+    @Test func anOptionalSessionLeftOutIsLetGo() {
+        func optional(_ dayOfMonth: Int, done: Bool = false) -> PlanSessionProgress.Session {
+            .init(day: day(2026, 11, dayOfMonth, 8, in: lisbon), done: done, skipped: false, optional: true)
+        }
+        let bar = progress(
+            [session(11, 9), optional(10), optional(12, done: true), optional(14), optional(17)],
+            today: day(2026, 11, 14, 12, in: lisbon)
+        )
+        #expect(bar.marks == [.missed, .skipped, .done, .next, .upcoming])
+    }
+
     @Test func aPlanWithoutSessionsHasNoBar() {
         let bar = progress([], today: day(2026, 11, 14, 12, in: lisbon))
         #expect(bar.total == 0)

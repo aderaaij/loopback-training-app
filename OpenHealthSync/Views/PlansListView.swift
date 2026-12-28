@@ -542,6 +542,8 @@ private struct PlanWorkoutRow: View {
             // An empty circle alone read as "still to come".
             if isSkipped {
                 LBStatusChip(text: "Skipped", color: LB.textMuted)
+            } else if workout.isOptional, !isCompleted {
+                LBStatusChip(text: OptionalSession.label)
             }
         }
         .padding(.vertical, LB.Space.xxs)

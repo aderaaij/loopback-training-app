@@ -80,12 +80,15 @@ struct TrainingTabView: View {
     /// Misses that still belong to the active plan get an inline section;
     /// everything older lives in the Trends tab's Missed Days segment.
     /// One skipped on the server has nothing left to choose, and only stays
-    /// when the athlete skipped it here.
+    /// when the athlete skipped it here. An optional one that was left out
+    /// was not missed.
     private var missedCurrentPlanWorkouts: [ScheduledWorkoutPlan] {
         let currentPlanIds = Set(scheduleManager.planWorkouts.map(\.id))
         let skipped = scheduleManager.skippedSessions
+        let optional = scheduleManager.optionalSessions
         return missedWorkoutsInList.filter {
             currentPlanIds.contains($0.plan.id)
+                && !optional.contains($0.plan.id)
                 && (!skipped.contains($0.plan.id) || existingFeedback(for: $0)?.answer == .settled)
         }
     }
@@ -592,6 +595,11 @@ struct ScheduledWorkoutRow: View {
         scheduleManager.otherPlanName(forSession: scheduled.plan.id)
     }
 
+    /// The coach planned it as one the athlete may leave out.
+    private var isOptional: Bool {
+        scheduleManager.isOptional(session: scheduled.plan.id)
+    }
+
     var body: some View {
         HStack(spacing: LB.Space.md) {
             Image(systemName: isMissed ? "exclamationmark.triangle.fill" : "applewatch")
@@ -638,6 +646,8 @@ struct ScheduledWorkoutRow: View {
                     .accessibilityLabel("Completed")
             } else if isSkipped {
                 LBStatusChip(text: "Skipped", color: LB.textMuted)
+            } else if isOptional {
+                LBStatusChip(text: OptionalSession.label)
             }
         }
         .padding(.vertical, LB.Space.xxs)
@@ -721,6 +731,9 @@ struct RunOffWatchRow: View {
                     .foregroundStyle(LB.amber)
             }
             Spacer(minLength: 0)
+            if entry.isOptionalRun {
+                LBStatusChip(text: OptionalSession.label)
+            }
         }
         .padding(.vertical, LB.Space.xxs)
         .accessibilityElement(children: .combine)

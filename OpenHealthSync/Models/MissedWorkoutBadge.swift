@@ -22,8 +22,13 @@ nonisolated enum MissedWorkoutBadge {
         /// the plan went on after a setback and planned it again on another
         /// day. The watch may still hold it.
         var isSkipped = false
+        /// The athlete may leave it out (`OptionalSession`).
+        var isOptional = false
 
         var isStillToDo: Bool { !isDone && !isSkipped }
+        /// Still to do, and planned to be done: an optional one that is left
+        /// out was not missed.
+        var canBeMissed: Bool { isStillToDo && !isOptional }
     }
 
     /// The sessions the server has as skipped, from what the phone last read
@@ -33,9 +38,9 @@ nonisolated enum MissedWorkoutBadge {
             .union(agenda.filter(\.isSkippedRun).compactMap(\.queueId))
     }
 
-    /// The sessions of days before today that are still to do and that no
-    /// check-in covers, newest first. `isSettled` says whether one does: a
-    /// reason given, or the banner waved away.
+    /// The sessions of days before today that are still to do, were not
+    /// optional and that no check-in covers, newest first. `isSettled` says
+    /// whether one does: a reason given, or the banner waved away.
     static func missed(
         in sessions: [Session],
         now: Date,
@@ -44,7 +49,7 @@ nonisolated enum MissedWorkoutBadge {
     ) -> [MissedWorkoutInfo] {
         let startOfToday = calendar.startOfDay(for: now)
         return sessions.compactMap { session in
-            guard session.isStillToDo, let date = session.date, date < startOfToday,
+            guard session.canBeMissed, let date = session.date, date < startOfToday,
                   !isSettled(session.id, date) else { return nil }
             return MissedWorkoutInfo(id: session.id, displayName: session.name, scheduledDate: date)
         }
