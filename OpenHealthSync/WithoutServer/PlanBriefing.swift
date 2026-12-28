@@ -8,6 +8,10 @@
 //  (`PlanFile`). The assistant knows nothing else about them, so it is told
 //  to ask first for what the app never asked: a target time, a race.
 //
+//  While a plan is under way it is an update instead: the plan as it stands,
+//  what became of its sessions, and the ask for the next weeks. It is whole
+//  in itself, because the chat it goes into may be a new one.
+//
 //  The rules for the coach and the words about the format are the ones
 //  assistants were tried with. A change to them is tried again, and the
 //  example in it has to be a file `PlanFile` takes.
@@ -31,14 +35,34 @@ nonisolated struct PlanBriefing: Equatable, Sendable {
         var session: String? = nil
     }
 
-    /// The plan the phone holds now, which a new one takes the place of.
-    struct Current: Equatable, Sendable {
+    /// A session of the plan the phone holds.
+    struct Session: Equatable, Sendable {
+        enum State: Equatable, Sendable {
+            case done, skipped
+            /// Its day has passed.
+            case notRun
+            case toCome
+        }
+
+        var day: Date
+        var name: String
+        var state: State
+        /// Why it was skipped or moved, as the athlete answered.
+        var reason: String? = nil
+    }
+
+    /// The plan the phone holds.
+    struct Standing: Equatable, Sendable {
         var name: String
         /// "yyyy-MM-dd", as the phone's file has them.
         var start: String
         var end: String? = nil
-        var done: Int
-        var sessions: Int
+        /// What its writer said about it.
+        var description: String? = nil
+        /// Its goals, guardrails, phases and weeks as the file had them, on
+        /// one line.
+        var outline: String? = nil
+        var sessions: [Session] = []
     }
 
     /// The file that comes back repeats it.
@@ -46,7 +70,8 @@ nonisolated struct PlanBriefing: Equatable, Sendable {
     var today: Date
     /// What the athlete told the app, as it was noted for the coach.
     var told: [String] = []
-    var current: Current? = nil
+    /// While its last day is still to come the text is an update of it.
+    var plan: Standing? = nil
     /// The runs Health has, in any order.
     var runs: [Run] = []
     /// How far back the app reads Health. Nil for all of it.
@@ -60,6 +85,17 @@ nonisolated struct PlanBriefing: Equatable, Sendable {
     static let mostRuns = 40
     /// As much of what the athlete typed as goes along.
     static let longestNote = 300
+    /// In an update, which has the plan to carry too: fewer weeks counted,
+    /// fewer weeks of runs, and this much of what was written about the plan.
+    static let weeksInUpdate = 8
+    static let weeksOfRunsInUpdate = 4
+    static let longestDescription = 500
+    /// The days of sessions behind today that an update lists one by one.
+    static let daysOfSessions = 28
+    /// The weeks of sessions an update asks for.
+    static let weeksAsked = 4
+    /// With sessions for fewer days than this ahead, the next ones are due.
+    static let daysAhead = 14
 
     /// Without the letters and figures that are read for one another.
     static func newID() -> String {
@@ -79,16 +115,41 @@ nonisolated struct PlanBriefing: Equatable, Sendable {
     func text(miles: Bool, calendar: Calendar = .current, language: String? = nil) -> String {
         let write = BriefingWording(miles: miles, calendar: calendar)
         let start = Self.start(today: today, calendar: calendar)
+        if let plan = underWay(write) {
+            let asked = asked(of: plan, write)
+            let parts = [
+                "# Loopback update \(id)",
+                updateOpening(plan, asked, write, language),
+                standing(plan, write),
+                sessions(of: plan, write),
+                about(start, write),
+            ] + history(before: start, write, weeks: Self.weeksInUpdate, weeksOfRuns: Self.weeksOfRunsInUpdate) + [
+                Self.coaching(write),
+                format(write, asked: asked),
+            ]
+            return parts.joined(separator: "\n\n")
+        }
         let parts = [
             "# Loopback briefing \(id)",
             opening(language),
             dates(start, write),
             about(start, write),
-        ] + history(before: start, write) + [
+        ] + history(before: start, write, weeks: Self.weeks, weeksOfRuns: Self.weeksOfRuns) + [
             Self.coaching(write),
-            format(write),
+            format(write, asked: nil),
         ]
         return parts.joined(separator: "\n\n")
+    }
+
+    /// True when the text is an update of a plan, false when it asks for one.
+    func isUpdate(calendar: Calendar = .current) -> Bool {
+        underWay(BriefingWording(miles: false, calendar: calendar)) != nil
+    }
+
+    /// The plan, while its last day is still to come.
+    private func underWay(_ write: BriefingWording) -> Standing? {
+        guard let plan, plan.end.map({ $0 >= write.isoDay(today) }) ?? true else { return nil }
+        return plan
     }
 
     private func opening(_ language: String?) -> String {
@@ -129,20 +190,21 @@ nonisolated struct PlanBriefing: Equatable, Sendable {
         if told.isEmpty {
             lines.append("- I answered none of its questions. Ask me about my goal, the days I can run and injuries.")
         }
-        if let current {
-            let until = current.end.map { " to \($0)" } ?? ""
-            lines.append("- A plan from before is in the app: \"\(current.name)\", from \(current.start)\(until), \(current.done) of \(current.sessions) sessions done. The new plan takes its place.")
+        if let plan, underWay(write) == nil {
+            let until = plan.end.map { " to \($0)" } ?? ""
+            let done = plan.sessions.count { $0.state == .done }
+            lines.append("- A plan from before is in the app: \"\(plan.name)\", from \(plan.start)\(until), \(done) of \(plan.sessions.count) sessions done. The new plan takes its place.")
         }
         return lines.joined(separator: "\n")
     }
 
     // MARK: Running
 
-    private func history(before start: Date, _ write: BriefingWording) -> [String] {
+    private func history(before start: Date, _ write: BriefingWording, weeks reach: Int, weeksOfRuns: Int) -> [String] {
         let calendar = write.calendar
         let title = "## My running, from Apple Health"
         var weeks: [(from: Date, runs: [Run])] = []
-        for back in stride(from: Self.weeks, through: 1, by: -1) {
+        for back in stride(from: reach, through: 1, by: -1) {
             guard let from = calendar.date(byAdding: .weekOfYear, value: -back, to: start),
                   let to = calendar.date(byAdding: .weekOfYear, value: 1, to: from) else { continue }
             // A week the app reads only a part of would look like a light one.
@@ -152,7 +214,7 @@ nonisolated struct PlanBriefing: Equatable, Sendable {
         let thisWeek = runs.filter { $0.start >= start }
         let counted = weeks.flatMap(\.runs) + thisWeek
         guard !counted.isEmpty else {
-            return [title + "\nApple Health has no runs of mine in the last \(Self.weeks) weeks. Ask me how much I run now, if at all."]
+            return [title + "\nApple Health has no runs of mine in the last \(reach) weeks. Ask me how much I run now, if at all."]
         }
 
         var table = [title, "Week from | runs | distance | time | longest run"]
@@ -167,7 +229,7 @@ nonisolated struct PlanBriefing: Equatable, Sendable {
                 write.clock(week.runs.reduce(0) { $0 + $1.duration }), write.length(longest, decimals: 1),
             ].joined(separator: " | "))
         }
-        if weeks.count < Self.weeks, let since {
+        if weeks.count < reach, let since {
             table.append("The app reads Apple Health back to \(write.isoDay(since)): earlier weeks are not here.")
         }
         if weeks.count >= 4 {
@@ -198,8 +260,8 @@ nonisolated struct PlanBriefing: Equatable, Sendable {
             parts.append((["## Fastest runs in these weeks", "Whole runs, not the fastest part of one."] + fastest).joined(separator: "\n"))
         }
 
-        let reach = calendar.date(byAdding: .weekOfYear, value: -Self.weeksOfRuns, to: start) ?? start
-        let from = max(reach, since ?? reach)
+        let back = calendar.date(byAdding: .weekOfYear, value: -weeksOfRuns, to: start) ?? start
+        let from = max(back, since ?? back)
         var listed = counted.filter { $0.start >= from }.sorted { $0.start < $1.start }
         let cut = listed.count > Self.mostRuns
         if cut { listed = Array(listed.suffix(Self.mostRuns)) }
@@ -232,6 +294,118 @@ nonisolated struct PlanBriefing: Equatable, Sendable {
         runs == 1 ? "1 run" : "\(runs) runs"
     }
 
+    // MARK: A plan under way
+
+    /// The sessions an update asks for.
+    struct Asked: Equatable, Sendable {
+        /// "yyyy-MM-dd": tomorrow, and the last day of the plan's fourth week
+        /// from then or of the plan.
+        var from: String
+        var through: String
+        /// The plan's week today is in, from 1. Nil before its first day.
+        var week: Int?
+        var weeks: Int?
+        /// The last day there is a session for. Nil with none to come.
+        var lastToCome: Date?
+        /// Sessions for too few days ahead: the next ones are due.
+        var isDue: Bool
+    }
+
+    func asked(of plan: Standing, _ write: BriefingWording) -> Asked {
+        let calendar = write.calendar
+        let day = calendar.startOfDay(for: today)
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: day) ?? day
+        func days(_ from: Date, _ to: Date) -> Int { calendar.dateComponents([.day], from: from, to: to).day ?? 0 }
+
+        let first = write.date(isoDay: plan.start)
+        let last = plan.end.flatMap(write.date(isoDay:))
+        // The plan's weeks are seven days from its first day on.
+        var through = calendar.date(byAdding: .day, value: Self.weeksAsked * 7 - 1, to: tomorrow) ?? tomorrow
+        if let first, first <= tomorrow {
+            let week = days(first, tomorrow) / 7
+            through = calendar.date(byAdding: .day, value: (week + Self.weeksAsked) * 7 - 1, to: first) ?? through
+        }
+        if let last, last < through { through = max(last, tomorrow) }
+
+        let toCome = plan.sessions.filter { $0.state == .toCome }.map(\.day).max()
+        let due = toCome.map { days(day, $0) < Self.daysAhead } ?? true
+        return Asked(
+            from: write.isoDay(tomorrow), through: write.isoDay(through),
+            week: first.flatMap { $0 <= day ? days($0, day) / 7 + 1 : nil },
+            weeks: first.flatMap { first in last.map { days(first, $0) / 7 + 1 } },
+            lastToCome: toCome, isDue: due
+        )
+    }
+
+    private func updateOpening(_ plan: Standing, _ asked: Asked, _ write: BriefingWording, _ language: String?) -> String {
+        var ask: String
+        if asked.isDue {
+            let runsOut = asked.lastToCome.map { "My sessions run out on \(write.isoDay($0))." } ?? "I have no sessions left."
+            ask = "\(runsOut) Write the next ones: the sessions from \(asked.from) through \(asked.through), as a plan file that I paste into Loopback. Look first at what became of the sessions so far, and change what lies ahead where that asks for it."
+        } else {
+            ask = "Look at how it is going. If you would change the sessions to come, send me a plan file with the sessions from \(asked.from) through \(asked.through), which I paste into Loopback. If you would change nothing, tell me so in a few sentences and send no file."
+        }
+        ask += " If you need to know something first, ask me in one short message."
+        if let language {
+            ask += " Write to me in \(language), in the chat and in the plan's names and descriptions. The field names and the fixed values of the plan file stay as they are."
+        }
+        var when = "Today is \(write.weekday(today)) \(write.isoDay(today))"
+        if let week = asked.week {
+            when += ", in week \(week)" + (asked.weeks.map { " of \($0)" } ?? "") + " of the plan"
+        }
+        return """
+        You are my running coach. I train by the plan below. It is in the Loopback app on my iPhone, which puts its sessions on my Apple Watch. Here is the plan as it stands, what became of its sessions, what I told the app, and my running from Apple Health. You have no other access to my data, and you may not have what was said when the plan was written: go by what is here.
+
+        \(ask)
+
+        \(when).
+        """
+    }
+
+    private func standing(_ plan: Standing, _ write: BriefingWording) -> String {
+        var lines = ["## My plan"]
+        lines.append("\"\(plan.name)\", start_date \(plan.start)" + (plan.end.map { ", end_date \($0)" } ?? "") + ".")
+        let said = (plan.description ?? "").split(whereSeparator: \.isNewline).joined(separator: " ")
+            .trimmingCharacters(in: .whitespaces)
+        if !said.isEmpty {
+            let kept = said.count > Self.longestDescription ? String(said.prefix(Self.longestDescription)) + "…" : said
+            lines.append("What was written about it: \(kept)")
+        }
+        if let outline = plan.outline {
+            lines.append("Its outline: \(outline)")
+        }
+        return lines.joined(separator: "\n")
+    }
+
+    private func sessions(of plan: Standing, _ write: BriefingWording) -> String {
+        let calendar = write.calendar
+        let day = calendar.startOfDay(for: today)
+        let from = calendar.date(byAdding: .day, value: -Self.daysOfSessions, to: day) ?? day
+        let all = plan.sessions.sorted { $0.day < $1.day }
+        var lines = [
+            "## Its sessions",
+            "Each line: day | session | what became of it. One I ran is in the list of runs below under its name.",
+        ]
+        let before = all.filter { $0.day < from }
+        if !before.isEmpty {
+            func count(_ state: Session.State) -> Int { before.count { $0.state == state } }
+            lines.append("Before \(write.isoDay(from)): \(count(.done)) done, \(count(.skipped)) skipped, \(count(.notRun)) not run.")
+        }
+        let listed = all.filter { $0.day >= from }
+        lines += listed.map { session in
+            let became = switch session.state {
+            case .done: "done"
+            case .skipped: "skipped"
+            case .notRun: "not run"
+            case .toCome: "to come"
+            }
+            let why = session.reason.map { " (\($0))" } ?? ""
+            return "\(write.isoDay(session.day)) \(write.shortWeekday(session.day)) | \(session.name) | \(became)\(why)"
+        }
+        if all.isEmpty { lines.append("The app has none of its sessions.") }
+        return lines.joined(separator: "\n")
+    }
+
     // MARK: The coach's rules
 
     private static func coaching(_ write: BriefingWording) -> String {
@@ -252,13 +426,16 @@ nonisolated struct PlanBriefing: Equatable, Sendable {
 
     // MARK: The file
 
-    private func format(_ write: BriefingWording) -> String {
+    private func format(_ write: BriefingWording, asked: Asked?) -> String {
+        let whole = asked.map {
+            "When you send a plan file, that whole answer is one code block with one JSON object in it: no words before it and none after it. What you want to tell me goes in the plan's description. Use only the fields named here. The file is the whole plan again: its name, start_date and end_date as they are unless its goal changes, the outline (phases and weeks) for all its weeks with what you change, and as workouts only the sessions from \($0.from) through \($0.through). They take the place of the sessions I have to come. What lies before stays in the app as it is: don't send it."
+        } ?? "When you write the plan, that whole answer is one code block with one JSON object in it: no words before it and none after it. What you want to tell me goes in the plan's description. Use only the fields named here. The plan covers all its weeks as an outline (phases and weeks), and the first four weeks in full as workouts. I ask you for later weeks when I get there."
         let lengths = write.miles ? #""meters", "kilometers" or "miles""# : #""meters" or "kilometers""#
         let perMile = write.miles ? ", or 1609.344 / (seconds per mile), so 8:00/mile is 3.35" : ""
         let inKm = write.miles ? " The fields with km in their name are in kilometres, also for me." : ""
         return #"""
         ## The plan file
-        When you write the plan, that whole answer is one code block with one JSON object in it: no words before it and none after it. What you want to tell me goes in the plan's description. Use only the fields named here. The plan covers all its weeks as an outline (phases and weeks), and the first four weeks in full as workouts. I ask you for later weeks when I get there.
+        \#(whole)
 
         Top level: "format" is "loopback-plan", "format_version" is 1, "briefing_id" is "\#(id)", then "plan", "workouts" and last "workout_count", the number of workouts in the file.
 
@@ -322,7 +499,10 @@ nonisolated struct PlanBriefing: Equatable, Sendable {
     ///   - workouts: What Health has of the athlete's workouts.
     ///   - kept: The phone's file: what was told, and of a run its heart
     ///     rate, its effort and the session it counted for.
-    init(id: String, today: Date, workouts: [WorkoutSummary], kept: PhoneStore.Contents, since: Date?) {
+    init(
+        id: String, today: Date, workouts: [WorkoutSummary], kept: PhoneStore.Contents, since: Date?,
+        calendar: Calendar = .current
+    ) {
         let known = Dictionary(kept.runs.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let names = Dictionary(
             kept.sessions.map { ($0.id, $0.composition.displayName) }, uniquingKeysWith: { first, _ in first }
@@ -337,16 +517,77 @@ nonisolated struct PlanBriefing: Equatable, Sendable {
                 session: run?.session.flatMap { names[$0] }
             )
         }
-        let current = kept.plans.last { $0.status == "active" }.map { plan in
-            let sessions = kept.sessions.filter { $0.plan == plan.id }
-            return Current(
-                name: plan.name, start: plan.start, end: plan.end,
-                done: sessions.count { $0.status == "completed" }, sessions: sessions.count
+        let day = calendar.startOfDay(for: today)
+        let answers = Dictionary(grouping: kept.feedback.filter { !$0.dismissed }, by: \.workoutId)
+        let plan = kept.plans.last { $0.status == "active" }.map { plan in
+            Standing(
+                name: plan.name, start: plan.start, end: plan.end, description: plan.description,
+                outline: Self.outline(plan.metadata),
+                sessions: kept.sessions
+                    .filter { $0.plan == plan.id && $0.leavesWatch == nil }
+                    .sorted { $0.date < $1.date }
+                    .map { session in
+                        let state: Session.State = switch session.status {
+                        case "completed": .done
+                        case "skipped": .skipped
+                        default: session.date < day ? .notRun : .toCome
+                        }
+                        return Session(
+                            day: session.date, name: session.composition.displayName, state: state,
+                            reason: Self.reason(answers[session.id] ?? [])
+                        )
+                    }
             )
         }
         self.init(
-            id: id, today: today, told: Self.told(kept.notes ?? [], at: today), current: current, runs: runs, since: since
+            id: id, today: today, told: Self.told(kept.notes ?? [], at: today), plan: plan, runs: runs, since: since
         )
+    }
+
+    /// What the athlete answered about a session, the last answer: that it
+    /// was moved or that the plan should change, why, and what they typed.
+    nonisolated static func reason(_ answers: [WorkoutFeedbackPayload]) -> String? {
+        guard let answer = answers.max(by: {
+            ($0.acknowledgedAt ?? $0.detectedAt) < ($1.acknowledgedAt ?? $1.detectedAt)
+        }) else { return nil }
+        let did: String? = switch answer.action {
+        case "move": "moved"
+        case "adjust": "asks for the plan to be adjusted"
+        default: nil
+        }
+        let word: String? = switch answer.reason {
+        case "busy": "too busy"
+        case "tired": "tired"
+        case "weather": "weather"
+        case "soreness": "sore"
+        case "sick": "sick"
+        case "injured": "injured"
+        case "motivation": "no motivation"
+        default: nil
+        }
+        let typed = (answer.reasonNote ?? "").split(whereSeparator: \.isNewline).joined(separator: " ")
+            .trimmingCharacters(in: .whitespaces)
+        let note = typed.isEmpty ? nil : (typed.count > longestNote ? String(typed.prefix(longestNote)) + "…" : typed)
+        let why = [word, note].compactMap(\.self).joined(separator: ": ")
+        let parts = [did, why.isEmpty ? nil : why].compactMap(\.self)
+        return parts.isEmpty ? nil : parts.joined(separator: ", ")
+    }
+
+    /// The plan's goals, guardrails, phases and weeks on one line, as the
+    /// file has them, so that the coach can send them back changed. Without
+    /// what a phase is for: those sentences are the coach's to write again.
+    nonisolated static func outline(_ metadata: JSONValue?) -> String? {
+        guard case .object(var fields)? = metadata, !fields.isEmpty else { return nil }
+        if case .array(let phases)? = fields["phases"] {
+            fields["phases"] = .array(phases.map { phase in
+                guard case .object(var named) = phase else { return phase }
+                named["focus"] = nil
+                return .object(named)
+            })
+        }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+        return (try? encoder.encode(JSONValue.object(fields))).flatMap { String(data: $0, encoding: .utf8) }
     }
 
     /// Over the splits that have one, each by the time it took.

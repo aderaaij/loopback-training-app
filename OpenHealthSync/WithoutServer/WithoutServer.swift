@@ -38,8 +38,22 @@ nonisolated enum WithoutServer {
         URL(string: url)?.host()?.lowercased() == host
     }
 
-    /// Takes the place of the plan from before, if there was one.
-    static func take(_ file: PlanFile, now: Date = Date()) async throws {
-        try await store.replace(plan: file.plan, sessions: file.sessions, now: now)
+    /// The first day a session of a plan that goes on can be on: tomorrow.
+    /// Today's session stays as the athlete has it.
+    static func firstDay(now: Date, calendar: Calendar = .current) -> Date {
+        let today = calendar.startOfDay(for: now)
+        return calendar.date(byAdding: .day, value: 1, to: today) ?? today
+    }
+
+    /// Goes on with the plan the athlete has, or takes its place
+    /// (`PhoneStore.Contents.take`).
+    @discardableResult
+    static func take(_ file: PlanFile, now: Date = Date()) async throws -> PhoneStore.Taking {
+        try await store.take(plan: file.plan, sessions: file.sessions, now: now, from: firstDay(now: now))
+    }
+
+    /// What taking it would do.
+    static func taking(_ file: PlanFile, now: Date = Date()) async throws -> PhoneStore.Taking {
+        try await store.read().taking(plan: file.plan, sessions: file.sessions, now: now, from: firstDay(now: now))
     }
 }

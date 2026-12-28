@@ -322,20 +322,25 @@ struct PlanBriefingTests {
     @Test("what was told, a plan from before, and nothing told")
     func about() {
         var briefing = Self.runner
-        briefing.current = .init(name: "Winter base", start: "2026-11-02", end: "2026-12-27", done: 21, sessions: 24)
+        // One that is over: its last day was yesterday.
+        briefing.plan = .init(
+            name: "Winter base", start: "2026-11-02", end: "2026-12-26",
+            sessions: (0..<24).map { .init(day: Self.at(2026, 11, 3 + $0), name: "Easy", state: $0 < 21 ? .done : .notRun) }
+        )
+        #expect(!briefing.isUpdate(calendar: Self.calendar))
         #expect(text(briefing).contains("""
         ## What I told the app
         - My units: km.
         - Goal: half marathon on 2027-03-21
         - Injury history: achilles. Left side, spring 2025, healed.
         - Available to train Tue/Wed/Fri/Sun, prefers mornings
-        - A plan from before is in the app: "Winter base", from 2026-11-02 to 2026-12-27, 21 of 24 sessions done. The new plan takes its place.
+        - A plan from before is in the app: "Winter base", from 2026-11-02 to 2026-12-26, 21 of 24 sessions done. The new plan takes its place.
 
         ## My running, from Apple Health
         """))
 
         briefing.told = []
-        briefing.current = nil
+        briefing.plan = nil
         #expect(text(briefing).contains("""
         ## What I told the app
         - My units: km.
@@ -407,6 +412,231 @@ struct PlanBriefingTests {
         #expect(ids.allSatisfy { $0.hasPrefix("LB-") && $0.count == 7 })
     }
 
+    // MARK: A plan under way
+
+    /// The same runner four weeks into the plan, on a Monday evening: the
+    /// sessions they have end that Sunday.
+    private static let underWay: PlanBriefing = {
+        func session(_ month: Int, _ day: Int, _ name: String, _ state: PlanBriefing.Session.State, _ reason: String? = nil) -> PlanBriefing.Session {
+            // December is the one before the plan's January.
+            .init(day: at(month == 12 ? 2026 : 2027, month, day, 7), name: name, state: state, reason: reason)
+        }
+        func ran(_ day: Int, km: Double, _ seconds: Double, heartRate: Double? = nil, session: String? = nil) -> PlanBriefing.Run {
+            .init(start: at(2027, 1, day), distance: km * 1000, duration: seconds, heartRate: heartRate, session: session)
+        }
+        return PlanBriefing(
+            id: "LB-9QWC",
+            today: at(2027, 1, 25, 18),
+            told: ["Goal: half marathon on 2027-03-21", "Available to train Tue/Thu/Sun, prefers mornings"],
+            plan: .init(
+                name: "Meadow Half 1:52", start: "2026-12-28", end: "2027-03-21",
+                description: "Twelve weeks to the Meadow Half.\nLong runs build to 19 km.",
+                outline: #"{"goals":[{"distance":"half_marathon","name":"Meadow Half Marathon","priority":"A","race_date":"2027-03-21","target_time":"1:52:00","type":"race"}],"weeks":[{"km":22,"long_run_km":11,"start_date":"2027-01-04","week":2}]}"#,
+                sessions: [
+                    session(12, 22, "Shake-out 4 km", .done),
+                    session(12, 24, "Easy 6 km", .skipped),
+                    session(12, 27, "Long 10 km", .notRun),
+                    session(1, 5, "Easy 5 km", .done),
+                    session(1, 7, "Easy 6 km", .skipped, "sick: a cold"),
+                    session(1, 10, "Long 11 km", .done, "moved, too busy"),
+                    session(1, 12, "Easy 5.5 km", .done),
+                    session(1, 14, "Tempo 2 x 1 km", .notRun),
+                    session(1, 17, "Long 12.5 km", .done),
+                    session(1, 26, "Easy 6 km", .toCome),
+                    session(1, 31, "Long 13 km", .toCome),
+                ]
+            ),
+            runs: [
+                ran(5, km: 5.1, 1700, heartRate: 138, session: "Easy 5 km"),
+                ran(11, km: 11, 4026, heartRate: 144, session: "Long 11 km"),
+                ran(12, km: 5.5, 1826, session: "Easy 5.5 km"),
+                ran(17, km: 12.6, 4586, heartRate: 146, session: "Long 12.5 km"),
+                ran(20, km: 7, 2380),
+            ]
+        )
+    }()
+
+    /// The whole update, as assistants were tried with one like it on 28
+    /// December 2026.
+    @Test("the whole text of an update")
+    func update() {
+        #expect(text(Self.underWay, language: "Dutch") == """
+        # Loopback update LB-9QWC
+
+        You are my running coach. I train by the plan below. It is in the Loopback app on my iPhone, which puts its sessions on my Apple Watch. Here is the plan as it stands, what became of its sessions, what I told the app, and my running from Apple Health. You have no other access to my data, and you may not have what was said when the plan was written: go by what is here.
+
+        My sessions run out on 2027-01-31. Write the next ones: the sessions from 2027-01-26 through 2027-02-21, as a plan file that I paste into Loopback. Look first at what became of the sessions so far, and change what lies ahead where that asks for it. If you need to know something first, ask me in one short message. Write to me in Dutch, in the chat and in the plan's names and descriptions. The field names and the fixed values of the plan file stay as they are.
+
+        Today is Monday 2027-01-25, in week 5 of 12 of the plan.
+
+        ## My plan
+        "Meadow Half 1:52", start_date 2026-12-28, end_date 2027-03-21.
+        What was written about it: Twelve weeks to the Meadow Half. Long runs build to 19 km.
+        Its outline: {"goals":[{"distance":"half_marathon","name":"Meadow Half Marathon","priority":"A","race_date":"2027-03-21","target_time":"1:52:00","type":"race"}],"weeks":[{"km":22,"long_run_km":11,"start_date":"2027-01-04","week":2}]}
+
+        ## Its sessions
+        Each line: day | session | what became of it. One I ran is in the list of runs below under its name.
+        Before 2026-12-28: 1 done, 1 skipped, 1 not run.
+        2027-01-05 Tue | Easy 5 km | done
+        2027-01-07 Thu | Easy 6 km | skipped (sick: a cold)
+        2027-01-10 Sun | Long 11 km | done (moved, too busy)
+        2027-01-12 Tue | Easy 5.5 km | done
+        2027-01-14 Thu | Tempo 2 x 1 km | not run
+        2027-01-17 Sun | Long 12.5 km | done
+        2027-01-26 Tue | Easy 6 km | to come
+        2027-01-31 Sun | Long 13 km | to come
+
+        ## What I told the app
+        - My units: km.
+        - Goal: half marathon on 2027-03-21
+        - Available to train Tue/Thu/Sun, prefers mornings
+
+        ## My running, from Apple Health
+        Week from | runs | distance | time | longest run
+        2026-11-30 | 0
+        2026-12-07 | 0
+        2026-12-14 | 0
+        2026-12-21 | 0
+        2026-12-28 | 0
+        2027-01-04 | 1 | 5.1 km | 28:20 | 5.1 km
+        2027-01-11 | 3 | 29.1 km | 2:53:58 | 12.6 km
+        2027-01-18 | 1 | 7 km | 39:40 | 7 km
+        Average of the last four weeks: 10.3 km a week.
+
+        ## Fastest runs in these weeks
+        Whole runs, not the fastest part of one.
+        - 5 km or longer: 5.5 km in 30:26, 5:32/km, on 2027-01-12
+        - 10 km or longer: 12.6 km in 1:16:26, 6:04/km, on 2027-01-17
+
+        ## Runs since 2026-12-28
+        Each line: day | distance | time | pace, and when known the average heart rate, the effort I gave it (1-10) and the planned session it was.
+        2027-01-05 Tue | 5.1 km | 28:20 | 5:33/km | HR 138 | planned as "Easy 5 km"
+        2027-01-11 Mon | 11 km | 1:07:06 | 6:06/km | HR 144 | planned as "Long 11 km"
+        2027-01-12 Tue | 5.5 km | 30:26 | 5:32/km | planned as "Easy 5.5 km"
+        2027-01-17 Sun | 12.6 km | 1:16:26 | 6:04/km | HR 146 | planned as "Long 12.5 km"
+        2027-01-20 Wed | 7 km | 39:40 | 5:40/km
+
+        ## How to coach me
+        - Start from the average of my last four weeks, not from what I once ran. Keep each week at or under 1.3 times the average of the four weeks before it.
+        - Every third or fourth week is a lighter one: about 30% less distance, with a little quality kept.
+        - About 80% of the running time is easy: heart rate zone 2, able to talk.
+        - At most two hard sessions a week, never on two days in a row. A long run with fast parts counts as hard.
+        - Threshold work at most 10% of the week's distance, intervals at most 8%. Set paces from my fastest recent runs, not from the goal alone.
+        - The long run is usually 25-35% of the week, and more when I run three times a week or the race asks for it: the long runs a goal needs win over that share. No long run is more than 2 km longer than the longest run of the six weeks before it.
+        - With a race: taper in the last two weeks, 40-60% less distance than the biggest week with the race not counted, the same number of runs, some race pace kept. Nothing hard in the last two days before it.
+        - Sessions only on the days I said I can train, and none on a day I am away and can't run.
+        - If I named an injury, be careful with it: no sudden jump in fast running.
+        - If I can't run 30 minutes in one go yet, start with run-walk sessions.
+
+        ## The plan file
+        When you send a plan file, that whole answer is one code block with one JSON object in it: no words before it and none after it. What you want to tell me goes in the plan's description. Use only the fields named here. The file is the whole plan again: its name, start_date and end_date as they are unless its goal changes, the outline (phases and weeks) for all its weeks with what you change, and as workouts only the sessions from 2027-01-26 through 2027-02-21. They take the place of the sessions I have to come. What lies before stays in the app as it is: don't send it.
+
+        Top level: "format" is "loopback-plan", "format_version" is 1, "briefing_id" is "LB-9QWC", then "plan", "workouts" and last "workout_count", the number of workouts in the file.
+
+        plan:
+        - name, activity_type ("running"), start_date, end_date (YYYY-MM-DD), description (what the plan does and why, a few sentences to me)
+        - metadata.goals: a list; a race is {"type":"race","name","race_date","distance":"5k", "10k", "half_marathon" or "marathon","target_time" as H:MM:SS,"priority":"A"}
+        - metadata.guardrails: {"max_sessions_per_week","max_weekly_km"}
+        - metadata.phases: a list of {"name","weeks","focus"}; weeks is the list of week numbers. Week 1 starts on start_date. Every week is in one phase.
+        - metadata.weeks: a list with one entry for every week: {"week","start_date","km","long_run_km"}. km is the week's whole distance, the race included.
+
+        workouts, in order of date, each:
+        - activity_type ("running"), display_name (at most 24 characters, shown on the watch; a distance in it is the whole session's, or the repeats like 6 x 400 m), location ("outdoor" or "indoor"), scheduled_date (YYYY-MM-DD), description (one or two sentences to me)
+        - warmup and cooldown: optional, one step each
+        - blocks: a list of {"iterations","steps"}; the steps are done in order, iterations times
+
+        A step is {"goal", "alert"}, and inside blocks also "purpose": "work" or "recovery".
+        - goal: {"type":"distance","value","unit":"meters" or "kilometers"} or {"type":"time","value","unit":"seconds" or "minutes"} or {"type":"open"}
+        - alert, optional, at most one: {"type":"heartRateZone","zone":1-5} or {"type":"heartRate","min","max"} in beats per minute or {"type":"speed","min","max","unit":"metersPerSecond"}. The watch shows speed as pace: metres per second = 1000 / (seconds per km), so 5:00/km is 3.33.
+
+        Two workouts as an example (dates and values are not for me):
+        [{"activity_type":"running","display_name":"Easy 5K","location":"outdoor","scheduled_date":"2025-06-03","description":"Relaxed; you can talk the whole way.","blocks":[{"iterations":1,"steps":[{"purpose":"work","goal":{"type":"distance","value":5,"unit":"kilometers"},"alert":{"type":"heartRateZone","zone":2}}]}]},
+        {"activity_type":"running","display_name":"6 x 400 m","location":"outdoor","scheduled_date":"2025-06-05","description":"Quick but controlled.","warmup":{"goal":{"type":"time","value":10,"unit":"minutes"},"alert":{"type":"heartRateZone","zone":2}},"blocks":[{"iterations":6,"steps":[{"purpose":"work","goal":{"type":"distance","value":400,"unit":"meters"},"alert":{"type":"speed","min":3.28,"max":3.45,"unit":"metersPerSecond"}},{"purpose":"recovery","goal":{"type":"time","value":90,"unit":"seconds"}}]}],"cooldown":{"goal":{"type":"time","value":10,"unit":"minutes"}}}]
+        """)
+    }
+
+    @Test("which sessions an update asks for: four of the plan's weeks from tomorrow, and never past its end")
+    func asked() {
+        let write = BriefingWording(miles: false, calendar: Self.calendar)
+        let plan = Self.underWay.plan!
+        // Monday of week 5: through the Sunday that ends week 8.
+        let monday = Self.underWay.asked(of: plan, write)
+        #expect(monday.from == "2027-01-26")
+        #expect(monday.through == "2027-02-21")
+        #expect(monday.week == 5)
+        #expect(monday.weeks == 12)
+        // Sessions until Sunday only: the next ones are due.
+        #expect(monday.lastToCome == Self.at(2027, 1, 31, 7))
+        #expect(monday.isDue)
+
+        // With sessions for two weeks or more ahead, they are not.
+        var ahead = Self.underWay
+        ahead.plan?.sessions.append(.init(day: Self.at(2027, 2, 9, 7), name: "Easy 7 km", state: .toCome))
+        #expect(!ahead.asked(of: ahead.plan!, write).isDue)
+
+        // On the Sunday that ends a week, tomorrow begins the next.
+        var sunday = Self.underWay
+        sunday.today = Self.at(2027, 1, 31, 18)
+        #expect(sunday.asked(of: plan, write).from == "2027-02-01")
+        #expect(sunday.asked(of: plan, write).through == "2027-02-28")
+        #expect(sunday.asked(of: plan, write).week == 5)
+
+        // Near the end there are fewer than four weeks to ask for.
+        var late = Self.underWay
+        late.today = Self.at(2027, 3, 9, 18)
+        #expect(late.asked(of: plan, write).through == "2027-03-21")
+        #expect(late.asked(of: plan, write).week == 11)
+
+        // A plan with no last day, and none left of its sessions.
+        var open = Self.underWay
+        open.plan?.end = nil
+        open.plan?.sessions.removeAll { $0.state == .toCome }
+        let asked = open.asked(of: open.plan!, write)
+        #expect(asked.weeks == nil)
+        #expect(asked.lastToCome == nil)
+        #expect(asked.isDue)
+        #expect(text(open).contains("I have no sessions left. Write the next ones: the sessions from 2027-01-26 through 2027-02-21, as a plan file"))
+    }
+
+    @Test("with sessions for weeks ahead the update asks for a look, and a file only for a change")
+    func look() {
+        var ahead = Self.underWay
+        ahead.plan?.sessions.append(.init(day: Self.at(2027, 2, 9, 7), name: "Easy 7 km", state: .toCome))
+        let text = text(ahead)
+        #expect(text.contains("Look at how it is going. If you would change the sessions to come, send me a plan file with the sessions from 2027-01-26 through 2027-02-21, which I paste into Loopback. If you would change nothing, tell me so in a few sentences and send no file. If you need to know something first, ask me in one short message.\n\nToday is Monday 2027-01-25, in week 5 of 12 of the plan."))
+        #expect(text.contains("\n2027-02-09 Tue | Easy 7 km | to come\n\n## What I told the app"))
+    }
+
+    @Test("a plan that is over is a plan from before, and the text asks for a new one")
+    func over() {
+        var briefing = Self.underWay
+        briefing.today = Self.at(2027, 3, 22, 9)
+        #expect(!briefing.isUpdate(calendar: Self.calendar))
+        #expect(text(briefing).hasPrefix("# Loopback briefing LB-9QWC\n"))
+        // On its last day it is still under way.
+        briefing.today = Self.at(2027, 3, 21, 9)
+        #expect(briefing.isUpdate(calendar: Self.calendar))
+        #expect(text(briefing).hasPrefix("# Loopback update LB-9QWC\n"))
+    }
+
+    @Test("what the athlete answered about a session, as the coach reads it")
+    func reason() {
+        func answer(_ reason: String, _ action: String, note: String? = nil, hour: Int = 9, dismissed: Bool = false) -> WorkoutFeedbackPayload {
+            WorkoutFeedbackPayload(
+                id: UUID(), workoutId: UUID(), workoutName: "Easy", scheduledDate: Self.at(2027, 1, 7), detectedAt: Self.at(2027, 1, 7, hour),
+                acknowledgedAt: Self.at(2027, 1, 7, hour), reason: reason, reasonNote: note, action: action, newDate: nil, dismissed: dismissed
+            )
+        }
+        #expect(PlanBriefing.reason([]) == nil)
+        #expect(PlanBriefing.reason([answer("sick", "skip", note: " a cold\nsince Tuesday ")]) == "sick: a cold since Tuesday")
+        #expect(PlanBriefing.reason([answer("busy", "move")]) == "moved, too busy")
+        #expect(PlanBriefing.reason([answer("tired", "adjust")]) == "asks for the plan to be adjusted, tired")
+        #expect(PlanBriefing.reason([answer("other", "move", note: "Dentist")]) == "moved, Dentist")
+        #expect(PlanBriefing.reason([answer("other", "skip")]) == nil)
+        // Answered twice: the last answer.
+        #expect(PlanBriefing.reason([answer("weather", "move", hour: 12), answer("busy", "skip", hour: 9)]) == "moved, weather")
+    }
+
     // MARK: From the phone
 
     @Test("from the phone: Health's runs, with what the phone's file knows of each")
@@ -457,7 +687,7 @@ struct PlanBriefingTests {
                 // On a treadmill that gave no length.
                 workout(day: 4, 1200, meters: nil),
             ],
-            kept: kept, since: Self.at(2026, 7, 6)
+            kept: kept, since: Self.at(2026, 7, 6), calendar: Self.calendar
         )
 
         #expect(briefing.runs == [
@@ -465,7 +695,16 @@ struct PlanBriefingTests {
             .init(start: Self.at(2027, 1, 6), distance: 4000, duration: 1500),
         ])
         #expect(briefing.told == ["Goal: 10K — no target date yet"])
-        #expect(briefing.current == .init(name: "Made-up plan", start: "2027-01-04", end: "2027-01-31", done: 1, sessions: 2))
+        #expect(briefing.plan == .init(
+            name: "Made-up plan", start: "2027-01-04", end: "2027-01-31", description: "Four easy weeks.",
+            // As the file had it, without what the phase is for.
+            outline: #"{"goals":[{"distance":"10k","name":"Meadow 10K","priority":"A","race_date":"2027-01-31","target_time":"0:55:00","type":"race"}],"phases":[{"name":"Base","weeks":[1,2,3,4]}]}"#,
+            sessions: [
+                .init(day: Self.at(2027, 1, 5, 7), name: "Easy 1", state: .done),
+                .init(day: Self.at(2027, 1, 7, 7), name: "Easy 2", state: .toCome),
+            ]
+        ))
+        #expect(briefing.isUpdate(calendar: Self.calendar))
         #expect(briefing.since == Self.at(2026, 7, 6))
         #expect(briefing.id == "LB-TEST")
     }

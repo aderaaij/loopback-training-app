@@ -303,13 +303,23 @@ nonisolated struct BriefingWording {
     func weekday(_ date: Date) -> String { formatted(date, as: "EEEE") }
     func shortWeekday(_ date: Date) -> String { formatted(date, as: "EEE") }
 
+    /// The start of a day written as a plan file writes one. Nil for a
+    /// text that isn't a day.
+    func date(isoDay text: String) -> Date? {
+        formatter("yyyy-MM-dd").date(from: text)
+    }
+
     private func formatted(_ date: Date, as format: String) -> String {
+        formatter(format).string(from: date)
+    }
+
+    private func formatter(_ format: String) -> DateFormatter {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.calendar = calendar
         formatter.timeZone = calendar.timeZone
         formatter.dateFormat = format
-        return formatter.string(from: date)
+        return formatter
     }
 }
 
