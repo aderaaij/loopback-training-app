@@ -8,7 +8,7 @@ There is no AI built into Loopback and no Loopback subscription: the coach is th
 
 ![Five screens of the Loopback app: the training plan, a planned workout, a finished run, trends, and the settings for what you share](AppStore/social/readme.png)
 
-> **You need to run your own server.** The app only works with the open-source [Loopback Server](https://github.com/aderaaij/loopback-training-server), which runs in Docker on a home server, NAS or VPS. There is no hosted version to sign in to.
+> **Loopback is made for a server you run yourself.** The open-source [Loopback Server](https://github.com/aderaaij/loopback-training-server) runs in Docker on a home server, NAS or VPS, and there is no hosted version to sign in to. To try the app before you set one up, you can [use it without a server](#without-a-server): your plan stays on your iPhone, and you carry your running to your assistant and the plan back yourself.
 
 ## How it works
 
@@ -89,6 +89,16 @@ Detects past-due incomplete workouts and collects structured feedback:
 - A reason straight from the notification: Too busy, Tired / low energy or Weather with one tap and without opening the app, from the Lock Screen too, and any other reason in the app. A second, silent notification then asks what should happen with the run: Move to tomorrow, Pick another day or Skip it for good. Leave it, and your coach reads the reason and brings the run up; until then the run on the Training tab still opens the choice, with your reason filled in. With several missed runs the notification opens the check-in instead
 - Feedback synced to your Loopback Server, where the coach can look for patterns
 - The number on the app's icon: how many missed workouts still wait for a reason, the same ones the app asks about. It goes down as each is settled, and a workout missed while the app was closed joins it when you next open the app. iOS Settings has the switch for it, under Badges
+
+### Without a server
+
+To try Loopback before you run a server, choose **Use Loopback Without a Server** on the sign-in screen. Your plan is then kept on your iPhone, and you carry things between the app and your coach yourself. In the [TestFlight beta](https://testflight.apple.com/join/fV73tucs) first.
+
+- **Ask for a plan**: the app writes a briefing for your assistant: what you told the app, twelve weeks of your running from Apple Health with the heart rate and effort of your latest runs, rules for a careful plan and the format to answer in. Paste it into a chat with Claude, ChatGPT or another assistant, answer its questions, and paste the plan it writes back into the app. The sessions go on your Apple Watch as they do with a server
+- **Update your coach**: while the plan runs, the app writes an update instead: the plan as it stands, what became of each session and the reason you gave, and your running since. The assistant answers with the next weeks or with a change, and your plan goes on with the new sessions
+- **Ask about a run**: a run's page has the run as a text for your coach: its figures, the session it was, its steps and splits and the weeks before it, without its route
+- **What it leaves out**: a coach that reads your data by itself and keeps its analysis with the run, sleep and recovery data for the coach, shoes, fuelling, illness and injury, and the dashboard. Those need a server
+- Nothing leaves your iPhone unless you copy or share it yourself, and what you paste goes to the assistant you chose. Signing out removes the plan from the phone. Your runs stay in Apple Health, so you can connect a server later and start there with your history
 
 ### Also in the app
 
