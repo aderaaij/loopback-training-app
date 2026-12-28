@@ -247,14 +247,12 @@ struct WorkoutDetailView: View {
                         WorkoutAnalysisAsk(started: summary.startDate, strengthApp: context?.strengthApp)
                     }
 
-                    #if DEBUG
                     // Without a server no coach can look the run up: the
                     // athlete takes it along as a text.
                     RunBriefingCard(
                         summary: summary, detailed: detailed, heartRate: heartRate, intervals: intervals,
                         context: context, workoutManager: workoutManager
                     )
-                    #endif
 
                     if let d = detailed {
                         traces(d)

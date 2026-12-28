@@ -161,9 +161,9 @@ struct LoginView: View {
                 }
             }
 
-            #if DEBUG
-            WithoutServerEntry(session: session)
-            #endif
+            if WithoutServer.isOffered {
+                WithoutServerEntry(session: session)
+            }
 
             // Within reach before anything is shared: signing in is what
             // starts the sync.

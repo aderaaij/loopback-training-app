@@ -1,6 +1,72 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "“%@” is a long name: the watch shows about 24 characters of it." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” es un nombre largo: el reloj muestra unos 24 caracteres."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is een lange naam: het horloge toont er ongeveer 24 tekens van."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” é um nome comprido: o relógio mostra cerca de 24 caracteres."
+          }
+        }
+      }
+    },
+    "“%@” is a second session on %@." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” es una segunda sesión el %2$@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” is een tweede sessie op %2$@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” é uma segunda sessão a %2$@."
+          }
+        }
+      }
+    },
+    "“%@” is on %@, which has passed." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” es el %2$@, un día que ya ha pasado."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” staat op %2$@, en die dag is al voorbij."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” é a %2$@, um dia que já passou."
+          }
+        }
+      }
+    },
     "%@" : {
       "shouldTranslate" : false
     },
@@ -1148,6 +1214,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld méd. · %2$lld máx."
+          }
+        }
+      }
+    },
+    "%lld characters" : {
+      "comment" : "How long a text is, beside its heading. The placeholder is a number in the thousands.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld caracteres"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld tekens"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld caracteres"
           }
         }
       }
@@ -2303,6 +2392,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uma maratona"
+          }
+        }
+      }
+    },
+    "A new plan" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un plan nuevo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een nieuw schema"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um plano novo"
           }
         }
       }
@@ -3778,6 +3889,28 @@
         }
       }
     },
+    "Ask for a Plan" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedir un plan"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vraag om een schema"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedir um plano"
+          }
+        }
+      }
+    },
     "Ask when a run differs from the plan" : {
       "localizations" : {
         "es-ES" : {
@@ -3796,6 +3929,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Perguntar quando uma corrida difere do plano"
+          }
+        }
+      }
+    },
+    "Ask Your Coach" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pregunta a tu entrenador"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vraag het je coach"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pergunta ao treinador"
           }
         }
       }
@@ -5643,6 +5798,28 @@
         }
       }
     },
+    "Copy for Your Coach" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar para tu entrenador"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopieer voor je coach"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar para o treinador"
+          }
+        }
+      }
+    },
     "Copy Last Run Message" : {
       "localizations" : {
         "es-ES" : {
@@ -5661,6 +5838,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copiar mensagem da última corrida"
+          }
+        }
+      }
+    },
+    "Copy the plan your coach wrote, then paste it here. Nothing is kept until you import it." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia el plan que ha escrito tu entrenador y pégalo aquí. No se guarda nada hasta que lo importes."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopieer het schema dat je coach heeft geschreven en plak het hier. Er wordt niets bewaard tot je het importeert."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia o plano que o treinador escreveu e cola-o aqui. Nada é guardado até o importares."
           }
         }
       }
@@ -9000,6 +9199,51 @@
         }
       }
     },
+    "For your coach" : {
+      "comment" : "Header above a list of faults in a plan, written for the AI assistant that made it.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para tu entrenador"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor je coach"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para o treinador"
+          }
+        }
+      }
+    },
+    "For Your Coach" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para tu entrenador"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor je coach"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para o treinador"
+          }
+        }
+      }
+    },
     "Forgot to stop the watch" : {
       "localizations" : {
         "es-ES" : {
@@ -9478,6 +9722,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Géis e comida"
+          }
+        }
+      }
+    },
+    "Get a plan for your watch" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consigue un plan para tu reloj"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een schema voor op je horloge"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um plano para o teu relógio"
           }
         }
       }
@@ -10881,6 +11147,72 @@
         }
       }
     },
+    "Import This Plan" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar este plan"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importeer dit schema"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar este plano"
+          }
+        }
+      }
+    },
+    "Imported" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importado"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geïmporteerd"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importado"
+          }
+        }
+      }
+    },
+    "Importing…" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importando…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importeren…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A importar…"
+          }
+        }
+      }
+    },
     "In bed, or a fever." : {
       "localizations" : {
         "es-ES" : {
@@ -10903,6 +11235,28 @@
         }
       }
     },
+    "In English, as your coach reads it." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En inglés, tal como lo lee tu entrenador."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In het Engels, zoals je coach het leest."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em inglês, tal como o treinador o lê."
+          }
+        }
+      }
+    },
     "In one of them. Leave empty what you don't know." : {
       "localizations" : {
         "es-ES" : {
@@ -10921,6 +11275,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Numa unidade. Deixa em branco o que não souberes."
+          }
+        }
+      }
+    },
+    "In place of sessions to come" : {
+      "comment" : "Label beside a number: how many planned sessions a new plan replaces.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En lugar de sesiones pendientes"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In plaats van komende sessies"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em vez de sessões por fazer"
           }
         }
       }
@@ -11146,6 +11523,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "É um endereço do Tailscale, por isso confirma que este telemóvel tem o Tailscale instalado, com sessão iniciada e ligado. Se tiver, quem gere a tailnet tem de permitir que este telemóvel chegue à porta %@."
+          }
+        }
+      }
+    },
+    "It is in English, which your assistant reads best, and asks to be answered in your language. Nothing leaves this iPhone until you copy or share it. What you paste goes to the company behind your assistant, under its terms." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está en inglés, que es lo que mejor lee tu asistente, y pide que te respondan en tu idioma. Nada sale de este iPhone hasta que lo copies o lo compartas. Lo que pegues va a la empresa que está detrás de tu asistente, según sus condiciones."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het is in het Engels, dat leest je assistent het best, en vraagt om antwoord in jouw taal. Er verlaat niets deze iPhone tot je het kopieert of deelt. Wat je plakt, gaat naar het bedrijf achter je assistent, onder de voorwaarden van dat bedrijf."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está em inglês, que é o que o teu assistente lê melhor, e pede a resposta na tua língua. Nada sai deste iPhone até o copiares ou partilhares. O que colares vai para a empresa por trás do teu assistente, segundo os termos dela."
+          }
+        }
+      }
+    },
+    "It takes the place of the plan you have. What you ran of that one stays with it." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sustituye al plan que tienes. Lo que corriste de ese plan se queda con él."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het komt in de plaats van het schema dat je hebt. Wat je daarvan gelopen hebt, blijft erbij staan."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fica no lugar do plano que tens. O que correste desse plano fica com ele."
           }
         }
       }
@@ -11575,6 +11996,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ ficou onde estava."
+          }
+        }
+      }
+    },
+    "Left out, from before tomorrow" : {
+      "comment" : "Label beside a number: sessions in a pasted plan that lie in the past and are not taken.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitidas, anteriores a mañana"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weggelaten, van vóór morgen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deixadas de fora, anteriores a amanhã"
           }
         }
       }
@@ -12171,6 +12615,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Procura no %3$@ a minha sessão de força de %1$@ às %2$@, analisa-a comigo e guarda a tua análise."
+          }
+        }
+      }
+    },
+    "Loopback couldn't read this plan. Your coach can put it right: copy the list below into the same chat, and it sends the whole plan again." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback no ha podido leer este plan. Tu entrenador puede arreglarlo: copia la lista de abajo en el mismo chat y te enviará el plan entero otra vez."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback kon dit schema niet lezen. Je coach kan het herstellen: kopieer de lijst hieronder naar dezelfde chat, dan stuurt hij het hele schema opnieuw."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Loopback não conseguiu ler este plano. O treinador pode corrigi-lo: copia a lista abaixo para a mesma conversa e ele envia o plano inteiro outra vez."
+          }
+        }
+      }
+    },
+    "Loopback has no coach of its own. You take a briefing to Claude, ChatGPT or another assistant, and paste the plan it writes back in here. Which app that is, you choose under Training." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback no tiene un entrenador propio. Llevas un resumen a Claude, ChatGPT u otro asistente y pegas aquí el plan que escriba. Qué app es, lo eliges en Entrenamiento."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback heeft zelf geen coach. Je neemt een briefing mee naar Claude, ChatGPT of een andere assistent, en plakt het schema dat die schrijft hier weer in. Welke app dat is, kies je onder Training."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Loopback não tem treinador próprio. Levas um resumo ao Claude, ao ChatGPT ou a outro assistente e colas aqui o plano que ele escrever. Que app é, escolhes em Treino."
           }
         }
       }
@@ -13323,6 +13811,28 @@
         }
       }
     },
+    "New sessions" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesiones nuevas"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuwe sessies"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessões novas"
+          }
+        }
+      }
+    },
     "Next main race" : {
       "localizations" : {
         "es-ES" : {
@@ -14140,6 +14650,28 @@
         }
       }
     },
+    "No server?" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Sin servidor?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen server?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem servidor?"
+          }
+        }
+      }
+    },
     "No strength plan lined up yet — start a conversation with your coach to shape the next block." : {
       "localizations" : {
         "es-ES" : {
@@ -14516,6 +15048,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não encontrado — confirma o URL do servidor"
+          }
+        }
+      }
+    },
+    "Not imported" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No importado"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet geïmporteerd"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não importado"
           }
         }
       }
@@ -14929,6 +15483,28 @@
         }
       }
     },
+    "Nothing changes until you import it." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada cambia hasta que lo importes."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er verandert niets tot je het importeert."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada muda até o importares."
+          }
+        }
+      }
+    },
     "Nothing changes until you save." : {
       "localizations" : {
         "es-ES" : {
@@ -15103,6 +15679,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada planeado"
+          }
+        }
+      }
+    },
+    "Nothing was kept." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha guardado nada."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is niets bewaard."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada foi guardado."
           }
         }
       }
@@ -15350,6 +15948,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Na manhã do próprio dia"
+          }
+        }
+      }
+    },
+    "On this iPhone" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En este iPhone"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op deze iPhone"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neste iPhone"
           }
         }
       }
@@ -16236,6 +16856,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Colar um novo token permite mudar de credenciais sem terminar a sessão."
+          }
+        }
+      }
+    },
+    "Paste a Plan" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pegar un plan"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plak een schema"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colar um plano"
           }
         }
       }
@@ -17554,6 +18196,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leituras em %1$lld dos últimos %2$lld dias"
+          }
+        }
+      }
+    },
+    "Read It All" : {
+      "comment" : "Button under a long text of which only the first lines show: opens all of it.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer todo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lees alles"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ler tudo"
           }
         }
       }
@@ -20114,6 +20779,29 @@
         }
       }
     },
+    "Show Less" : {
+      "comment" : "Button under a long text that was opened: folds it again.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar menos"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon minder"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar menos"
+          }
+        }
+      }
+    },
     "Show map" : {
       "comment" : "Switch on the screen that shares a picture of a run: puts a map behind the line of the route.",
       "localizations" : {
@@ -20356,6 +21044,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inicia sessão no teu servidor de treino para sincronizar treinos, planos e dados de saúde."
+          }
+        }
+      }
+    },
+    "Sign Out and Delete" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar sesión y eliminar"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log uit en verwijder"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar sessão e apagar"
+          }
+        }
+      }
+    },
+    "Sign out and delete your plan?" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cerrar sesión y eliminar tu plan?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uitloggen en je schema verwijderen?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar sessão e apagar o teu plano?"
           }
         }
       }
@@ -21839,6 +22571,28 @@
         }
       }
     },
+    "Take what Loopback knows of your running to your assistant, and bring back the plan it writes." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lleva a tu asistente lo que Loopback sabe de tus carreras y trae de vuelta el plan que escriba."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neem wat Loopback van je hardlopen weet mee naar je assistent, en breng het schema dat die schrijft mee terug."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leva ao teu assistente o que o Loopback sabe das tuas corridas e traz de volta o plano que ele escrever."
+          }
+        }
+      }
+    },
     "Taken at" : {
       "comment" : "Beside a number field: how far into the run a gel was taken, as a distance.",
       "localizations" : {
@@ -22809,6 +23563,50 @@
         }
       }
     },
+    "The plan has something Loopback doesn't know, “%@”. It was left out." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El plan tiene algo que Loopback no conoce, “%@”. Se ha omitido."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het schema bevat iets dat Loopback niet kent, “%@”. Dat is weggelaten."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O plano tem algo que o Loopback não conhece, “%@”. Ficou de fora."
+          }
+        }
+      }
+    },
+    "The plan stops halfway. Wait until your coach has finished writing, then copy it again." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El plan se corta a medias. Espera a que tu entrenador termine de escribir y cópialo otra vez."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het schema houdt halverwege op. Wacht tot je coach klaar is met schrijven en kopieer het dan opnieuw."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O plano fica a meio. Espera que o treinador acabe de escrever e copia-o outra vez."
+          }
+        }
+      }
+    },
     "The planned session the run counts for. Leave empty to choose from the open sessions." : {
       "localizations" : {
         "es-ES" : {
@@ -23122,6 +23920,28 @@
         }
       }
     },
+    "The sessions go on your watch now." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las sesiones pasan ahora a tu reloj."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De sessies gaan nu naar je horloge."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As sessões vão agora para o relógio."
+          }
+        }
+      }
+    },
     "The shaded band is your own usual range: where about two in three of your days lay (%@)." : {
       "comment" : "On the card about how the athlete walks, once the injury is over.",
       "localizations" : {
@@ -23387,6 +24207,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ainda não há corridas no Apple Health."
+          }
+        }
+      }
+    },
+    "There is no plan in what you pasted. Copy the plan your coach wrote, all of it, and paste again." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ningún plan en lo que has pegado. Copia el plan que ha escrito tu entrenador, entero, y pégalo otra vez."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In wat je hebt geplakt staat geen schema. Kopieer het schema dat je coach heeft geschreven, helemaal, en plak opnieuw."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há nenhum plano no que colaste. Copia o plano que o treinador escreveu, todo, e cola outra vez."
           }
         }
       }
@@ -24044,6 +24886,28 @@
         }
       }
     },
+    "Time for your next weeks" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca preparar tus próximas semanas"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tijd voor je volgende weken"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está na altura das próximas semanas"
+          }
+        }
+      }
+    },
     "Time to wrap up" : {
       "localizations" : {
         "es-ES" : {
@@ -24521,6 +25385,50 @@
         }
       }
     },
+    "Update Your Coach" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poner al día a tu entrenador"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Praat je coach bij"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualizar o treinador"
+          }
+        }
+      }
+    },
+    "Update your coach whenever something changes." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pon al día a tu entrenador cuando algo cambie."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Praat je coach bij zodra er iets verandert."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualiza o treinador sempre que algo mudar."
+          }
+        }
+      }
+    },
     "Upload failed. Check the server connection and try again." : {
       "localizations" : {
         "es-ES" : {
@@ -24688,6 +25596,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usar nas novas corridas"
+          }
+        }
+      }
+    },
+    "Use Loopback Without a Server" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar Loopback sin servidor"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruik Loopback zonder server"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar o Loopback sem servidor"
           }
         }
       }
@@ -25928,6 +26858,50 @@
         }
       }
     },
+    "What you ran, skipped or missed stays as it is. The new sessions start tomorrow at the earliest." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que has corrido, omitido o no has hecho se queda como está. Las sesiones nuevas empiezan mañana como pronto."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat je gelopen, overgeslagen of gemist hebt, blijft zoals het is. De nieuwe sessies beginnen op zijn vroegst morgen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que correste, saltaste ou falhaste fica como está. As sessões novas não começam antes de amanhã."
+          }
+        }
+      }
+    },
+    "What you told Loopback and your running from Apple Health, with the format of the plan to send back. Paste it into a chat with your assistant and answer its questions. Then copy the plan it writes, and bring it back with Paste a Plan." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que le has contado a Loopback y tus carreras de Apple Health, con el formato del plan que debe devolverte. Pégalo en un chat con tu asistente y responde a sus preguntas. Después copia el plan que escriba y tráelo de vuelta con Pegar un plan."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat je Loopback hebt verteld en je hardlopen uit Apple Health, met het formaat van het schema dat terug moet komen. Plak het in een chat met je assistent en beantwoord zijn vragen. Kopieer daarna het schema dat hij schrijft en breng het terug met Plak een schema."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que disseste ao Loopback e as tuas corridas do Apple Health, com o formato do plano a devolver. Cola-o numa conversa com o teu assistente e responde às perguntas dele. Depois copia o plano que ele escrever e trá-lo de volta com Colar um plano."
+          }
+        }
+      }
+    },
     "What your watch checks in a step with a pace target. Current pace reacts quickly but jumps about, so it can alert you often. Average pace is steadier but slower to follow: after a slow start, alerts may go on even when your pace is right again." : {
       "localizations" : {
         "es-ES" : {
@@ -26441,6 +27415,28 @@
         }
       }
     },
+    "Without a Server" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin servidor"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zonder server"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem servidor"
+          }
+        }
+      }
+    },
     "Work" : {
       "comment" : "A step in an interval workout: the hard part, as opposed to the recovery.",
       "localizations" : {
@@ -26757,6 +27753,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pior dia"
+          }
+        }
+      }
+    },
+    "Worth a look" : {
+      "comment" : "Header above remarks about a pasted plan that was accepted: things the athlete may want to check.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conviene revisar"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Even nakijken"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vale a pena ver"
           }
         }
       }
@@ -27272,6 +28291,28 @@
         }
       }
     },
+    "You have no sessions left. Update your coach to get the next ones." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No te quedan sesiones. Pon al día a tu entrenador para recibir las siguientes."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt geen sessies meer. Praat je coach bij om de volgende te krijgen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já não tens sessões. Atualiza o treinador para receberes as seguintes."
+          }
+        }
+      }
+    },
     "You have no shoes saved yet. Add a pair under Shoes in Loopback's settings." : {
       "localizations" : {
         "es-ES" : {
@@ -27290,6 +28331,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ainda não tens sapatilhas guardadas. Adiciona um par em Sapatilhas, nas definições do Loopback."
+          }
+        }
+      }
+    },
+    "You have sessions until %@. Update your coach whenever something changes." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienes sesiones hasta el %@. Pon al día a tu entrenador cuando algo cambie."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt sessies tot en met %@. Praat je coach bij zodra er iets verandert."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tens sessões até %@. Atualiza o treinador sempre que algo mudar."
           }
         }
       }
@@ -27356,6 +28419,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Está tudo pronto"
+          }
+        }
+      }
+    },
+    "Your coach" : {
+      "comment" : "Header in Settings: the AI assistant the athlete takes their training to.\nTitle of a card: the AI assistant the athlete takes their training to.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenador"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je coach"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu treinador"
           }
         }
       }
@@ -27447,6 +28533,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Envia isto ao treinador para verem juntos o que vem a seguir:"
+          }
+        }
+      }
+    },
+    "Your coach can't look this run up, so the question takes it along: its figures, its splits and the session it was. In English, which your assistant reads best. Nothing leaves this iPhone until you copy or share it." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenador no puede consultar esta carrera, así que la pregunta la lleva consigo: sus cifras, sus parciales y la sesión que era. En inglés, que es lo que mejor lee tu asistente. Nada sale de este iPhone hasta que lo copies o lo compartas."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je coach kan deze run niet opzoeken, dus de vraag neemt hem mee: de cijfers, de tussentijden en de sessie die het was. In het Engels, dat leest je assistent het best. Er verlaat niets deze iPhone tot je het kopieert of deelt."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O treinador não consegue consultar esta corrida, por isso a pergunta leva-a consigo: os números, os parciais e a sessão que era. Em inglês, que é o que o teu assistente lê melhor. Nada sai deste iPhone até o copiares ou partilhares."
           }
         }
       }
@@ -27623,6 +28731,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O treinador vê isto, mas não o motivo"
+          }
+        }
+      }
+    },
+    "Your coach, your plan & signing out" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenador, tu plan y cerrar sesión"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je coach, je schema en uitloggen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O treinador, o plano e terminar sessão"
           }
         }
       }
@@ -27892,6 +29022,72 @@
         }
       }
     },
+    "Your plan and what you told Loopback are deleted from this iPhone. Your runs stay in Apple Health." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan y lo que le has contado a Loopback se eliminan de este iPhone. Tus carreras siguen en Apple Health."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je schema en wat je Loopback hebt verteld worden van deze iPhone verwijderd. Je runs blijven in Apple Health."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu plano e o que disseste ao Loopback são apagados deste iPhone. As tuas corridas continuam no Apple Health."
+          }
+        }
+      }
+    },
+    "Your plan as it stands, what became of its sessions and your running from Apple Health. Paste it into a chat with your assistant: the one that wrote the plan, or a new one. If it sends a plan, copy that and bring it back with Paste a Plan. Your plan then goes on with the new sessions." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan tal como está, qué ha sido de sus sesiones y tus carreras de Apple Health. Pégalo en un chat con tu asistente: el que escribió el plan o uno nuevo. Si te envía un plan, cópialo y tráelo de vuelta con Pegar un plan. Tu plan sigue entonces con las sesiones nuevas."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je schema zoals het er nu staat, wat er van de sessies geworden is en je hardlopen uit Apple Health. Plak het in een chat met je assistent: die waarin het schema is geschreven, of een nieuwe. Stuurt hij een schema, kopieer dat dan en breng het terug met Plak een schema. Je schema gaat dan verder met de nieuwe sessies."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu plano como está, o que aconteceu às sessões e as tuas corridas do Apple Health. Cola-o numa conversa com o teu assistente: aquela em que o plano foi escrito ou uma nova. Se ele enviar um plano, copia-o e trá-lo de volta com Colar um plano. O teu plano continua então com as sessões novas."
+          }
+        }
+      }
+    },
+    "Your plan goes on" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan sigue"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je schema gaat verder"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu plano continua"
+          }
+        }
+      }
+    },
     "Your plan has moved. The days before it goes on are still empty: your coach can fill them with easy runs. Send this to ask for them:" : {
       "comment" : "After the training plan was moved on because of an illness or injury. A message to copy follows.",
       "localizations" : {
@@ -27915,6 +29111,28 @@
         }
       }
     },
+    "Your plan is kept on this iPhone. You take your running to Claude, ChatGPT or another assistant yourself and bring the plan back, by copy and paste. You can connect a server later." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan se guarda en este iPhone. Tú mismo llevas tus carreras a Claude, ChatGPT u otro asistente y traes el plan de vuelta, copiando y pegando. Puedes conectar un servidor más adelante."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je schema wordt op deze iPhone bewaard. Je neemt je hardlopen zelf mee naar Claude, ChatGPT of een andere assistent en brengt het schema terug, met kopiëren en plakken. Een server koppelen kan later nog."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu plano fica guardado neste iPhone. És tu que levas as tuas corridas ao Claude, ao ChatGPT ou a outro assistente e trazes o plano de volta, copiando e colando. Podes ligar um servidor mais tarde."
+          }
+        }
+      }
+    },
     "Your plan then ends on %@." : {
       "comment" : "Under a way to go on with the training plan after an illness or injury. The placeholder is a day, as 'Sun 14 Mar'.",
       "localizations" : {
@@ -27934,6 +29152,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O teu plano termina então a %@."
+          }
+        }
+      }
+    },
+    "Your plan, what you told Loopback and what became of your sessions are kept on this iPhone and nowhere else. To move to a Loopback Server, sign out here and sign in there: your runs reach it from Apple Health, your plan does not." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan, lo que le has contado a Loopback y qué ha sido de tus sesiones se guardan en este iPhone y en ningún otro sitio. Para pasar a un Loopback Server, cierra sesión aquí e iníciala allí: tus carreras le llegan desde Apple Health, tu plan no."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je schema, wat je Loopback hebt verteld en wat er van je sessies geworden is, staan op deze iPhone en nergens anders. Wil je naar een Loopback Server, log dan hier uit en daar in: je runs komen er vanuit Apple Health, je schema niet."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu plano, o que disseste ao Loopback e o que aconteceu às tuas sessões ficam neste iPhone e em mais lado nenhum. Para passares para um Loopback Server, termina a sessão aqui e inicia-a lá: as tuas corridas chegam-lhe a partir do Apple Health, o teu plano não."
           }
         }
       }
@@ -28267,6 +29507,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A sessão expirou. Inicia sessão de novo."
+          }
+        }
+      }
+    },
+    "Your sessions run out on %@. Update your coach to get the next ones." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus sesiones se acaban el %@. Pon al día a tu entrenador para recibir las siguientes."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je sessies lopen af op %@. Praat je coach bij om de volgende te krijgen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua última sessão é %@. Atualiza o treinador para receberes as seguintes."
           }
         }
       }

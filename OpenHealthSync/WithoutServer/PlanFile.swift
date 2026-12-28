@@ -11,8 +11,9 @@
 //  length unit as metres and an unknown time unit as seconds
 //  (`WorkoutCompositionBuilder`), so "5 km" would be run as 5 metres.
 //
-//  The sentences are for the assistant, in English like the format itself.
-//  The page that shows them is in Debug builds only.
+//  The sentences are for the assistant, in English like the format itself:
+//  they go back into the chat. What the athlete reads of them is worded by
+//  the page that takes a plan, from `Notice` and a problem's kind.
 //
 
 import Foundation
@@ -25,8 +26,21 @@ nonisolated struct PlanFile: Sendable {
 
     let plan: PhoneStore.Plan
     let sessions: [PhoneStore.Session]
-    /// Taken as it is, and worth a look before it is imported.
+    /// Taken as it is, and worth a look before it is imported: in the
+    /// file's own terms, for whoever wrote it.
     let remarks: [String]
+    /// The same, for the athlete's screen to say in their language.
+    let notices: [Notice]
+
+    enum Notice: Equatable, Sendable {
+        /// A session on a day ("yyyy-MM-dd") that has passed.
+        case beforeToday(session: String, day: String)
+        case secondSession(session: String, day: String)
+        /// More characters than the watch shows of a name.
+        case longName(session: String, characters: Int)
+        /// A field the format doesn't have, which was left out.
+        case leftOut(field: String)
+    }
 
     enum Reading: Sendable {
         case plan(PlanFile)
@@ -136,6 +150,7 @@ private nonisolated struct Check {
     let today: Date
     var problems: [PlanFile.Problem] = []
     var remarks: [String] = []
+    var notices: [PlanFile.Notice] = []
 
     init(calendar: Calendar, today: Date) {
         var gregorian = Calendar(identifier: .gregorian)
@@ -189,14 +204,23 @@ private nonisolated struct Check {
         let startOfToday = calendar.startOfDay(for: today)
         var days: Set<String> = []
         for one in found {
-            if one.session.date < startOfToday { remarks.append("\(one.at): \(one.day) is before today.") }
-            if !days.insert(one.day).inserted { remarks.append("\(one.at): a second session on \(one.day).") }
-            let length = one.session.composition.displayName.count
-            if length > 24 { remarks.append("\(one.at): the name has \(length) characters, and the watch shows about 24.") }
+            let name = one.session.composition.displayName
+            if one.session.date < startOfToday {
+                remarks.append("\(one.at): \(one.day) is before today.")
+                notices.append(.beforeToday(session: name, day: one.day))
+            }
+            if !days.insert(one.day).inserted {
+                remarks.append("\(one.at): a second session on \(one.day).")
+                notices.append(.secondSession(session: name, day: one.day))
+            }
+            if name.count > 24 {
+                remarks.append("\(one.at): the name has \(name.count) characters, and the watch shows about 24.")
+                notices.append(.longName(session: name, characters: name.count))
+            }
         }
 
         guard let plan else { return nil }
-        return PlanFile(plan: plan, sessions: found.map(\.session), remarks: remarks)
+        return PlanFile(plan: plan, sessions: found.map(\.session), remarks: remarks, notices: notices)
     }
 
     private mutating func plan(_ value: JSONValue?) -> PhoneStore.Plan? {
@@ -470,6 +494,7 @@ private nonisolated struct Check {
     private mutating func known(_ fields: [String: JSONValue], _ names: Set<String>, at place: String) {
         for name in fields.keys.sorted() where !names.contains(name) {
             remarks.append("\(place): \"\(name)\" is not in the format and was left out.")
+            notices.append(.leftOut(field: name))
         }
     }
 

@@ -19,6 +19,7 @@ struct TrainingCalendarView: View {
     @Environment(RunCheckInStore.self) private var runCheckIns
     @Environment(TimeAwayStore.self) private var timeAway
     @Environment(SessionStore.self) private var session: SessionStore?
+    @Environment(\.hasServer) private var hasServer
     @AppStorage(ServerCompatibility.putAwayNoteKey) private var serverNotePutAway = ""
 
     private var calendar: Calendar {
@@ -71,6 +72,14 @@ struct TrainingCalendarView: View {
                 // Plan wrap-up banner — the server marked a plan finishable.
                 if let finishable = scheduleManager.finishablePlan {
                     PlanCompletionBanner(plan: finishable, scheduleManager: scheduleManager)
+                        .padding(.horizontal, LB.Space.lg)
+                        .padding(.bottom, LB.Space.md)
+                }
+
+                // Without a server: what the athlete needs from their coach,
+                // and the way to it.
+                if !hasServer {
+                    CoachCard()
                         .padding(.horizontal, LB.Space.lg)
                         .padding(.bottom, LB.Space.md)
                 }

@@ -43,7 +43,6 @@ struct AdvancedSettingsView: View {
             }
 
             #if DEBUG
-            PlanImportSection()
             networkLogSection
             developerSection
             #endif
