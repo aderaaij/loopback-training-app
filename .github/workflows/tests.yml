@@ -26,7 +26,7 @@ jobs:
     timeout-minutes: 30
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
-      DESTINATION: platform=iOS Simulator,name=iPhone 17,OS=latest
+      DEVICE: iPhone 17
     steps:
       - uses: actions/checkout@v7
 
@@ -35,6 +35,28 @@ jobs:
           xcodebuild -version
           xcrun simctl list devices available iPhone
 
+      # A simulator takes minutes to start on a new runner, and the tests can't
+      # begin before it has. Started here, it starts while the app builds. The
+      # device on the newest iOS that has it, which is what OS=latest picks.
+      # Found by its id, so that the build and the tests use the one started.
+      - name: Start the simulator
+        run: |
+          udid=$(xcrun simctl list devices available --json | jq -r --arg name "$DEVICE" '
+            [ .devices | to_entries[]
+              | (.key | capture("SimRuntime\\.iOS-(?<major>[0-9]+)-(?<minor>[0-9]+)")) as $os
+              | .value[] | select(.name == $name)
+              | { udid, os: [($os.major | tonumber), ($os.minor | tonumber)] } ]
+            | sort_by(.os) | last | .udid // empty') || udid=""
+          if [ -n "$udid" ]; then
+            echo "SIMULATOR=$udid" >> "$GITHUB_ENV"
+            echo "DESTINATION=platform=iOS Simulator,id=$udid" >> "$GITHUB_ENV"
+            xcrun simctl boot "$udid" > /dev/null 2>&1 &
+          else
+            # Not found this way: xcodebuild picks and starts it, as before.
+            echo "::notice::No $DEVICE found to start ahead of the build."
+            echo "DESTINATION=platform=iOS Simulator,name=$DEVICE,OS=latest" >> "$GITHUB_ENV"
+          fi
+
       - name: Build the app and its tests
         run: |
           set -o pipefail
@@ -42,6 +64,12 @@ jobs:
             -project OpenHealthSync.xcodeproj -scheme OpenHealthSync \
             -destination "$DESTINATION" -derivedDataPath build \
             | xcbeautify --renderer github-actions
+
+      # A step of its own, so the times say how long the simulator took and
+      # how long the tests did.
+      - name: Wait for the simulator
+        if: env.SIMULATOR != ''
+        run: xcrun simctl bootstatus "$SIMULATOR" -b
 
       # Unfiltered: the filter used on the build leaves out a test that takes
       # arguments, and the closing count of tests with it.
