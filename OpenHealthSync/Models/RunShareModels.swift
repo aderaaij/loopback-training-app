@@ -323,7 +323,7 @@ struct RunShareRun: Equatable {
     /// Fitness shows. The extractor keeps metadata as text, so a quantity
     /// arrives as "124.6 m" or "12460 cm". No figure is made up from the
     /// route's altitudes: summed GPS heights overstate a climb.
-    private static func elevationGain(_ workout: DetailedWorkout) -> Double? {
+    static func elevationGain(_ workout: DetailedWorkout) -> Double? {
         guard let parts = workout.metadata?["HKElevationAscended"]?.split(separator: " "),
               parts.count == 2, let value = Double(parts[0]), value.isFinite
         else { return nil }

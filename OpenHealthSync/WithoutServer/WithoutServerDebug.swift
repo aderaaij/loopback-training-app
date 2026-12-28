@@ -2,9 +2,9 @@
 //  WithoutServerDebug.swift
 //  OpenHealthSync
 //
-//  The way in and the page that takes a plan, in Debug builds only until the
-//  mode is finished. So the text here is `verbatim`: it stays English and
-//  out of the string catalog.
+//  The way in, the page that takes a plan and the card that hands a run to
+//  the coach, in Debug builds only until the mode is finished. So the text
+//  here is `verbatim`: it stays English and out of the string catalog.
 //
 
 #if DEBUG
@@ -212,6 +212,77 @@ struct PlanImportView: View {
             Spacer()
             Text(verbatim: value)
                 .foregroundStyle(LB.textSecondary)
+        }
+    }
+}
+// MARK: - A run for the coach
+
+/// On a run's page while the phone is its own server, where the coach's
+/// analysis is with one. No coach can look the run up here, so the athlete
+/// takes it along as a text (`RunBriefing`), and the answer stays in that
+/// chat.
+struct RunBriefingCard: View {
+    let summary: WorkoutSummary
+    let detailed: DetailedWorkout?
+    let heartRate: HeartRateProfile?
+    let intervals: IntervalResults?
+    let context: WorkoutContext?
+    var workoutManager: WorkoutManager
+
+    @Environment(SessionStore.self) private var session: SessionStore?
+    @AppStorage(DisplayUnits.storageKey) private var units: DisplayUnits = .deviceDefault
+    @State private var showsAll = false
+
+    private static let title = "Ask Your Coach"
+    /// The lines of the text shown before it is opened.
+    private static let linesShown = 6
+
+    private var text: String {
+        let miles = units == .imperial
+        return RunBriefing(
+            summary: summary, detailed: detailed, heartRate: heartRate, intervals: intervals,
+            context: context, workouts: workoutManager.allWorkouts, miles: miles
+        ).text(
+            miles: miles,
+            // The athlete's own language, also when the app has no
+            // translation for it.
+            language: RunBriefing.language(of: Locale(identifier: Locale.preferredLanguages.first ?? "en"))
+        )
+    }
+
+    var body: some View {
+        if let session, WithoutServer.isAddress(session.serverURL), summary.activityType == "running" {
+            let text = text
+            LBDetailSection(title: Self.title) {
+                VStack(alignment: .leading, spacing: LB.Space.md) {
+                    Text(verbatim: "Without a server your coach can't look this run up, so the question takes it along: its figures, splits and planned session. Nothing leaves this iPhone until you copy or share it.")
+                        .font(.lbBody(.body))
+                        .foregroundStyle(LB.textBright)
+                        .lineSpacing(LB.Space.xs)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    Text(verbatim: text)
+                        .font(.lbMono(.caption))
+                        .foregroundStyle(LB.textPrimary)
+                        .lineLimit(showsAll ? nil : Self.linesShown)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(LB.Space.md)
+                        .lbCard(fill: LB.surfaceSunken, radius: LB.Radius.inner)
+                        .textSelection(.enabled)
+
+                    Button {
+                        showsAll.toggle()
+                    } label: {
+                        Text(verbatim: showsAll ? "Show Less" : "Read It All")
+                            .font(.lbBody(.secondary, .semibold))
+                            .foregroundStyle(LB.accent)
+                    }
+                    .buttonStyle(.plain)
+
+                    CoachHandOver(text: text, canShare: true)
+                }
+            }
         }
     }
 }
