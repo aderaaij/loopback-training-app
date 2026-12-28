@@ -21,20 +21,95 @@ import WidgetKit
 /// the medium size only; the others have no room beside the count.
 nonisolated struct RaceCountdownConfiguration: WidgetConfigurationIntent {
     static let title: LocalizedStringResource = "Race Countdown"
-    static let description = IntentDescription("Choose what the medium widget shows beside the count.")
+    static let description = IntentDescription("Choose the race to count down to, and what the medium widget shows beside the count.")
+
+    /// The race to count down to. Empty, or "Next main race": the race the
+    /// plan builds to.
+    @Parameter(title: "Race")
+    var race: RaceEntity?
 
     @Parameter(title: "Beside the count", default: .automatic)
     var beside: RaceCountdownBesideOption
 
     static var parameterSummary: some ParameterSummary {
         When(widgetFamily: .equalTo, .systemMedium) {
-            Summary { \.$beside }
+            Summary {
+                \.$race
+                \.$beside
+            }
         } otherwise: {
-            Summary {}
+            Summary { \.$race }
         }
     }
 
     init() {}
+}
+
+/// A race Edit Widget offers to count down to, or the next main race.
+nonisolated struct RaceEntity: AppEntity {
+    /// The id of the entry that stands for "the race the plan builds to".
+    static let nextMainId = "next"
+
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Race")
+    static let defaultQuery = RaceEntityQuery()
+
+    let id: String
+    let name: String
+    let subtitle: String?
+
+    var displayRepresentation: DisplayRepresentation {
+        // A name as the coach wrote it, not a text to look up in the catalog.
+        DisplayRepresentation(
+            title: "\(name)",
+            subtitle: subtitle.map { subtitle -> LocalizedStringResource in "\(subtitle)" }
+        )
+    }
+
+    static var nextMain: RaceEntity {
+        RaceEntity(
+            id: nextMainId, name: String(localized: "Next main race"),
+            subtitle: String(localized: "The race your plan builds to")
+        )
+    }
+
+    init(id: String, name: String, subtitle: String?) {
+        self.id = id
+        self.name = name
+        self.subtitle = subtitle
+    }
+
+    init(_ race: NextRunSnapshot.Race) {
+        self.init(
+            id: race.choiceId, name: race.name,
+            subtitle: RaceCountdownWording.date(of: race, calendar: .current, locale: .current)
+        )
+    }
+}
+
+nonisolated struct RaceEntityQuery: EntityQuery {
+    /// What was stored, found again whether or not the race has gone by: the
+    /// widget then goes back to the next main race by itself.
+    func entities(for identifiers: [String]) async throws -> [RaceEntity] {
+        let races = NextRunStore.read()?.races ?? []
+        return identifiers.compactMap { id in
+            if id == RaceEntity.nextMainId { return RaceEntity.nextMain }
+            return races.first { $0.choiceId == id }.map(RaceEntity.init)
+        }
+    }
+
+    func suggestedEntities() async throws -> [RaceEntity] {
+        let now = Date()
+        let ahead = (NextRunStore.read()?.races ?? []).filter {
+            ($0.daysLeft(at: now, calendar: .current) ?? -1) >= 0
+        }
+        return [RaceEntity.nextMain] + ahead.map(RaceEntity.init)
+    }
+
+    /// What Edit Widget shows before the athlete has picked: the next main
+    /// race, by its name there, in place of the bare word "Race".
+    func defaultResult() async -> RaceEntity? {
+        RaceEntity.nextMain
+    }
 }
 
 nonisolated enum RaceCountdownBesideOption: String, AppEnum {
@@ -76,7 +151,8 @@ nonisolated struct RaceCountdownProvider: AppIntentTimelineProvider {
 
     func snapshot(for configuration: RaceCountdownConfiguration, in context: Context) async -> RaceCountdownEntry {
         let now = Date()
-        let snapshot = NextRunStore.read()
+        let stored = NextRunStore.read()
+        let snapshot = stored?.counting(on: configuration.race?.id, at: now, calendar: .current)
         let content = RaceCountdown(snapshot, at: now, calendar: .current)
         // In the widget gallery an example says more than "no race planned".
         if context.isPreview {
@@ -100,14 +176,19 @@ nonisolated struct RaceCountdownProvider: AppIntentTimelineProvider {
     /// up without the app. With no race ahead there is nothing to come back
     /// for: the app asks for a new timeline when it writes a snapshot.
     func timeline(for configuration: RaceCountdownConfiguration, in context: Context) async -> Timeline<RaceCountdownEntry> {
-        let snapshot = NextRunStore.read()
+        let stored = NextRunStore.read()
         let calendar = Calendar.current
         let choice = configuration.beside.choice
-        let entries = RaceCountdown.turningPoints(for: snapshot, from: Date(), calendar: calendar).map {
-            RaceCountdownEntry(
-                date: $0,
-                content: RaceCountdown(snapshot, at: $0, calendar: calendar),
-                beside: RaceCountdownBeside(choice, snapshot: snapshot, at: $0, calendar: calendar),
+        let picked = configuration.race?.id
+        let start = Date()
+        let focused = stored?.counting(on: picked, at: start, calendar: calendar)
+        let entries = RaceCountdown.turningPoints(for: focused, from: start, calendar: calendar).map { moment in
+            // The race picked may be over by then: the next main race follows.
+            let snapshot = stored?.counting(on: picked, at: moment, calendar: calendar)
+            return RaceCountdownEntry(
+                date: moment,
+                content: RaceCountdown(snapshot, at: moment, calendar: calendar),
+                beside: RaceCountdownBeside(choice, snapshot: snapshot, at: moment, calendar: calendar),
                 look: snapshot?.look ?? .standard
             )
         }
