@@ -680,7 +680,7 @@ struct PlanBriefingTests {
 
     // MARK: From the phone
 
-    @Test("from the phone: Health's runs, with what the phone's file knows of each")
+    @Test("from the phone: Health's runs and their figures, with what the phone's file knows of each")
     @MainActor
     func fromThePhone() {
         guard case .plan(let file) = PlanFile.read(
@@ -698,7 +698,7 @@ struct PlanBriefingTests {
                 averagePower: nil, elevationGain: nil, elevationLoss: nil, startDate: Self.at(2027, 1, 5), endDate: Self.at(2027, 1, 5)
             )
         }
-        let counted = UUID()
+        let counted = UUID(), fromBefore = UUID()
         var kept = PhoneStore.Contents()
         kept.plans = [file.plan]
         kept.sessions = sessions
@@ -724,17 +724,24 @@ struct PlanBriefingTests {
             workouts: [
                 workout(counted, day: 5, 1800, meters: 5000),
                 // One the phone's file doesn't have yet.
-                workout(day: 6, 1500, meters: 4000),
+                workout(fromBefore, day: 6, 1500, meters: 4000),
                 workout(UUID(), "cycling", day: 6, 3600, meters: 20_000),
                 // On a treadmill that gave no length.
                 workout(day: 4, 1200, meters: nil),
             ],
-            kept: kept, since: Self.at(2026, 7, 6), calendar: Self.calendar
+            kept: kept,
+            figures: [
+                // Rated again after the app had been through it; Health gave
+                // no heart rate, so the file's stays.
+                counted: RunFigures(effort: 6),
+                fromBefore: RunFigures(heartRate: 151.6, effort: 3),
+            ],
+            since: Self.at(2026, 7, 6), calendar: Self.calendar
         )
 
         #expect(briefing.runs == [
-            .init(start: Self.at(2027, 1, 5), distance: 5000, duration: 1800, heartRate: 145, effort: 4, session: "Easy 1"),
-            .init(start: Self.at(2027, 1, 6), distance: 4000, duration: 1500),
+            .init(start: Self.at(2027, 1, 5), distance: 5000, duration: 1800, heartRate: 145, effort: 6, session: "Easy 1"),
+            .init(start: Self.at(2027, 1, 6), distance: 4000, duration: 1500, heartRate: 151.6, effort: 3),
         ])
         #expect(briefing.told == ["Goal: 10K — no target date yet"])
         #expect(briefing.plan == .init(

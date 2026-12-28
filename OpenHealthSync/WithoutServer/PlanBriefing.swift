@@ -517,11 +517,15 @@ nonisolated struct PlanBriefing: Equatable, Sendable {
 @MainActor extension PlanBriefing {
     /// - Parameters:
     ///   - workouts: What Health has of the athlete's workouts.
-    ///   - kept: The phone's file: what was told, and of a run its heart
-    ///     rate, its effort and the session it counted for.
+    ///   - kept: The phone's file: what was told, and of a run the session it
+    ///     counted for, with its heart rate and its effort once the app has
+    ///     been through it.
+    ///   - figures: The heart rate and the effort Health itself has of a run.
+    ///     They come first: the file has none of a run from before the
+    ///     sign-in until the app gets to it, and a rating can be given later.
     init(
-        id: String, today: Date, workouts: [WorkoutSummary], kept: PhoneStore.Contents, since: Date?,
-        calendar: Calendar = .current
+        id: String, today: Date, workouts: [WorkoutSummary], kept: PhoneStore.Contents,
+        figures: [UUID: RunFigures] = [:], since: Date?, calendar: Calendar = .current
     ) {
         let known = Dictionary(kept.runs.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let names = Dictionary(
@@ -531,9 +535,10 @@ nonisolated struct PlanBriefing: Equatable, Sendable {
             guard workout.activityType == "running", let distance = workout.distance, distance > 0,
                   workout.duration > 0 else { return nil }
             let run = known[workout.id]
+            let read = figures[workout.id]
             return Run(
                 start: workout.startDate, distance: distance, duration: workout.duration,
-                heartRate: run?.splits.flatMap(Self.heartRate), effort: run?.effort,
+                heartRate: read?.heartRate ?? run?.splits.flatMap(Self.heartRate), effort: read?.effort ?? run?.effort,
                 session: run?.session.flatMap { names[$0] }
             )
         }
