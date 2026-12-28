@@ -2,9 +2,10 @@
 //  WithoutServerDebug.swift
 //  OpenHealthSync
 //
-//  The way in, the page that takes a plan and the card that hands a run to
-//  the coach, in Debug builds only until the mode is finished. So the text
-//  here is `verbatim`: it stays English and out of the string catalog.
+//  The way in, the page with the briefing for the coach, the page that takes
+//  the plan that comes back and the card that hands a run to the coach, in
+//  Debug builds only until the mode is finished. So the text here is
+//  `verbatim`: it stays English and out of the string catalog.
 //
 
 #if DEBUG
@@ -57,6 +58,11 @@ struct PlanImportSection: View {
         if let session, WithoutServer.isAddress(session.serverURL) {
             LBSection {
                 NavigationLink {
+                    PlanBriefingView()
+                } label: {
+                    Text(verbatim: "Ask for a Plan")
+                }
+                NavigationLink {
                     PlanImportView()
                 } label: {
                     Text(verbatim: "Paste a Plan")
@@ -64,7 +70,7 @@ struct PlanImportSection: View {
             } header: {
                 Text(verbatim: "Without a Server")
             } footer: {
-                Text(verbatim: "Debug builds only. Takes the plan your coach wrote from the clipboard.")
+                Text(verbatim: "Debug builds only. Take the briefing to your assistant, then paste the plan it writes.")
             }
         }
     }
@@ -231,19 +237,18 @@ struct RunBriefingCard: View {
 
     @Environment(SessionStore.self) private var session: SessionStore?
     @AppStorage(DisplayUnits.storageKey) private var units: DisplayUnits = .deviceDefault
-    @State private var showsAll = false
+    @AppStorage(BriefingWeeks.storageKey) private var weekStartsOnMonday = true
 
     private static let title = "Ask Your Coach"
-    /// The lines of the text shown before it is opened.
-    private static let linesShown = 6
 
     private var text: String {
         let miles = units == .imperial
+        let calendar = BriefingWeeks.calendar(mondayFirst: weekStartsOnMonday)
         return RunBriefing(
             summary: summary, detailed: detailed, heartRate: heartRate, intervals: intervals,
-            context: context, workouts: workoutManager.allWorkouts, miles: miles
+            context: context, workouts: workoutManager.allWorkouts, miles: miles, calendar: calendar
         ).text(
-            miles: miles,
+            miles: miles, calendar: calendar,
             // The athlete's own language, also when the app has no
             // translation for it.
             language: RunBriefing.language(of: Locale(identifier: Locale.preferredLanguages.first ?? "en"))
@@ -261,28 +266,138 @@ struct RunBriefingCard: View {
                         .lineSpacing(LB.Space.xs)
                         .fixedSize(horizontal: false, vertical: true)
 
-                    Text(verbatim: text)
-                        .font(.lbMono(.caption))
-                        .foregroundStyle(LB.textPrimary)
-                        .lineLimit(showsAll ? nil : Self.linesShown)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(LB.Space.md)
-                        .lbCard(fill: LB.surfaceSunken, radius: LB.Radius.inner)
-                        .textSelection(.enabled)
-
-                    Button {
-                        showsAll.toggle()
-                    } label: {
-                        Text(verbatim: showsAll ? "Show Less" : "Read It All")
-                            .font(.lbBody(.secondary, .semibold))
-                            .foregroundStyle(LB.accent)
-                    }
-                    .buttonStyle(.plain)
+                    BriefingText(text: text, linesShown: 6)
 
                     CoachHandOver(text: text, canShare: true)
                 }
             }
+        }
+    }
+}
+
+/// The weeks in a text for the coach are the ones the athlete sees in the
+/// app's calendar: the day chosen under Settings → Training, which is not
+/// always the day the phone's region starts a week on.
+private enum BriefingWeeks {
+    static let storageKey = "weekStartsOnMonday"
+
+    static func calendar(mondayFirst: Bool) -> Calendar {
+        var calendar = Calendar.current
+        calendar.firstWeekday = mondayFirst ? 2 : 1
+        return calendar
+    }
+}
+
+/// A text for the coach, folded until the athlete wants to read it: what
+/// goes out is theirs to see first.
+private struct BriefingText: View {
+    let text: String
+    /// The lines shown before it is opened.
+    let linesShown: Int
+
+    @State private var showsAll = false
+
+    var body: some View {
+        Text(verbatim: text)
+            .font(.lbMono(.caption))
+            .foregroundStyle(LB.textPrimary)
+            .lineLimit(showsAll ? nil : linesShown)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(LB.Space.md)
+            .lbCard(fill: LB.surfaceSunken, radius: LB.Radius.inner)
+            .textSelection(.enabled)
+
+        Button {
+            showsAll.toggle()
+        } label: {
+            Text(verbatim: showsAll ? "Show Less" : "Read It All")
+                .font(.lbBody(.secondary, .semibold))
+                .foregroundStyle(LB.accent)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+// MARK: - A briefing for the coach
+
+/// Under Settings → Advanced while the phone is its own server: what the
+/// athlete takes to their assistant to get a plan (`PlanBriefing`). The plan
+/// that comes back goes in by Paste a Plan.
+struct PlanBriefingView: View {
+    @Environment(WorkoutManager.self) private var workoutManager: WorkoutManager?
+    @AppStorage(DisplayUnits.storageKey) private var units: DisplayUnits = .deviceDefault
+    @AppStorage(BriefingWeeks.storageKey) private var weekStartsOnMonday = true
+
+    /// One for as long as the page is open: what is read is what is copied.
+    @State private var id = PlanBriefing.newID()
+    @State private var kept: PhoneStore.Contents?
+    @State private var failure: String?
+
+    private static let title = "For Your Coach"
+
+    private var text: String? {
+        guard let kept else { return nil }
+        let miles = units == .imperial
+        return PlanBriefing(
+            id: id, today: Date(), workouts: workoutManager?.allWorkouts ?? [], kept: kept,
+            since: WorkoutHistoryWindow.current.startDate()
+        ).text(
+            miles: miles, calendar: BriefingWeeks.calendar(mondayFirst: weekStartsOnMonday),
+            language: RunBriefing.language(of: Locale(identifier: Locale.preferredLanguages.first ?? "en"))
+        )
+    }
+
+    var body: some View {
+        LBScrollPage {
+            VStack(alignment: .leading, spacing: LB.Space.md) {
+                if let text {
+                    LBDetailSection(title: Self.title, trailing: "\(text.count) characters") {
+                        VStack(alignment: .leading, spacing: LB.Space.md) {
+                            words("What you told Loopback and your running from Apple Health, with the format of the plan to send back. Paste it into a chat with your assistant and answer its questions. Then copy the plan it writes, and bring it here with Paste a Plan.")
+
+                            BriefingText(text: text, linesShown: 12)
+
+                            CoachHandOver(text: text, canShare: true)
+
+                            Text(verbatim: "Nothing leaves this iPhone until you copy or share it. What you paste goes to the company behind your assistant, under its terms.")
+                                .font(.lbBody(.secondary))
+                                .foregroundStyle(LB.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                } else if let failure {
+                    words(failure)
+                } else {
+                    ProgressView()
+                        .tint(LB.accent)
+                        .frame(maxWidth: .infinity)
+                        .padding(LB.Space.xl)
+                }
+            }
+            .padding(LB.Space.lg)
+        }
+        .background(LB.bg)
+        .navigationTitle(Text(verbatim: "Ask for a Plan"))
+        .navigationBarTitleDisplayMode(.inline)
+        .task { await load() }
+    }
+
+    private func words(_ text: String) -> some View {
+        Text(verbatim: text)
+            .font(.lbBody(.body))
+            .foregroundStyle(LB.textBright)
+            .lineSpacing(LB.Space.xs)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func load() async {
+        // The Training tab reads them as it opens; this page can come first.
+        if let workoutManager, workoutManager.allWorkouts.isEmpty { workoutManager.fetchAllRecentWorkouts() }
+        do {
+            kept = try await WithoutServer.store.read()
+        } catch {
+            failure = error.localizedDescription
         }
     }
 }

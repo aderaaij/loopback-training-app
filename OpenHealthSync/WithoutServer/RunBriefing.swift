@@ -92,7 +92,7 @@ nonisolated struct RunBriefing: Equatable, Sendable {
     ///   - language: The language to answer in, by its English name. Nil
     ///     for English.
     func text(miles: Bool, calendar: Calendar = .current, language: String? = nil) -> String {
-        let write = Wording(miles: miles, calendar: calendar)
+        let write = BriefingWording(miles: miles, calendar: calendar)
         var parts = [["Go through this run with me.", language.map { "Answer in \($0)." }].compactMap { $0 }.joined(separator: " ")]
         parts.append(figures(write))
         if let planned { parts.append(session(planned, write)) }
@@ -103,7 +103,7 @@ nonisolated struct RunBriefing: Equatable, Sendable {
         return parts.joined(separator: "\n\n")
     }
 
-    private func figures(_ write: Wording) -> String {
+    private func figures(_ write: BriefingWording) -> String {
         var lines: [String] = []
         if let distance, distance > 0 {
             lines.append("Run on \(write.day(started)) at \(write.time(started)): \(write.length(distance)) in \(write.clock(duration)), \(write.pace(seconds: duration, meters: distance)).")
@@ -123,7 +123,7 @@ nonisolated struct RunBriefing: Equatable, Sendable {
         return lines.joined(separator: " ")
     }
 
-    private func session(_ planned: Planned, _ write: Wording) -> String {
+    private func session(_ planned: Planned, _ write: BriefingWording) -> String {
         var line = "Planned: \(Self.oneLine(planned.title))"
         if let plan = planned.plan.map({ Self.oneLine($0) }), !plan.isEmpty {
             line += ", from my plan \"\(plan)\""
@@ -140,7 +140,7 @@ nonisolated struct RunBriefing: Equatable, Sendable {
 
     /// A step that had a length is told by its time and the other way
     /// round; both are given where the watch kept both.
-    private func stepLines(_ write: Wording) -> String {
+    private func stepLines(_ write: BriefingWording) -> String {
         let lines = steps.map { step in
             var name = Self.name(of: step.role)
             if step.count > 1 { name += " \(step.number) of \(step.count)" }
@@ -167,7 +167,7 @@ nonisolated struct RunBriefing: Equatable, Sendable {
         }
     }
 
-    private func lapLines(_ write: Wording) -> String {
+    private func lapLines(_ write: BriefingWording) -> String {
         guard !laps.isEmpty else { return "No splits: the run has no route." }
         let lines = laps.enumerated().map { index, lap in
             // The last one is usually a leftover of a few hundred meters.
@@ -182,7 +182,7 @@ nonisolated struct RunBriefing: Equatable, Sendable {
         return (["Splits per \(write.unit):"] + lines).joined(separator: "\n")
     }
 
-    private func zoneLine(_ write: Wording) -> String? {
+    private func zoneLine(_ write: BriefingWording) -> String? {
         guard let zones, timeInZones.count == HeartRateZones.count, timeInZones.contains(where: { $0 >= 1 }) else { return nil }
         let basis = switch zones.basis {
         case .health: "from Apple Health"
@@ -192,7 +192,7 @@ nonisolated struct RunBriefing: Equatable, Sendable {
         return "Time in my heart-rate zones, \(basis): \(each.joined(separator: ", "))."
     }
 
-    private func weekLine(_ write: Wording) -> String? {
+    private func weekLine(_ write: BriefingWording) -> String? {
         guard !weeksBefore.isEmpty else { return nil }
         guard weeksBefore.contains(where: { $0 >= 1 }) else {
             return "No runs in Apple Health in the \(weeksBefore.count) weeks before this one."
@@ -243,7 +243,7 @@ nonisolated struct RunBriefing: Equatable, Sendable {
 
 /// Plain figures: a point for the decimals and no grouping, so that the text
 /// is the same on every phone.
-nonisolated private struct Wording {
+nonisolated struct BriefingWording {
     let miles: Bool
     let calendar: Calendar
 
@@ -298,6 +298,10 @@ nonisolated private struct Wording {
 
     func day(_ date: Date) -> String { formatted(date, as: "EEE d MMM yyyy") }
     func time(_ date: Date) -> String { formatted(date, as: "HH:mm") }
+    /// As a plan file writes a day.
+    func isoDay(_ date: Date) -> String { formatted(date, as: "yyyy-MM-dd") }
+    func weekday(_ date: Date) -> String { formatted(date, as: "EEEE") }
+    func shortWeekday(_ date: Date) -> String { formatted(date, as: "EEE") }
 
     private func formatted(_ date: Date, as format: String) -> String {
         let formatter = DateFormatter()
