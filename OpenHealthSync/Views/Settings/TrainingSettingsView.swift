@@ -36,6 +36,7 @@ struct TrainingSettingsView: View {
     @Environment(WorkoutScheduleManager.self) private var scheduleManager
     @Environment(WorkoutManager.self) private var workoutManager
     @Environment(\.openURL) private var openURL
+    @Environment(\.hasServer) private var hasServer
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -96,10 +97,13 @@ struct TrainingSettingsView: View {
                 Text("When a run comes out shorter or longer than its planned session, or isn't run the way it was planned, Loopback sends a notification asking why and passes your answer to your coach. Switched off, the question still waits on the Training tab.")
             }
 
-            LBSection {
-                Toggle("Remind me to ask for an analysis", isOn: $analysisNudges)
-            } footer: {
-                Text("Shortly after a run, a notification opens it with the message to send your coach, so you can go through it while it's fresh. Strength sessions from your strength app get one too. Not sent once your coach has written an analysis of it.")
+            // An analysis is the coach's, written on a server.
+            if hasServer {
+                LBSection {
+                    Toggle("Remind me to ask for an analysis", isOn: $analysisNudges)
+                } footer: {
+                    Text("Shortly after a run, a notification opens it with the message to send your coach, so you can go through it while it's fresh. Strength sessions from your strength app get one too. Not sent once your coach has written an analysis of it.")
+                }
             }
 
             LBSection {
@@ -162,17 +166,20 @@ struct TrainingSettingsView: View {
                 }
             }
 
-            LBSection {
-                Picker("Strength app", selection: strengthAppBinding) {
-                    Text(StrengthApp.noneLabel).tag(StrengthApp?.none)
-                    ForEach(StrengthApp.allCases) { app in
-                        Text(verbatim: app.name).tag(StrengthApp?.some(app))
+            // The choice is kept by a server, which tells the coach.
+            if hasServer {
+                LBSection {
+                    Picker("Strength app", selection: strengthAppBinding) {
+                        Text(StrengthApp.noneLabel).tag(StrengthApp?.none)
+                        ForEach(StrengthApp.allCases) { app in
+                            Text(verbatim: app.name).tag(StrengthApp?.some(app))
+                        }
                     }
+                } header: {
+                    Text("Strength training")
+                } footer: {
+                    Text("Your coach is told which app you log strength training in. When that app is connected to your assistant as well, your coach can go through a strength session with you, set by set.")
                 }
-            } header: {
-                Text("Strength training")
-            } footer: {
-                Text("Your coach is told which app you log strength training in. When that app is connected to your assistant as well, your coach can go through a strength session with you, set by set.")
             }
 
             LBSection {

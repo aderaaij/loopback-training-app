@@ -619,6 +619,25 @@ struct PlanBriefingTests {
         #expect(text(briefing).hasPrefix("# Loopback update LB-9QWC\n"))
     }
 
+    @Test("a plan the athlete closed is their last plan, not one to take the place of")
+    func finished() {
+        var briefing = Self.underWay
+        briefing.plan?.isOver = true
+        #expect(!briefing.isUpdate(calendar: Self.calendar))
+        #expect(text(briefing).contains("\n- My last plan, which I finished: \"Meadow Half 1:52\", from 2026-12-28 to 2027-03-21, 5 of 11 sessions done.\n\n## My running"))
+    }
+
+    @Test("how a run differed from its session, as the coach reads it")
+    func differed() {
+        func deviation(_ kind: String, _ reason: String? = nil, _ note: String? = nil) -> PhoneStore.Deviation {
+            .init(kind: kind, measure: "distance", planned: 5000, actual: 3000, reason: reason, note: note)
+        }
+        #expect(PlanBriefing.differed(deviation("shorter")) == "ran it shorter")
+        #expect(PlanBriefing.differed(deviation("shorter", "tired", "Heavy legs")) == "ran it shorter, tired: Heavy legs")
+        #expect(PlanBriefing.differed(deviation("longer", "felt_good")) == "ran it longer, felt good")
+        #expect(PlanBriefing.differed(deviation("different", "other", "Ran with a friend")) == "ran it differently, Ran with a friend")
+    }
+
     @Test("what the athlete answered about a session, as the coach reads it")
     func reason() {
         func answer(_ reason: String, _ action: String, note: String? = nil, hour: Int = 9, dismissed: Bool = false) -> WorkoutFeedbackPayload {
@@ -665,7 +684,8 @@ struct PlanBriefingTests {
             id: counted, session: sessions[0].id, activityType: "running", start: Self.at(2027, 1, 5),
             end: Self.at(2027, 1, 5, 9), duration: 1800, distance: 5000, effort: 4,
             // The heart rate over the splits that have one, by their time.
-            splits: [split(300, heartRate: 140), split(300, heartRate: nil), split(100, heartRate: 160)]
+            splits: [split(300, heartRate: 140), split(300, heartRate: nil), split(100, heartRate: 160)],
+            deviation: .init(kind: "longer", measure: "distance", planned: 4000, actual: 5000, reason: "felt_good")
         )]
         kept.notes = [PhoneStore.Note(
             kind: "decision", summary: "Goal: 10K — no target date yet (set in app onboarding)", body: "Playbook goal: 10k.",
@@ -700,7 +720,7 @@ struct PlanBriefingTests {
             // As the file had it, without what the phase is for.
             outline: #"{"goals":[{"distance":"10k","name":"Meadow 10K","priority":"A","race_date":"2027-01-31","target_time":"0:55:00","type":"race"}],"phases":[{"name":"Base","weeks":[1,2,3,4]}]}"#,
             sessions: [
-                .init(day: Self.at(2027, 1, 5, 7), name: "Easy 1", state: .done),
+                .init(day: Self.at(2027, 1, 5, 7), name: "Easy 1", state: .done, reason: "ran it longer, felt good"),
                 .init(day: Self.at(2027, 1, 7, 7), name: "Easy 2", state: .toCome),
             ]
         ))

@@ -17,6 +17,7 @@ struct RunCheckInSheet: View {
 
     @Environment(RunCheckInStore.self) private var store
     @Environment(SetbackStore.self) private var setbackStore
+    @Environment(\.hasServer) private var hasServer
     @Environment(\.dismiss) private var dismiss
     @AppStorage(DisplayUnits.storageKey) private var units: DisplayUnits = .deviceDefault
 
@@ -63,7 +64,8 @@ struct RunCheckInSheet: View {
                                     .strokeBorder(LB.line, lineWidth: 1)
                             )
 
-                        if let kind = selected.setbackKind {
+                        // The log of illness and injury is a server's.
+                        if hasServer, let kind = selected.setbackKind {
                             Text(setbackExplanation(for: kind))
                                 .font(.lbBody(.secondary))
                                 .foregroundStyle(LB.textTertiary)

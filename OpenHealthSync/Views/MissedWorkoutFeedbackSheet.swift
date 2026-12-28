@@ -77,6 +77,7 @@ struct MissedWorkoutFeedbackSheet: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(SetbackStore.self) private var setbackStore
+    @Environment(\.hasServer) private var hasServer
 
     @State private var selectedReason: MissedWorkoutReason?
     @State private var reasonNote = ""
@@ -163,7 +164,8 @@ struct MissedWorkoutFeedbackSheet: View {
                         .padding(.horizontal, LB.Space.lg)
                 }
 
-                if let kind = selectedReason?.setbackKind {
+                // The log of illness and injury is a server's.
+                if hasServer, let kind = selectedReason?.setbackKind {
                     Text(setbackExplanation(for: kind))
                         .font(.lbBody(.secondary))
                         .foregroundStyle(LB.textTertiary)
