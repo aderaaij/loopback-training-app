@@ -349,12 +349,14 @@ struct PlanBriefingView: View {
     /// One for as long as the page is open: what is read is what is copied.
     @State private var id = PlanBriefing.newID()
     @State private var kept: PhoneStore.Contents?
+    /// The heart rate and the effort of the runs that are listed one by one.
+    @State private var figures: [UUID: RunFigures] = [:]
     @State private var failure: String?
 
     private var briefing: PlanBriefing? {
         guard let kept else { return nil }
         return PlanBriefing(
-            id: id, today: Date(), workouts: workoutManager?.allWorkouts ?? [], kept: kept,
+            id: id, today: Date(), workouts: workoutManager?.allWorkouts ?? [], kept: kept, figures: figures,
             since: WorkoutHistoryWindow.current.startDate(), calendar: calendar
         )
     }
@@ -423,6 +425,11 @@ struct PlanBriefingView: View {
     private func load() async {
         // The Training tab reads them as it opens; this page can come first.
         if let workoutManager, workoutManager.allWorkouts.isEmpty { workoutManager.fetchAllRecentWorkouts() }
+        // Before the text shows, which waits for the file: what is read is
+        // what is copied. A week more than the weeks that are listed, since
+        // those are counted from the start of a week.
+        let listed = Calendar.current.date(byAdding: .weekOfYear, value: -(PlanBriefing.weeksOfRuns + 1), to: Date())
+        figures = await RunFigures.read(since: listed ?? .distantPast, with: workoutManager?.extractor ?? WorkoutExtractor())
         do {
             kept = try await WithoutServer.store.read()
         } catch {
