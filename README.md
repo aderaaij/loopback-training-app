@@ -207,6 +207,8 @@ Build and run on a physical device. On first launch, connect the app to your ser
 
 > HealthKit is available in the simulator but has no data. For full testing, use a physical device with an Apple Watch.
 
+A Debug build on a phone installs as **Loopback Dev**, beside the app from the App Store instead of over it. It has its own sign-in, widget, watch app and list of runs in the watch's Workout app, so you can try a build against a test server while your own app carries on. The two share Apple Health and the Apple Watch: Loopback Dev sends what it reads from Health to the server it is signed in to, and a run you record from one of its sessions is a real workout that your own app picks up too. To build the app itself onto a phone, use the Release configuration, or pass `LOOPBACK_DEV=NO` to `xcodebuild`. The identifiers of both are in [`Identity.xcconfig`](Identity.xcconfig); change them there to sign with your own developer account.
+
 ## Tests
 
 The `OpenHealthSyncTests` target holds unit tests for the logic that needs no phone: the server version check, the QR sign-in link, comparing a run with its planned session, reading plans and working out their weeks and phases, building watch workouts from the server's queue, what the Next Run widget shows on which day, and what the iPhone hands the watch app. They use [Swift Testing](https://developer.apple.com/documentation/testing) and run in the simulator, without a server, a network or Health data.

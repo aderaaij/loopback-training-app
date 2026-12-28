@@ -204,7 +204,10 @@ actor CalendarSync {
     /// The user's switch in Settings → Training.
     static let enabledKey = "calendarSyncEnabled"
     private static let calendarIdKey = "calendarSyncCalendarID"
-    private static let calendarTitle = "Loopback"
+    /// The calendar is found again by this name after a reinstall, so
+    /// Loopback Dev has a name of its own: it would otherwise take the app's
+    /// calendar for its own, and remove it when its switch goes off.
+    private static let calendarTitle = AppIdentity.isDev ? "Loopback Dev" : "Loopback"
     private static let urlScheme = SessionLink.scheme
     /// Days before the earliest done session to search for existing entries.
     private static let movedSessionSlack = 60

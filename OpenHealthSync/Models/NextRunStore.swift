@@ -17,10 +17,32 @@
 
 import Foundation
 
+/// Which app this build is: Loopback, or Loopback Dev, a Debug build for a
+/// real iPhone or Apple Watch that installs beside the app from the App
+/// Store. `Identity.xcconfig` decides, and gives Loopback Dev a bundle
+/// identifier of its own, so its sign-in, its settings and its runs on the
+/// watch are its own already. What the two could still share by name is told
+/// apart here and where this is asked: the App Group, the scheme of a link
+/// and the calendar.
+nonisolated enum AppIdentity {
+    #if LOOPBACK_DEV
+    static let isDev = true
+    #else
+    static let isDev = false
+    #endif
+}
+
 nonisolated enum NextRunStore {
     /// The App Group the app, the watch app and their widget extensions
     /// carry in their entitlements.
-    static let appGroup = "group.dev.ardenlab.loopback"
+    static let appGroup = appGroup(dev: AppIdentity.isDev)
+
+    /// Loopback Dev has a group of its own, or it would write its snapshot
+    /// over the app's and the athlete's widget would show a test plan. The
+    /// names are the ones in `Identity.xcconfig`.
+    static func appGroup(dev: Bool) -> String {
+        dev ? "group.dev.ardenlab.loopback.dev" : "group.dev.ardenlab.loopback"
+    }
     /// The widget's kind, which is what the app names when it asks iOS to
     /// draw the widget again, and the watch app when it asks the same of
     /// watchOS for the complication.
@@ -61,7 +83,14 @@ nonisolated enum NextRunStore {
 /// events in the iOS Calendar already carry (`CalendarSync`), so a tap on
 /// the widget and a tap on such an event's link land on the same screen.
 nonisolated enum SessionLink {
-    static let scheme = "loopbacktraining"
+    static let scheme = scheme(dev: AppIdentity.isDev)
+
+    /// Loopback Dev has a scheme of its own: with two apps for one scheme
+    /// iOS opens either, and the calendar entries of the one would pass for
+    /// the other's. The names are the ones in `Identity.xcconfig`.
+    static func scheme(dev: Bool) -> String {
+        dev ? "loopbacktraining-dev" : "loopbacktraining"
+    }
     static let runKeyPrefix = "run-"
 
     static func url(forRun id: UUID) -> URL? {

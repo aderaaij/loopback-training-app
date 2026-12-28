@@ -2,8 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+    <!-- The name, the link scheme and the bundle identifier come from
+         Identity.xcconfig, which gives Loopback Dev its own. -->
     <key>CFBundleDisplayName</key>
-    <string>Loopback</string>
+    <string>$(LOOPBACK_DISPLAY_NAME)</string>
     <!-- The colour while the app starts: the dark background it opens with
          unless the athlete chose light. iOS draws this before the app runs,
          by the phone's own mode, so left to itself it is white. -->
@@ -54,10 +56,10 @@
         <dict>
             <!-- Calendar events written by the app link back here. -->
             <key>CFBundleURLName</key>
-            <string>dev.ardenlab.loopback</string>
+            <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
             <key>CFBundleURLSchemes</key>
             <array>
-                <string>loopbacktraining</string>
+                <string>$(LOOPBACK_URL_SCHEME)</string>
             </array>
         </dict>
     </array>
