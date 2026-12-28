@@ -161,6 +161,10 @@ struct LoginView: View {
                 }
             }
 
+            #if DEBUG
+            WithoutServerEntry(session: session)
+            #endif
+
             // Within reach before anything is shared: signing in is what
             // starts the sync.
             LBSection(bare: true) {
