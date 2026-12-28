@@ -14,6 +14,19 @@
 
 import Foundation
 
+/// An effort as the app and the server know one: from 1 to 10. Health can
+/// hold a 0 for a workout, as the athlete's rating or as the watch's
+/// estimate, and the server refuses the whole workout that comes with one. A
+/// figure outside the scale is no effort.
+nonisolated enum EffortScale {
+    static let range: ClosedRange<Double> = 1...10
+
+    static func score(_ value: Double?) -> Double? {
+        guard let value, range.contains(value) else { return nil }
+        return value
+    }
+}
+
 /// The rating each workout on the server went with, by its id.
 nonisolated struct RatingsSent: Equatable, Sendable {
     /// Zero for a workout that went without one: ratings begin at 1. A

@@ -23,6 +23,23 @@ struct WorkoutRatingsTests {
         return sent
     }
 
+    // MARK: - What counts as an effort
+
+    @Test("An effort from 1 to 10 is kept as it is", arguments: [1, 5.5, 10])
+    func onTheScale(_ value: Double) {
+        #expect(EffortScale.score(value) == value)
+    }
+
+    @Test("A figure off the scale is no effort", arguments: [0, 0.5, -1, 10.5, .nan, .infinity])
+    func offTheScale(_ value: Double) {
+        #expect(EffortScale.score(value) == nil)
+    }
+
+    @Test("No figure is no effort")
+    func none() {
+        #expect(EffortScale.score(nil) == nil)
+    }
+
     // MARK: - Which go again
 
     @Test("A rating given after the workout was sent, and only that workout")
