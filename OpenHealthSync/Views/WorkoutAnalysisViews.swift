@@ -85,27 +85,10 @@ struct CoachAskSection: View {
 /// A sentence for the coach, to copy. The app cannot ask the coach itself;
 /// the athlete does, in whichever assistant and whichever chat they use. The
 /// sentence is all that leaves the app.
-///
-/// Copy is the only button until the athlete picks their assistant app in
-/// Settings; one that opens the app then joins it, copying the sentence
-/// first, and says so under the buttons when nothing opened.
-///
-/// Sharing is offered only where asked for (`canShare`). An assistant's app
-/// puts what is shared to it in a new chat. For a workout that is away from
-/// the chat the athlete already has about their training; for going on with
-/// a plan a new chat does as well, since the coach reads all it needs from
-/// the server.
 struct CoachMessage: View {
     let lead: String
     let sentence: String
     var canShare = false
-
-    @State private var copied = false
-    /// Nothing answered to the link: said under the buttons, since a button
-    /// that does nothing looks broken.
-    @State private var linkDidNotOpen = false
-    @AppStorage(CoachAppLink.storageKey) private var coachAppLink = ""
-    @Environment(\.openURL) private var openURL
 
     var body: some View {
         VStack(alignment: .leading, spacing: LB.Space.md) {
@@ -125,6 +108,35 @@ struct CoachMessage: View {
                 .lbCard(fill: LB.surfaceSunken, radius: LB.Radius.inner)
                 .textSelection(.enabled)
 
+            CoachHandOver(text: sentence, canShare: canShare)
+        }
+    }
+}
+
+/// The buttons under a text for the coach.
+///
+/// Copy is the only button until the athlete picks their assistant app in
+/// Settings; one that opens the app then joins it, copying the text first,
+/// and says so under the buttons when nothing opened.
+///
+/// Sharing is offered only where asked for (`canShare`). An assistant's app
+/// puts what is shared to it in a new chat. For a workout that is away from
+/// the chat the athlete already has about their training; for going on with
+/// a plan a new chat does as well, since the coach reads all it needs from
+/// the server.
+struct CoachHandOver: View {
+    let text: String
+    var canShare = false
+
+    @State private var copied = false
+    /// Nothing answered to the link: said under the buttons, since a button
+    /// that does nothing looks broken.
+    @State private var linkDidNotOpen = false
+    @AppStorage(CoachAppLink.storageKey) private var coachAppLink = ""
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: LB.Space.md) {
             // Three buttons don't fit beside each other in every language or
             // text size.
             ViewThatFits(in: .horizontal) {
@@ -175,7 +187,7 @@ struct CoachMessage: View {
         .buttonStyle(.plain)
 
         if canShare {
-            ShareLink(item: sentence) {
+            ShareLink(item: text) {
                 actionLabel(systemImage: "square.and.arrow.up") { Text("Share") }
             }
             .buttonStyle(.plain)
@@ -199,7 +211,7 @@ struct CoachMessage: View {
     }
 
     private func copy() {
-        UIPasteboard.general.string = sentence
+        UIPasteboard.general.string = text
         Haptics.done()
         copied = true
         Task {
