@@ -17,7 +17,7 @@ enum PlanFileFixtures {
     /// block on each of the days.
     static func plan(
         days: [String] = ["2027-01-05"], step: String = easyStep, count: Int? = nil, name: String = "Made-up plan",
-        version: Int = 1, activity: String = "running", beside: String = ""
+        version: Int = 1, activity: String = "running", beside: String = "", start: String = "2027-01-04"
     ) -> String {
         let workouts = days.enumerated().map { index, day in
             """
@@ -27,7 +27,7 @@ enum PlanFileFixtures {
         }
         return """
         {"format":"loopback-plan","format_version":\(version),"briefing_id":"LB-TEST",
-         "plan":{"name":"\(name)","activity_type":"running","start_date":"2027-01-04","end_date":"2027-01-31",
+         "plan":{"name":"\(name)","activity_type":"running","start_date":"\(start)","end_date":"2027-01-31",
                  "description":"Four easy weeks.",
                  "metadata":{"phases":[{"name":"Base","weeks":[1,2,3,4],"focus":"Easy running"}],
                              "goals":[{"type":"race","name":"Meadow 10K","race_date":"2027-01-31","distance":"10k","target_time":"0:55:00","priority":"A"}]}},

@@ -60,7 +60,7 @@ struct PlanImportSection: View {
                 NavigationLink {
                     PlanBriefingView()
                 } label: {
-                    Text(verbatim: "Ask for a Plan")
+                    Text(verbatim: "Ask for a Plan or an Update")
                 }
                 NavigationLink {
                     PlanImportView()
@@ -70,7 +70,7 @@ struct PlanImportSection: View {
             } header: {
                 Text(verbatim: "Without a Server")
             } footer: {
-                Text(verbatim: "Debug builds only. Take the briefing to your assistant, then paste the plan it writes.")
+                Text(verbatim: "Debug builds only. Take the briefing to your assistant, then paste the plan it writes. While a plan is under way the briefing is an update of it.")
             }
         }
     }
@@ -80,6 +80,8 @@ struct PlanImportView: View {
     @Environment(WorkoutScheduleManager.self) private var scheduleManager: WorkoutScheduleManager?
 
     @State private var reading: PlanFile.Reading?
+    /// What taking the plan that was read would do to the one the phone has.
+    @State private var taking: PhoneStore.Taking?
     @State private var characters = 0
     @State private var isImporting = false
     @State private var imported = false
@@ -114,7 +116,11 @@ struct PlanImportView: View {
         imported = false
         copied = false
         failure = nil
+        taking = nil
         reading = PlanFile.read(text)
+        if case .plan(let file) = reading {
+            Task { taking = try? await WithoutServer.taking(file) }
+        }
     }
 
     // MARK: - A plan the app can take
@@ -128,6 +134,8 @@ struct PlanImportView: View {
             row("Sessions", String(file.sessions.count))
         } header: {
             Text(verbatim: "Ready to Import")
+        } footer: {
+            if let taking { Text(verbatim: Self.words(for: taking)) }
         }
 
         LBSection {
@@ -164,10 +172,24 @@ struct PlanImportView: View {
                     .foregroundStyle(LB.textSecondary)
             }
         } footer: {
-            Text(verbatim: imported
-                ? "The sessions go on the watch now."
-                : "Takes the place of the plan from before: its sessions still to come leave the watch.")
+            Text(verbatim: imported ? "The sessions go on the watch now." : "Nothing changes until you import it.")
         }
+    }
+
+    /// What importing does, in a sentence or two.
+    static func words(for taking: PhoneStore.Taking) -> String {
+        func sessions(_ count: Int) -> String { count == 1 ? "1 session" : "\(count) sessions" }
+        guard taking.goesOn else {
+            return taking.replaced == 0
+                ? "A new plan."
+                : "A new plan: it takes the place of the one you have, and \(sessions(taking.replaced)) still to come leave the watch."
+        }
+        var said = "Your plan goes on: \(sessions(taking.added)) from tomorrow on"
+        said += taking.replaced == 0 ? "." : ", in place of \(sessions(taking.replaced)) you had to come."
+        if taking.leftOut > 0 {
+            said += " \(sessions(taking.leftOut)) in the file from before tomorrow \(taking.leftOut == 1 ? "is" : "are") left out: those days stay as the app has them."
+        }
+        return said
     }
 
     private func take(_ file: PlanFile) async {
@@ -336,25 +358,31 @@ struct PlanBriefingView: View {
 
     private static let title = "For Your Coach"
 
-    private var text: String? {
+    private var briefing: PlanBriefing? {
         guard let kept else { return nil }
-        let miles = units == .imperial
         return PlanBriefing(
             id: id, today: Date(), workouts: workoutManager?.allWorkouts ?? [], kept: kept,
-            since: WorkoutHistoryWindow.current.startDate()
-        ).text(
-            miles: miles, calendar: BriefingWeeks.calendar(mondayFirst: weekStartsOnMonday),
-            language: RunBriefing.language(of: Locale(identifier: Locale.preferredLanguages.first ?? "en"))
+            since: WorkoutHistoryWindow.current.startDate(), calendar: calendar
         )
     }
 
+    private var calendar: Calendar { BriefingWeeks.calendar(mondayFirst: weekStartsOnMonday) }
+
     var body: some View {
+        let briefing = briefing
+        let isUpdate = briefing?.isUpdate(calendar: calendar) ?? false
+        let text = briefing?.text(
+            miles: units == .imperial, calendar: calendar,
+            language: RunBriefing.language(of: Locale(identifier: Locale.preferredLanguages.first ?? "en"))
+        )
         LBScrollPage {
             VStack(alignment: .leading, spacing: LB.Space.md) {
                 if let text {
                     LBDetailSection(title: Self.title, trailing: "\(text.count) characters") {
                         VStack(alignment: .leading, spacing: LB.Space.md) {
-                            words("What you told Loopback and your running from Apple Health, with the format of the plan to send back. Paste it into a chat with your assistant and answer its questions. Then copy the plan it writes, and bring it here with Paste a Plan.")
+                            words(isUpdate
+                                ? "Your plan as it stands, what became of its sessions and your running from Apple Health. Paste it into a chat with your assistant: the one that wrote the plan, or a new one. If it sends a plan, copy that and bring it here with Paste a Plan: your plan goes on with the new sessions."
+                                : "What you told Loopback and your running from Apple Health, with the format of the plan to send back. Paste it into a chat with your assistant and answer its questions. Then copy the plan it writes, and bring it here with Paste a Plan.")
 
                             BriefingText(text: text, linesShown: 12)
 
@@ -378,7 +406,7 @@ struct PlanBriefingView: View {
             .padding(LB.Space.lg)
         }
         .background(LB.bg)
-        .navigationTitle(Text(verbatim: "Ask for a Plan"))
+        .navigationTitle(Text(verbatim: isUpdate ? "Update Your Coach" : "Ask for a Plan"))
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
     }

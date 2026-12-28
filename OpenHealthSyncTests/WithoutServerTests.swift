@@ -19,6 +19,8 @@ private nonisolated struct Phone {
     }()
     /// Monday 4 January 2027, the day the made-up plans start.
     static let monday = calendar.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 9))!
+    /// The day after, from which a plan that goes on has its new sessions.
+    static let tuesday = calendar.date(from: DateComponents(year: 2027, month: 1, day: 5))!
 
     let host = "phone-\(UUID().uuidString.lowercased()).invalid"
     let file = FileManager.default.temporaryDirectory.appending(path: "without-server-\(UUID().uuidString)/store.json")
@@ -44,14 +46,15 @@ private nonisolated struct Phone {
         try? FileManager.default.removeItem(at: file.deletingLastPathComponent())
     }
 
-    /// Takes a made-up plan with a session on each of the days.
+    /// Takes a made-up plan with a session on each of the days. One with
+    /// the first day of the plan the phone has is that plan going on.
     @discardableResult
-    func take(days: [String], name: String = "Made-up plan") async throws -> PlanFile {
-        let text = PlanFileFixtures.plan(days: days, name: name)
+    func take(days: [String], name: String = "Made-up plan", start: String = "2027-01-04") async throws -> PlanFile {
+        let text = PlanFileFixtures.plan(days: days, name: name, start: start)
         guard case .plan(let plan) = PlanFile.read(text, today: Phone.monday, calendar: Phone.calendar) else {
             throw CancellationError()
         }
-        try await store.replace(plan: plan.plan, sessions: plan.sessions, now: Phone.monday)
+        try await store.take(plan: plan.plan, sessions: plan.sessions, now: Phone.monday, from: Phone.tuesday)
         return plan
     }
 
@@ -202,7 +205,7 @@ struct WithoutServerTests {
         defer { phone.close() }
         try await phone.take(days: ["2027-01-05", "2027-01-07", "2027-01-10"])
         try await phone.putOnWatch()
-        try await phone.take(days: ["2027-01-06", "2027-01-08"], name: "Second plan")
+        try await phone.take(days: ["2027-01-06", "2027-01-08"], name: "Second plan", start: "2027-01-05")
 
         let actions = try await phone.client.fetchPendingActions()
         #expect(actions.count == 3)
@@ -222,12 +225,44 @@ struct WithoutServerTests {
         try await phone.take(days: ["2027-01-05", "2027-01-07"])
         let first = try #require(try await phone.putOnWatch().first)
         try await phone.client.markPlanWorkoutCompleted(id: first.id)
-        try await phone.take(days: ["2027-01-08"], name: "Second plan")
+        try await phone.take(days: ["2027-01-08"], name: "Second plan", start: "2027-01-05")
 
         let plans = try await phone.client.fetchAllPlans()
         #expect(plans.map(\.name) == ["Made-up plan", "Second plan"])
         #expect(plans.map(\.status) == ["archived", "active"])
         #expect(plans.first?.progress?.runsTotal == 1)
+    }
+
+    @Test("A plan with the first day of the one the phone has is that plan going on")
+    func planGoesOn() async throws {
+        let phone = Phone()
+        defer { phone.close() }
+        try await phone.take(days: ["2027-01-05", "2027-01-07", "2027-01-10"])
+        let first = try #require(try await phone.putOnWatch().first)
+        try await phone.client.markPlanWorkoutCompleted(id: first.id)
+
+        // The coach sends the next sessions, and one for a day that is past.
+        let text = PlanFileFixtures.plan(days: ["2027-01-04", "2027-01-08", "2027-01-12"], name: "Made-up plan, changed")
+        guard case .plan(let file) = PlanFile.read(text, today: Phone.monday, calendar: Phone.calendar) else {
+            throw CancellationError()
+        }
+        let before = try await phone.store.read()
+        let said = before.taking(plan: file.plan, sessions: file.sessions, now: Phone.monday, from: Phone.tuesday)
+        #expect(said == PhoneStore.Taking(goesOn: true, added: 2, replaced: 2, leftOut: 1))
+        // Asking what it would do changes nothing.
+        #expect(try await phone.store.read().sessions.count == 3)
+
+        let did = try await phone.store.take(plan: file.plan, sessions: file.sessions, now: Phone.monday, from: Phone.tuesday)
+        #expect(did == said)
+        // The same plan under its new name, with what was run of it.
+        #expect(try await phone.store.read().plans.map(\.id) == before.plans.map(\.id))
+        let plans = try await phone.client.fetchAllPlans()
+        #expect(plans.map(\.name) == ["Made-up plan, changed"])
+        #expect(plans.first?.progress?.runsCompleted == 1)
+        #expect(plans.first?.progress?.runsTotal == 3)
+        // The two that were to come leave the watch, and the new ones wait for it.
+        #expect(try await phone.client.fetchPendingActions().count == 2)
+        #expect(try await phone.client.fetchQueue().map(\.displayName) == ["Easy 2", "Easy 3"])
     }
 
     @Test("A route it doesn't have is one an older server doesn't have")

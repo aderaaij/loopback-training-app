@@ -133,23 +133,89 @@ actor PhoneStore {
         try FileManager.default.removeItem(at: file)
     }
 
-    /// A new plan takes the place of the last one's sessions that are still
-    /// to come. Those already on the watch are listed to come off it, and
-    /// what was run or skipped stays with its plan, which is put away.
-    func replace(plan: Plan, sessions: [Session], now: Date) throws {
-        try change { store in
-            for i in store.plans.indices where store.plans[i].status == "active" {
-                store.plans[i].status = "archived"
+    /// Takes a plan an assistant wrote. See `Contents.take`.
+    @discardableResult
+    func take(plan: Plan, sessions: [Session], now: Date, from: Date) throws -> Taking {
+        try change { $0.take(plan: plan, sessions: sessions, now: now, from: from) }
+    }
+
+    /// What taking a plan does, to say before it is done and after.
+    nonisolated struct Taking: Equatable, Sendable {
+        /// True when it is the plan the athlete has, going on: the same
+        /// first day. False for a plan that takes the place of the last.
+        var goesOn = false
+        /// Sessions that came with it.
+        var added = 0
+        /// Sessions that were still to come, and go.
+        var replaced = 0
+        /// Sessions in the file from before the day it counts from: what
+        /// the phone has of those days stays as it is.
+        var leftOut = 0
+    }
+}
+
+nonisolated extension PhoneStore.Contents {
+    /// What `take` would do, with nothing changed.
+    func taking(plan: PhoneStore.Plan, sessions: [PhoneStore.Session], now: Date, from: Date) -> PhoneStore.Taking {
+        var copy = self
+        return copy.take(plan: plan, sessions: sessions, now: now, from: from)
+    }
+
+    /// A plan with the first day of the one the athlete has is that plan
+    /// going on: the coach sent its next weeks, or changed what lies ahead.
+    /// It keeps what was run, skipped and missed, and its sessions from
+    /// `from` on make way for the ones that came. Any other plan takes the
+    /// place of the last one's sessions that are still to come, and what was
+    /// run or skipped stays with its plan, which is put away. Sessions that
+    /// go and are on the watch already are listed to come off it.
+    /// - Parameter from: The first day a session of a plan going on can be
+    ///   on: tomorrow.
+    mutating func take(
+        plan: PhoneStore.Plan, sessions new: [PhoneStore.Session], now: Date, from: Date
+    ) -> PhoneStore.Taking {
+        if let i = plans.firstIndex(where: { $0.status == "active" && $0.start == plan.start }) {
+            let id = plans[i].id
+            plans[i].name = plan.name
+            plans[i].end = plan.end
+            plans[i].description = plan.description
+            plans[i].metadata = plan.metadata
+
+            var replaced = 0
+            for j in sessions.indices
+            where sessions[j].plan == id && sessions[j].date >= from && sessions[j].leavesWatch == nil {
+                switch sessions[j].status {
+                case "pending": replaced += 1
+                case "synced":
+                    sessions[j].leavesWatch = UUID()
+                    replaced += 1
+                default: break
+                }
             }
-            store.sessions.removeAll { $0.status == "pending" }
-            for i in store.sessions.indices where store.sessions[i].status == "synced" && store.sessions[i].date >= now {
-                store.sessions[i].leavesWatch = UUID()
+            sessions.removeAll { $0.plan == id && $0.date >= from && $0.status == "pending" }
+
+            let added = new.filter { $0.date >= from }.map { session in
+                var session = session
+                session.plan = id
+                return session
             }
-            // A plan that nothing was run of leaves nothing to look back on.
-            let kept = Set(store.sessions.filter { $0.leavesWatch == nil }.map(\.plan))
-            store.plans.removeAll { !kept.contains($0.id) }
-            store.plans.append(plan)
-            store.sessions += sessions
+            sessions += added
+            return PhoneStore.Taking(goesOn: true, added: added.count, replaced: replaced, leftOut: new.count - added.count)
         }
+
+        for i in plans.indices where plans[i].status == "active" {
+            plans[i].status = "archived"
+        }
+        var replaced = sessions.count { $0.status == "pending" }
+        sessions.removeAll { $0.status == "pending" }
+        for i in sessions.indices where sessions[i].status == "synced" && sessions[i].date >= now && sessions[i].leavesWatch == nil {
+            sessions[i].leavesWatch = UUID()
+            replaced += 1
+        }
+        // A plan that nothing was run of leaves nothing to look back on.
+        let kept = Set(sessions.filter { $0.leavesWatch == nil }.map(\.plan))
+        plans.removeAll { !kept.contains($0.id) }
+        plans.append(plan)
+        sessions += new
+        return PhoneStore.Taking(goesOn: false, added: new.count, replaced: replaced, leftOut: 0)
     }
 }
