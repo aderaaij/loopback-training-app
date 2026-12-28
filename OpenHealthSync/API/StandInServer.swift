@@ -48,6 +48,15 @@ nonisolated struct StandInServer: Sendable {
 
 // MARK: - What a screen may ask
 
+extension StandInServer {
+    /// What `hasServer` is to a screen, for code that is no view: an action
+    /// for Siri answers by it. False while the address the app is signed in
+    /// to is answered here.
+    @MainActor static var hasServer: Bool {
+        !isAddress(UserDefaults.standard.string(forKey: SessionStore.baseURLKey) ?? "")
+    }
+}
+
 nonisolated private struct HasServerKey: EnvironmentKey {
     static let defaultValue = true
 }

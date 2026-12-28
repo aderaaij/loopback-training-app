@@ -42,6 +42,8 @@ extension WorkoutManager {
     /// copies it and opens the coach's app (`AskCoachAboutLastRunIntent`).
     func messageAboutLatestRun(signedIn: Bool) async throws -> String {
         guard signedIn else { throw LoopbackIntentError.notSignedIn }
+        // The sentence asks the coach to look the run up, which takes a server.
+        guard StandInServer.hasServer else { throw LoopbackIntentError.runTextInApp }
 
         let run: WorkoutSummary?
         do {

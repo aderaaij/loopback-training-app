@@ -104,6 +104,7 @@ struct LogFuelIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard session.isAuthenticated else { throw LoopbackIntentError.notSignedIn }
+        guard StandInServer.hasServer else { throw LoopbackIntentError.needsServer }
         guard DataConsent.current.contains(.nutrition) else { throw LoopbackIntentError.fuellingNotShared }
 
         _ = try? await withTimeLimit(8) { await fuelStore.loadIfNeeded() }

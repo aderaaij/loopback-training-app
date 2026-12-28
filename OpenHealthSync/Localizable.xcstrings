@@ -2350,6 +2350,28 @@
         }
       }
     },
+    "A few questions so your coach knows who it's training. Your answers go into the briefing you take to it." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unas preguntas para que tu entrenador sepa a quién entrena. Tus respuestas van en el resumen que le llevas."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een paar vragen, zodat je coach weet wie hij traint. Je antwoorden komen in de briefing die je naar hem meeneemt."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algumas perguntas para o treinador saber quem está a treinar. As tuas respostas vão no resumo que lhe levas."
+          }
+        }
+      }
+    },
     "A half marathon" : {
       "comment" : "An answer to “What are you working toward?” in onboarding.",
       "localizations" : {
@@ -11504,6 +11526,28 @@
         }
       }
     },
+    "It goes to your coach with your next update. You can go up to a year ahead." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le llega a tu entrenador la próxima vez que lo pongas al día. Puedes avisar con hasta un año de antelación."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het gaat naar je coach als je hem de volgende keer bijpraat. Je kunt tot een jaar vooruit plannen."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chega ao treinador da próxima vez que o atualizares. Podes avisar com até um ano de antecedência."
+          }
+        }
+      }
+    },
     "It is a Tailscale address, so check that this phone has Tailscale installed, signed in and switched on. If it has, whoever runs the tailnet has to allow this phone to reach port %@." : {
       "comment" : "Follows a sentence saying the server could not be reached; “It” is the server's address. The placeholder is a port number, as in 8443. A tailnet is a private Tailscale network.",
       "localizations" : {
@@ -12748,6 +12792,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Loopback lê a alimentação do Apple Health — regista as refeições na app do costume. Se já o fazes, confirma que o Apple Health está a partilhar a Nutrição com o Loopback: visto daqui, um acesso recusado é igual a um diário vazio."
+          }
+        }
+      }
+    },
+    "Loopback reads your runs from Apple Health, to tick off your sessions and to write the briefing for your coach. Nothing leaves this iPhone until you copy or share it." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback lee tus carreras de Apple Health para marcar tus sesiones como hechas y escribir el resumen para tu entrenador. Nada sale de este iPhone hasta que lo copies o lo compartas."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback leest je runs uit Apple Health, om je sessies af te vinken en de briefing voor je coach te schrijven. Er verlaat niets deze iPhone tot je het kopieert of deelt."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Loopback lê as tuas corridas do Apple Health para dar as sessões como feitas e escrever o resumo para o treinador. Nada sai deste iPhone até o copiares ou partilhares."
           }
         }
       }
@@ -15970,6 +16036,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neste iPhone"
+          }
+        }
+      }
+    },
+    "Once Loopback has read your runs from Apple Health, long-range mileage trends show up here." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando Loopback haya leído tus carreras de Apple Health, aquí aparecerán las tendencias de kilometraje a largo plazo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zodra Loopback je runs uit Apple Health heeft gelezen, zie je hier de afstandstrends over langere tijd."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando o Loopback tiver lido as tuas corridas do Apple Health, as tendências de distância a longo prazo aparecem aqui."
+          }
+        }
+      }
+    },
+    "Once removed, it is no longer in your next update. Runs you moved or skipped don't go back by themselves: move them again, or ask your coach." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si lo quitas, ya no irá en tu próxima puesta al día. Las carreras que moviste u omitiste no vuelven solas: muévelas otra vez o pídeselo a tu entrenador."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als je dit verwijdert, staat het niet meer in je volgende update. Runs die je hebt verplaatst of overgeslagen gaan niet vanzelf terug: verplaats ze opnieuw, of vraag het je coach."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois de removido, já não vai na tua próxima atualização. As corridas que mudaste ou saltaste não voltam sozinhas: muda-as outra vez ou pede ao treinador."
           }
         }
       }
@@ -20526,6 +20636,28 @@
         }
       }
     },
+    "Settle the runs on those days and tell your coach in your next update" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decide qué hacer con las carreras de esos días y díselo a tu entrenador cuando lo pongas al día"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regel de runs op die dagen en vertel het je coach als je hem bijpraat"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decide o que fazer às corridas desses dias e diz ao treinador quando o atualizares"
+          }
+        }
+      }
+    },
     "Severe" : {
       "comment" : "How bad an illness or injury is: the worst of three.",
       "localizations" : {
@@ -23061,6 +23193,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Isso ainda não é um link. Começa com o nome da app e ://, como claude:// ou chatgpt://."
+          }
+        }
+      }
+    },
+    "That needs a Loopback Server, and this iPhone is used without one." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso necesita un Loopback Server, y este iPhone se usa sin servidor."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daarvoor is een Loopback Server nodig, en deze iPhone wordt zonder server gebruikt."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso precisa de um Loopback Server, e este iPhone é usado sem servidor."
           }
         }
       }
@@ -27437,6 +27591,28 @@
         }
       }
     },
+    "Without a server your coach can't look your run up. Open the run in Loopback: the text to take to your coach is on its page." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin servidor, tu entrenador no puede consultar tu carrera. Abre la carrera en Loopback: el texto para llevar a tu entrenador está en su página."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zonder server kan je coach je run niet opzoeken. Open de run in Loopback: de tekst om naar je coach mee te nemen staat op de pagina van die run."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem servidor, o treinador não consegue consultar a tua corrida. Abre a corrida no Loopback: o texto para levar ao treinador está na página dela."
+          }
+        }
+      }
+    },
     "Work" : {
       "comment" : "A step in an interval workout: the hard part, as opposed to the recovery.",
       "localizations" : {
@@ -28999,6 +29175,28 @@
         }
       }
     },
+    "Your next step is on the Training tab: get a plan from your coach." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu siguiente paso está en la pestaña Entrenamiento: pide un plan a tu entrenador."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je volgende stap staat op het tabblad Training: vraag je coach om een schema."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu próximo passo está no separador Treino: pede um plano ao treinador."
+          }
+        }
+      }
+    },
     "Your plan" : {
       "comment" : "Title of the screen where the athlete chooses how their training plan goes on after an illness or injury.",
       "localizations" : {
@@ -29419,6 +29617,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A tua corrida de %1$@ passa a contar para %2$@."
+          }
+        }
+      }
+    },
+    "Your runs, from Apple Health" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus carreras, de Apple Health"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je runs, uit Apple Health"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As tuas corridas, do Apple Health"
           }
         }
       }

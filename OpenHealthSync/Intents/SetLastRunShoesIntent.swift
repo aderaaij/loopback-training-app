@@ -96,6 +96,7 @@ struct SetLastRunShoesIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
         guard session.isAuthenticated else { throw LoopbackIntentError.notSignedIn }
+        guard StandInServer.hasServer else { throw LoopbackIntentError.needsServer }
 
         _ = try? await withTimeLimit(8) { await shoeStore.load() }
         guard shoeStore.loadState == .loaded else { throw LoopbackIntentError.serverUnreachable }

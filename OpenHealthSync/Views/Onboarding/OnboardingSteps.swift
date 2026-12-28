@@ -104,11 +104,19 @@ extension OnboardingView {
             Spacer()
 
             VStack(spacing: LB.Space.md) {
-                Text("A few questions so your coach knows who it's training. You choose what it gets to see.")
-                    .font(.lbBody(.secondary))
-                    .foregroundStyle(LB.textTertiary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, LB.Space.xxl)
+                Group {
+                    if hasServer {
+                        Text("A few questions so your coach knows who it's training. You choose what it gets to see.")
+                    } else {
+                        // Without a server the coach sees what the athlete
+                        // takes to it, and nothing else.
+                        Text("A few questions so your coach knows who it's training. Your answers go into the briefing you take to it.")
+                    }
+                }
+                .font(.lbBody(.secondary))
+                .foregroundStyle(LB.textTertiary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, LB.Space.xxl)
 
                 // No HealthKit prompt here. The system sheet shows once per
                 // install and can't be re-shown, so it has to come after the
@@ -134,19 +142,30 @@ extension OnboardingView {
                         progressDots
                             .padding(.horizontal, LB.Space.lg)
                     }
-                    stepTitle("What should your coach see?")
+                    if hasServer {
+                        stepTitle("What should your coach see?")
 
-                    Text("Everything stays on your own server. Turn any of this off now or later — the coach simply won't be given those tools.")
-                        .font(.lbBody(.body))
-                        .foregroundStyle(LB.textSecondary)
-                        .padding(.horizontal, LB.Space.lg)
+                        Text("Everything stays on your own server. Turn any of this off now or later — the coach simply won't be given those tools.")
+                            .font(.lbBody(.body))
+                            .foregroundStyle(LB.textSecondary)
+                            .padding(.horizontal, LB.Space.lg)
 
-                    VStack(spacing: LB.Space.sm) {
-                        ForEach(DataDomains.ordered, id: \.rawValue) { domain in
-                            domainCard(domain)
+                        VStack(spacing: LB.Space.sm) {
+                            ForEach(DataDomains.ordered, id: \.rawValue) { domain in
+                                domainCard(domain)
+                            }
                         }
+                        .padding(.horizontal, LB.Space.lg)
+                    } else {
+                        // Without a server there is nobody to share with, and
+                        // nothing to choose: the runs are read, and stay.
+                        stepTitle("Your runs, from Apple Health")
+
+                        Text("Loopback reads your runs from Apple Health, to tick off your sessions and to write the briefing for your coach. Nothing leaves this iPhone until you copy or share it.")
+                            .font(.lbBody(.body))
+                            .foregroundStyle(LB.textSecondary)
+                            .padding(.horizontal, LB.Space.lg)
                     }
-                    .padding(.horizontal, LB.Space.lg)
                 }
                 .padding(.vertical, LB.Space.xl)
             }
@@ -154,23 +173,33 @@ extension OnboardingView {
             VStack(spacing: LB.Space.xs) {
                 primaryButton("Connect Apple Health") {
                     Task {
-                        await model.connectHealthKit()
+                        // Runs only: nothing else has a use on the phone alone.
+                        if hasServer {
+                            await model.connectHealthKit()
+                        } else {
+                            await model.declineHealthSharing()
+                        }
                         sharingAnswered()
                     }
                 }
 
-                Button {
-                    Task {
-                        await model.declineHealthSharing()
-                        sharingAnswered()
+                // The other choice is the same one without a server.
+                if hasServer {
+                    Button {
+                        Task {
+                            await model.declineHealthSharing()
+                            sharingAnswered()
+                        }
+                    } label: {
+                        Text("Not now — just coach my running")
+                            .font(.lbBody(.body, .medium))
+                            .foregroundStyle(LB.textTertiary)
                     }
-                } label: {
-                    Text("Not now — just coach my running")
-                        .font(.lbBody(.body, .medium))
-                        .foregroundStyle(LB.textTertiary)
+                    .buttonStyle(.plain)
+                    .padding(.bottom, LB.Space.lg)
+                } else {
+                    Color.clear.frame(height: LB.Space.lg)
                 }
-                .buttonStyle(.plain)
-                .padding(.bottom, LB.Space.lg)
             }
         }
     }
@@ -527,7 +556,13 @@ extension OnboardingView {
                         .font(.lbDisplay(.title, .semibold))
                         .tracking(-0.4)
                         .foregroundStyle(LB.textPrimary)
-                    if model.seededGoal {
+                    if !hasServer {
+                        Text("Your next step is on the Training tab: get a plan from your coach.")
+                            .font(.lbBody(.body))
+                            .foregroundStyle(LB.textSecondary)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, LB.Space.xxl)
+                    } else if model.seededGoal {
                         Text("Tell your coach you're ready and they'll build your plan.")
                             .font(.lbBody(.body))
                             .foregroundStyle(LB.textSecondary)

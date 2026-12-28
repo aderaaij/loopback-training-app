@@ -18,6 +18,7 @@ import os
 
 struct TimeAwayCard: View {
     @Environment(TimeAwayStore.self) private var store
+    @Environment(\.hasServer) private var hasServer
     @State private var opened: Opened?
 
     /// Without a plan there is nothing to settle, but days told about before
@@ -51,7 +52,11 @@ struct TimeAwayCard: View {
             }
             row(
                 title: Text("Plan time away", comment: "Row on the Training tab, and the title of the screen it opens: telling ahead of time that you will be away, on holiday or for work."),
-                detail: Text("Settle the runs on those days and let your coach know"),
+                // Without a server the coach hears of it when the athlete
+                // next takes an update along.
+                detail: hasServer
+                    ? Text("Settle the runs on those days and let your coach know")
+                    : Text("Settle the runs on those days and tell your coach in your next update"),
                 icon: "suitcase"
             ) {
                 opened = .new
@@ -107,6 +112,7 @@ struct TimeAwaySheet: View {
     @Environment(WorkoutScheduleManager.self) private var scheduleManager
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.hasServer) private var hasServer
 
     @State private var first: Date
     @State private var last: Date
@@ -241,8 +247,10 @@ struct TimeAwaySheet: View {
                 if let clash {
                     Text("You already told your coach about \(clash.dates). To change the dates, remove those days on the Training tab and add them again.", comment: "Under the dates of new time away that overlap with days told about before. The placeholder is those dates, as '3 – 10 Jan'.")
                         .foregroundStyle(LB.amber)
-                } else {
+                } else if hasServer {
                     Text("Your coach reads this and plans around it. You can go up to a year ahead.")
+                } else {
+                    Text("It goes to your coach with your next update. You can go up to a year ahead.")
                 }
             }
             // Once sent, or tried, the days are what the coach may have.
@@ -422,8 +430,13 @@ struct TimeAwaySheet: View {
         }
     }
 
+    @ViewBuilder
     private var removalExplanation: some View {
-        Text("Once removed, your coach no longer sees it. Runs you moved or skipped don't go back by themselves: move them again, or ask your coach.")
+        if hasServer {
+            Text("Once removed, your coach no longer sees it. Runs you moved or skipped don't go back by themselves: move them again, or ask your coach.")
+        } else {
+            Text("Once removed, it is no longer in your next update. Runs you moved or skipped don't go back by themselves: move them again, or ask your coach.")
+        }
     }
 
     // MARK: Doing it
