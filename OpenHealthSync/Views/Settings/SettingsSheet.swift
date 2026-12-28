@@ -10,6 +10,7 @@ import SwiftUI
 
 struct SettingsSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.hasServer) private var hasServer
 
     var session: SessionStore
     let healthMetricsSyncer: HealthMetricsSyncer
@@ -64,20 +65,23 @@ struct SettingsSheet: View {
                         )
                     }
 
-                    NavigationLink {
-                        ShoesView(serverVersion: session.serverVersion)
-                    } label: {
-                        PreferenceRow(
-                            systemImage: "shoe.2.fill",
-                            tint: LB.amber,
-                            title: "Shoes",
-                            subtitle: String(localized: "Mileage & default pair")
-                        )
+                    // Shoes, fuelling and the illness log are kept by a server.
+                    if hasServer {
+                        NavigationLink {
+                            ShoesView(serverVersion: session.serverVersion)
+                        } label: {
+                            PreferenceRow(
+                                systemImage: "shoe.2.fill",
+                                tint: LB.amber,
+                                title: "Shoes",
+                                subtitle: String(localized: "Mileage & default pair")
+                            )
+                        }
                     }
 
                     // Fuelling is read by the coach under Nutrition, so it
                     // is offered to those who share that.
-                    if sharesNutrition {
+                    if hasServer, sharesNutrition {
                         NavigationLink {
                             FuelProductsView(serverVersion: session.serverVersion)
                         } label: {
@@ -90,15 +94,17 @@ struct SettingsSheet: View {
                         }
                     }
 
-                    NavigationLink {
-                        SetbacksView(serverVersion: session.serverVersion)
-                    } label: {
-                        PreferenceRow(
-                            systemImage: "cross.case.fill",
-                            tint: LB.red,
-                            title: "Illness & Injury",
-                            subtitle: String(localized: "Log it and track your recovery")
-                        )
+                    if hasServer {
+                        NavigationLink {
+                            SetbacksView(serverVersion: session.serverVersion)
+                        } label: {
+                            PreferenceRow(
+                                systemImage: "cross.case.fill",
+                                tint: LB.red,
+                                title: "Illness & Injury",
+                                subtitle: String(localized: "Log it and track your recovery")
+                            )
+                        }
                     }
 
                     NavigationLink {

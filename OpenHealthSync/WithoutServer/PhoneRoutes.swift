@@ -51,6 +51,34 @@ nonisolated struct PhoneRoutes: Sendable {
             return (200, try await store.read().sessions.filter { $0.plan == id && $0.leavesWatch == nil }.map(row))
         case "GET schedule calendar":
             return (200, calendar(try await store.read(), from: query["from"] ?? "", to: query["to"] ?? "9999"))
+        // The plan is over and the athlete closes it. What they said about
+        // it is kept as a note, which the next briefing takes along.
+        case "POST plans * complete":
+            let told = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any]
+            let said = (told?["feedback"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let rating = told?["rating"] as? Int
+            let at = now()
+            let closed = try await store.change { all -> (status: Int, after: Contents?) in
+                guard let i = all.plans.firstIndex(where: { $0.id == id }) else { return (404, nil) }
+                // Closed already, as a server answers one that another device closed.
+                guard all.plans[i].status == "active" else { return (400, nil) }
+                all.plans[i].status = "completed"
+                if rating != nil || !(said ?? "").isEmpty {
+                    let rated = rating.map { ", rated \($0) of 5" } ?? ""
+                    all.notes = (all.notes ?? []) + [PhoneStore.Note(
+                        kind: "observation", summary: String("Finished the plan \"\(all.plans[i].name)\"\(rated)".prefix(280)),
+                        body: (said ?? "").isEmpty ? nil : said, importance: 3,
+                        conversation: "plan-feedback:\(all.plans[i].id.uuidString)",
+                        // Until the next plan has been asked for and is well under way.
+                        expires: at.addingTimeInterval(180 * 86_400), written: at
+                    )]
+                }
+                return (200, all)
+            }
+            guard let after = closed.after, let finished = after.plans.first(where: { $0.id == id }) else {
+                return (closed.status, NSNull())
+            }
+            return (200, ["plan": plan(finished, after), "next_plan": NSNull()])
 
         // MARK: To the watch
 
@@ -63,6 +91,25 @@ nonisolated struct PhoneRoutes: Sendable {
         case "PATCH workouts queue *":
             try await session(id) { if $0.status == "pending" { $0.status = "synced" } }
             return (204, NSNull())
+        // Where a session is run: read with an empty change, as the app
+        // does first, and written with the whole session.
+        case "PATCH queue *":
+            let change = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any]
+            var wanted: QueuedWorkoutComposition?
+            if var session = change?["workoutData"] as? [String: Any] {
+                session["id"] = id?.uuidString
+                wanted = try WorkoutAPIClient.decoder.decode(
+                    QueuedWorkoutComposition.self, from: JSONSerialization.data(withJSONObject: session)
+                )
+            }
+            let found = try await store.change { [wanted] all -> PhoneStore.Session? in
+                guard let i = all.sessions.firstIndex(where: { $0.id == id }) else { return nil }
+                if let wanted { all.sessions[i].composition = wanted }
+                return all.sessions[i]
+            }
+            guard let found else { return (404, NSNull()) }
+            return (200, ["id": found.id.uuidString, "status": found.status, "workout_data": composition(found),
+                          "scheduled_date": stamp(found.date)])
         case "PATCH queue * status":
             let at = now()
             guard try await session(id, { $0.status = "completed"; $0.completedAt = $0.completedAt ?? at }) else {
@@ -105,10 +152,13 @@ nonisolated struct PhoneRoutes: Sendable {
             let run = try await store.change { all -> PhoneStore.Run in
                 let known = all.runs.first { $0.id == sent.id }
                 let manual = known?.manual ?? false
+                // A run goes again whenever Health has more of it: what was
+                // said about it stays.
                 let run = PhoneStore.Run(
                     id: sent.id, session: manual ? known?.session : sent.planWorkoutId, manual: manual,
                     activityType: sent.activityType, start: sent.startDate, end: sent.endDate, duration: sent.duration,
-                    distance: sent.totalDistance, effort: sent.effortScore, splits: sent.splits
+                    distance: sent.totalDistance, effort: sent.effortScore, splits: sent.splits,
+                    deviation: known?.deviation
                 )
                 all.runs.removeAll { $0.id == sent.id }
                 all.runs.append(run)
@@ -152,6 +202,35 @@ nonisolated struct PhoneRoutes: Sendable {
             }
             guard let answer, let context = context(id, answer) else { return (404, NSNull()) }
             return (200, context)
+
+        // MARK: A run that differed from its session
+
+        // The app compares the two and asks the athlete why. The answer
+        // waits here for the next update that goes to the coach.
+        case "PUT workouts * plan-deviation":
+            let told = try decoder.decode(PhoneStore.Deviation.self, from: body)
+            let kept = try await store.change { all -> (status: Int, record: PhoneStore.Deviation?) in
+                guard let i = all.runs.firstIndex(where: { $0.id == id }) else { return (404, nil) }
+                guard all.runs[i].session != nil else { return (409, nil) }
+                // The comparison comes after every upload, without the
+                // answer: that one stays, unless what differed is something
+                // else now, as on a server.
+                var record = told
+                let before = all.runs[i].deviation
+                if told.reason == nil, before?.kind == told.kind, before?.difference == told.difference {
+                    record.reason = before?.reason
+                    record.note = before?.note
+                }
+                if record.reason == nil { record.note = nil }
+                all.runs[i].deviation = record
+                return (200, record)
+            }
+            return (kept.status, kept.record.map(deviation) ?? NSNull())
+        case "DELETE workouts * plan-deviation":
+            try await store.change { all in
+                if let i = all.runs.firstIndex(where: { $0.id == id }) { all.runs[i].deviation = nil }
+            }
+            return (204, NSNull())
 
         // MARK: What the athlete told
 
@@ -343,8 +422,22 @@ nonisolated struct PhoneRoutes: Sendable {
         guard let run = all.runs.first(where: { $0.id == id }) else { return nil }
         let session = all.sessions.first { $0.id == run.session }
         let plan = all.plans.first { $0.id == session?.plan }
+        // What the athlete answered about the session: skipped, moved, why.
+        let answer = all.feedback.last { $0.workoutId == run.session }
         return ["workout_id": run.id.uuidString, "plan_workout_id": or(run.session?.uuidString), "plan_link_manual": run.manual,
                 "queue_item": or(session.map(row)),
-                "plan": or(plan.map { ["id": $0.id.uuidString, "name": $0.name, "activity_type": $0.activity, "status": $0.status] })]
+                "plan": or(plan.map { ["id": $0.id.uuidString, "name": $0.name, "activity_type": $0.activity, "status": $0.status] }),
+                "plan_deviation": or(session == nil ? nil : run.deviation.map(deviation)),
+                "feedback": or(answer.map {
+                    ["reason": $0.reason, "reason_note": or($0.reasonNote), "action": $0.action, "new_date": or($0.newDate.map(stamp)),
+                     "scheduled_date": stamp($0.scheduledDate), "dismissed": $0.dismissed,
+                     "created_at": stamp($0.acknowledgedAt ?? $0.detectedAt)]
+                })]
+    }
+
+    private func deviation(_ d: PhoneStore.Deviation) -> [String: Any] {
+        ["kind": d.kind, "difference": or(d.difference), "measure": d.measure, "planned": d.planned, "actual": d.actual,
+         "estimated": or(d.estimated), "steps_planned": or(d.stepsPlanned), "steps_completed": or(d.stepsCompleted),
+         "session_name": or(d.sessionName), "reason": or(d.reason), "note": or(d.note)]
     }
 }

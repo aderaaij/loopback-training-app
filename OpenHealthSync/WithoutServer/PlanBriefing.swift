@@ -63,6 +63,8 @@ nonisolated struct PlanBriefing: Equatable, Sendable {
         /// one line.
         var outline: String? = nil
         var sessions: [Session] = []
+        /// The athlete closed it.
+        var isOver = false
     }
 
     /// The file that comes back repeats it.
@@ -148,7 +150,7 @@ nonisolated struct PlanBriefing: Equatable, Sendable {
 
     /// The plan, while its last day is still to come.
     private func underWay(_ write: BriefingWording) -> Standing? {
-        guard let plan, plan.end.map({ $0 >= write.isoDay(today) }) ?? true else { return nil }
+        guard let plan, !plan.isOver, plan.end.map({ $0 >= write.isoDay(today) }) ?? true else { return nil }
         return plan
     }
 
@@ -193,7 +195,9 @@ nonisolated struct PlanBriefing: Equatable, Sendable {
         if let plan, underWay(write) == nil {
             let until = plan.end.map { " to \($0)" } ?? ""
             let done = plan.sessions.count { $0.state == .done }
-            lines.append("- A plan from before is in the app: \"\(plan.name)\", from \(plan.start)\(until), \(done) of \(plan.sessions.count) sessions done. The new plan takes its place.")
+            lines.append(plan.isOver
+                ? "- My last plan, which I finished: \"\(plan.name)\", from \(plan.start)\(until), \(done) of \(plan.sessions.count) sessions done."
+                : "- A plan from before is in the app: \"\(plan.name)\", from \(plan.start)\(until), \(done) of \(plan.sessions.count) sessions done. The new plan takes its place.")
         }
         return lines.joined(separator: "\n")
     }
@@ -519,7 +523,13 @@ nonisolated struct PlanBriefing: Equatable, Sendable {
         }
         let day = calendar.startOfDay(for: today)
         let answers = Dictionary(grouping: kept.feedback.filter { !$0.dismissed }, by: \.workoutId)
-        let plan = kept.plans.last { $0.status == "active" }.map { plan in
+        // The one under way, or else the last one the athlete closed.
+        let differed = Dictionary(
+            kept.runs.compactMap { run in run.session.flatMap { session in run.deviation.map { (session, $0) } } },
+            uniquingKeysWith: { first, _ in first }
+        )
+        let chosen = kept.plans.last { $0.status == "active" } ?? kept.plans.last { $0.status == "completed" }
+        let plan = chosen.map { plan in
             Standing(
                 name: plan.name, start: plan.start, end: plan.end, description: plan.description,
                 outline: Self.outline(plan.metadata),
@@ -532,11 +542,14 @@ nonisolated struct PlanBriefing: Equatable, Sendable {
                         case "skipped": .skipped
                         default: session.date < day ? .notRun : .toCome
                         }
+                        let said = [Self.reason(answers[session.id] ?? []), differed[session.id].map(Self.differed)]
+                            .compactMap(\.self)
                         return Session(
                             day: session.date, name: session.composition.displayName, state: state,
-                            reason: Self.reason(answers[session.id] ?? [])
+                            reason: said.isEmpty ? nil : said.joined(separator: "; ")
                         )
-                    }
+                    },
+                isOver: plan.status != "active"
             )
         }
         self.init(
@@ -571,6 +584,22 @@ nonisolated struct PlanBriefing: Equatable, Sendable {
         let why = [word, note].compactMap(\.self).joined(separator: ": ")
         let parts = [did, why.isEmpty ? nil : why].compactMap(\.self)
         return parts.isEmpty ? nil : parts.joined(separator: ", ")
+    }
+
+    /// How a run differed from its session and why, as the athlete answered
+    /// the question the app asked after it.
+    nonisolated static func differed(_ deviation: PhoneStore.Deviation) -> String {
+        let how = switch deviation.kind {
+        case "shorter": "ran it shorter"
+        case "longer": "ran it longer"
+        default: "ran it differently"
+        }
+        let word = deviation.reason.flatMap { $0 == "other" ? nil : $0.replacingOccurrences(of: "_", with: " ") }
+        let typed = (deviation.note ?? "").split(whereSeparator: \.isNewline).joined(separator: " ")
+            .trimmingCharacters(in: .whitespaces)
+        let note = typed.isEmpty ? nil : (typed.count > longestNote ? String(typed.prefix(longestNote)) + "…" : typed)
+        let why = [word, note].compactMap(\.self).joined(separator: ": ")
+        return why.isEmpty ? how : "\(how), \(why)"
     }
 
     /// The plan's goals, guardrails, phases and weeks on one line, as the

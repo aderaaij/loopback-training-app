@@ -8,6 +8,7 @@
 //
 
 import Foundation
+import SwiftUI
 import Synchronization
 
 nonisolated struct StandInServer: Sendable {
@@ -42,5 +43,22 @@ nonisolated struct StandInServer: Sendable {
     static func signedOut(of url: String?) {
         guard let url, let standIn = at(URL(string: url)) else { return }
         Task { await standIn.forget() }
+    }
+}
+
+// MARK: - What a screen may ask
+
+nonisolated private struct HasServerKey: EnvironmentKey {
+    static let defaultValue = true
+}
+
+extension EnvironmentValues {
+    /// False while a part of the app answers in a server's place. A screen
+    /// reads it for one thing only: to leave out what nothing but a server
+    /// can offer, or a sentence that would be untrue without one. It never
+    /// does anything differently for an athlete with a server.
+    nonisolated var hasServer: Bool {
+        get { self[HasServerKey.self] }
+        set { self[HasServerKey.self] = newValue }
     }
 }

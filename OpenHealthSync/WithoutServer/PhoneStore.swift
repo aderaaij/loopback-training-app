@@ -53,6 +53,25 @@ actor PhoneStore {
         var distance: Double?
         var effort: Double?
         var splits: [Split]?
+        /// Nil for a run that matched its session, and in a file from
+        /// before this was kept.
+        var deviation: Deviation?
+    }
+
+    /// How a run differed from the session it counts for, as the app
+    /// compared the two, and the athlete's answer once there is one.
+    nonisolated struct Deviation: Codable, Sendable, Equatable {
+        var kind: String
+        var difference: String?
+        var measure: String
+        var planned: Double
+        var actual: Double
+        var estimated: Bool?
+        var stepsPlanned: Int?
+        var stepsCompleted: Int?
+        var sessionName: String?
+        var reason: String?
+        var note: String?
     }
 
     /// What the athlete told for the coach: the answers of the first

@@ -265,6 +265,99 @@ struct WithoutServerTests {
         #expect(try await phone.client.fetchQueue().map(\.displayName) == ["Easy 2", "Easy 3"])
     }
 
+    @Test("A session goes to the treadmill and back, with its day and its steps as they were")
+    func treadmill() async throws {
+        let phone = Phone()
+        defer { phone.close() }
+        try await phone.take(days: ["2027-01-05"])
+        let session = try #require(try await phone.putOnWatch().first)
+
+        let indoors = try await phone.client.setSessionLocation(id: session.id, to: "indoor")
+        #expect(indoors.id == session.id)
+        #expect(indoors.location == "indoor")
+        let kept = try #require(try await phone.client.fetchScheduledQueue(from: Phone.monday).first)
+        #expect(kept.location == "indoor")
+        #expect(kept.scheduledDate == session.scheduledDate)
+        #expect(kept.displayName == session.displayName)
+        #expect(kept.blocks.count == session.blocks.count)
+
+        #expect(try await phone.client.setSessionLocation(id: session.id, to: "outdoor").location == "outdoor")
+        #expect(try await phone.store.read().sessions.first?.composition.location == "outdoor")
+    }
+
+    @Test("A plan that is over is closed, and what was said about it waits for the next briefing")
+    func closeAPlan() async throws {
+        let phone = Phone()
+        defer { phone.close() }
+        try await phone.take(days: ["2027-01-05"])
+        let session = try #require(try await phone.putOnWatch().first)
+        try await phone.client.markPlanWorkoutCompleted(id: session.id)
+        let plan = try #require(try await phone.client.fetchActivePlans().first)
+
+        let closed = try await phone.client.completePlan(id: plan.id, feedback: " Loved the long runs. ", rating: 4)
+        #expect(closed.plan.status == "completed")
+        #expect(closed.nextPlan == nil)
+        #expect(try await phone.client.fetchActivePlans().isEmpty)
+        let notes = try await phone.store.read().notes ?? []
+        #expect(notes.map(\.summary) == ["Finished the plan \"Made-up plan\", rated 4 of 5"])
+        #expect(notes.first?.body == "Loved the long runs.")
+        #expect(PlanBriefing.told(notes, at: Phone.monday) == ["Finished the plan \"Made-up plan\", rated 4 of 5. Loved the long runs."])
+
+        // Closed already: as a server answers a plan another device closed.
+        await #expect(throws: WorkoutAPIError.self) {
+            try await phone.client.completePlan(id: plan.id, feedback: nil, rating: nil)
+        }
+        #expect(try await phone.store.read().notes?.count == 1)
+    }
+
+    @Test("Why a run differed from its session is kept with the run, through its next upload")
+    func runThatDiffered() async throws {
+        let phone = Phone()
+        defer { phone.close() }
+        try await phone.take(days: ["2027-01-05"])
+        let session = try #require(try await phone.putOnWatch().first)
+        let run = UUID()
+        _ = try await phone.client.send(data: upload(run, session: session.id, metres: 3000))
+
+        let short = PlanDeviation(kind: .shorter, measure: .distance, planned: 5000, actual: 3000, estimated: false)
+        // The comparison first, then the athlete's answer.
+        let noted = try await phone.client.sendPlanDeviation(
+            workoutId: run, deviation: short, sessionName: "Easy 1", reason: nil, note: nil
+        )
+        #expect(noted?.deviation == short)
+        #expect(noted?.reason == nil)
+        let answered = try await phone.client.sendPlanDeviation(
+            workoutId: run, deviation: short, sessionName: "Easy 1", reason: "tired", note: "Heavy legs"
+        )
+        #expect(answered?.reason == "tired")
+
+        // The run goes again, and the comparison after it: the answer stays.
+        _ = try await phone.client.send(data: upload(run, session: session.id, metres: 3000))
+        let again = try await phone.client.sendPlanDeviation(
+            workoutId: run, deviation: short, sessionName: "Easy 1", reason: nil, note: nil
+        )
+        #expect(again?.reason == "tired")
+        #expect(again?.note == "Heavy legs")
+        #expect(try await phone.client.fetchWorkoutContext(id: run)?.planDeviation?.reason == "tired")
+
+        // Something else differs now: the old answer was about the other thing.
+        let long = PlanDeviation(kind: .longer, measure: .distance, planned: 5000, actual: 7000, estimated: false)
+        #expect(try await phone.client.sendPlanDeviation(
+            workoutId: run, deviation: long, sessionName: "Easy 1", reason: nil, note: nil
+        )?.reason == nil)
+
+        // It matches after all.
+        try await phone.client.deletePlanDeviation(workoutId: run)
+        #expect(try await phone.store.read().runs.first?.deviation == nil)
+
+        // A run that counts for no session has nothing to differ from.
+        let free = UUID()
+        _ = try await phone.client.send(data: upload(free, session: nil))
+        #expect(try await phone.client.sendPlanDeviation(
+            workoutId: free, deviation: short, sessionName: "Easy 1", reason: nil, note: nil
+        ) == nil)
+    }
+
     @Test("A route it doesn't have is one an older server doesn't have")
     func unknownRoute() async throws {
         let phone = Phone()

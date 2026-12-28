@@ -15,6 +15,7 @@ struct WorkoutRow: View {
     @AppStorage(DisplayUnits.storageKey) private var units: DisplayUnits = .deviceDefault
     @Environment(ShoeStore.self) private var shoeStore
     @Environment(WorkoutScheduleManager.self) private var scheduleManager
+    @Environment(\.hasServer) private var hasServer
     var status: WorkoutExtractionStatus?
 
     var body: some View {
@@ -71,8 +72,9 @@ struct WorkoutRow: View {
                     .foregroundStyle(LB.textTertiary)
             }
             // Here and not at the row's end, where it would push the distance
-            // out of its column on some rows and not on others.
-            statusIndicator
+            // out of its column on some rows and not on others. Without a
+            // server a run is sent nowhere.
+            if hasServer { statusIndicator }
         }
     }
 
@@ -187,6 +189,7 @@ struct WorkoutDetailView: View {
     @Environment(FuelStore.self) private var fuelStore
     @Environment(WorkoutScheduleManager.self) private var scheduleManager
     @Environment(RunCheckInStore.self) private var runCheckIns
+    @Environment(\.hasServer) private var hasServer
     @State private var loading = true
     @State private var pickingSession = false
     @State private var isUnlinking = false
@@ -280,7 +283,7 @@ struct WorkoutDetailView: View {
 
                 // The last card on the page: before the others are there it
                 // would stand at the top and be pushed off again.
-                if !loading {
+                if !loading, hasServer {
                     extractionCard
                 }
             }

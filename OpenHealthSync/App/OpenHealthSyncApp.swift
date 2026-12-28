@@ -202,6 +202,7 @@ struct LoopbackApp: App {
     var body: some Scene {
         WindowGroup {
             appRoot
+                .environment(\.hasServer, !StandInServer.isAddress(session.serverURL))
                 // The theme, and light or dark. The widgets and the watch
                 // wear it too.
                 .modifier(ThemedRoot { nextRunWidget.refreshLook() })

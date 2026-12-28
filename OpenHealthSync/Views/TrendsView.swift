@@ -31,12 +31,13 @@ struct TrendsView: View {
 
     @AppStorage(DataConsent.appStorageKey) private var domainsRaw: Int = DataDomains.required.rawValue
     @AppStorage(DisplayUnits.storageKey) private var units: DisplayUnits = .deviceDefault
+    @Environment(\.hasServer) private var hasServer
 
     /// Intent gates the surface. An athlete who doesn't share nutrition has no
     /// Fuel tab at all — rather than one that's permanently empty and keeps
     /// asking them to turn something on.
     private var showsFuel: Bool {
-        DataDomains(rawValue: domainsRaw).contains(.nutrition)
+        hasServer && DataDomains(rawValue: domainsRaw).contains(.nutrition)
     }
 
     private var sharesRecovery: Bool {
