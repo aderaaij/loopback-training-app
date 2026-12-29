@@ -97,7 +97,7 @@ To try Loopback before you run a server, choose **Use Loopback Without a Server*
 
 - **Ask for a plan**: the app writes a briefing for your assistant: what you told the app, twelve weeks of your running from Apple Health with the heart rate and effort of your latest runs, rules for a careful plan and the format to answer in. Paste it into a chat with Claude, ChatGPT or another assistant, answer its questions, and paste the plan it writes back into the app. The sessions go on your Apple Watch as they do with a server
 - **Update your coach**: while the plan runs, the app writes an update instead: the plan as it stands, what became of each session and the reason you gave, and your running since. The assistant answers with the next weeks or with a change, and your plan goes on with the new sessions
-- **Ask about a run**: a run's page has the run as a text for your coach: its figures, the session it was, its steps and splits and the weeks before it, without its route
+- **Ask about a run**: a run's page has the run as a text for your coach: its figures, the session it was, each step with its target and the pace you ran it at, its splits and the weeks before it, without its route
 - **What it leaves out**: a coach that reads your data by itself and keeps its analysis with the run, sleep and recovery data for the coach, shoes, fuelling, illness and injury, and the dashboard. Those need a server
 - Nothing leaves your iPhone unless you copy or share it yourself, and what you paste goes to the assistant you chose. Signing out removes the plan from the phone. Your runs stay in Apple Health, so you can connect a server later and start there with your history
 

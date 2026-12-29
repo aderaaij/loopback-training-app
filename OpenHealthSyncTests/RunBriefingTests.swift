@@ -102,7 +102,7 @@ struct RunBriefingTests {
         let text = text(run, miles: true)
         #expect(text.contains("7.52 mi in 1:09:20, 9:13/mi."))
         #expect(text.contains("210 ft up. 37 °F outside."))
-        #expect(text.contains("- Work, 0.25 mi: 0.25 mi in 1:38"))
+        #expect(text.contains("- Work, 0.25 mi: 0.25 mi in 1:38, 6:34/mi"))
         #expect(text.contains("Splits per mi:\n1: 9:13/mi, HR 140, +39 -10 ft"))
         #expect(text.contains("oldest first: 13.2, 14.9, 11.3, 16.2 mi. Longest run in them: 6.8 mi."))
     }
@@ -119,15 +119,58 @@ struct RunBriefingTests {
             .init(role: .cooldown, goal: .open, outcome: .notRun),
         ]
         #expect(text(run).contains("""
-        Steps, planned and run (the length of a short step comes from GPS and is rough):
-        - Warm-up, 10:00: 1.72 km in 10:00, HR 131
-        - Work 1 of 2, 400 m: 402 m in 1:38, HR 168
+        Steps, planned and run (the length and the pace of a short step come from GPS and are rough):
+        - Warm-up, 10:00: 1.72 km in 10:00, 5:49/km, HR 131
+        - Work 1 of 2, 400 m: 402 m in 1:38, 4:04/km, HR 168
         - Recovery 1 of 2, 200 m: 1:20, HR 150
-        - Work 2 of 2, 400 m: 310 m in 1:16, HR 171, cut short
+        - Work 2 of 2, 400 m: 310 m in 1:16, 4:05/km, HR 171, cut short
         - Recovery 2 of 2, 200 m: not run
         - Cool-down: not run
 
         Splits per km:
+        """))
+    }
+
+    @Test("a step says what it was held to, and a recovery its pace only where it had one to keep")
+    func targets() {
+        var run = Self.longRun
+        run.steps = [
+            .init(role: .warmup, goal: .time(600), target: .heartRateZone(2), distance: 1720, duration: 600, heartRate: 131),
+            .init(role: .work, number: 1, count: 2, goal: .distance(1000),
+                  target: .pace(slowest: 1000 / 310.0, fastest: 1000 / 295.0), distance: 1004, duration: 301, heartRate: 168),
+            .init(role: .recovery, number: 1, count: 2, goal: .time(90), distance: 140, duration: 90, heartRate: 150),
+            // A target of one pace, and one written the wrong way round.
+            .init(role: .work, number: 2, count: 2, goal: .distance(1000),
+                  target: .pace(slowest: 1000 / 300.0, fastest: 1000 / 300.0), outcome: .notRun),
+            .init(role: .recovery, number: 2, count: 2, goal: .distance(400),
+                  target: .pace(slowest: 1000 / 380.0, fastest: 1000 / 400.0), distance: 400, duration: 158),
+            .init(role: .cooldown, goal: .open, target: .heartRate(lowest: 120, highest: 135.4), distance: 900, duration: 330),
+        ]
+        #expect(text(run).contains("""
+        - Warm-up, 10:00 in heart-rate zone 2: 1.72 km in 10:00, 5:49/km, HR 131
+        - Work 1 of 2, 1 km at 4:55–5:10/km: 1 km in 5:01, 5:00/km, HR 168
+        - Recovery 1 of 2, 1:30: 140 m in 1:30, HR 150
+        - Work 2 of 2, 1 km at 5:00/km: not run
+        - Recovery 2 of 2, 400 m at 6:20–6:40/km: 400 m in 2:38, 6:35/km
+        - Cool-down at HR 120–135: 900 m in 5:30, 6:07/km
+
+        Splits per km:
+        """))
+        #expect(text(run, miles: true).contains("- Work 1 of 2, 0.62 mi at 7:55–8:19/mi: 0.62 mi in 5:01, 8:02/mi, HR 168"))
+
+        run.steps = [
+            .init(role: .work, goal: .time(1200), target: .cadence(lowest: 170, highest: 180), duration: 1200),
+            .init(role: .work, goal: .time(600), target: .power(lowest: 250, highest: 280), duration: 600),
+            .init(role: .work, goal: .time(300), target: .powerZone(3), duration: 300),
+            // A speed of nothing is no pace to hold: the step stands without one.
+            .init(role: .work, goal: .time(60), target: .pace(slowest: 0, fastest: 3), distance: 0, duration: 60),
+        ]
+        #expect(text(run).contains("""
+        - Work, 20:00 at 170–180 steps/min: 20:00
+        - Work, 10:00 at 250–280 W: 10:00
+        - Work, 5:00 in power zone 3: 5:00
+        - Work, 1:00: 0 m in 1:00
+
         """))
     }
 
@@ -270,6 +313,31 @@ struct RunBriefingTests {
             role: .cooldown, part: 2, number: 1, count: 1, goal: .time(5, .minutes), target: nil, state: .notRun, result: nil
         )
         #expect(RunBriefing.Step(cooldown) == .init(role: .cooldown, goal: .time(300), outcome: .notRun))
+        // What the watch held a step to comes along, whatever unit it was written in.
+        func target(_ alert: any WorkoutAlert) -> RunBriefing.Step.Target? {
+            let step = RunBriefing.Step(IntervalResults.Row(
+                role: .work, part: 1, number: 1, count: 1, goal: .open, target: alert, state: .done, result: nil
+            ))
+            // Without what a unit's conversion leaves behind the comma.
+            func even(_ value: Double) -> Double { (value * 1000).rounded() / 1000 }
+            return switch step.target {
+            case .pace(let slowest, let fastest)?: .pace(slowest: even(slowest), fastest: even(fastest))
+            case .heartRate(let lowest, let highest)?: .heartRate(lowest: even(lowest), highest: even(highest))
+            case .cadence(let lowest, let highest)?: .cadence(lowest: even(lowest), highest: even(highest))
+            case .power(let lowest, let highest)?: .power(lowest: even(lowest), highest: even(highest))
+            default: step.target
+            }
+        }
+        let kmh = SpeedRangeAlert(
+            target: Measurement(value: 10.8, unit: UnitSpeed.kilometersPerHour)...Measurement(value: 12.6, unit: UnitSpeed.kilometersPerHour),
+            metric: .current
+        )
+        #expect(target(kmh) == .pace(slowest: 3, fastest: 3.5))
+        #expect(target(HeartRateRangeAlert.heartRate(140...150)) == .heartRate(lowest: 140, highest: 150))
+        #expect(target(HeartRateZoneAlert(zone: 2)) == .heartRateZone(2))
+        #expect(target(CadenceRangeAlert.cadence(170...180)) == .cadence(lowest: 170, highest: 180))
+        #expect(target(PowerRangeAlert.power(250...280, unit: .watts)) == .power(lowest: 250, highest: 280))
+        #expect(target(PowerZoneAlert.power(zone: 3)) == .powerZone(3))
         #expect(run.laps == [.init(distance: 1000, duration: 352)])
         #expect(run.zones == nil)
         #expect(run.weeksBefore == [0, 0, 0, 14_000])
