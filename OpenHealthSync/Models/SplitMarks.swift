@@ -16,12 +16,13 @@
 //  then end later and read slower than the watch's own, and do not add up
 //  to the run.
 //
-//  Apple documents none of this. It was read off the marks of some three
+//  Apple documents none of this. It was read off the marks of nearly three
 //  hundred runs from one watch, recorded from 2024 to 2026 (looked at in
 //  December 2026): a chain of kilometers that counts up to the run's
-//  distance was there on every one. The marks carry no label, and the
-//  Workout app's own distance alerts are said to add marks that look the
-//  same, so a chain is only taken when it counts up to the distance the
+//  distance was there on every one that has a route, and what was left for
+//  its last mark was never less than nothing. The marks carry no label, and
+//  the Workout app's own distance alerts are said to add marks that look
+//  the same, so a chain is only taken when it counts up to the distance the
 //  watch recorded. Without such a chain there is no answer here, and the
 //  splits are cut from the route as before. Other apps keep segments of
 //  their own kind with a workout, so only a run the watch's Workout app
@@ -38,7 +39,8 @@ nonisolated enum SplitMarks {
         var meters: Double
     }
 
-    /// How far the run's distance may be from what a chain counts up to.
+    /// How much more than a whole split the last mark may hold: the distance
+    /// the watch recorded can be a little past a mark it never made.
     static let slack = 10.0
     /// Two moments this close are one moment: a mark begins where the one
     /// before ended.
@@ -62,10 +64,12 @@ nonisolated enum SplitMarks {
         }
 
         // What is left for the last of so many marks: more than nothing,
-        // and no more than a whole one.
+        // and no more than a whole one. Nothing at all is not let through:
+        // a run just short of a mile can have its two kilometer marks and
+        // no mark for the mile, and they are not two miles.
         func remainder(after count: Int) -> Double { distance - Double(count - 1) * unit }
         func fits(_ count: Int) -> Bool {
-            remainder(after: count) > -slack && remainder(after: count) <= unit + slack
+            remainder(after: count) > 0 && remainder(after: count) <= unit + slack
         }
         let longest = Int((distance + slack) / unit) + 1
 

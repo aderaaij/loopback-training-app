@@ -89,11 +89,23 @@ import Testing
         // Nothing left after the ninth kilometer, and the recorded distance a little over it.
         let nine = Self.chain(every: 1000, over: 9000)
         #expect(try #require(marks(among: nine, distance: 9000.4)).map(\.meters) == Array(repeating: 1000, count: 9))
-        // A last mark of a few seconds, and the recorded distance a little under it.
+        // A mark more than the recorded distance has room for: not this run's marks.
         let withTail = nine + [DateInterval(start: nine[8].end, duration: 3)]
-        let marks = try #require(marks(among: withTail, distance: 8999.7))
-        #expect(marks.count == 10)
-        #expect(marks.last?.meters == 0)
+        #expect(marks(among: withTail, distance: 8999.7) == nil)
+        #expect(try #require(marks(among: withTail, distance: 9004)).map(\.meters) == Array(repeating: 1000, count: 9) + [4])
+    }
+
+    /// A run that stops just short of a mile has two kilometer marks, and
+    /// the watch may have kept no mark for the mile.
+    @Test func theKilometersOfARunJustUnderAMileAreNotMiles() throws {
+        let kilometers = Self.chain(every: 1000, over: 1604)
+        #expect(try #require(marks(among: kilometers, distance: 1604)).map(\.meters) == [1000, 604])
+        #expect(marks(every: Self.mile, among: kilometers, distance: 1604) == nil)
+        // With the mile's own mark it is that one.
+        let both = kilometers + Self.chain(every: Self.mile, over: 1604)
+        let miles = try #require(marks(every: Self.mile, among: both, distance: 1604))
+        #expect(miles.map(\.meters) == [1604])
+        #expect(miles.first?.end == kilometers.last?.end)
     }
 
     @Test func theMarksBeginWithTheWorkoutAndFollowEachOther() {
