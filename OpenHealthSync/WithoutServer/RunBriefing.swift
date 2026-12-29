@@ -31,12 +31,31 @@ nonisolated struct RunBriefing: Equatable, Sendable {
     struct Step: Equatable, Sendable {
         enum Outcome: Equatable, Sendable { case done, cutShort, notRun }
 
+        /// What the watch held the step to.
+        enum Target: Equatable, Sendable {
+            /// Meters per second.
+            case pace(slowest: Double, fastest: Double)
+            /// Beats per minute.
+            case heartRate(lowest: Double, highest: Double)
+            case heartRateZone(Int)
+            /// Steps per minute.
+            case cadence(lowest: Double, highest: Double)
+            /// Watts.
+            case power(lowest: Double, highest: Double)
+            case powerZone(Int)
+
+            var isPace: Bool {
+                if case .pace = self { true } else { false }
+            }
+        }
+
         var role: PlannedStep.Role
         /// Which of its kind it is and how many there are: 3 and 6 for the
         /// third rep of six.
         var number = 1
         var count = 1
         var goal: PlannedStep.Goal
+        var target: Target?
         var outcome = Outcome.done
         var distance: Double?   // meters
         var duration: Double?   // seconds
@@ -139,7 +158,10 @@ nonisolated struct RunBriefing: Equatable, Sendable {
     }
 
     /// A step that had a length is told by its time and the other way
-    /// round; both are given where the watch kept both.
+    /// round; both are given where the watch kept both. With them what the
+    /// step was held to, and the pace it came to: the sum is not left to
+    /// the reader. A recovery has a pace only where it was to keep one,
+    /// since most are walked or stood through.
     private func stepLines(_ write: BriefingWording) -> String {
         let lines = steps.map { step in
             var name = Self.name(of: step.role)
@@ -149,13 +171,18 @@ nonisolated struct RunBriefing: Equatable, Sendable {
             case .time(let seconds): name += ", \(write.clock(seconds))"
             case .open: break
             }
+            if let target = step.target.flatMap(write.target) { name += " \(target)" }
             guard step.outcome != .notRun, let duration = step.duration else { return "- \(name): not run" }
             var result = step.distance.map { "\(write.stretch($0)) in \(write.clock(duration))" } ?? write.clock(duration)
+            if let distance = step.distance, distance > 0, duration > 0,
+               step.role != .recovery || step.target?.isPace == true {
+                result += ", \(write.pace(seconds: duration, meters: distance))"
+            }
             if let heartRate = step.heartRate, heartRate > 0 { result += ", HR \(Int(heartRate.rounded()))" }
             if step.outcome == .cutShort { result += ", cut short" }
             return "- \(name): \(result)"
         }
-        return (["Steps, planned and run (the length of a short step comes from GPS and is rough):"] + lines).joined(separator: "\n")
+        return (["Steps, planned and run (the length and the pace of a short step come from GPS and are rough):"] + lines).joined(separator: "\n")
     }
 
     private static func name(of role: PlannedStep.Role) -> String {
@@ -285,6 +312,33 @@ nonisolated struct BriefingWording {
         "\(clock((seconds / (meters / unitMeters)).rounded()))/\(unit)"
     }
 
+    /// From a speed range, the faster end first: the way a runner reads a
+    /// target, where the watch keeps it as a speed.
+    func paceRange(slowest: Double, fastest: Double) -> String? {
+        let (slow, fast) = (min(slowest, fastest), max(slowest, fastest))
+        guard slow > 0, fast.isFinite else { return nil }
+        let (quick, easy) = (clock((unitMeters / fast).rounded()), clock((unitMeters / slow).rounded()))
+        return quick == easy ? "\(quick)/\(unit)" : "\(quick)–\(easy)/\(unit)"
+    }
+
+    /// What a step was held to, to stand behind its length: "at
+    /// 4:55–5:10/km", "in heart-rate zone 2". Nil for a pace that is none.
+    func target(_ target: RunBriefing.Step.Target) -> String? {
+        func range(_ low: Double, _ high: Double) -> String {
+            let (low, high) = (Int(min(low, high).rounded()), Int(max(low, high).rounded()))
+            return low == high ? "\(low)" : "\(low)–\(high)"
+        }
+        switch target {
+        case .pace(let slowest, let fastest):
+            return paceRange(slowest: slowest, fastest: fastest).map { "at \($0)" }
+        case .heartRate(let lowest, let highest): return "at HR \(range(lowest, highest))"
+        case .heartRateZone(let zone): return "in heart-rate zone \(zone)"
+        case .cadence(let lowest, let highest): return "at \(range(lowest, highest)) steps/min"
+        case .power(let lowest, let highest): return "at \(range(lowest, highest)) W"
+        case .powerZone(let zone): return "in power zone \(zone)"
+        }
+    }
+
     func heightNumber(_ meters: Double) -> String {
         String(Int((miles ? meters / 0.3048 : meters).rounded()))
     }
@@ -379,8 +433,7 @@ nonisolated struct BriefingWording {
 }
 
 @MainActor extension RunBriefing.Step {
-    /// A step as the run's page holds it. Its target is left out: the
-    /// coach's own note on the session says what it was to be run at.
+    /// A step as the run's page holds it.
     init(_ row: IntervalResults.Row) {
         let goal: PlannedStep.Goal = switch row.goal {
         case .distance(let value, let unit): .distance(Measurement(value: value, unit: unit).converted(to: .meters).value)
@@ -393,8 +446,44 @@ nonisolated struct BriefingWording {
         case .notRun: .notRun
         }
         self.init(
-            role: row.role, number: row.number, count: row.count, goal: goal, outcome: outcome,
+            role: row.role, number: row.number, count: row.count, goal: goal,
+            target: row.target.flatMap { Target($0) }, outcome: outcome,
             distance: row.result?.distance, duration: row.result?.duration, heartRate: row.result?.heartRate
         )
+    }
+}
+
+@MainActor extension RunBriefing.Step.Target {
+    /// A target of the watch's, as the session's own screen reads one
+    /// (`StepWording.alert`). Nil for a kind that screen can't describe
+    /// either.
+    init?(_ alert: any WorkoutAlert) {
+        func perMinute(_ range: ClosedRange<Measurement<UnitFrequency>>) -> (Double, Double) {
+            (range.lowerBound.converted(to: WorkoutAlertMetric.countPerMinute).value,
+             range.upperBound.converted(to: WorkoutAlertMetric.countPerMinute).value)
+        }
+        if let alert = alert as? SpeedRangeAlert {
+            self = .pace(
+                slowest: alert.target.lowerBound.converted(to: .metersPerSecond).value,
+                fastest: alert.target.upperBound.converted(to: .metersPerSecond).value
+            )
+        } else if let alert = alert as? HeartRateRangeAlert {
+            let (lowest, highest) = perMinute(alert.target)
+            self = .heartRate(lowest: lowest, highest: highest)
+        } else if let alert = alert as? HeartRateZoneAlert {
+            self = .heartRateZone(alert.zone)
+        } else if let alert = alert as? CadenceRangeAlert {
+            let (lowest, highest) = perMinute(alert.target)
+            self = .cadence(lowest: lowest, highest: highest)
+        } else if let alert = alert as? PowerRangeAlert {
+            self = .power(
+                lowest: alert.target.lowerBound.converted(to: .watts).value,
+                highest: alert.target.upperBound.converted(to: .watts).value
+            )
+        } else if let alert = alert as? PowerZoneAlert {
+            self = .powerZone(alert.zone)
+        } else {
+            return nil
+        }
     }
 }

@@ -88,6 +88,12 @@ private struct BriefingText: View {
 
     @State private var showsAll = false
 
+    /// Folded, the text fades out where it is cut. Its first lines can end
+    /// on a whole paragraph, which then reads as all there is.
+    private var fades: Bool {
+        !showsAll && text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).count > linesShown
+    }
+
     var body: some View {
         Text(verbatim: text)
             .font(.lbMono(.caption))
@@ -95,6 +101,17 @@ private struct BriefingText: View {
             .lineLimit(showsAll ? nil : linesShown)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .mask {
+                LinearGradient(
+                    stops: [
+                        .init(color: .black, location: 0),
+                        .init(color: .black, location: fades ? 0.55 : 1),
+                        .init(color: fades ? .clear : .black, location: 1),
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
             .padding(LB.Space.md)
             .lbCard(fill: LB.surfaceSunken, radius: LB.Radius.inner)
             .textSelection(.enabled)
@@ -701,7 +718,10 @@ struct RunBriefingCard: View {
     var body: some View {
         if !hasServer, summary.activityType == "running" {
             let text = text
-            LBDetailSection(title: "Ask Your Coach") {
+            LBDetailSection(
+                title: "Ask Your Coach",
+                trailing: String(localized: "\(text.count) characters", comment: "How long a text is, beside its heading. The placeholder is a number in the thousands.")
+            ) {
                 VStack(alignment: .leading, spacing: LB.Space.md) {
                     Text("Your coach can't look this run up, so the question takes it along: its figures, its splits and the session it was. In English, which your assistant reads best. Nothing leaves this iPhone until you copy or share it.")
                         .font(.lbBody(.body))
@@ -709,7 +729,8 @@ struct RunBriefingCard: View {
                         .lineSpacing(LB.Space.xs)
                         .fixedSize(horizontal: false, vertical: true)
 
-                    BriefingText(text: text, linesShown: 6)
+                    // Past the run's totals, so that the list under them shows.
+                    BriefingText(text: text, linesShown: 8)
 
                     CoachHandOver(text: text, canShare: true)
                 }
