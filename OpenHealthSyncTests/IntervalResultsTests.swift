@@ -136,6 +136,43 @@ import WorkoutKit
         #expect(try results(session([reps()]), run)?[1].state == state)
     }
 
+    /// Strides of 20 seconds, the first down as a little less. The watch
+    /// marks a step it saw through, and leaves one ended by hand unmarked.
+    @Test func aStepTheWatchSawThroughIsFinishedWhateverItsFigure() throws {
+        let strides = CompositionBlock(iterations: 2, steps: [step("time", 20, "seconds"), step("time", 60, "seconds", "recovery")])
+        var run = records(("0.0.0", 70, 19.4, 150), ("0.0.1", 95, 60, 145), ("0.1.0", 71, 19.4, 148), ("0.1.1", 96, 60, 144))
+        run[0].metGoal = true
+        let rows = try #require(results(session(warmup: false, cooldown: false, [strides]), run))
+        #expect(rows.map(\.state) == [.done, .done, .cutShort, .done])
+    }
+
+    @Test func aStepInPiecesMetItsGoalWhenEveryPieceDid() throws {
+        let plan = try session(alertEvery: kilometer, [CompositionBlock(iterations: 1, steps: [step("distance", 3.4, "kilometers")])])
+        // GPS has every piece a little short, 3% over the whole step.
+        var run = records(
+            ("0.0.0", 2300, 900, nil), ("1.0.0", 970, 330, 150), ("1.1.0", 970, 331, 150), ("1.2.0", 970, 329, 150),
+            ("2.0.0", 388, 133, 150), ("3.0.0", 1500, 600, nil)
+        )
+        #expect(try #require(results(plan, run))[1].state == .cutShort)
+        for index in 1...4 { run[index].metGoal = true }
+        #expect(try #require(results(plan, run))[1].state == .done)
+        // Ended by hand in its last piece.
+        run[4].metGoal = false
+        #expect(try #require(results(plan, run))[1].state == .cutShort)
+        // And one the run ended in, with the pieces before it seen through.
+        #expect(try #require(results(plan, Array(run.prefix(3))))[1].state == .cutShort)
+    }
+
+    @Test func ofTwoRecordsOfOneStepTheLastSaysHowItEnded() throws {
+        var run = intervals(2)
+        run.replaceSubrange(3...3, with: records(("1.1.0", 300, 90, 160), ("1.1.0", 470, 140, 170)))
+        run[4].metGoal = true
+        #expect(try #require(results(session([reps(2)]), run))[3].state == .done)
+        run[4].metGoal = false
+        run[3].metGoal = true
+        #expect(try #require(results(session([reps(2)]), run))[3].state == .cutShort)
+    }
+
     @Test func timedAndOpenSteps() throws {
         let block = CompositionBlock(iterations: 2, steps: [step("time", 3, "minutes"), step("open", nil, nil, "recovery")])
         let run = records(("0.0.0", 640, 180, 165), ("0.0.1", 60, 75, 140), ("0.1.0", 420, 120, 166), ("0.1.1", nil, 4, nil))

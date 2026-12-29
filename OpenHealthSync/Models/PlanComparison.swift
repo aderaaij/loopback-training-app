@@ -56,6 +56,10 @@ nonisolated struct RecordedStep: Sendable, Equatable {
     var keyPath: String
     var distance: Double?   // meters
     var duration: Double    // seconds
+    /// The watch's own word that the step ran to its goal. It leaves that
+    /// off a step that was ended by hand, and off the one the workout
+    /// ended in.
+    var metGoal = false
 }
 
 nonisolated struct RecordedRun: Sendable, Equatable {
@@ -120,8 +124,11 @@ nonisolated enum PlanComparison {
     /// Less of the session than this is a short run. A run that ends a few
     /// seconds into its cooldown's last minute is not.
     static let shortBelow = 0.9
-    /// A step counts as finished from here. The watch records a finished
-    /// distance step a little over its goal and a time step exactly on it.
+    /// A step counts as finished from here, where the watch doesn't say so
+    /// itself (`RecordedStep.metGoal`). The watch records a finished
+    /// distance step a little over its goal and a time step on it, but not
+    /// always: a short step that ran its time can be down a fraction of a
+    /// second under it.
     static let stepDoneFrom = 0.98
     /// Running on after the session counts once it lasts this share of the
     /// session's time, but never under five minutes and never needing more
@@ -244,6 +251,7 @@ nonisolated enum PlanComparison {
             if var existing = recorded[step.keyPath] {
                 existing.duration += step.duration
                 if let more = step.distance { existing.distance = (existing.distance ?? 0) + more }
+                existing.metGoal = existing.metGoal || step.metGoal
                 recorded[step.keyPath] = existing
             } else {
                 recorded[step.keyPath] = step
@@ -269,7 +277,7 @@ nonisolated enum PlanComparison {
         for step in plan.steps {
             if let fraction = fraction(of: step) {
                 done += fraction * size(step.goal)
-                if fraction >= stepDoneFrom { stepsCompleted += 1 }
+                if fraction >= stepDoneFrom || recorded[step.keyPath]?.metGoal == true { stepsCompleted += 1 }
             } else if recorded[step.keyPath] != nil {
                 // An open step counts once it was started.
                 stepsCompleted += 1

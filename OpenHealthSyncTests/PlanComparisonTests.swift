@@ -183,6 +183,43 @@ import Testing
         }
         #expect(try #require(PlanComparison.compare(plan: plan, run: run(first: 4_990))).stepsCompleted == 1)
         #expect(try #require(PlanComparison.compare(plan: plan, run: run(first: 4_800))).stepsCompleted == 0)
+
+        // The watch's own word that a step ran to its goal counts whatever its figure.
+        var marked = run(first: 4_800)
+        marked.steps[0].metGoal = true
+        #expect(try #require(PlanComparison.compare(plan: plan, run: marked)).stepsCompleted == 1)
+    }
+
+    @Test func theWatchMarksAStepItSawThrough() {
+        // Health hands the mark over as a number; a workout already read keeps it as text.
+        #expect(RecordedRun.metGoal(NSNumber(value: 1)))
+        #expect(RecordedRun.metGoal("1"))
+        #expect(!RecordedRun.metGoal(NSNumber(value: 0)))
+        #expect(!RecordedRun.metGoal("0"))
+        #expect(!RecordedRun.metGoal(nil))
+
+        let read = IntervalResults.Record.all(in: DetailedWorkout(
+            id: UUID(), planWorkoutId: nil, activityType: "running", startDate: .distantPast, endDate: .distantPast,
+            duration: 80, totalDistance: 170, totalEnergyBurned: nil, source: "test", sourceName: nil, route: nil,
+            heartRate: nil, cadence: nil, power: nil, speed: nil, strideLength: nil, verticalOscillation: nil,
+            groundContactTime: nil, splits: nil,
+            activities: [
+                Self.activity("0.0.0", seconds: 19.4, metadata: ["WOIntervalStepSuccessful": "1"]),
+                Self.activity("0.0.1", seconds: 60, metadata: [:]),
+            ],
+            events: nil, metadata: nil, effortScore: nil, estimatedEffortScore: nil, endHeartRate: nil,
+            heartRateAfter1Min: nil, heartRateAfter2Min: nil, vo2Max: nil
+        ))
+        #expect(read.map(\.metGoal) == [true, false])
+    }
+
+    private static func activity(_ keyPath: String, seconds: Double, metadata: [String: String]) -> WorkoutActivityData {
+        let start = Date(timeIntervalSince1970: keyPath == "0.0.0" ? 0 : 20)
+        return WorkoutActivityData(
+            activityType: "running", startDate: start, endDate: start.addingTimeInterval(seconds), duration: seconds,
+            totalDistance: 70, totalEnergyBurned: nil, averageHeartRate: nil, events: nil,
+            metadata: metadata.merging(["WOIntervalStepKeyPath": keyPath]) { own, _ in own }
+        )
     }
 
     @Test func twoRecordsForOneStepAreAddedUp() {
