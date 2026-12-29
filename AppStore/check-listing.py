@@ -23,6 +23,7 @@ LIMITS = {
     "promo": (170, "chars"),
     "description": (4000, "chars"),
     "keywords": (100, "bytes"),
+    "whatsnew": (4000, "chars"),
     "notes": (4000, "bytes"),
 }
 # Other apps' and companies' names may not appear in name, subtitle or keywords.

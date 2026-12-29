@@ -1,8 +1,10 @@
 # App Store submission pack
 
 Version 1.0 (build 53) has been on the App Store since 26 December 2026:
-<https://apps.apple.com/app/loopback-running-coach/id6833410252>. This pack is
-what was entered for it in App Store Connect on 25 December 2026;
+<https://apps.apple.com/app/loopback-running-coach/id6833410252>. Version 1.0.1
+(build 56) followed on 29 December 2026 with two fixes; the one text entered
+for it is under [What's New](#whats-new). This pack is
+what was entered for 1.0 in App Store Connect on 25 December 2026;
 [Where it stands](#where-it-stands) says what was entered, what happened since
 and what is still open. Texts for App Store Connect sit in
 blocks like the ones below; `python3 AppStore/check-listing.py` counts each one
@@ -55,6 +57,13 @@ Since then:
 - The app was released on 26 December 2026. With that the README, the server's
   README and the site changed from TestFlight to the App Store; see
   [URLs](#urls).
+- Version 1.0.1 (build 56) was submitted on 28 December 2026 and released on
+  29 December 2026. It is build 53 with two fixes and nothing else from
+  `main`: workouts upload on the first launch after an install (the fix of
+  #267), and a workout with an effort of 0 in Apple Health goes up without an
+  effort (the fix of #269). Its source is the tag `v1.0.1`. Its version page
+  was carried over from 1.0, with manual release again; the one new text is
+  under [What's New](#whats-new).
 
 Still open: what is under [Open points](#open-points).
 
@@ -499,6 +508,43 @@ CONVIENE SABER
 • Código abierto con licencia MIT. Loopback no está afiliado a Anthropic ni a OpenAI.
 ```
 
+## What's New
+
+Limit: 4000 characters. Asked for from the second version on, in every
+listing language
+([Platform version information](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information),
+read on 29 December 2026).
+
+What was entered for 1.0.1 on 28 December 2026: one sentence, the same in
+English, Dutch, Portuguese (Portugal) and Spanish (Spain). Like the other
+store texts in those three languages, the translations follow the app's own
+words. On 29 December 2026 the store showed these four texts with version
+1.0.1.
+
+English:
+
+```text whatsnew
+Fixes two upload problems: after a fresh install, workouts were not uploaded until the app was restarted, and a workout with an effort of 0 was not uploaded at all.
+```
+
+Dutch:
+
+```text whatsnew
+Lost twee problemen met uploaden op: na een nieuwe installatie werden trainingen pas geüpload nadat de app opnieuw was gestart, en een training met inspanning 0 werd helemaal niet geüpload.
+```
+
+Portuguese (Portugal):
+
+```text whatsnew
+Corrige dois problemas de envio: após uma nova instalação, os treinos só eram enviados depois de reiniciar a app, e um treino com esforço 0 não era enviado.
+```
+
+Spanish (Spain):
+
+```text whatsnew
+Corrige dos problemas de subida: tras una instalación nueva, los entrenamientos no se subían hasta reiniciar la app, y un entrenamiento con esfuerzo 0 no se subía.
+```
+
 ## URLs
 
 Checked on 25 December 2026; each answered 200.
@@ -930,4 +976,8 @@ keyword and review-note limits in bytes, the others in characters.
 | Keywords, Spanish | correr,carrera,maratón… | 93 | 96 | 100 bytes |
 | Promotional text, Spanish | Tu asistente de IA escribe… | 164 | 165 | 170 characters |
 | Description, Spanish | Loopback toma el plan de… | 3913 | 4024 | 4000 characters |
+| What's New | Fixes two upload problems… | 164 | 164 | 4000 characters |
+| What's New, Dutch | Lost twee problemen met uploaden op… | 189 | 191 | 4000 characters |
+| What's New, Portuguese | Corrige dois problemas de envio… | 156 | 162 | 4000 characters |
+| What's New, Spanish | Corrige dos problemas de subida… | 163 | 166 | 4000 characters |
 | Review notes | Loopback is the client for… | 3927 | 3927 | 4000 bytes |
