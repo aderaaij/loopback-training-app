@@ -33,9 +33,9 @@ struct WorkoutUploadCountTests {
 
     @Test("A fresh install has sent none of the workouts it lists")
     func noneSent() {
-        let count = WorkoutUploadCount(of: workouts(126), sent: [], in: untouched())
+        let count = WorkoutUploadCount(of: workouts(40), sent: [], in: untouched())
         #expect(count.sent == 0)
-        #expect(count.total == 126)
+        #expect(count.total == 40)
     }
 
     @Test("The count follows the record as workouts are marked one by one")
