@@ -56,8 +56,8 @@ nonisolated struct RecordedStep: Sendable, Equatable {
     var keyPath: String
     var distance: Double?   // meters
     var duration: Double    // seconds
-    /// The watch's own word that the step ran to its goal. It leaves that
-    /// off a step that was ended by hand, and off the one the workout
+    /// The watch's own word that the step ran to the goal it had. It leaves
+    /// that off a step that was ended by hand, and off the one the workout
     /// ended in.
     var metGoal = false
 }
@@ -124,12 +124,24 @@ nonisolated enum PlanComparison {
     /// Less of the session than this is a short run. A run that ends a few
     /// seconds into its cooldown's last minute is not.
     static let shortBelow = 0.9
-    /// A step counts as finished from here, where the watch doesn't say so
-    /// itself (`RecordedStep.metGoal`). The watch records a finished
+    /// A step counts as finished from here. The watch records a finished
     /// distance step a little over its goal and a time step on it, but not
     /// always: a short step that ran its time can be down a fraction of a
-    /// second under it.
+    /// second under it, which is more than this leaves of twenty seconds.
     static let stepDoneFrom = 0.98
+    /// So a step the watch marked as run to its goal (`RecordedStep.metGoal`)
+    /// is finished when it is down this close under it. No further: the
+    /// mark is about the goal the watch had, and a session can have been
+    /// changed since.
+    static let metGoalWithinSeconds = 2.0
+    static let metGoalWithinMeters = 15.0
+
+    /// Whether a step that came to so much of what it asked, both in meters
+    /// or both in seconds, was finished.
+    static func isFinished(_ ran: Double, of asked: Double, inMeters: Bool, metGoal: Bool) -> Bool {
+        if ran >= asked * stepDoneFrom { return true }
+        return metGoal && ran >= asked - (inMeters ? metGoalWithinMeters : metGoalWithinSeconds)
+    }
     /// Running on after the session counts once it lasts this share of the
     /// session's time, but never under five minutes and never needing more
     /// than ten: a lap around the block to round off the kilometers is not
@@ -251,7 +263,8 @@ nonisolated enum PlanComparison {
             if var existing = recorded[step.keyPath] {
                 existing.duration += step.duration
                 if let more = step.distance { existing.distance = (existing.distance ?? 0) + more }
-                existing.metGoal = existing.metGoal || step.metGoal
+                // The last of them is where the step ended.
+                existing.metGoal = step.metGoal
                 recorded[step.keyPath] = existing
             } else {
                 recorded[step.keyPath] = step
@@ -272,12 +285,25 @@ nonisolated enum PlanComparison {
             }
         }
 
+        /// Whether a step with a goal was run to it.
+        func finished(_ step: PlannedStep) -> Bool {
+            guard let record = recorded[step.keyPath] else { return false }
+            switch step.goal {
+            case .distance(let meters):
+                return Self.isFinished(record.distance ?? 0, of: meters, inMeters: true, metGoal: record.metGoal)
+            case .time(let seconds):
+                return Self.isFinished(record.duration, of: seconds, inMeters: false, metGoal: record.metGoal)
+            case .open:
+                return true
+            }
+        }
+
         var done = 0.0
         var stepsCompleted = 0
         for step in plan.steps {
             if let fraction = fraction(of: step) {
                 done += fraction * size(step.goal)
-                if fraction >= stepDoneFrom || recorded[step.keyPath]?.metGoal == true { stepsCompleted += 1 }
+                if finished(step) { stepsCompleted += 1 }
             } else if recorded[step.keyPath] != nil {
                 // An open step counts once it was started.
                 stepsCompleted += 1

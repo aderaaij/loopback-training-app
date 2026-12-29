@@ -136,41 +136,36 @@ import WorkoutKit
         #expect(try results(session([reps()]), run)?[1].state == state)
     }
 
-    /// Strides of 20 seconds, the first down as a little less. The watch
-    /// marks a step it saw through, and leaves one ended by hand unmarked.
-    @Test func aStepTheWatchSawThroughIsFinishedWhateverItsFigure() throws {
-        let strides = CompositionBlock(iterations: 2, steps: [step("time", 20, "seconds"), step("time", 60, "seconds", "recovery")])
-        var run = records(("0.0.0", 70, 19.4, 150), ("0.0.1", 95, 60, 145), ("0.1.0", 71, 19.4, 148), ("0.1.1", 96, 60, 144))
-        run[0].metGoal = true
-        let rows = try #require(results(session(warmup: false, cooldown: false, [strides]), run))
-        #expect(rows.map(\.state) == [.done, .done, .cutShort, .done])
+    /// So many strides of 20 seconds with a minute easy.
+    private func strides(_ count: Int = 2) throws -> CustomWorkout {
+        try session(warmup: false, cooldown: false, [
+            CompositionBlock(iterations: count, steps: [step("time", 20, "seconds"), step("time", 60, "seconds", "recovery")]),
+        ])
     }
 
-    @Test func aStepInPiecesMetItsGoalWhenEveryPieceDid() throws {
-        let plan = try session(alertEvery: kilometer, [CompositionBlock(iterations: 1, steps: [step("distance", 3.4, "kilometers")])])
-        // GPS has every piece a little short, 3% over the whole step.
-        var run = records(
-            ("0.0.0", 2300, 900, nil), ("1.0.0", 970, 330, 150), ("1.1.0", 970, 331, 150), ("1.2.0", 970, 329, 150),
-            ("2.0.0", 388, 133, 150), ("3.0.0", 1500, 600, nil)
-        )
-        #expect(try #require(results(plan, run))[1].state == .cutShort)
-        for index in 1...4 { run[index].metGoal = true }
-        #expect(try #require(results(plan, run))[1].state == .done)
-        // Ended by hand in its last piece.
-        run[4].metGoal = false
-        #expect(try #require(results(plan, run))[1].state == .cutShort)
-        // And one the run ended in, with the pieces before it seen through.
-        #expect(try #require(results(plan, Array(run.prefix(3))))[1].state == .cutShort)
+    /// The watch can have a step that ran its time down as a moment less.
+    /// It marks a step it saw through, and leaves one ended by hand unmarked.
+    @Test func aStepTheWatchSawThroughIsFinishedALittleUnderItsGoal() throws {
+        var run = records(("0.0.0", 70, 19.4, 150), ("0.0.1", 95, 60, 145), ("0.1.0", 71, 19.4, 148), ("0.1.1", 96, 60, 144))
+        run[0].metGoal = true
+        #expect(try #require(results(strides(), run)).map(\.state) == [.done, .done, .cutShort, .done])
+    }
+
+    /// The mark is about the goal the watch had, which a session changed
+    /// since no longer shows.
+    @Test func aStepWellUnderItsGoalIsCutShortWhateverTheWatchMarked() throws {
+        var run = records(("0.0.0", 55, 15, 150), ("0.0.1", 95, 60, 145), ("0.1.0", 71, 20, 148), ("0.1.1", 96, 60, 144))
+        run[0].metGoal = true
+        #expect(try #require(results(strides(), run)).map(\.state) == [.cutShort, .done, .done, .done])
     }
 
     @Test func ofTwoRecordsOfOneStepTheLastSaysHowItEnded() throws {
-        var run = intervals(2)
-        run.replaceSubrange(3...3, with: records(("1.1.0", 300, 90, 160), ("1.1.0", 470, 140, 170)))
-        run[4].metGoal = true
-        #expect(try #require(results(session([reps(2)]), run))[3].state == .done)
-        run[4].metGoal = false
-        run[3].metGoal = true
-        #expect(try #require(results(session([reps(2)]), run))[3].state == .cutShort)
+        var run = records(("0.0.0", 28, 8, 150), ("0.0.0", 42, 11.4, 152), ("0.0.1", 95, 60, 145), ("0.1.0", 71, 20, 148))
+        run[1].metGoal = true
+        #expect(try #require(results(strides(), run))[0].state == .done)
+        run[1].metGoal = false
+        run[0].metGoal = true
+        #expect(try #require(results(strides(), run))[0].state == .cutShort)
     }
 
     @Test func timedAndOpenSteps() throws {
@@ -297,6 +292,21 @@ import WorkoutKit
         run[3].distance = 603
         let rows = try #require(results(session([reps(3)]), run, ranAsPlanned: false))
         #expect(rows.map(\.state) == [.done, .cutShort, .cutShort, .cutShort, .cutShort, .done, .cutShort, .done])
+
+        // Reps the watch saw through at 803 m are not the session's of 1000,
+        // and strides it saw through at 15 seconds not the session's of 20.
+        var marked = intervals()
+        for index in marked.indices.dropLast() { marked[index].metGoal = true }
+        #expect(try results(session([reps(meters: 1000)]), marked, ranAsPlanned: false) == nil)
+        var short = records(
+            ("0.0.0", 55, 15, 150), ("0.0.1", 95, 60, 145), ("0.1.0", 56, 15, 148), ("0.1.1", 96, 60, 144),
+            ("0.2.0", 55, 15, 149), ("0.2.1", 94, 60, 143)
+        )
+        for index in short.indices.dropLast() { short[index].metGoal = true }
+        #expect(try results(strides(3), short, ranAsPlanned: false) == nil)
+        // A moment under their goal they are the session's.
+        for index in [0, 2, 4] { short[index].duration = 19.4 }
+        #expect(try #require(results(strides(3), short, ranAsPlanned: false)).map(\.state) == Array(repeating: .done, count: 6))
     }
 
     // MARK: - In words

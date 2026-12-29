@@ -14,8 +14,9 @@
 //  while the plan here has long steps already cut up for the distance alerts
 //  (`WorkoutCompositionBuilder`), so here the pieces are found in the plan.
 //
-//  A step the watch itself marked as run to its goal is finished whatever
-//  its figure: a time step that ran its time can be down a little short.
+//  A step the watch itself marked as run to its goal is finished a little
+//  under it too (`PlanComparison.isFinished`): a time step that ran its time
+//  can be down a moment short.
 //
 
 import Foundation
@@ -29,7 +30,7 @@ struct IntervalResults: Equatable {
         var distance: Double?   // meters
         var duration: Double    // seconds
         var heartRate: Double?  // average, bpm
-        /// The watch's own word that the step ran to its goal
+        /// The watch's own word that the step ran to the goal it had
         /// (`RecordedRun.stepMetGoal`).
         var metGoal = false
     }
@@ -102,9 +103,7 @@ struct IntervalResults: Equatable {
         for step in steps {
             let own = Array(left.prefix(step.pieces.count))
             left = left.dropFirst(own.count)
-            var result = own.isEmpty ? nil : Self.together(own)
-            // A step in pieces met its goal when each of them did.
-            result?.metGoal = own.count == step.pieces.count && own.allSatisfy(\.metGoal)
+            let result = own.isEmpty ? nil : Self.together(own)
             rows.append(Row(
                 role: step.role, part: step.part, number: step.number, count: step.count,
                 goal: step.goal, target: step.target,
@@ -148,22 +147,30 @@ struct IntervalResults: Equatable {
 
     /// How much of a goal a record holds and how much was asked, in meters
     /// or seconds. Nil for a goal the record has no figure for.
-    private static func amount(of goal: WorkoutGoal, in record: Record) -> (done: Double, asked: Double)? {
+    private static func amount(
+        of goal: WorkoutGoal, in record: Record
+    ) -> (done: Double, asked: Double, inMeters: Bool)? {
         switch goal {
         case .distance(let value, let unit):
             guard let distance = record.distance else { return nil }
-            return (distance, Measurement(value: value, unit: unit).converted(to: .meters).value)
+            return (distance, Measurement(value: value, unit: unit).converted(to: .meters).value, true)
         case .time(let value, let unit):
-            return (record.duration, Measurement(value: value, unit: unit).converted(to: .seconds).value)
+            return (record.duration, Measurement(value: value, unit: unit).converted(to: .seconds).value, false)
         default:
             return nil
         }
     }
 
+    /// Whether a record came to its goal; nil when that can't be said.
+    private static func isFinished(_ record: Record, goal: WorkoutGoal) -> Bool? {
+        amount(of: goal, in: record).map {
+            PlanComparison.isFinished($0.done, of: $0.asked, inMeters: $0.inMeters, metGoal: record.metGoal)
+        }
+    }
+
     private static func state(of record: Record?, goal: WorkoutGoal) -> State {
         guard let record else { return .notRun }
-        guard !record.metGoal, let ran = amount(of: goal, in: record) else { return .done }
-        return ran.done >= ran.asked * PlanComparison.stepDoneFrom ? .done : .cutShort
+        return (isFinished(record, goal: goal) ?? true) ? .done : .cutShort
     }
 
     /// Whether the records can be of steps with these goals: none ran past
@@ -178,9 +185,7 @@ struct IntervalResults: Equatable {
         let pieces = steps.flatMap { step in step.pieces.map { (role: step.role, piece: $0) } }
         for (index, (planned, record)) in zip(pieces, records).enumerated() {
             guard let ran = amount(of: planned.piece.goal, in: record) else { continue }
-            var isDistance = false
-            if case .distance = planned.piece.goal { isDistance = true }
-            if ran.done > ran.asked * (1 + overShare) + (isDistance ? overMeters : overSeconds) { return false }
+            if ran.done > ran.asked * (1 + overShare) + (ran.inMeters ? overMeters : overSeconds) { return false }
 
             // The run may have ended anywhere in the last one, and people do
             // cut their rests all at the same minute.
@@ -188,8 +193,8 @@ struct IntervalResults: Equatable {
             let key = planned.piece.keyPath.split(separator: ".")
             let place = Place(part: key.first, step: key.last)
             reps[place, default: Reps()].ends.append(ran.done)
-            reps[place]?.spread = isDistance ? sameMeters : sameSeconds
-            if record.metGoal || ran.done >= ran.asked * PlanComparison.stepDoneFrom { reps[place]?.anyDone = true }
+            reps[place]?.spread = ran.inMeters ? sameMeters : sameSeconds
+            if isFinished(record, goal: planned.piece.goal) == true { reps[place]?.anyDone = true }
         }
         return !reps.values.contains { place in
             guard !place.anyDone, place.ends.count >= sameFrom,

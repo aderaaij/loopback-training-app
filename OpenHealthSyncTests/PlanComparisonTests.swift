@@ -183,11 +183,37 @@ import Testing
         }
         #expect(try #require(PlanComparison.compare(plan: plan, run: run(first: 4_990))).stepsCompleted == 1)
         #expect(try #require(PlanComparison.compare(plan: plan, run: run(first: 4_800))).stepsCompleted == 0)
+    }
 
-        // The watch's own word that a step ran to its goal counts whatever its figure.
-        var marked = run(first: 4_800)
-        marked.steps[0].metGoal = true
-        #expect(try #require(PlanComparison.compare(plan: plan, run: marked)).stepsCompleted == 1)
+    /// The watch can have a step that ran its time down as a moment less,
+    /// and marks a step it saw through. The mark is about the goal the watch
+    /// had, so it counts this close under the session's and no further.
+    @Test func aStepTheWatchSawThroughIsFinishedALittleUnderItsGoal() throws {
+        let plan = PlannedSession(steps: [
+            PlannedStep(keyPath: "0.0.0", role: .work, goal: .time(20)),
+            PlannedStep(keyPath: "0.0.1", role: .recovery, goal: .time(600)),
+        ])
+        func finished(_ stride: [RecordedStep]) throws -> Int? {
+            let run = RecordedRun(
+                distance: 370, duration: 140,
+                steps: stride + [RecordedStep(keyPath: "0.0.1", distance: 300, duration: 120)],
+                tailSeconds: 0, recordedOnWatch: true
+            )
+            return try #require(PlanComparison.compare(plan: plan, run: run)).stepsCompleted
+        }
+        func stride(_ seconds: Double, metGoal: Bool) -> RecordedStep {
+            RecordedStep(keyPath: "0.0.0", distance: 70, duration: seconds, metGoal: metGoal)
+        }
+        #expect(try finished([stride(19.4, metGoal: true)]) == 1)
+        #expect(try finished([stride(19.4, metGoal: false)]) == 0)
+        #expect(try finished([stride(15, metGoal: true)]) == 0)
+        // Of two records of one step the last says how it ended.
+        #expect(try finished([stride(8, metGoal: false), stride(11.4, metGoal: true)]) == 1)
+        #expect(try finished([stride(8, metGoal: true), stride(11.4, metGoal: false)]) == 0)
+
+        #expect(PlanComparison.isFinished(385, of: 400, inMeters: true, metGoal: true))
+        #expect(!PlanComparison.isFinished(385, of: 400, inMeters: true, metGoal: false))
+        #expect(!PlanComparison.isFinished(380, of: 400, inMeters: true, metGoal: true))
     }
 
     @Test func theWatchMarksAStepItSawThrough() {
