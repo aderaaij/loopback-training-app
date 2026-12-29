@@ -62,6 +62,12 @@ class WorkoutManager {
     /// How hard the athlete said each workout was, as Health had it when the
     /// workouts were last read. The workout's page follows it.
     private(set) var ratings: [UUID: Double] = [:]
+    /// How many of the workouts that are to go this phone has marked as
+    /// sent: the line under Settings → Sync. Nil until the workouts have
+    /// been read from Health.
+    private(set) var uploadCount: WorkoutUploadCount?
+    /// Where the workouts Health shares begin, as the last pass found it.
+    private var workoutsSharedFrom = Date.distantPast
     private let passes = OnePassAtATime()
     /// How long after a workout's end its late figures can be counted on.
     private static let lateFiguresSettleTime: TimeInterval = 15 * 60
@@ -108,6 +114,7 @@ class WorkoutManager {
         guard let summaries = await readRecentWorkouts() else { return false }
         allWorkouts = summaries
         markSentStatuses(for: summaries)
+        countUploads()
         return true
     }
 
@@ -619,6 +626,8 @@ class WorkoutManager {
         extractionStatuses.removeAll()
         tries.removeAll()
         staysAsItIs.removeAll()
+        // The record of what was sent went with the account.
+        if uploadCount != nil { countUploads() }
     }
 
     private func extractNewWorkoutsOnce() async {
@@ -637,6 +646,8 @@ class WorkoutManager {
             leftUnfinished = true
             return
         }
+        // Before the list is read, which counts the uploads by it.
+        workoutsSharedFrom = history.workoutsFrom
 
         // Fetch all workout types (not just the UI filter) so strength,
         // flexibility, etc. are also extracted and sent to the Training API.
@@ -1038,7 +1049,20 @@ class WorkoutManager {
         if !sent.contains(id.uuidString) {
             sent.append(id.uuidString)
             SyncPositions.write(sent, forKey: sentKey)
+            countUploads()
         }
+    }
+
+    /// Counts again: the list was read, or a workout was marked as sent.
+    /// From the record itself each time, so that it can't drift from it.
+    private func countUploads() {
+        let count = WorkoutUploadCount(
+            of: allWorkouts.map { (id: $0.id, started: $0.startDate) },
+            sent: sentWorkoutIDs(),
+            sharedFrom: workoutsSharedFrom
+        )
+        // A screen that shows it is drawn again only when it changed.
+        if uploadCount != count { uploadCount = count }
     }
 
     // MARK: - Deduplication

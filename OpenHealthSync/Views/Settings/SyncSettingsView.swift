@@ -26,6 +26,8 @@ struct SyncSettingsView: View {
     @State private var alternativeURLDraft = ""
     @FocusState private var isEditingAlternativeURL: Bool
     @AppStorage(WorkoutHistoryWindow.storageKey) private var workoutHistory: WorkoutHistoryWindow = .standard
+    /// Has the count of the workouts sent, which moves while they go.
+    @Environment(WorkoutManager.self) private var workoutManager
 
     private var domains: DataDomains { DataDomains(rawValue: domainsRaw).union(.required) }
 
@@ -99,6 +101,7 @@ struct SyncSettingsView: View {
                         Text(window.label).tag(window)
                     }
                 }
+                uploadCountRow
             } header: {
                 Text("Workouts")
             } footer: {
@@ -169,6 +172,25 @@ struct SyncSettingsView: View {
         guard alternativeURLDraft != alternativeURLText else { return }
         alternativeURLText = alternativeURLDraft
         Task { await session.applyAlternativeURL() }
+    }
+
+    // MARK: - Workouts sent
+
+    /// How many of the workouts in the period chosen above have gone. It is
+    /// what this phone wrote down as it sent them, and the sentence says so:
+    /// the server isn't asked, and after a reinstall the count starts over.
+    /// Nothing while the workouts haven't been read, or there are none to go.
+    @ViewBuilder
+    private var uploadCountRow: some View {
+        if let count = workoutManager.uploadCount, count.total > 0 {
+            Text("This phone has sent \(count.sent) of \(count.total) workouts to your server.",
+                 comment: "Under Settings → Sync, below the choice of how far back workouts are read. First placeholder: how many workouts this phone has sent so far. Second: how many there are to send in the chosen period; the plural goes by this one.")
+                .font(.lbBody(.secondary))
+                .foregroundStyle(LB.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .contentTransition(.numericText(value: Double(count.sent)))
+                .animation(LB.Motion.settle, value: count)
+        }
     }
 
     // MARK: - Data received
