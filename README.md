@@ -65,7 +65,7 @@ Pulls detailed workout data from HealthKit and sends it to your Loopback Server:
 - Plan workout linking: completed workouts matched to their originating plan by time proximity
 - All workout types synced (running, cycling, strength, flexibility, yoga, HIIT, 30+ types)
 - Background sync via HealthKit observers — workouts upload automatically after completion
-- Settings → Sync says how many of the workouts in your history period this phone has sent to your server, so an upload that isn't getting through doesn't go unnoticed. It is the phone's own count, which starts over after a reinstall
+- Under Settings → Sync, how many of the workouts in the workout history you chose there this phone has sent to your server, so uploads that aren't getting through don't go unnoticed. It is the phone's own count, which starts over after a reinstall
 - How hard you say a workout was, on the watch or in the Fitness app, also when you say it days later: the workout is sent once more with your rating, so your coach's training load counts it. A rating you change or take back follows too
 
 ### Health Metrics Sync
