@@ -123,6 +123,12 @@ struct WithoutServerTests {
         #expect(plans.first?.progress?.runsTotal == 3)
         #expect(plans.first?.metadata?.phases?.map(\.name) == ["Base"])
         #expect(plans.first?.isFinishable == false)
+        // The race of its goals is listed as a server lists it, for the
+        // widget, the goal line and the race day's pacer.
+        let race = try #require(PlanRace(
+            isoDate: "2027-01-31", name: "Meadow 10K", isMain: true, distance: 10_000, targetTime: 3_300, targetPace: 330
+        ))
+        #expect(plans.first?.races == [race])
 
         #expect(try await phone.client.fetchPlanWorkouts(planId: taken.plan.id).count == 3)
         #expect(try await phone.client.fetchScheduleCalendar(from: "2027-01-04", to: "2027-01-31", keepsCopy: false).entries.count == 3)

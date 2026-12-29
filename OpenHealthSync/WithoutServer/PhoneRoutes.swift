@@ -368,6 +368,8 @@ nonisolated struct PhoneRoutes: Sendable {
         return ["id": p.id.uuidString, "name": p.name, "activity_type": p.activity, "status": p.status,
                 "start_date": p.start, "end_date": or(p.end), "description": or(p.description),
                 "metadata": p.metadata.map(json) ?? [String: Any](),
+                // As a server lists them: the app reads a plan's races here and nowhere else.
+                "races": PhoneRaces.wire(PhoneRaces.races(in: p.metadata)),
                 "progress": ["runs_total": own.count, "runs_completed": count("completed"),
                              "runs_skipped": count("skipped"), "runs_remaining": left],
                 "finishable": p.status == "active" && p.start <= today && (over || (done && !later))]
