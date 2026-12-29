@@ -599,6 +599,7 @@ actor WorkoutExtractor {
     ) -> [Split]? {
         guard route.count >= 2 else { return nil }
 
+        let climbs = RouteClimb.moves(along: route.map(\.altitude))
         var splits: [Split] = []
         var splitStartIndex = 0
         var accumulatedDistance: Double = 0
@@ -615,6 +616,7 @@ actor WorkoutExtractor {
                     from: splitStartIndex,
                     to: i,
                     distance: accumulatedDistance,
+                    climbs: climbs,
                     heartRate: heartRate,
                     cadence: cadence,
                     power: power,
@@ -634,6 +636,7 @@ actor WorkoutExtractor {
                 from: splitStartIndex,
                 to: route.count - 1,
                 distance: accumulatedDistance,
+                climbs: climbs,
                 heartRate: heartRate,
                 cadence: cadence,
                 power: power,
@@ -651,6 +654,7 @@ actor WorkoutExtractor {
         from startIdx: Int,
         to endIdx: Int,
         distance: Double,
+        climbs: [RouteClimb.Move],
         heartRate: [TimeSeries]?,
         cadence: [TimeSeries]?,
         power: [TimeSeries]?,
@@ -665,14 +669,9 @@ actor WorkoutExtractor {
         let duration = max(0, splitEnd.timeIntervalSince(splitStart) - paused)
         let pace = distance > 0 ? duration / (distance / 1000) : 0
 
-        // Elevation gain/loss from route altitude data
-        var elevGain: Double = 0
-        var elevLoss: Double = 0
-        for i in (startIdx + 1)...endIdx {
-            let delta = route[i].altitude - route[i - 1].altitude
-            if delta > 0 { elevGain += delta }
-            else { elevLoss += abs(delta) }
-        }
+        // The moves in height that were completed in this split. Not every
+        // change between two points: the heights waver (`RouteClimb`).
+        let (elevGain, elevLoss) = RouteClimb.total(of: climbs, after: startIdx, through: endIdx)
 
         return Split(
             index: index,
