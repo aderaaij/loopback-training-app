@@ -70,11 +70,28 @@ actor WorkoutExtractor {
         // intervals are subtracted so split pace/averages stay consistent with
         // workout.duration, which excludes paused time.
         let pauses = pauseIntervals(events: events, workoutEnd: workout.endDate)
-        let splits = computeSplits(
+        // Health keeps the distance of a ride and a swim apart from that
+        // of a run. The total covers a kind of distance the app may not
+        // read by itself, and is what the workout lists show.
+        let distance = (workout.statistics(for: RecordedRun.distanceType(for: workout.workoutActivityType))?.sumQuantity()
+            ?? workout.totalDistance)?.doubleValue(for: .meter())
+        // The watch marks a run's kilometers and miles itself (`SplitMarks`).
+        // Its marks are read only where its own Workout app recorded the
+        // run, since another app's segments can be anything. And only with a
+        // route: a run without one has no splits, as before, because the
+        // server takes a run's fastest stretches from them, which the
+        // distance of a treadmill run is not good enough for.
+        let marked = workout.workoutActivityType == .running
+            && workout.sourceRevision.source.bundleIdentifier.hasPrefix("com.apple.health")
+            && route?.isEmpty == false
+        let marks = marked ? Self.splitMarks(among: events) : []
+        let splits = self.splits(
+            marks: marks, start: workout.startDate, distance: distance,
             route: route ?? [], heartRate: hr, cadence: cad, power: pwr,
             pauses: pauses
         )
-        let mileSplits = computeSplits(
+        let mileSplits = self.splits(
+            marks: marks, start: workout.startDate, distance: distance,
             route: route ?? [], heartRate: hr, cadence: cad, power: pwr,
             pauses: pauses, every: 1609.344
         )
@@ -110,11 +127,7 @@ actor WorkoutExtractor {
             startDate: workout.startDate,
             endDate: workout.endDate,
             duration: workout.duration,
-            // Health keeps the distance of a ride and a swim apart from that
-            // of a run. The total covers a kind of distance the app may not
-            // read by itself, and is what the workout lists show.
-            totalDistance: (workout.statistics(for: RecordedRun.distanceType(for: workout.workoutActivityType))?.sumQuantity()
-                ?? workout.totalDistance)?.doubleValue(for: .meter()),
+            totalDistance: distance,
             totalEnergyBurned: workout.statistics(for: HKQuantityType(.activeEnergyBurned))?.sumQuantity()?.doubleValue(for: .kilocalorie()),
             source: workout.sourceRevision.source.bundleIdentifier,
             sourceName: workout.sourceRevision.source.name,
@@ -589,6 +602,86 @@ actor WorkoutExtractor {
 
     // MARK: - Splits
 
+    /// The marks among a workout's events that can be the watch's own for
+    /// its splits.
+    nonisolated static func splitMarks(among events: [WorkoutEventData]?) -> [DateInterval] {
+        (events ?? [])
+            .filter { $0.type == "segment" && $0.endDate >= $0.startDate }
+            .map { DateInterval(start: $0.startDate, end: $0.endDate) }
+    }
+
+    /// A run's splits: the watch's own where its marks say, cut from the
+    /// route where they don't.
+    func splits(
+        marks: [DateInterval],
+        start: Date,
+        distance: Double?,
+        route: [RoutePoint],
+        heartRate: [TimeSeries]?,
+        cadence: [TimeSeries]?,
+        power: [TimeSeries]?,
+        pauses: [DateInterval] = [],
+        every splitDistance: Double = 1000 // meters
+    ) -> [Split]? {
+        markedSplits(
+            marks: marks, start: start, distance: distance, route: route,
+            heartRate: heartRate, cadence: cadence, power: power, pauses: pauses, every: splitDistance
+        ) ?? computeSplits(
+            route: route, heartRate: heartRate, cadence: cadence, power: power, pauses: pauses, every: splitDistance
+        )
+    }
+
+    /// The splits as the watch marked them (`SplitMarks`): each a whole
+    /// kilometer or mile of the distance the watch measured, on the clock
+    /// from one mark to the next. Nil when its marks don't say.
+    func markedSplits(
+        marks: [DateInterval],
+        start: Date,
+        distance: Double?,
+        route: [RoutePoint],
+        heartRate: [TimeSeries]?,
+        cadence: [TimeSeries]?,
+        power: [TimeSeries]?,
+        pauses: [DateInterval] = [],
+        every splitDistance: Double = 1000 // meters
+    ) -> [Split]? {
+        guard let distance,
+              let marked = SplitMarks.marks(every: splitDistance, among: marks, start: start, distance: distance)
+        else { return nil }
+
+        let climbs = RouteClimb.moves(along: route.map(\.altitude))
+        /// The last point of the route at or before a moment, -1 when the
+        /// route begins after it.
+        func point(atOrBefore date: Date) -> Int {
+            var low = 0, high = route.count
+            while low < high {
+                let middle = (low + high) / 2
+                if route[middle].timestamp <= date { low = middle + 1 } else { high = middle }
+            }
+            return low - 1
+        }
+
+        var splits: [Split] = []
+        for (index, mark) in marked.enumerated() {
+            // The remainder only when it is a stretch worth a line, as
+            // with the route.
+            if index == marked.count - 1, mark.meters <= 50 { continue }
+            splits.append(buildSplit(
+                index: splits.count + 1,
+                from: mark.start,
+                to: mark.end,
+                distance: mark.meters,
+                climb: RouteClimb.total(of: climbs, after: point(atOrBefore: mark.start), through: point(atOrBefore: mark.end)),
+                heartRate: heartRate,
+                cadence: cadence,
+                power: power,
+                pauses: pauses
+            ))
+        }
+        return splits.isEmpty ? nil : splits
+    }
+
+    /// The splits cut from the route, every so many meters of its length.
     func computeSplits(
         route: [RoutePoint],
         heartRate: [TimeSeries]?,
@@ -612,11 +705,10 @@ actor WorkoutExtractor {
             if accumulatedDistance >= splitDistance {
                 let split = buildSplit(
                     index: splits.count + 1,
-                    route: route,
-                    from: splitStartIndex,
-                    to: i,
+                    from: route[splitStartIndex].timestamp,
+                    to: route[i].timestamp,
                     distance: accumulatedDistance,
-                    climbs: climbs,
+                    climb: RouteClimb.total(of: climbs, after: splitStartIndex, through: i),
                     heartRate: heartRate,
                     cadence: cadence,
                     power: power,
@@ -632,11 +724,10 @@ actor WorkoutExtractor {
         if accumulatedDistance > 50 {
             let split = buildSplit(
                 index: splits.count + 1,
-                route: route,
-                from: splitStartIndex,
-                to: route.count - 1,
+                from: route[splitStartIndex].timestamp,
+                to: route[route.count - 1].timestamp,
                 distance: accumulatedDistance,
-                climbs: climbs,
+                climb: RouteClimb.total(of: climbs, after: splitStartIndex, through: route.count - 1),
                 heartRate: heartRate,
                 cadence: cadence,
                 power: power,
@@ -650,18 +741,15 @@ actor WorkoutExtractor {
 
     private func buildSplit(
         index: Int,
-        route: [RoutePoint],
-        from startIdx: Int,
-        to endIdx: Int,
+        from splitStart: Date,
+        to splitEnd: Date,
         distance: Double,
-        climbs: [RouteClimb.Move],
+        climb: (up: Double, down: Double),
         heartRate: [TimeSeries]?,
         cadence: [TimeSeries]?,
         power: [TimeSeries]?,
         pauses: [DateInterval]
     ) -> Split {
-        let splitStart = route[startIdx].timestamp
-        let splitEnd = route[endIdx].timestamp
         // Moving time, not wall-clock: paused time inside the split would
         // otherwise inflate its duration and pace (startDate/endDate stay
         // wall-clock bounds for charts).
@@ -671,7 +759,7 @@ actor WorkoutExtractor {
 
         // The moves in height that were completed in this split. Not every
         // change between two points: the heights waver (`RouteClimb`).
-        let (elevGain, elevLoss) = RouteClimb.total(of: climbs, after: startIdx, through: endIdx)
+        let (elevGain, elevLoss) = climb
 
         return Split(
             index: index,
