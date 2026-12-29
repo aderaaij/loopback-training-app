@@ -185,6 +185,69 @@ import Testing
         #expect(try #require(PlanComparison.compare(plan: plan, run: run(first: 4_800))).stepsCompleted == 0)
     }
 
+    /// The watch can have a step that ran its time down as a moment less,
+    /// and marks a step it saw through. The mark is about the goal the watch
+    /// had, so it counts this close under the session's and no further.
+    @Test func aStepTheWatchSawThroughIsFinishedALittleUnderItsGoal() throws {
+        let plan = PlannedSession(steps: [
+            PlannedStep(keyPath: "0.0.0", role: .work, goal: .time(20)),
+            PlannedStep(keyPath: "0.0.1", role: .recovery, goal: .time(600)),
+        ])
+        func finished(_ stride: [RecordedStep]) throws -> Int? {
+            let run = RecordedRun(
+                distance: 370, duration: 140,
+                steps: stride + [RecordedStep(keyPath: "0.0.1", distance: 300, duration: 120)],
+                tailSeconds: 0, recordedOnWatch: true
+            )
+            return try #require(PlanComparison.compare(plan: plan, run: run)).stepsCompleted
+        }
+        func stride(_ seconds: Double, metGoal: Bool) -> RecordedStep {
+            RecordedStep(keyPath: "0.0.0", distance: 70, duration: seconds, metGoal: metGoal)
+        }
+        #expect(try finished([stride(19.4, metGoal: true)]) == 1)
+        #expect(try finished([stride(19.4, metGoal: false)]) == 0)
+        #expect(try finished([stride(15, metGoal: true)]) == 0)
+        // Of two records of one step the last says how it ended.
+        #expect(try finished([stride(8, metGoal: false), stride(11.4, metGoal: true)]) == 1)
+        #expect(try finished([stride(8, metGoal: true), stride(11.4, metGoal: false)]) == 0)
+
+        #expect(PlanComparison.isFinished(385, of: 400, inMeters: true, metGoal: true))
+        #expect(!PlanComparison.isFinished(385, of: 400, inMeters: true, metGoal: false))
+        #expect(!PlanComparison.isFinished(380, of: 400, inMeters: true, metGoal: true))
+    }
+
+    @Test func theWatchMarksAStepItSawThrough() {
+        // Health hands the mark over as a number; a workout already read keeps it as text.
+        #expect(RecordedRun.metGoal(NSNumber(value: 1)))
+        #expect(RecordedRun.metGoal("1"))
+        #expect(!RecordedRun.metGoal(NSNumber(value: 0)))
+        #expect(!RecordedRun.metGoal("0"))
+        #expect(!RecordedRun.metGoal(nil))
+
+        let read = IntervalResults.Record.all(in: DetailedWorkout(
+            id: UUID(), planWorkoutId: nil, activityType: "running", startDate: .distantPast, endDate: .distantPast,
+            duration: 80, totalDistance: 170, totalEnergyBurned: nil, source: "test", sourceName: nil, route: nil,
+            heartRate: nil, cadence: nil, power: nil, speed: nil, strideLength: nil, verticalOscillation: nil,
+            groundContactTime: nil, splits: nil,
+            activities: [
+                Self.activity("0.0.0", seconds: 19.4, metadata: ["WOIntervalStepSuccessful": "1"]),
+                Self.activity("0.0.1", seconds: 60, metadata: [:]),
+            ],
+            events: nil, metadata: nil, effortScore: nil, estimatedEffortScore: nil, endHeartRate: nil,
+            heartRateAfter1Min: nil, heartRateAfter2Min: nil, vo2Max: nil
+        ))
+        #expect(read.map(\.metGoal) == [true, false])
+    }
+
+    private static func activity(_ keyPath: String, seconds: Double, metadata: [String: String]) -> WorkoutActivityData {
+        let start = Date(timeIntervalSince1970: keyPath == "0.0.0" ? 0 : 20)
+        return WorkoutActivityData(
+            activityType: "running", startDate: start, endDate: start.addingTimeInterval(seconds), duration: seconds,
+            totalDistance: 70, totalEnergyBurned: nil, averageHeartRate: nil, events: nil,
+            metadata: metadata.merging(["WOIntervalStepKeyPath": keyPath]) { own, _ in own }
+        )
+    }
+
     @Test func twoRecordsForOneStepAreAddedUp() {
         let run = RecordedRun(
             distance: 11_610, duration: 4_060,

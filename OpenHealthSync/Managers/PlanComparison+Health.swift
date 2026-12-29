@@ -84,7 +84,8 @@ extension IntervalResults.Record {
                 guard let key = activity.metadata?[RecordedRun.stepKeyPath] else { return nil }
                 return IntervalResults.Record(
                     keyPath: key, distance: activity.totalDistance,
-                    duration: activity.duration, heartRate: activity.averageHeartRate
+                    duration: activity.duration, heartRate: activity.averageHeartRate,
+                    metGoal: RecordedRun.metGoal(activity.metadata?[RecordedRun.stepMetGoal])
                 )
             }
     }
@@ -124,6 +125,17 @@ extension PlanComparison {
 extension RecordedRun {
     /// The key the watch's Workout app puts on each step's record.
     nonisolated static let stepKeyPath = "WOIntervalStepKeyPath"
+    /// The key it puts on a step that ran to its goal, with the value 1. A
+    /// step ended by hand has none, and neither has the step the workout
+    /// ended in, even at its goal (seen on a watch, December 2026).
+    nonisolated static let stepMetGoal = "WOIntervalStepSuccessful"
+
+    /// Health hands the value over as a number, and a workout already read
+    /// keeps it as text.
+    nonisolated static func metGoal(_ value: Any?) -> Bool {
+        if let number = value as? NSNumber { return number.boolValue }
+        return (value as? String) == "1"
+    }
 
     nonisolated init(_ workout: HKWorkout) {
         let distanceType = Self.distanceType(for: workout.workoutActivityType)
@@ -138,7 +150,8 @@ extension RecordedRun {
             steps.append(RecordedStep(
                 keyPath: "\(key)",
                 distance: meters(activity.statistics(for: distanceType)),
-                duration: activity.duration
+                duration: activity.duration,
+                metGoal: Self.metGoal(activity.metadata?[Self.stepMetGoal])
             ))
             if let end = activity.endDate, end > (lastEnd ?? .distantPast) { lastEnd = end }
         }
