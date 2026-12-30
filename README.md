@@ -93,7 +93,7 @@ Detects past-due incomplete workouts and collects structured feedback:
 
 ### Without a server
 
-To try Loopback before you run a server, choose **Use Loopback Without a Server** on the sign-in screen. Your plan is then kept on your iPhone, and you carry things between the app and your coach yourself. In the [TestFlight beta](https://testflight.apple.com/join/fV73tucs) first.
+To try Loopback before you run a server, choose **Try Without a Server** on the first screen, which offers it beside setting up with a server. Your plan is then kept on your iPhone, and you carry things between the app and your coach yourself. In the [TestFlight beta](https://testflight.apple.com/join/fV73tucs) first.
 
 - **Ask for a plan**: the app writes a briefing for your assistant: what you told the app, twelve weeks of your running from Apple Health with the heart rate and effort of your latest runs, rules for a careful plan and the format to answer in. Paste it into a chat with Claude, ChatGPT or another assistant, answer its questions, and paste the plan it writes back into the app. The sessions go on your Apple Watch as they do with a server
 - **Update your coach**: while the plan runs, the app writes an update instead: the plan as it stands, what became of each session and the reason you gave, and your running since. The assistant answers with the next weeks or with a change, and your plan goes on with the new sessions

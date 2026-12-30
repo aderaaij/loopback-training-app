@@ -2,10 +2,11 @@
 //  WithoutServerViews.swift
 //  OpenHealthSync
 //
-//  The screens of the mode: its way in on the sign-in screen, its card on
-//  the Training tab, its page in Settings, the briefing for the coach, the
-//  page that takes the plan that comes back, and the card that hands a run
-//  to the coach. The texts for the coach themselves are English
+//  The screens of the mode: the first screen, which offers its way in beside
+//  a server's, its card on the Training tab, its page in Settings, the
+//  briefing for the coach, the page that takes the plan that comes back, and
+//  the card that hands a run to the coach. The texts for the coach
+//  themselves are English
 //  (`PlanBriefing`, `RunBriefing`, `PlanFile`'s sentences); what the athlete
 //  reads around them is in the catalog.
 //
@@ -14,36 +15,186 @@ import SwiftUI
 
 // MARK: - The way in
 
-/// On the sign-in screen, under a server's own ways in.
-struct WithoutServerEntry: View {
+/// The first screen of a phone that is signed in nowhere: with a server, or
+/// without one. The sign-in screen is a step in from here, and a phone that
+/// knows a server already opens on it, with this screen a step back.
+struct WaysIn: View {
     var session: SessionStore
+    /// A sign-in link the system opened the app with. The sign-in screen
+    /// takes it over; this screen only steps aside for it.
+    @Binding var incomingLink: PairingLink?
 
+    enum Step: Hashable { case signIn }
+
+    @State private var path: [Step]
     @State private var isWorking = false
     @State private var failure: String?
 
+    init(session: SessionStore, incomingLink: Binding<PairingLink?>) {
+        self.session = session
+        self._incomingLink = incomingLink
+        let atSignIn = Self.startsAtSignIn(
+            serverURL: session.serverURL,
+            hasLink: incomingLink.wrappedValue != nil
+        )
+        _path = State(initialValue: atSignIn ? [.signIn] : [])
+    }
+
+    /// Whether the phone opens on the sign-in screen: it was signed in to a
+    /// server before, whose address waits in the form, or a sign-in link
+    /// opened the app. The phone's own address is no server to return to.
+    nonisolated static func startsAtSignIn(serverURL: String, hasLink: Bool) -> Bool {
+        hasLink || (!serverURL.isEmpty && !WithoutServer.isAddress(serverURL))
+    }
+
     var body: some View {
-        LBSection {
-            Button {
-                Task { await begin() }
-            } label: {
-                Text("Use Loopback Without a Server")
+        NavigationStack(path: $path) {
+            // Laid out over the screen where it fits, the two ways in at
+            // its foot; a page to scroll where it doesn't, as with large
+            // text.
+            ViewThatFits(in: .vertical) {
+                VStack(spacing: LB.Space.xl) {
+                    Spacer(minLength: 0)
+                    header
+                    Spacer(minLength: 0)
+                    ways
+                    privacyLink
+                }
+                .lbScreenEdge()
+                .padding(.vertical, LB.Space.xl)
+
+                LBScrollPage {
+                    VStack(spacing: LB.Space.xl) {
+                        header
+                        ways
+                        privacyLink
+                    }
+                    .lbScreenEdge()
+                    .padding(.vertical, LB.Space.xl)
+                }
             }
-            .disabled(isWorking)
+            .lbScreen()
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: Step.self) { _ in
+                LoginView(session: session, incomingLink: $incomingLink)
+            }
+        }
+        // A link that arrives while this screen is up is for the sign-in
+        // screen, which asks before it connects.
+        .onChange(of: incomingLink) { _, link in
+            if link != nil, path.isEmpty { path = [.signIn] }
+        }
+    }
+
+    private var header: some View {
+        VStack(spacing: LB.Space.md) {
+            Image("Logo")
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(LB.accent)
+                .frame(width: 108)
+            Text(verbatim: "Loopback")
+                .font(.lbDisplay(.headline, .semibold))
+                .tracking(-0.4)
+                .foregroundStyle(LB.textPrimary)
+            Text("Training plans from your AI assistant, on your Apple Watch.")
+                .font(.lbBody(.body))
+                .multilineTextAlignment(.center)
+                .foregroundStyle(LB.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, LB.Space.xl)
+    }
+
+    private var ways: some View {
+        VStack(spacing: LB.Space.md) {
+            way(
+                "Set Up with a Server",
+                words: "Your plan and your runs are kept on a Loopback Server that you host yourself. Your assistant reads your runs there and writes the plan, with nothing to copy and paste.",
+                isRecommended: true
+            ) {
+                path = [.signIn]
+            }
+
+            way(
+                "Try Without a Server",
+                words: "Your plan is kept on this iPhone. You take your running to Claude, ChatGPT or another assistant yourself and bring the plan back, by copy and paste. You can connect a server later.",
+                isWorking: isWorking
+            ) {
+                Task { await begin() }
+            }
 
             if let failure {
                 Text(verbatim: failure)
                     .font(.lbBody(.secondary))
                     .foregroundStyle(LB.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-        } header: {
-            Text("No server?")
-        } footer: {
-            Text("Your plan is kept on this iPhone. You take your running to Claude, ChatGPT or another assistant yourself and bring the plan back, by copy and paste. You can connect a server later.")
         }
+    }
+
+    /// Within reach before anything is read or shared: the way without a
+    /// server never passes the sign-in screen, which has the link too.
+    private var privacyLink: some View {
+        Link(destination: SiteLinks.privacy) {
+            Text("Privacy Policy")
+                .font(.lbBody(.secondary))
+        }
+        .tint(LB.textSecondary)
+    }
+
+    /// One of the two ways in: a card to tap. The mark of the recommended
+    /// one has a line to itself, since beside the title it has no room in
+    /// every language and text size.
+    private func way(
+        _ title: LocalizedStringKey,
+        words: LocalizedStringKey,
+        isRecommended: Bool = false,
+        isWorking: Bool = false,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: LB.Space.sm) {
+                if isRecommended {
+                    LBStatusChip(text: "Recommended", color: LB.accent)
+                }
+                HStack(alignment: .firstTextBaseline, spacing: LB.Space.sm) {
+                    Text(title)
+                        .font(.lbDisplay(.subheadline, .semibold))
+                        .foregroundStyle(LB.textPrimary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    if isWorking {
+                        ProgressView()
+                            .controlSize(.small)
+                            .tint(LB.accent)
+                    } else {
+                        Image(systemName: "chevron.right")
+                            .font(.lbBody(.secondary, .semibold))
+                            .foregroundStyle(LB.textTertiary)
+                            .accessibilityHidden(true)
+                    }
+                }
+                Text(words)
+                    .font(.lbBody(.secondary))
+                    .foregroundStyle(LB.textSecondary)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(LB.Space.lg)
+            .lbCard(border: isRecommended ? LB.accent.opacity(0.3) : LB.line)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(self.isWorking)
     }
 
     private func begin() async {
         isWorking = true
+        failure = nil
         defer { isWorking = false }
         do {
             try await session.applyManualToken(serverURL: WithoutServer.address, token: WithoutServer.token)

@@ -163,10 +163,6 @@ struct LoginView: View {
                 }
             }
 
-            if WithoutServer.isOffered {
-                WithoutServerEntry(session: session)
-            }
-
             // Within reach before anything is shared: signing in is what
             // starts the sync.
             LBSection(bare: true) {
@@ -183,13 +179,14 @@ struct LoginView: View {
         .lbList()
         .navigationTitle("Sign In")
         .onAppear {
+            let before = Self.remembered(serverURL: session.serverURL, username: session.username)
             if serverHost.isEmpty {
-                let stored = session.serverURL.isEmpty ? Self.defaultServerURL : session.serverURL
+                let stored = before.serverURL.isEmpty ? Self.defaultServerURL : before.serverURL
                 if !stored.isEmpty {
                     (serverScheme, serverHost) = ServerScheme.split(stored)
                 }
             }
-            if username.isEmpty { username = session.username }
+            if username.isEmpty { username = before.username }
         }
         .onChange(of: serverScheme) { _, _ in resetHandshake() }
         .onChange(of: serverHost) { _, _ in resetHandshake() }
@@ -233,6 +230,13 @@ struct LoginView: View {
         } message: { link in
             Text("Account: \(link.username)\nServer: \(link.displayAddress)\n\nLoopback signs in to this account and syncs your training and health data to it. Only continue if the server and the account are yours.")
         }
+    }
+
+    /// What the form starts with: the server and the name this phone was
+    /// signed in with before. After a try without a server those are the
+    /// phone's own, which are nothing to sign in to.
+    nonisolated static func remembered(serverURL: String, username: String) -> (serverURL: String, username: String) {
+        StandInServer.isAddress(serverURL) ? ("", "") : (serverURL, username)
     }
 
     // MARK: - Header

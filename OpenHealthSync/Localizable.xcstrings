@@ -14716,28 +14716,6 @@
         }
       }
     },
-    "No server?" : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Sin servidor?"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geen server?"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sem servidor?"
-          }
-        }
-      }
-    },
     "No strength plan lined up yet — start a conversation with your coach to shape the next block." : {
       "localizations" : {
         "es-ES" : {
@@ -18422,6 +18400,28 @@
         }
       }
     },
+    "Recommended" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recomendado"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aanbevolen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recomendado"
+          }
+        }
+      }
+    },
     "Recorded without the session's steps" : {
       "localizations" : {
         "es-ES" : {
@@ -20566,6 +20566,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indicar sapatilhas da última corrida"
+          }
+        }
+      }
+    },
+    "Set Up with a Server" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar con un servidor"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stel in met een server"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar com um servidor"
           }
         }
       }
@@ -25456,6 +25478,28 @@
         }
       }
     },
+    "Training plans from your AI assistant, on your Apple Watch." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planes de entrenamiento de tu asistente de IA, en tu Apple Watch."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trainingsschema's van je AI-assistent, op je Apple Watch."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planos de treino do teu assistente de IA, no teu Apple Watch."
+          }
+        }
+      }
+    },
     "Training plans you create will appear here." : {
       "localizations" : {
         "es-ES" : {
@@ -25540,6 +25584,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tentar de novo"
+          }
+        }
+      }
+    },
+    "Try Without a Server" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probar sin servidor"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probeer zonder server"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentar sem servidor"
           }
         }
       }
@@ -25867,28 +25933,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usar nas novas corridas"
-          }
-        }
-      }
-    },
-    "Use Loopback Without a Server" : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usar Loopback sin servidor"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gebruik Loopback zonder server"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usar o Loopback sem servidor"
           }
         }
       }
@@ -29355,6 +29399,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O teu plano e o que disseste ao Loopback são apagados deste iPhone. As tuas corridas continuam no Apple Health."
+          }
+        }
+      }
+    },
+    "Your plan and your runs are kept on a Loopback Server that you host yourself. Your assistant reads your runs there and writes the plan, with nothing to copy and paste." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan y tus carreras se guardan en un Loopback Server que alojas tú. Tu asistente lee allí tus carreras y escribe el plan, sin copiar ni pegar."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je schema en je runs staan op een Loopback Server die je zelf host. Je assistent leest daar je runs en schrijft het schema, zonder kopiëren en plakken."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu plano e as tuas corridas ficam guardados num Loopback Server que alojas tu. O teu assistente lê lá as tuas corridas e escreve o plano, sem copiar nem colar."
           }
         }
       }
