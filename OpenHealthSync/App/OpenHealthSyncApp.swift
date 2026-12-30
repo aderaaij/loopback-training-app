@@ -276,8 +276,14 @@ struct LoopbackApp: App {
     @ViewBuilder
     private var appRoot: some View {
         if !session.isAuthenticated {
-            NavigationStack {
-                LoginView(session: session, incomingLink: $incomingPairingLink)
+            if WithoutServer.isOffered {
+                // With a server or without one: the first screen offers
+                // both, and the sign-in screen is a step in from it.
+                WaysIn(session: session, incomingLink: $incomingPairingLink)
+            } else {
+                NavigationStack {
+                    LoginView(session: session, incomingLink: $incomingPairingLink)
+                }
             }
         } else if !hasCompletedOnboarding || session.asksWhatToShare {
             // First run after login: seed the coach's memory. Skippable, and

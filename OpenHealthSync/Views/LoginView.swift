@@ -163,10 +163,6 @@ struct LoginView: View {
                 }
             }
 
-            if WithoutServer.isOffered {
-                WithoutServerEntry(session: session)
-            }
-
             // Within reach before anything is shared: signing in is what
             // starts the sync.
             LBSection(bare: true) {
@@ -183,13 +179,14 @@ struct LoginView: View {
         .lbList()
         .navigationTitle("Sign In")
         .onAppear {
+            let before = Self.remembered(serverURL: session.serverURL, username: session.username)
             if serverHost.isEmpty {
-                let stored = session.serverURL.isEmpty ? Self.defaultServerURL : session.serverURL
+                let stored = before.serverURL.isEmpty ? Self.defaultServerURL : before.serverURL
                 if !stored.isEmpty {
                     (serverScheme, serverHost) = ServerScheme.split(stored)
                 }
             }
-            if username.isEmpty { username = session.username }
+            if username.isEmpty { username = before.username }
         }
         .onChange(of: serverScheme) { _, _ in resetHandshake() }
         .onChange(of: serverHost) { _, _ in resetHandshake() }
@@ -235,6 +232,13 @@ struct LoginView: View {
         }
     }
 
+    /// What the form starts with: the server and the name this phone was
+    /// signed in with before. After a try without a server those are the
+    /// phone's own, which are nothing to sign in to.
+    nonisolated static func remembered(serverURL: String, username: String) -> (serverURL: String, username: String) {
+        StandInServer.isAddress(serverURL) ? ("", "") : (serverURL, username)
+    }
+
     // MARK: - Header
 
     private var header: some View {
@@ -256,6 +260,16 @@ struct LoginView: View {
                 // the two lines the English needs, and a longer translation
                 // was cut off at the end.
                 .fixedSize(horizontal: false, vertical: true)
+            // For whoever comes this far without a server: where it says
+            // how to get one. Borderless, so that only the link answers a
+            // tap and not the whole row it is in.
+            VStack(spacing: LB.Space.xs) {
+                Text("No server yet?")
+                    .font(.lbBody(.secondary))
+                    .foregroundStyle(LB.textSecondary)
+                SetupGuideLink()
+                    .buttonStyle(.borderless)
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, LB.Space.xl)

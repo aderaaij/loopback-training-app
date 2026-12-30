@@ -11482,6 +11482,29 @@
         }
       }
     },
+    "Installing & running Loopback Server" : {
+      "comment" : "Under “Server Setup Guide” in Settings: what that page is about.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instalar y mantener Loopback Server"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback Server installeren en beheren"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instalar e manter o Loopback Server"
+          }
+        }
+      }
+    },
     "Intake comes from whichever app writes food to Apple Health, and self-reported logging typically runs low. Today is excluded from averages until the day is complete." : {
       "localizations" : {
         "es-ES" : {
@@ -14716,24 +14739,24 @@
         }
       }
     },
-    "No server?" : {
+    "No server yet?" : {
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Sin servidor?"
+            "value" : "¿Aún sin servidor?"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geen server?"
+            "value" : "Nog geen server?"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sem servidor?"
+            "value" : "Ainda sem servidor?"
           }
         }
       }
@@ -18422,6 +18445,28 @@
         }
       }
     },
+    "Recommended" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recomendado"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aanbevolen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recomendado"
+          }
+        }
+      }
+    },
     "Recorded without the session's steps" : {
       "localizations" : {
         "es-ES" : {
@@ -18982,6 +19027,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Em interior, o relógio não tem objetivos de cadência nem de potência, por isso esta corrida fica sem eles."
+          }
+        }
+      }
+    },
+    "To move to a Loopback Server, sign out here and sign in there: your runs reach it from Apple Health, your plan does not." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para pasar a un Loopback Server, cierra sesión aquí e iníciala allí: tus carreras le llegan desde Apple Health, tu plan no."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wil je naar een Loopback Server, log dan hier uit en daar in: je runs komen er vanuit Apple Health, je schema niet."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para passares para um Loopback Server, termina a sessão aqui e inicia-a lá: as tuas corridas chegam-lhe a partir do Apple Health, o teu plano não."
           }
         }
       }
@@ -20457,6 +20524,28 @@
         }
       }
     },
+    "Server Setup Guide" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guía de instalación del servidor"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installatiegids voor de server"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guia de instalação do servidor"
+          }
+        }
+      }
+    },
     "Serving" : {
       "comment" : "Beside a number field: the size of one serving of a drink, in ml.",
       "localizations" : {
@@ -20566,6 +20655,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indicar sapatilhas da última corrida"
+          }
+        }
+      }
+    },
+    "Set Up with a Server" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar con un servidor"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stel in met een server"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar com um servidor"
           }
         }
       }
@@ -25456,6 +25567,28 @@
         }
       }
     },
+    "Training plans from your AI assistant, on your Apple Watch." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planes de entrenamiento de tu asistente de IA, en tu Apple Watch."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trainingsschema's van je AI-assistent, op je Apple Watch."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planos de treino do teu assistente de IA, no teu Apple Watch."
+          }
+        }
+      }
+    },
     "Training plans you create will appear here." : {
       "localizations" : {
         "es-ES" : {
@@ -25540,6 +25673,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tentar de novo"
+          }
+        }
+      }
+    },
+    "Try Without a Server" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probar sin servidor"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probeer zonder server"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentar sem servidor"
           }
         }
       }
@@ -25867,28 +26022,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usar nas novas corridas"
-          }
-        }
-      }
-    },
-    "Use Loopback Without a Server" : {
-      "localizations" : {
-        "es-ES" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usar Loopback sin servidor"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gebruik Loopback zonder server"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usar o Loopback sem servidor"
           }
         }
       }
@@ -29359,6 +29492,28 @@
         }
       }
     },
+    "Your plan and your runs are kept on a Loopback Server that you host yourself. Your assistant reads your runs there and writes the plan, with nothing to copy and paste." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan y tus carreras se guardan en un Loopback Server que alojas tú. Tu asistente lee allí tus carreras y escribe el plan, sin copiar ni pegar."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je schema en je runs staan op een Loopback Server die je zelf host. Je assistent leest daar je runs en schrijft het schema, zonder kopiëren en plakken."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu plano e as tuas corridas ficam guardados num Loopback Server que alojas tu. O teu assistente lê lá as tuas corridas e escreve o plano, sem copiar nem colar."
+          }
+        }
+      }
+    },
     "Your plan as it stands, what became of its sessions and your running from Apple Health. Paste it into a chat with your assistant: the one that wrote the plan, or a new one. If it sends a plan, copy that and bring it back with Paste a Plan. Your plan then goes on with the new sessions." : {
       "localizations" : {
         "es-ES" : {
@@ -29471,24 +29626,24 @@
         }
       }
     },
-    "Your plan, what you told Loopback and what became of your sessions are kept on this iPhone and nowhere else. To move to a Loopback Server, sign out here and sign in there: your runs reach it from Apple Health, your plan does not." : {
+    "Your plan, what you told Loopback and what became of your sessions are kept on this iPhone and nowhere else." : {
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu plan, lo que le has contado a Loopback y qué ha sido de tus sesiones se guardan en este iPhone y en ningún otro sitio. Para pasar a un Loopback Server, cierra sesión aquí e iníciala allí: tus carreras le llegan desde Apple Health, tu plan no."
+            "value" : "Tu plan, lo que le has contado a Loopback y qué ha sido de tus sesiones se guardan en este iPhone y en ningún otro sitio."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je schema, wat je Loopback hebt verteld en wat er van je sessies geworden is, staan op deze iPhone en nergens anders. Wil je naar een Loopback Server, log dan hier uit en daar in: je runs komen er vanuit Apple Health, je schema niet."
+            "value" : "Je schema, wat je Loopback hebt verteld en wat er van je sessies geworden is, staan op deze iPhone en nergens anders."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O teu plano, o que disseste ao Loopback e o que aconteceu às tuas sessões ficam neste iPhone e em mais lado nenhum. Para passares para um Loopback Server, termina a sessão aqui e inicia-a lá: as tuas corridas chegam-lhe a partir do Apple Health, o teu plano não."
+            "value" : "O teu plano, o que disseste ao Loopback e o que aconteceu às tuas sessões ficam neste iPhone e em mais lado nenhum."
           }
         }
       }
