@@ -11482,6 +11482,29 @@
         }
       }
     },
+    "Installing & running Loopback Server" : {
+      "comment" : "Under “Server Setup Guide” in Settings: what that page is about.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instalar y mantener Loopback Server"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback Server installeren en beheren"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instalar e manter o Loopback Server"
+          }
+        }
+      }
+    },
     "Intake comes from whichever app writes food to Apple Health, and self-reported logging typically runs low. Today is excluded from averages until the day is complete." : {
       "localizations" : {
         "es-ES" : {
@@ -14712,6 +14735,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhum treino agendado. Uma caminhada leve é opcional — deixa a VFC voltar a subir."
+          }
+        }
+      }
+    },
+    "No server yet?" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Aún sin servidor?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog geen server?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda sem servidor?"
           }
         }
       }
@@ -18986,6 +19031,28 @@
         }
       }
     },
+    "To move to a Loopback Server, sign out here and sign in there: your runs reach it from Apple Health, your plan does not." : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para pasar a un Loopback Server, cierra sesión aquí e iníciala allí: tus carreras le llegan desde Apple Health, tu plan no."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wil je naar een Loopback Server, log dan hier uit en daar in: je runs komen er vanuit Apple Health, je schema niet."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para passares para um Loopback Server, termina a sessão aqui e inicia-a lá: as tuas corridas chegam-lhe a partir do Apple Health, o teu plano não."
+          }
+        }
+      }
+    },
     "To share older data as well, open the Settings app, go to Privacy & Security → Health → Loopback, tap Manage Access, and choose All Recorded Data and Future Data. Loopback then sends the older data by itself." : {
       "comment" : "“Privacy & Security”, “Health”, “Manage Access” and “All Recorded Data and Future Data” are in Apple's Settings app: use the names it shows in your language.",
       "localizations" : {
@@ -20453,6 +20520,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O servidor devolveu o estado %@"
+          }
+        }
+      }
+    },
+    "Server Setup Guide" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guía de instalación del servidor"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installatiegids voor de server"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guia de instalação do servidor"
           }
         }
       }
@@ -29537,24 +29626,24 @@
         }
       }
     },
-    "Your plan, what you told Loopback and what became of your sessions are kept on this iPhone and nowhere else. To move to a Loopback Server, sign out here and sign in there: your runs reach it from Apple Health, your plan does not." : {
+    "Your plan, what you told Loopback and what became of your sessions are kept on this iPhone and nowhere else." : {
       "localizations" : {
         "es-ES" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu plan, lo que le has contado a Loopback y qué ha sido de tus sesiones se guardan en este iPhone y en ningún otro sitio. Para pasar a un Loopback Server, cierra sesión aquí e iníciala allí: tus carreras le llegan desde Apple Health, tu plan no."
+            "value" : "Tu plan, lo que le has contado a Loopback y qué ha sido de tus sesiones se guardan en este iPhone y en ningún otro sitio."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je schema, wat je Loopback hebt verteld en wat er van je sessies geworden is, staan op deze iPhone en nergens anders. Wil je naar een Loopback Server, log dan hier uit en daar in: je runs komen er vanuit Apple Health, je schema niet."
+            "value" : "Je schema, wat je Loopback hebt verteld en wat er van je sessies geworden is, staan op deze iPhone en nergens anders."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O teu plano, o que disseste ao Loopback e o que aconteceu às tuas sessões ficam neste iPhone e em mais lado nenhum. Para passares para um Loopback Server, termina a sessão aqui e inicia-a lá: as tuas corridas chegam-lhe a partir do Apple Health, o teu plano não."
+            "value" : "O teu plano, o que disseste ao Loopback e o que aconteceu às tuas sessões ficam neste iPhone e em mais lado nenhum."
           }
         }
       }

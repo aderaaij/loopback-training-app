@@ -260,6 +260,16 @@ struct LoginView: View {
                 // the two lines the English needs, and a longer translation
                 // was cut off at the end.
                 .fixedSize(horizontal: false, vertical: true)
+            // For whoever comes this far without a server: where it says
+            // how to get one. Borderless, so that only the link answers a
+            // tap and not the whole row it is in.
+            VStack(spacing: LB.Space.xs) {
+                Text("No server yet?")
+                    .font(.lbBody(.secondary))
+                    .foregroundStyle(LB.textSecondary)
+                SetupGuideLink()
+                    .buttonStyle(.borderless)
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, LB.Space.xl)

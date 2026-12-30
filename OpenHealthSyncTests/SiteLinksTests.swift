@@ -11,7 +11,7 @@ import Testing
 @testable import OpenHealthSync
 
 @Suite struct SiteLinksOnTheWebsite {
-    private let links = [SiteLinks.privacy, SiteLinks.support]
+    private let links = [SiteLinks.privacy, SiteLinks.support, SiteLinks.setupGuide]
 
     @Test func goToTheAppsOwnSiteOverHTTPS() {
         for link in links {
@@ -31,5 +31,6 @@ import Testing
     @Test func nameTheirPages() {
         #expect(SiteLinks.privacy.path() == "/privacy/")
         #expect(SiteLinks.support.path() == "/support/")
+        #expect(SiteLinks.setupGuide.path() == "/docs/")
     }
 }

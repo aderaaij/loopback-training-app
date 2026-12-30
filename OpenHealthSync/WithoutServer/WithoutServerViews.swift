@@ -58,7 +58,7 @@ struct WaysIn: View {
                     header
                     Spacer(minLength: 0)
                     ways
-                    privacyLink
+                    links
                 }
                 .lbScreenEdge()
                 .padding(.vertical, LB.Space.xl)
@@ -67,7 +67,7 @@ struct WaysIn: View {
                     VStack(spacing: LB.Space.xl) {
                         header
                         ways
-                        privacyLink
+                        links
                     }
                     .lbScreenEdge()
                     .padding(.vertical, LB.Space.xl)
@@ -134,14 +134,19 @@ struct WaysIn: View {
         }
     }
 
-    /// Within reach before anything is read or shared: the way without a
-    /// server never passes the sign-in screen, which has the link too.
-    private var privacyLink: some View {
-        Link(destination: SiteLinks.privacy) {
-            Text("Privacy Policy")
-                .font(.lbBody(.secondary))
+    /// The guide to setting up a server, for whoever wants to see what the
+    /// recommended way takes before choosing it. And the privacy policy,
+    /// within reach before anything is read or shared: the way without a
+    /// server never passes the sign-in screen, which has both too.
+    private var links: some View {
+        VStack(spacing: LB.Space.md) {
+            SetupGuideLink()
+            Link(destination: SiteLinks.privacy) {
+                Text("Privacy Policy")
+                    .font(.lbBody(.secondary))
+            }
+            .tint(LB.textSecondary)
         }
-        .tint(LB.textSecondary)
     }
 
     /// One of the two ways in: a card to tap. The mark of the recommended
@@ -492,7 +497,15 @@ struct WithoutServerSettingsView: View {
             } header: {
                 Text("On this iPhone")
             } footer: {
-                Text("Your plan, what you told Loopback and what became of your sessions are kept on this iPhone and nowhere else. To move to a Loopback Server, sign out here and sign in there: your runs reach it from Apple Health, your plan does not.")
+                Text("Your plan, what you told Loopback and what became of your sessions are kept on this iPhone and nowhere else.")
+            }
+
+            LBSection {
+                SiteLinkRow.setupGuide
+            } header: {
+                Text(verbatim: "Loopback Server")
+            } footer: {
+                Text("To move to a Loopback Server, sign out here and sign in there: your runs reach it from Apple Health, your plan does not.")
             }
         }
         .lbList()
