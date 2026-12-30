@@ -86,9 +86,11 @@ For version 1.1, prepared on 30 December 2026 and not entered:
   sign-in screen, where the notes and the What's New text speak of a first
   screen, and it lacks #273 to #277.
 - **When 1.1 is out:** the sentence "In the TestFlight beta first" goes from
-  the README's section "Without a server", and the pages of the site that say
-  the app needs a server get what the description got here. The site is a
-  repository of its own.
+  the README's section "Without a server", and the site's draft pull request
+  #32 (`aderaaij/loopback.ardenlab.dev`) is merged, which publishes it. Until
+  then its landing page and its support page say the app cannot be used
+  without a server; the pull request also adds a page on trying the app
+  without one, and puts Set Up with a Server before Scan QR Code in the steps.
 
 Still open: what is under [Open points](#open-points).
 
