@@ -147,11 +147,12 @@ struct WhatsNewRow: View {
 /// Puts the news up on the first open after an update that has some.
 ///
 /// It takes the screen only when nothing else wants it. A link or a
-/// notification that opened the app, a question that is waiting, a sheet of
-/// iOS's own: the news gives way to each and waits for another launch, since
-/// it is the one thing here nobody asked for.
+/// notification that opened the app, a question that is waiting, a plan to
+/// close, a sheet of iOS's own: the news gives way to each and waits for
+/// another launch, since it is the one thing here nobody asked for.
 struct WhatsNewAfterUpdate: ViewModifier {
-    /// Something else has the screen, or asked for it.
+    /// Something else has the screen, or asked for it. The news doesn't come
+    /// up then, and makes room when it is up already, as Settings does.
     let givesWay: Bool
 
     @State private var news: WhatsNew?
@@ -180,14 +181,14 @@ struct WhatsNewAfterUpdate: ViewModifier {
                 // Once the first screen has been seen for a moment. By then
                 // whatever opened the app has said what it wants.
                 try? await Task.sleep(for: .seconds(1))
-                guard !Task.isCancelled, !gaveWay, isActive, !asksAboutEarlierData,
-                      let due = WhatsNew.due()
-                else { return }
-                WhatsNew.noteTold()
-                news = due
+                guard !Task.isCancelled, !gaveWay, isActive, !asksAboutEarlierData else { return }
+                news = WhatsNew.due()
             }
             .sheet(item: $news) { news in
                 WhatsNewSheet(news: news)
+                    // Told once it is seen: news that found no room on the
+                    // screen is still news at the next launch.
+                    .onAppear { WhatsNew.noteTold() }
             }
     }
 }

@@ -115,6 +115,26 @@ private func news(_ version: String) -> WhatsNew {
     }
 
     /// Nobody has said yet whether the install is new.
+    @MainActor
+    @Test func aPhoneThatWasSignedOutWhenTheUpdateCameIsStillTold() {
+        let defaults = scratchDefaults()
+        // What signing out leaves behind: the address, for the sign-in form.
+        defaults.set("https://loopback.example", forKey: SessionStore.baseURLKey)
+        WhatsNew.noteStart(
+            usedBefore: SessionStore.hasSignedInBefore(defaults: defaults), version: "1.2", defaults: defaults
+        )
+        #expect(WhatsNew.due(version: "1.2", defaults: defaults, among: [news("1.1"), news("1.2")])?.version == "1.2")
+    }
+
+    @MainActor
+    @Test func aPhoneNobodySignedInOnIsNewToTheApp() {
+        let defaults = scratchDefaults()
+        WhatsNew.noteStart(
+            usedBefore: SessionStore.hasSignedInBefore(defaults: defaults), version: "1.2", defaults: defaults
+        )
+        #expect(WhatsNew.due(version: "1.2", defaults: defaults, among: [news("1.1"), news("1.2")]) == nil)
+    }
+
     @Test func withoutARecordNothingIsTold() {
         #expect(WhatsNew.due(version: "1.2", defaults: scratchDefaults(), among: [news("1.2")]) == nil)
     }

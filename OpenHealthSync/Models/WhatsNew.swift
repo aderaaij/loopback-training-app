@@ -92,9 +92,9 @@ nonisolated extension WhatsNew {
     /// not told as news.
     static let lastVersionWithoutRecord = "1.1"
 
-    /// As the app starts, before anything is shown: a phone without a record
-    /// gets one. On a new install it is the version that runs, so that
-    /// nothing is news there.
+    /// As the app comes to the front: a phone without a record gets one. On
+    /// a new install it is the version that runs, so that nothing is news
+    /// there.
     static func noteStart(
         usedBefore: Bool, version: String = AppIdentity.version, defaults: UserDefaults = .standard
     ) {
@@ -115,7 +115,8 @@ nonisolated extension WhatsNew {
         return newest
     }
 
-    /// Told: nothing up to the version that runs is news any more.
+    /// The news was on screen: nothing up to the version that runs is news
+    /// any more.
     static func noteTold(version: String = AppIdentity.version, defaults: UserDefaults = .standard) {
         defaults.set(version, forKey: toldKey)
     }

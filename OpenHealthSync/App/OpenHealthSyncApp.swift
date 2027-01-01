@@ -62,11 +62,6 @@ struct LoopbackApp: App {
         // fresh install it sets the floor for onboarding to build on.
         DataConsent.migrateIfNeeded()
 
-        // Whether this phone had the app before, while that can still be
-        // told: the session sets the mark of it further down. A new install
-        // is told no news of an update.
-        WhatsNew.noteStart(usedBefore: UserDefaults.standard.bool(forKey: SessionStore.onboardedKey))
-
         // The colours have to be there before the first screen is drawn.
         LBThemeStore.shared.use(AppLook.stored())
 
@@ -253,6 +248,12 @@ struct LoopbackApp: App {
                 }
                 .onChange(of: scenePhase, initial: true) { _, phase in
                     guard phase == .active else { return }
+                    // Whether this phone is new to the app, for the news of
+                    // an update. Asked here and not as the app starts: it
+                    // can be started unseen before the phone's first unlock,
+                    // when its settings read as empty, and on a new install
+                    // nobody has signed in before it is on screen.
+                    WhatsNew.noteStart(usedBefore: SessionStore.hasSignedInBefore())
                     Task {
                         await session.restoreAfterUnlock()
                         // The server may have been updated since the app
@@ -318,6 +319,7 @@ struct LoopbackApp: App {
                 missedWorkoutDetector: missedWorkoutDetector,
                 session: session,
                 healthMetricsSyncer: healthMetricsSyncer,
+                saysAlreadySignedIn: showAlreadySignedIn,
                 onReconnect: { baseURL, token in
                     // Advanced: swap in a manually pasted token, then refresh.
                     try await session.applyManualToken(serverURL: baseURL, token: token)
