@@ -88,17 +88,12 @@ nonisolated extension RatingAsk {
 
     /// True when this is a moment to ask, and then the ask is on record as
     /// made: the answer is true once.
-    static func takeTurn(version: String = appVersion, now: Date = .now, defaults: UserDefaults = .standard) -> Bool {
+    static func takeTurn(version: String = AppIdentity.version, now: Date = .now, defaults: UserDefaults = .standard) -> Bool {
         var ask = kept(in: defaults)
         guard ask.isDue(version: version, now: now) else { return false }
         ask.noteAsked(version: version, now: now)
         ask.keep(in: defaults)
         return true
-    }
-
-    /// The version of the app that runs, as the App Store names it.
-    static var appVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
     }
 
     /// The App Store's page of the app, opened where a rating or a review
