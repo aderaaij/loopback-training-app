@@ -114,6 +114,13 @@ final class SessionStore {
         )
     }
 
+    /// Whether someone signed in on this phone before, signed out since or
+    /// not: the server's address stays when the rest of a session goes, for
+    /// the sign-in form. A new install has none until its first sign-in.
+    static func hasSignedInBefore(defaults: UserDefaults = .standard) -> Bool {
+        !(defaults.string(forKey: baseURLKey) ?? "").isEmpty
+    }
+
     /// The app came to the front. When it was started before the phone's
     /// first unlock it took itself for signed out; the token can be read now.
     func restoreAfterUnlock() async {

@@ -134,6 +134,7 @@ To try Loopback before you run a server, choose **Try Without a Server** on the 
 - **Data received**: under Settings → Sync, the latest day your server has of each kind of data you share, and on how many of the last 30 days there was any, so data that stopped arriving doesn't go unnoticed (needs Loopback Server 0.1.56 or newer)
 - **Sharing by kind of data**: Training is required; Recovery, Body, Daily activity and Nutrition are each a switch, and what you share goes to your server and nowhere else. The app asks once, also when your plan was made before you first signed in on the phone. The choice is kept with your account, so it is there again after a reinstall or on a new phone
 - **Rating the app**: under Settings → About a row opens the app's page on the App Store for a rating or a review. The app itself asks rarely, with the App Store's own question: as you go back from a run that counted for a planned session, not before five of those, no sooner than two weeks after the first, once for a version and with four months between two asks
+- **What's new**: after an update that brought something to notice, the app says what in a few lines, once, and not to someone who has just installed it. Under Settings → About the lines can be read again
 
 ### Siri & Shortcuts
 

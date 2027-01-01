@@ -2558,6 +2558,29 @@
         }
       }
     },
+    "A run your coach planned as optional says so, and leaving it out doesn't count as missed." : {
+      "comment" : "What's New, version 1.1, under “Optional runs”.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una carrera que tu entrenador planificó como opcional lo dice, y si no la haces, no cuenta como entrenamiento no realizado."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een run die je coach als optioneel heeft gepland, zegt dat, en doe je hem niet, dan telt hij niet als gemist."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma corrida que o treinador planeou como opcional diz que o é, e se não a fizeres, não conta como treino falhado."
+          }
+        }
+      }
+    },
     "About" : {
       "localizations" : {
         "es-ES" : {
@@ -5321,6 +5344,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escolhe a prova para a contagem e o que o widget médio mostra ao lado."
+          }
+        }
+      }
+    },
+    "Choose the race to count down to, under Edit Widget." : {
+      "comment" : "What's New, version 1.1, under “Race Countdown widget”. Edit Widget is what iOS calls the menu entry on a widget.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige la carrera para la cuenta atrás en Editar widget."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies onder Wijzig widget naar welke wedstrijd hij aftelt."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolhe a prova para a contagem em Editar widget."
           }
         }
       }
@@ -12864,6 +12910,29 @@
         }
       }
     },
+    "Loopback without a server" : {
+      "comment" : "What's New, version 1.1: the name of a piece of news.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback sin servidor"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback zonder server"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback sem servidor"
+          }
+        }
+      }
+    },
     "Lunch" : {
       "comment" : "A time of day to train: around midday.",
       "localizations" : {
@@ -16491,6 +16560,29 @@
         }
       }
     },
+    "Optional runs" : {
+      "comment" : "What's New, version 1.1: the name of a piece of news.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carreras opcionales"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optionele runs"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corridas opcionais"
+          }
+        }
+      }
+    },
     "Optional. If you leave it, it doesn't count as missed." : {
       "comment" : "On the page of a planned session that the coach marked as optional.",
       "localizations" : {
@@ -18025,6 +18117,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Contagem para a prova"
+          }
+        }
+      }
+    },
+    "Race Countdown widget" : {
+      "comment" : "What's New, version 1.1: the name of a piece of news. Race Countdown is the widget's name.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget Cuenta atrás de la carrera"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget Aftellen naar de wedstrijd"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget Contagem para a prova"
           }
         }
       }
@@ -20743,6 +20858,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Definições"
+          }
+        }
+      }
+    },
+    "Settings → Sync shows how many of your workouts this phone has sent." : {
+      "comment" : "What's New, version 1.1, under “Workouts sent”. Settings and Sync are the names of the app's own pages.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes → Sincronización muestra cuántos de tus entrenamientos ha enviado este teléfono."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instellingen → Synchronisatie laat zien hoeveel van je trainingen deze telefoon heeft verstuurd."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definições → Sincronização mostra quantos dos teus treinos este telemóvel já enviou."
           }
         }
       }
@@ -23642,6 +23780,29 @@
         }
       }
     },
+    "The first screen now offers two ways in: set up with your own Loopback Server, or try without one." : {
+      "comment" : "What's New, version 1.1, under “Loopback without a server”. The two ways are the buttons “Set Up with a Server” and “Try Without a Server”.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La primera pantalla ofrece ahora dos formas de empezar: configurar con tu propio Loopback Server, o probar sin él."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het eerste scherm biedt nu twee manieren om te beginnen: stel in met je eigen Loopback Server, of probeer het zonder."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O primeiro ecrã oferece agora duas formas de começar: configurar com o teu próprio Loopback Server, ou experimentar sem ele."
+          }
+        }
+      }
+    },
     "The fuel plan on your run %@ was %@. Did you take it as planned?" : {
       "comment" : "Siri's question about the latest run. First placeholder: the day of the run, as 'today', 'yesterday' or 'on Thursday'. Second: what the plan had, as a list ('Gel at 5 km, Gel at 10 km and 500 ml of Drink').",
       "localizations" : {
@@ -26252,6 +26413,29 @@
         }
       }
     },
+    "Version %@" : {
+      "comment" : "Over the news of a version of the app, and under “What's New” in Settings. The placeholder is the version's number, such as 1.1.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versión %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versie %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versão %@"
+          }
+        }
+      }
+    },
     "Vertical oscillation" : {
       "comment" : "The name of a measurement of running form, as Apple's Fitness app has it.",
       "localizations" : {
@@ -27373,6 +27557,29 @@
         }
       }
     },
+    "What's New" : {
+      "comment" : "Title of the news of a version of the app: what the update brought.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novedades"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat is er nieuw"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novidades"
+          }
+        }
+      }
+    },
     "What's next?" : {
       "localizations" : {
         "es-ES" : {
@@ -28178,6 +28385,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Treinos (%lld)"
+          }
+        }
+      }
+    },
+    "Workouts sent" : {
+      "comment" : "What's New, version 1.1: the name of a piece of news.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamientos enviados"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verstuurde trainingen"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treinos enviados"
           }
         }
       }

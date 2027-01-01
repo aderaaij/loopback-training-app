@@ -32,15 +32,7 @@ struct PreferenceRow: View {
 
     var body: some View {
         HStack(spacing: LB.Space.md) {
-            RoundedRectangle(cornerRadius: LB.Radius.inner, style: .continuous)
-                .fill(tint.opacity(0.16))
-                .frame(width: 36, height: 36)
-                .overlay(
-                    Image(systemName: systemImage)
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(tint)
-                )
-                .accessibilityHidden(true)
+            PreferenceIcon(systemImage: systemImage, tint: tint)
 
             VStack(alignment: .leading, spacing: LB.Space.xs) {
                 title
@@ -58,6 +50,25 @@ struct PreferenceRow: View {
             }
         }
         .padding(.vertical, LB.Space.xxs)
+    }
+}
+
+/// The tile with a symbol that a row of Settings starts with. The news of a
+/// version (`WhatsNewList`) starts its rows with the same one.
+struct PreferenceIcon: View {
+    let systemImage: String
+    let tint: Color
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: LB.Radius.inner, style: .continuous)
+            .fill(tint.opacity(0.16))
+            .frame(width: 36, height: 36)
+            .overlay(
+                Image(systemName: systemImage)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(tint)
+            )
+            .accessibilityHidden(true)
     }
 }
 

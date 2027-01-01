@@ -136,10 +136,14 @@ struct SettingsSheet: View {
                     }
                 }
 
-                // Pages on the app's website, opened in the browser, and
-                // the app's page on the App Store. The privacy policy has to
-                // be within reach inside the app.
+                // What the version brought, then pages on the app's website,
+                // opened in the browser, and the app's page on the App
+                // Store. The privacy policy has to be within reach inside
+                // the app.
                 LBSection("About") {
+                    if let news = WhatsNew.latest() {
+                        WhatsNewRow(news: news)
+                    }
                     SiteLinkRow(
                         url: SiteLinks.privacy,
                         systemImage: "hand.raised.fill",

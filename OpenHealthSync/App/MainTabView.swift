@@ -6,6 +6,9 @@ struct MainTabView: View {
     var missedWorkoutDetector: MissedWorkoutDetector
     var session: SessionStore
     let healthMetricsSyncer: HealthMetricsSyncer
+    /// The app's root is saying that this phone is signed in already, to a
+    /// sign-in link that opened it.
+    let saysAlreadySignedIn: Bool
     let onReconnect: (String, String) async throws -> Void
 
     @State private var showingSettings = false
@@ -103,5 +106,16 @@ struct MainTabView: View {
                 }
             )
         }
+        // What an update brought, once, when nothing else wants the screen.
+        .modifier(WhatsNewAfterUpdate(givesWay: somethingElseHasTheScreen))
+    }
+
+    /// A question, Settings, a run that a link or a notification asked for,
+    /// the answer to a sign-in link, a plan to close: the news of an update
+    /// gives way to each of them.
+    private var somethingElseHasTheScreen: Bool {
+        showingSettings || runCheckIns.presented != nil || missedWorkoutDetector.asking != nil
+            || scheduleManager.requestedRunId != nil || workoutManager.requestedWorkoutId != nil
+            || scheduleManager.celebrationPlan != nil || saysAlreadySignedIn
     }
 }

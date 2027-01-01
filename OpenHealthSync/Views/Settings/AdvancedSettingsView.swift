@@ -44,6 +44,7 @@ struct AdvancedSettingsView: View {
 
             #if DEBUG
             networkLogSection
+            whatsNewSection
             // Sample workouts are for a simulator's empty Health. On a phone
             // they would land among the athlete's own, where every app that
             // reads Health finds them, the app from the App Store included.
@@ -75,6 +76,22 @@ struct AdvancedSettingsView: View {
             Text(verbatim: "Network")
         } footer: {
             Text(verbatim: "Debug builds only. Every Training API request is recorded on-device by Pulse, with the Authorization header redacted.")
+        }
+    }
+
+    // MARK: - What's New (debug builds only)
+
+    private var whatsNewSection: some View {
+        LBSection {
+            Button {
+                WhatsNew.tellAgain()
+            } label: {
+                Text(verbatim: "Show What's New at Next Launch")
+            }
+        } header: {
+            Text(verbatim: "What's New")
+        } footer: {
+            Text(verbatim: "Debug builds only. The sheet an update brings comes up once more, the next time the app is started.")
         }
     }
 
