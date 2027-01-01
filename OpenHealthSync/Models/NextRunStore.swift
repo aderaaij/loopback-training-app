@@ -30,6 +30,11 @@ nonisolated enum AppIdentity {
     #else
     static let isDev = false
     #endif
+
+    /// The version this build carries, as the App Store names it: "1.1".
+    static var version: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+    }
 }
 
 nonisolated enum NextRunStore {

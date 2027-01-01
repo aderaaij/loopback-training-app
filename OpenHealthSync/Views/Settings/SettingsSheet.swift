@@ -206,14 +206,20 @@ struct SettingsSheet: View {
         .padding(.vertical, LB.Space.xxl)
     }
 
-    /// "SELF-HOSTED TRAINING · v1.0". Only the words are for the translator:
+    /// "SELF-HOSTED TRAINING · v1.1". Only the words are for the translator:
     /// the capitals are made here and the version number is joined on.
     private var tagline: String {
         let words = String(
             localized: "Self-hosted training",
             comment: "Line under the app's name at the foot of Settings. Shown in capitals."
         )
+        return Self.tagline(words: words.localizedUppercase, version: AppIdentity.version, hasServer: hasServer)
+    }
+
+    /// The version is the one the build carries. It stood written out here
+    /// as "v1.0", and so versions 1.0.1 and 1.1 called themselves 1.0.
+    nonisolated static func tagline(words: String, version: String, hasServer: Bool) -> String {
         // Without a server nothing is hosted.
-        return hasServer ? "\(words.localizedUppercase) · v1.0" : "v1.0"
+        hasServer ? "\(words) · v\(version)" : "v\(version)"
     }
 }
