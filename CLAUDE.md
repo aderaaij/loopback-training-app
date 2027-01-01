@@ -164,6 +164,12 @@ English is the source. Dutch (`nl`), Spanish (`es-ES`) and Portuguese (`pt-PT`) 
 
 `Intents/LoopbackShortcuts.swift` lists the actions offered to Siri and Spotlight, with their phrases in `AppShortcuts.xcstrings`; Apple allows ten of those per app. The other actions in `Intents/` show up in the Shortcuts app only.
 
+### Asking for a rating
+
+- The app asks for a rating by itself in one place, and with the App Store's own question only: as the athlete goes back from the page of a workout that counted for a planned session (`Views/RatingAskOnClose.swift`). `Models/RatingAsk.swift` says when: not before five such workouts, not within two weeks of the first, once for a version of the app, and with four months between two asks. No second place, and no question of the app's own in front of Apple's.
+- "Went back" is read from the navigation stack. A page also disappears under a page pushed on top, under a sheet and behind another tab, and the environment's `isPresented` turns false for a page that is only covered (seen in the iOS 27.3 simulator): none of those may ask.
+- The row under Settings → About opens the app's page on the App Store, for whoever wants to rate it without being asked.
+
 ### Pull requests
 
 - One change per pull request, with tests for the logic that needs no phone.

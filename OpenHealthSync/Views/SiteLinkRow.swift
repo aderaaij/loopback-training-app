@@ -2,13 +2,14 @@
 //  SiteLinkRow.swift
 //  OpenHealthSync
 //
-//  The ways out of the app to a page of its website.
+//  The ways out of the app to a page of its website, and to its page on
+//  the App Store.
 //
 
 import SwiftUI
 
-/// A row that leaves the app for a page of its website, with an arrow
-/// where a row that stays in the app has its chevron.
+/// A row that leaves the app for a page of its website or of the App Store,
+/// with an arrow where a row that stays in the app has its chevron.
 struct SiteLinkRow: View {
     let url: URL
     let systemImage: String
@@ -41,6 +42,18 @@ extension SiteLinkRow {
             tint: LB.amber,
             title: "Server Setup Guide",
             subtitle: String(localized: "Installing & running Loopback Server", comment: "Under “Server Setup Guide” in Settings: what that page is about.")
+        )
+    }
+
+    /// The App Store's page for a rating or a review. It is always there
+    /// for whoever wants it; the app itself asks rarely (`RatingAsk`).
+    static var rating: SiteLinkRow {
+        SiteLinkRow(
+            url: RatingAsk.storePage,
+            systemImage: "star.fill",
+            tint: LB.accent,
+            title: "Rate Loopback",
+            subtitle: String(localized: "Stars or a review on the App Store", comment: "Under “Rate Loopback” in Settings: what the athlete can leave on the app's page there.")
         )
     }
 }

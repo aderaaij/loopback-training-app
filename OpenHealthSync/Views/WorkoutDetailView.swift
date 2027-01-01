@@ -308,6 +308,7 @@ struct WorkoutDetailView: View {
         .sheet(isPresented: $exporting) {
             RunExportSheet(summary: summary, sessionTitle: sessionTitle, workoutManager: workoutManager)
         }
+        .asksForRating(afterWorkout: summary.id, countsForSession: context?.queueItem != nil)
         .onChange(of: scenePhase) { _, phase in
             // Back from the assistant the sentence went to: the analysis it
             // asked for may be there now.

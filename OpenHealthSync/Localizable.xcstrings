@@ -18185,6 +18185,28 @@
         }
       }
     },
+    "Rate Loopback" : {
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valorar Loopback"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beoordeel Loopback"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Classificar o Loopback"
+          }
+        }
+      }
+    },
     "Rated %lld out of 5" : {
       "comment" : "Read aloud for a row of stars: the rating the athlete gave a plan, from 1 to 5.",
       "localizations" : {
@@ -22133,6 +22155,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Padrão"
+          }
+        }
+      }
+    },
+    "Stars or a review on the App Store" : {
+      "comment" : "Under “Rate Loopback” in Settings: what the athlete can leave on the app's page there.",
+      "localizations" : {
+        "es-ES" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estrellas o una reseña en el App Store"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sterren of een review in de App Store"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estrelas ou uma crítica na App Store"
           }
         }
       }
