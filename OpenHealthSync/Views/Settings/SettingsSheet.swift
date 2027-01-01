@@ -136,8 +136,9 @@ struct SettingsSheet: View {
                     }
                 }
 
-                // Pages on the app's website, opened in the browser. The
-                // privacy policy has to be within reach inside the app.
+                // Pages on the app's website, opened in the browser, and
+                // the app's page on the App Store. The privacy policy has to
+                // be within reach inside the app.
                 LBSection("About") {
                     SiteLinkRow(
                         url: SiteLinks.privacy,
@@ -154,6 +155,7 @@ struct SettingsSheet: View {
                         subtitle: String(localized: "Help & reporting a problem", comment: "Under “Support” in Settings: what that page is about.")
                     )
                     SiteLinkRow.setupGuide
+                    SiteLinkRow.rating
                 }
 
                 LBSection(bare: true) {
