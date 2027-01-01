@@ -62,6 +62,11 @@ struct LoopbackApp: App {
         // fresh install it sets the floor for onboarding to build on.
         DataConsent.migrateIfNeeded()
 
+        // Whether this phone had the app before, while that can still be
+        // told: the session sets the mark of it further down. A new install
+        // is told no news of an update.
+        WhatsNew.noteStart(usedBefore: UserDefaults.standard.bool(forKey: SessionStore.onboardedKey))
+
         // The colours have to be there before the first screen is drawn.
         LBThemeStore.shared.use(AppLook.stored())
 

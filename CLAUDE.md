@@ -170,6 +170,14 @@ English is the source. Dutch (`nl`), Spanish (`es-ES`) and Portuguese (`pt-PT`) 
 - "Went back" is read from the navigation stack. A page also disappears under a page pushed on top, under a sheet and behind another tab, and the environment's `isPresented` turns false for a page that is only covered (seen in the iOS 27.3 simulator): none of those may ask.
 - The row under Settings → About opens the app's page on the App Store, for whoever wants to rate it without being asked.
 
+### What's new after an update
+
+- The news of a version is an entry in `WhatsNew.all` (`Models/WhatsNew.swift`): three or four things a person will notice, in the words the version's text on the App Store has (`AppStore/listing.md`), with Dutch, Spanish and Portuguese like any other text. A version of fixes has no entry. An entry is written in the change that raises the version or with the feature itself; one for a version still to come is not shown by the version before it.
+- It is told once, on a sheet, on the first open after an update (`WhatsNewAfterUpdate`, on `MainTabView`), and never on a new install. The phone keeps the version it was last told (`WhatsNew.toldKey`); a new install starts at the version it runs, and a phone that had the app before the record is taken to come from 1.1.
+- The sheet gives way to a link or a notification that opened the app, to a question that is waiting, to Settings, and to an alert or a sheet of iOS's own, and then waits for another launch. Something new that takes the screen as the app opens is added to `somethingElseHasTheScreen` in `MainTabView`.
+- An item about something only a server offers is marked `needsServer` and left out without one. Every entry has an item that is not.
+- Under Settings → About the newest entry can be read again. In a debug build Settings → Advanced has a button that brings the sheet up once more at the next launch.
+
 ### Pull requests
 
 - One change per pull request, with tests for the logic that needs no phone.

@@ -103,5 +103,14 @@ struct MainTabView: View {
                 }
             )
         }
+        // What an update brought, once, when nothing above wants the screen.
+        .modifier(WhatsNewAfterUpdate(givesWay: somethingElseHasTheScreen))
+    }
+
+    /// A question, Settings, or a run that a link or a notification asked
+    /// for: the news of an update gives way to each of them.
+    private var somethingElseHasTheScreen: Bool {
+        showingSettings || runCheckIns.presented != nil || missedWorkoutDetector.asking != nil
+            || scheduleManager.requestedRunId != nil || workoutManager.requestedWorkoutId != nil
     }
 }
